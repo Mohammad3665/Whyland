@@ -17,13 +17,11 @@ public sealed class ObservabilityOptions
     public string ServiceName { get; set; } = "Whyland.Web";
 
     /// <summary>
-    /// OTLP/gRPC endpoint of the trace collector (e.g. <c>http://tempo:4317</c>). Traces are only
-    /// exported when this is set.
+    /// OTLP/gRPC endpoint of the collector (e.g. <c>http://alloy:4317</c>). Traces and logs are only
+    /// exported when this is set; the collector decides which backend each signal goes to, so the
+    /// application never needs a Loki or Tempo address of its own.
     /// </summary>
     public string? OtlpEndpoint { get; set; }
-
-    /// <summary>Base URL of the Loki HTTP API. Logs are only shipped to Loki when this is set.</summary>
-    public string? LokiUrl { get; set; }
 
     /// <summary>
     /// Whether <c>/metrics</c> is exposed for Prometheus to scrape. Off by default in production

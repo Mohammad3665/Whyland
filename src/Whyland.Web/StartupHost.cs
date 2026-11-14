@@ -1,4 +1,4 @@
-using Serilog.Sinks.Grafana.Loki;
+using Serilog.Sinks.OpenTelemetry;
 using Whyland.Application.Common.Mappings;
 using Whyland.Web.Common.Options;
 
@@ -59,15 +59,25 @@ public class StartupHost
                     .ReadFrom.Services(services)
                     .Enrich.FromLogContext();
 
-                // Ships the same structured events to Loki when a backend is configured; without the
-                // URL the developer keeps the console and file sinks only (s14.1).
-                if (!string.IsNullOrWhiteSpace(observability.LokiUrl))
+                // Ships the same structured events over OTLP when a collector is configured; Alloy
+                // forwards them to Loki and enriches them with the trace context of the request that
+                // produced them (s14.1, s14.3). Without an endpoint the developer keeps the console
+                // and file sinks only.
+                if (!string.IsNullOrWhiteSpace(observability.OtlpEndpoint))
                 {
-                    logger.WriteTo.GrafanaLoki(
-                        observability.LokiUrl,
-                        labels: [new LokiLabel { Key = "app", Value = observability.ServiceName }],
-                        textFormatter: new Serilog.Formatting.Display.MessageTemplateTextFormatter(
-                            "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}"));
+                    logger.WriteTo.OpenTelemetry(options =>
+                    {
+                        options.Endpoint = observability.OtlpEndpoint;
+                        options.Protocol = OtlpProtocol.Grpc;
+
+                        // The resource identifies the stream in Loki; the environment keeps a local
+                        // run distinguishable from a deployment in the same Grafana.
+                        options.ResourceAttributes = new Dictionary<string, object>
+                        {
+                            ["service.name"] = observability.ServiceName,
+                            ["deployment.environment"] = context.HostingEnvironment.EnvironmentName,
+                        };
+                    });
                 }
             }
         );

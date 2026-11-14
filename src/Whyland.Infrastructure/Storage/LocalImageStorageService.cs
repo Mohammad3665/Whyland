@@ -3,14 +3,7 @@ using System.Buffers;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Formats.Png;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
-using SixLabors.ImageSharp.Processing.Processors.Quantization;
+using SkiaSharp;
 
 using Whyland.Application.Common.Abstractions.Storage;
 using Whyland.Domain.Common.Errors;
@@ -30,7 +23,6 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
 {
     private const int BufferSize = 81920;
     private const int PngMaxColors = 256;
-    private const float PngDitherScale = 0.65f;
 
     private readonly LocalImageStorageOptions _options;
     private readonly IHostEnvironment _environment;
@@ -150,6 +142,7 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         string? tempThumbnailPath = null;
         string? finalOriginalPath = null;
         string? finalThumbnailPath = null;
+        SKBitmap? downscaled = null;
 
         try
         {
@@ -173,7 +166,13 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
             var sourceRequiresResize =
                 Math.Max(validatedImage.SourceWidth, validatedImage.SourceHeight) > _options.MaxOriginalDimension;
 
-            ResizeDown(image, _options.MaxOriginalDimension);
+            // The decoder normally returns the image already scaled to the ceiling. When the codec
+            // could not scale, this is where the longer edge is brought under it.
+            if (Math.Max(image.Width, image.Height) > _options.MaxOriginalDimension)
+            {
+                downscaled = SkiaImageEncoder.ResizeDown(image, _options.MaxOriginalDimension);
+                image = downscaled;
+            }
 
             var originalWidth = image.Width;
             var originalHeight = image.Height;
@@ -193,7 +192,7 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
             else
             {
                 // The ceiling applies to every format; quality and then dimensions are reduced as needed.
-                var outputDimensions = await SaveImageWithinSizeLimitAsync(
+                var outputDimensions = SaveImageWithinSizeLimit(
                     image,
                     tempOriginalPath,
                     outputFormat,
@@ -210,11 +209,10 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
                 tempThumbnailPath = Path.Combine(paths.ThumbnailDirectoryPath, $".{operationId}.thumbnail.tmp");
                 finalThumbnailPath = Path.Combine(paths.ThumbnailDirectoryPath, storedFileName);
 
-                // The thumbnail is a clone, so shrinking it never affects the stored original.
-                using var thumbnailImage = image.CloneAs<Rgba32>();
-                ResizeDown(thumbnailImage, _options.ThumbnailMaxDimension);
+                // The thumbnail is a separate bitmap, so shrinking it never affects the stored original.
+                using var thumbnailImage = SkiaImageEncoder.ResizeDown(image, _options.ThumbnailMaxDimension);
 
-                await SaveImageWithinSizeLimitAsync(
+                SaveImageWithinSizeLimit(
                     thumbnailImage,
                     tempThumbnailPath,
                     outputFormat,
@@ -238,11 +236,6 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
                 originalHeight,
                 new FileInfo(finalOriginalPath).Length);
         }
-        catch (Exception ex) when (ex is UnknownImageFormatException or InvalidImageContentException)
-        {
-            Cleanup(tempOriginalPath, tempThumbnailPath, finalOriginalPath, finalThumbnailPath);
-            throw new InvalidDataException("The uploaded file could not be decoded as a valid image.", ex);
-        }
         catch
         {
             Cleanup(tempOriginalPath, tempThumbnailPath, finalOriginalPath, finalThumbnailPath);
@@ -250,6 +243,7 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         }
         finally
         {
+            downscaled?.Dispose();
             TryDelete(inputTempPath);
             _processingGate.Release();
         }
@@ -318,11 +312,12 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
     }
 
     /// <summary>
-    /// Encodes the image under the given size ceiling. Quality (or the PNG palette) is reduced first;
-    /// if that is not enough, dimensions are stepped down while keeping the aspect ratio.
+    /// Encodes the image under the given size ceiling. For JPEG and WebP the quality is reduced first;
+    /// for PNG the palette is reduced. If neither is enough, dimensions are stepped down while keeping
+    /// the aspect ratio.
     /// </summary>
-    private async Task<(int Width, int Height)> SaveImageWithinSizeLimitAsync(
-        Image image,
+    private (int Width, int Height) SaveImageWithinSizeLimit(
+        SKBitmap image,
         string destinationPath,
         ImageFileFormat format,
         long maxSizeBytes,
@@ -336,65 +331,41 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         var candidatePaths = new List<string>();
         var candidateIndex = 0;
 
-        async Task<(string Path, long Size)> EncodeCandidateAsync(Image source, int quality, int maxColors, bool usePalette)
+        (string Path, long Size) EncodeCandidate(SKBitmap source, int quality, int? maxColors)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var candidatePath = $"{destinationPath}.{candidateIndex++}.candidate";
             candidatePaths.Add(candidatePath);
 
-            IImageEncoder encoder = format switch
+            if (maxColors is { } colors)
             {
-                ImageFileFormat.Jpeg => new JpegEncoder
-                {
-                    Quality = quality,
-                    SkipMetadata = true
-                },
-                ImageFileFormat.Png when usePalette => new PngEncoder
-                {
-                    ColorType = PngColorType.Palette,
-                    CompressionLevel = PngCompressionLevel.BestCompression,
-                    FilterMethod = PngFilterMethod.Adaptive,
-                    Quantizer = new WuQuantizer(new QuantizerOptions
-                    {
-                        MaxColors = maxColors,
-                        Dither = KnownDitherings.FloydSteinberg,
-                        DitherScale = PngDitherScale
-                    }),
-                    SkipMetadata = true
-                },
-                ImageFileFormat.Png => new PngEncoder
-                {
-                    CompressionLevel = PngCompressionLevel.BestCompression,
-                    SkipMetadata = true
-                },
-                ImageFileFormat.WebP => new WebpEncoder
-                {
-                    FileFormat = WebpFileFormatType.Lossy,
-                    Quality = quality,
-                    SkipMetadata = true
-                },
-                _ => throw new InvalidOperationException("Unsupported image format.")
-            };
+                using var quantized = ImageQuantizer.Quantize(source, colors, dither: true);
 
-            await source.SaveAsync(candidatePath, encoder, cancellationToken);
-            return (candidatePath, new FileInfo(candidatePath).Length);
+                return (candidatePath, SkiaImageEncoder.EncodeToFile(quantized, format, quality, candidatePath));
+            }
+
+            return (candidatePath, SkiaImageEncoder.EncodeToFile(source, format, quality, candidatePath));
         }
 
-        async Task<string?> TryEncodeAtCurrentDimensionsAsync(Image source)
+        string? TryEncodeAtCurrentDimensions(SKBitmap source)
         {
             if (format == ImageFileFormat.Png)
             {
                 // With optimization explicitly off, a lossless PNG is tried before any quantization.
                 if (!optimize)
                 {
-                    var losslessCandidate = await EncodeCandidateAsync(source, 100, PngMaxColors, usePalette: false);
+                    var losslessCandidate = EncodeCandidate(source, 100, maxColors: null);
+
                     if (losslessCandidate.Size < maxSizeBytes)
                         return losslessCandidate.Path;
                 }
 
-                // Reduce the palette from 256 colors down, to keep the visual loss as low as possible.
-                foreach (var maxColors in new[] { 256, 128, 64, 32, 16 })
+                // Reduce the palette from 256 colours down, to keep the visual loss as low as possible.
+                foreach (var maxColors in new[] { PngMaxColors, 128, 64, 32, 16 })
                 {
-                    var candidate = await EncodeCandidateAsync(source, 100, maxColors, usePalette: true);
+                    var candidate = EncodeCandidate(source, 100, maxColors);
+
                     if (candidate.Size < maxSizeBytes)
                         return candidate.Path;
                 }
@@ -407,14 +378,17 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
                 : 95;
 
             var qualities = new List<int> { Math.Clamp(startingQuality, 30, 100) };
+
             for (var quality = qualities[0] - 10; quality > 30; quality -= 10)
                 qualities.Add(quality);
+
             if (qualities[^1] != 30)
                 qualities.Add(30);
 
             foreach (var quality in qualities)
             {
-                var candidate = await EncodeCandidateAsync(source, quality, PngMaxColors, usePalette: false);
+                var candidate = EncodeCandidate(source, quality, maxColors: null);
+
                 if (candidate.Size < maxSizeBytes)
                     return candidate.Path;
             }
@@ -425,32 +399,33 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         try
         {
             // First keep the current dimensions and only tune the encoder.
-            var selectedPath = await TryEncodeAtCurrentDimensionsAsync(image);
+            var selectedPath = TryEncodeAtCurrentDimensions(image);
+
             if (selectedPath is not null)
             {
                 File.Move(selectedPath, destinationPath);
+
                 return (image.Width, image.Height);
             }
 
-            // Quality/colors were not enough, so step the dimensions down.
+            // Quality/colours were not enough, so step the dimensions down.
             var currentMaxDimension = Math.Max(image.Width, image.Height);
+
             while (currentMaxDimension > minimumDimension)
             {
                 var nextMaxDimension = Math.Max(minimumDimension, (int)(currentMaxDimension * 0.85));
+
                 if (nextMaxDimension >= currentMaxDimension)
                     break;
 
-                using var resizedImage = image.Clone(x => x.Resize(new ResizeOptions
-                {
-                    Size = new Size(nextMaxDimension, nextMaxDimension),
-                    Mode = ResizeMode.Max,
-                    Sampler = KnownResamplers.Lanczos3
-                }));
+                using var resizedImage = SkiaImageEncoder.ResizeDown(image, nextMaxDimension);
 
-                selectedPath = await TryEncodeAtCurrentDimensionsAsync(resizedImage);
+                selectedPath = TryEncodeAtCurrentDimensions(resizedImage);
+
                 if (selectedPath is not null)
                 {
                     File.Move(selectedPath, destinationPath);
+
                     return (resizedImage.Width, resizedImage.Height);
                 }
 
@@ -465,19 +440,6 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
             foreach (var path in candidatePaths)
                 TryDelete(path);
         }
-    }
-
-    private static void ResizeDown(Image image, int maxDimension)
-    {
-        if (Math.Max(image.Width, image.Height) <= maxDimension)
-            return;
-
-        image.Mutate(x => x.Resize(new ResizeOptions
-        {
-            Size = new Size(maxDimension, maxDimension),
-            Mode = ResizeMode.Max,
-            Sampler = KnownResamplers.Lanczos3
-        }));
     }
 
     private static string GetExtension(ImageFileFormat format) => format switch

@@ -1,9 +1,11 @@
-# Tempo receives OTLP from the web container and stores blocks on the local volume.
+# Tempo receives OTLP from Alloy and stores blocks on the local volume.
+# stream_over_http_enabled is a root-level setting (it moved out of server: in Tempo 2.x): Tempo 2.7
+# refuses to start if it is nested under server, which is what the previous file did.
+stream_over_http_enabled: true
+
 server:
   http_listen_port: 3200
   grpc_listen_port: 9095
-  # Lets Grafana query traces over HTTP without a gRPC round trip.
-  stream_over_http_enabled: true
 
 distributor:
   receivers:

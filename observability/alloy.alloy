@@ -1,0 +1,73 @@
+// Grafana Alloy is the single collection point between the application and the three backends.
+//
+//   app (Serilog + OpenTelemetry, OTLP)  ->  Alloy  ->  Loki    (logs)
+//                                                   ->  Tempo   (traces)
+//   app (/metrics, scraped)              ->  Alloy  ->  Prometheus (remote write)
+//
+// The application therefore needs exactly one address (alloy:4317) instead of one per backend, and a
+// backend can move without a redeploy of the web image.
+
+// ---------------------------------------------------------------------------------------------
+// OTLP ingest: logs and traces arrive together, so one receiver feeds one batch processor.
+// ---------------------------------------------------------------------------------------------
+
+otelcol.receiver.otlp "whyland" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    logs   = [otelcol.processor.batch.whyland.input]
+    traces = [otelcol.processor.batch.whyland.input]
+  }
+}
+
+otelcol.processor.batch "whyland" {
+  timeout = "5s"
+
+  output {
+    logs   = [otelcol.exporter.otlphttp.loki.input]
+    traces = [otelcol.exporter.otlphttp.tempo.input]
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Logs -> Loki's native OTLP endpoint (Loki 3.x). Structured metadata stays queryable in Grafana.
+// ---------------------------------------------------------------------------------------------
+
+otelcol.exporter.otlphttp "loki" {
+  client {
+    endpoint = "http://loki:3100/otlp"
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Traces -> Tempo over OTLP/HTTP.
+// ---------------------------------------------------------------------------------------------
+
+otelcol.exporter.otlphttp "tempo" {
+  client {
+    endpoint = "http://tempo:4318"
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Metrics: Alloy scrapes the application's Prometheus endpoint and remote-writes into Prometheus, so
+// the collection rules live here next to the other pipelines instead of in a separate scrape file.
+// ---------------------------------------------------------------------------------------------
+
+prometheus.scrape "whyland" {
+  targets         = [{ "__address__" = "whylandweb:8080", "__metrics_path__" = "/metrics" }]
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.whyland.receiver]
+}
+
+prometheus.remote_write "whyland" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}

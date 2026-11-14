@@ -90,13 +90,13 @@ services:
       Auth__GoogleClientId: ${WHYLAND_GOOGLE_CLIENT_ID:-}
       Auth__GoogleClientSecret: ${WHYLAND_GOOGLE_CLIENT_SECRET:-}
 
-      # Observability
-      Observability__OtlpEndpoint: http://tempo:4317
-      Observability__LokiUrl: http://loki:3100
+      # Observability: one address. Alloy fans logs out to Loki, traces to Tempo and scrapes
+      # /metrics into Prometheus, so the app never needs to know where each backend lives.
+      Observability__OtlpEndpoint: http://alloy:4317
       Observability__EnablePrometheus: "true"
 
     volumes:
-      - whyland-uploads:/app/wwwroot/uploads
+      - uploads_data:/app/wwwroot/uploads
 
     depends_on:
       postgres:
@@ -105,9 +105,7 @@ services:
         condition: service_healthy
       whylandsms:
         condition: service_started
-      loki:
-        condition: service_started
-      tempo:
+      alloy:
         condition: service_started
     healthcheck:
       test:
@@ -135,6 +133,34 @@ services:
       - "127.0.0.1:3100:3100"
 
   # --------------------------------------------------
+  # Alloy - Telemetry Collector (OTLP in, Loki/Tempo/Prometheus out)
+  # --------------------------------------------------
+  alloy:
+    image: grafana/alloy:v1.21.3
+    restart: unless-stopped
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+    volumes:
+      - ./observability/alloy.alloy:/etc/alloy/config.alloy:ro
+      - whyland-alloy-data:/var/lib/alloy/data
+    ports:
+      # OTLP from the host (a locally run app can point at http://localhost:4317).
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+      # Alloy's own UI: pipelines, component health and a live graph.
+      - "127.0.0.1:12345:12345"
+    depends_on:
+      loki:
+        condition: service_started
+      tempo:
+        condition: service_started
+      prometheus:
+        condition: service_started
+
+  # --------------------------------------------------
   # Tempo - Distributed Tracing
   # --------------------------------------------------
   tempo:
@@ -146,9 +172,8 @@ services:
       - ./observability/tempo.yaml:/etc/tempo/tempo.yaml:ro
       - whyland-tempo-data:/var/tempo
     ports:
+      # Query API for Grafana; OTLP reaches Tempo through Alloy, so the receiver ports stay internal.
       - "127.0.0.1:3200:3200"
-      - "127.0.0.1:4317:4317"
-      - "127.0.0.1:4318:4318"
 
   # --------------------------------------------------
   # Prometheus - Metrics
@@ -160,14 +185,13 @@ services:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
+      # Accepts the metrics Alloy pushes; without this flag every remote write is refused.
+      - --web.enable-remote-write-receiver
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - whyland-prometheus-data:/prometheus
     ports:
       - "127.0.0.1:9090:9090"
-    depends_on:
-      whylandweb:
-        condition: service_started
 
   # --------------------------------------------------
   # Grafana - Observability Dashboard
@@ -199,8 +223,9 @@ services:
 volumes:
   whyland-postgres-data:
   whyland-redis-data:
-  whyland-uploads:
+  uploads_data:
   whyland-loki-data:
   whyland-tempo-data:
   whyland-prometheus-data:
+  whyland-alloy-data:
   whyland-grafana-data:

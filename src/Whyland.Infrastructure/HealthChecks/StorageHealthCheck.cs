@@ -34,11 +34,12 @@ public sealed class StorageHealthCheck(
 
         try
         {
+            // A fresh installation (or a brand-new volume) has no upload folder yet. The storage
+            // adapter creates it on the first save, so the probe does exactly the same thing: what it
+            // has to prove is that the application may create and write there, not that someone
+            // already did.
             if (!Directory.Exists(rootPath))
-            {
-                return Task.FromResult(
-                    HealthCheckResult.Unhealthy($"The upload directory '{rootPath}' does not exist."));
-            }
+                Directory.CreateDirectory(rootPath);
 
             var probePath = Path.Combine(rootPath, ProbeFileName);
 
