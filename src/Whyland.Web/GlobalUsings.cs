@@ -8,8 +8,8 @@
 
 #region Framework plumbing
 
+global using System.Diagnostics;                   // Activity.TraceId on the error pages
 global using System.Reflection;                     // attribute discovery in the helpers
-
 global using System.Security.Claims;                // ClaimsPrincipal extensions and claim types
 
 global using Microsoft.AspNetCore.Mvc;              // controllers and attribute routing
@@ -17,6 +17,7 @@ global using Microsoft.AspNetCore.Mvc;              // controllers and attribute
 global using Microsoft.AspNetCore.Mvc.RazorPages;   // page models
 
 global using Microsoft.AspNetCore.Authorization;    // [Authorize] on the admin area
+global using Microsoft.AspNetCore.RateLimiting;     // [EnableRateLimiting] on the endpoints a loop can abuse
 
 global using Microsoft.AspNetCore.Authentication;   // cookie events + SignIn/SignOut/Challenge
 

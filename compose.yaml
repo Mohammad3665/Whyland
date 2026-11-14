@@ -1,65 +1,206 @@
-# Please refer https://aka.ms/HTTPSinContainer on how to setup an https developer certificate for your ASP.NET Core service.
-#
-# The Postgres password is read from the WHYLAND_POSTGRES_PASSWORD variable.
-# Compose loads it automatically from the .env file next to this file
-# (see .env.example). Use a strong, non-default value outside local development.
-
 services:
+  # --------------------------------------------------
+  # PostgreSQL
+  # --------------------------------------------------
   postgres:
     image: postgres:18-alpine
+    restart: unless-stopped
     environment:
-      - POSTGRES_DB=whyland
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=${WHYLAND_POSTGRES_PASSWORD:?Set WHYLAND_POSTGRES_PASSWORD (see .env.example)}
+      POSTGRES_DB: whyland
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${WHYLAND_POSTGRES_PASSWORD:?Set WHYLAND_POSTGRES_PASSWORD in .env}
     volumes:
       - whyland-postgres-data:/var/lib/postgresql
-    # Published on 5433 so it never conflicts with a local Postgres running on the host.
     ports:
-      - 5433:5432
+      - "127.0.0.1:5433:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d whyland"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
 
+  # --------------------------------------------------
+  # Redis
+  # --------------------------------------------------
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+    volumes:
+      - whyland-redis-data:/data
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --------------------------------------------------
+  # SMS Service
+  # --------------------------------------------------
   whylandsms:
     image: whylandsms
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/Whyland.Sms/Dockerfile
-    # Published on 5090 so the dashboard and the message feed are reachable from the host.
     ports:
-      - 5090:8080
+      - "127.0.0.1:5090:8080"
     environment:
-      - SmsService__ApiKey=${WHYLAND_SMS_API_KEY:?Set WHYLAND_SMS_API_KEY (see .env.example)}
-      # Dashboard sign-in. Without a password the panel refuses to open, by design.
-      - SmsService__PanelUsername=${WHYLAND_SMS_PANEL_USERNAME:-panel}
-      - SmsService__PanelPassword=${WHYLAND_SMS_PANEL_PASSWORD:?Set WHYLAND_SMS_PANEL_PASSWORD (see .env.example)}
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
 
+      SmsService__ApiKey: ${WHYLAND_SMS_API_KEY:?Set WHYLAND_SMS_API_KEY in .env}
+      SmsService__PanelUsername: ${WHYLAND_SMS_PANEL_USERNAME:-panel}
+      SmsService__PanelPassword: ${WHYLAND_SMS_PANEL_PASSWORD:?Set WHYLAND_SMS_PANEL_PASSWORD in .env}
+
+  # --------------------------------------------------
+  # Whyland Web
+  # --------------------------------------------------
   whylandweb:
     image: whylandweb
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/Whyland.Web/Dockerfile
     ports:
-      - 5000:8080
+      - "127.0.0.1:5000:8080"
+
     environment:
-      # Development so the auth cookie is not marked Secure: this container is only published as
-      # plain http on :5000, and a Secure cookie would never come back (Google and password logins
-      # would both loop).
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__Postgres=Host=postgres;Port=5432;Database=whyland;Username=postgres;Password=${WHYLAND_POSTGRES_PASSWORD:?Set WHYLAND_POSTGRES_PASSWORD (see .env.example)}
-      - Sms__Provider=WhylandSms
-      - SmsProvider__BaseUrl=http://whylandsms:8080
-      - SmsProvider__ApiKey=${WHYLAND_SMS_API_KEY:?Set WHYLAND_SMS_API_KEY (see .env.example)}
-      # Empty keeps Google sign-in off (the login page renders no Google button).
-      - Auth__GoogleClientId=${WHYLAND_GOOGLE_CLIENT_ID:-}
-      - Auth__GoogleClientSecret=${WHYLAND_GOOGLE_CLIENT_SECRET:-}
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+
+      # PostgreSQL
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=whyland;Username=postgres;Password=${WHYLAND_POSTGRES_PASSWORD:?Set WHYLAND_POSTGRES_PASSWORD in .env}"
+
+      # Redis
+      Redis__ConnectionString: redis:6379,abortConnect=false
+
+      # SMS
+      Sms__Provider: WhylandSms
+      SmsProvider__BaseUrl: http://whylandsms:8080
+      SmsProvider__ApiKey: ${WHYLAND_SMS_API_KEY:?Set WHYLAND_SMS_API_KEY in .env}
+
+      # Google Authentication
+      Auth__GoogleClientId: ${WHYLAND_GOOGLE_CLIENT_ID:-}
+      Auth__GoogleClientSecret: ${WHYLAND_GOOGLE_CLIENT_SECRET:-}
+
+      # Observability
+      Observability__OtlpEndpoint: http://tempo:4317
+      Observability__LokiUrl: http://loki:3100
+      Observability__EnablePrometheus: "true"
+
+    volumes:
+      - whyland-uploads:/app/wwwroot/uploads
+
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
       whylandsms:
         condition: service_started
+      loki:
+        condition: service_started
+      tempo:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://localhost:8080/health/ready
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
+  # --------------------------------------------------
+  # Loki - Logs
+  # --------------------------------------------------
+  loki:
+    image: grafana/loki:3.4.2
+    restart: unless-stopped
+    command:
+      - -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./observability/loki.yaml:/etc/loki/loki.yaml:ro
+      - whyland-loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+
+  # --------------------------------------------------
+  # Tempo - Distributed Tracing
+  # --------------------------------------------------
+  tempo:
+    image: grafana/tempo:2.7.1
+    restart: unless-stopped
+    command:
+      - -config.file=/etc/tempo/tempo.yaml
+    volumes:
+      - ./observability/tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - whyland-tempo-data:/var/tempo
+    ports:
+      - "127.0.0.1:3200:3200"
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+
+  # --------------------------------------------------
+  # Prometheus - Metrics
+  # --------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - whyland-prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      whylandweb:
+        condition: service_started
+
+  # --------------------------------------------------
+  # Grafana - Observability Dashboard
+  # --------------------------------------------------
+  grafana:
+    image: grafana/grafana:11.5.2
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${WHYLAND_GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${WHYLAND_GRAFANA_PASSWORD:?Set WHYLAND_GRAFANA_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_HTTP_PORT: 3000
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - whyland-grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      loki:
+        condition: service_started
+      tempo:
+        condition: service_started
+      prometheus:
+        condition: service_started
+
+# ----------------------------------------------------
+# Persistent Volumes
+# ----------------------------------------------------
 volumes:
   whyland-postgres-data:
+  whyland-redis-data:
+  whyland-uploads:
+  whyland-loki-data:
+  whyland-tempo-data:
+  whyland-prometheus-data:
+  whyland-grafana-data:

@@ -15,6 +15,9 @@ namespace Whyland.Web.Controllers;
 /// <param name="dispatcher">The interface used to dispatch the media queries.</param>
 /// <param name="currentUserService">Resolves the signed-in account, or null for an anonymous caller.</param>
 /// <param name="authorizationService">Checks the course-management permission that grants staff preview.</param>
+// Playback is a per-object endpoint a signed-in caller can loop; the budget is per caller, not per
+// episode, so a whole course still fits inside one window (s8.4.4).
+[EnableRateLimiting(RateLimitingExtensions.MediaPolicy)]
 public sealed class MediaController(
     IDispatcher dispatcher,
     ICurrentUserService currentUserService,

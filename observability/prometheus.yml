@@ -1,0 +1,15 @@
+# Scrapes the metrics endpoint the web container exposes when Observability__EnablePrometheus=true.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: whylandweb
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["whylandweb:8080"]
+
+  # Prometheus scraping itself keeps its own health visible in Grafana.
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

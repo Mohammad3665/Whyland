@@ -1,0 +1,38 @@
+@{
+  ViewData["Title"] = "خطای غیرمنتظره";
+  string? traceId = ViewData["TraceId"] as string;
+}
+
+<section class="container-whyland px-4 py-16 sm:py-24">
+  <div class="mx-auto max-w-xl text-center">
+    <p class="text-6xl font-bold text-primary sm:text-7xl">۵۰۰</p>
+
+    <h1 class="mt-4 text-2xl font-bold text-dark sm:text-3xl">
+      مشکلی در پردازش درخواست پیش آمد
+    </h1>
+
+    <p class="mt-3 text-sm leading-relaxed text-body sm:text-base">
+      خطا ثبت شد و تیم فنی آن را بررسی می‌کند. لطفاً چند لحظه بعد دوباره تلاش کنید.
+    </p>
+
+    @if (!string.IsNullOrEmpty(traceId))
+    {
+      @* The identifier is what turns "something broke" into a log line an operator can find; it is
+         not an exception message or a stack trace. *@
+      <p class="mt-4 text-xs text-gray-400">
+        کد پیگیری: <span dir="ltr" class="font-mono">@traceId</span>
+      </p>
+    }
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a asp-controller="Home" asp-action="Index"
+         class="rounded-full button-primary px-6 py-2.5 text-sm">
+        بازگشت به صفحه اصلی
+      </a>
+      <a href="javascript:history.back()"
+         class="rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">
+        صفحه قبل
+      </a>
+    </div>
+  </div>
+</section>

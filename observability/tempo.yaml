@@ -1,0 +1,28 @@
+# Tempo receives OTLP from the web container and stores blocks on the local volume.
+server:
+  http_listen_port: 3200
+  grpc_listen_port: 9095
+  # Lets Grafana query traces over HTTP without a gRPC round trip.
+  stream_over_http_enabled: true
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+
+storage:
+  trace:
+    backend: local
+    local:
+      path: /var/tempo/traces
+    wal:
+      path: /var/tempo/wal
+
+compactor:
+  compaction:
+    # Local development does not need a long trace history.
+    block_retention: 24h

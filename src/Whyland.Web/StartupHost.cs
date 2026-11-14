@@ -1,4 +1,6 @@
+using Serilog.Sinks.Grafana.Loki;
 using Whyland.Application.Common.Mappings;
+using Whyland.Web.Common.Options;
 
 namespace Whyland.Web;
 
@@ -10,8 +12,8 @@ public class StartupHost
 {
     /// <summary>
     /// Creates the application builder, registers Razor Pages (rooted at
-    /// /Areas/Admin/Pages), mapping, application services and Serilog,
-    /// then builds and returns the WebApplication.
+    /// /Areas/Admin/Pages), mapping, application services, rate limiting,
+    /// observability and Serilog, then builds and returns the WebApplication.
     /// </summary>
     /// <param name="args">Command-line arguments forwarded to the host builder.</param>
     public static WebApplication Build(string[] args)
@@ -33,9 +35,22 @@ public class StartupHost
         var maxUploadBytes = Whyland.Web.Common.Extensions.ServiceCollectionExtensions
             .MaxUploadBytes(builder.Configuration);
         builder.WebHost.ConfigureKestrel(options =>
-            options.Limits.MaxRequestBodySize = maxUploadBytes);
+        {
+            options.Limits.MaxRequestBodySize = maxUploadBytes;
+            // The default "Server: Kestrel" header only tells an attacker which stack to target.
+            options.AddServerHeader = false;
+        });
 
         builder.Services.AddApplicationServices(builder.Configuration, builder.Environment);
+        builder.Services.AddWhylandRateLimiting(builder.Configuration);
+        builder.AddWhylandObservability();
+
+        // The observability endpoints are read once here: Serilog is configured before the container
+        // exists, so it cannot ask for the bound options the way the OTel registration does.
+        var observability = builder.Configuration
+            .GetSection(ObservabilityOptions.SectionName)
+            .Get<ObservabilityOptions>() ?? new ObservabilityOptions();
+
         builder.Host.UseSerilog(
             (context, services, logger) =>
             {
@@ -43,6 +58,17 @@ public class StartupHost
                     .ReadFrom.Configuration(context.Configuration)
                     .ReadFrom.Services(services)
                     .Enrich.FromLogContext();
+
+                // Ships the same structured events to Loki when a backend is configured; without the
+                // URL the developer keeps the console and file sinks only (s14.1).
+                if (!string.IsNullOrWhiteSpace(observability.LokiUrl))
+                {
+                    logger.WriteTo.GrafanaLoki(
+                        observability.LokiUrl,
+                        labels: [new LokiLabel { Key = "app", Value = observability.ServiceName }],
+                        textFormatter: new Serilog.Formatting.Display.MessageTemplateTextFormatter(
+                            "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}"));
+                }
             }
         );
 

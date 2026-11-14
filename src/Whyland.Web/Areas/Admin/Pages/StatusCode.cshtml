@@ -1,0 +1,20 @@
+@page
+@model Whyland.Web.Areas.Admin.Pages.StatusCodeModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="card">
+    <div class="card-body d-flex flex-column align-items-center justify-content-center py-20 text-center">
+        <span class="fs-3x fw-bold text-primary mb-4" dir="ltr">@Model.Code</span>
+
+        <h2 class="fw-bold text-gray-900 mb-2">@Model.Title</h2>
+
+        <p class="text-muted fs-6 mb-6">@Model.Message</p>
+
+        <div class="d-flex gap-3">
+            <a asp-page="/Home/Index" class="btn btn-primary">بازگشت به داشبورد</a>
+            <a href="javascript:history.back()" class="btn btn-light">صفحه قبل</a>
+        </div>
+    </div>
+</div>

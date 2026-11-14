@@ -1,0 +1,38 @@
+@{
+  var code = ViewData["StatusCode"] as int? ?? StatusCodes.Status404NotFound;
+
+  // One page for every status code, because four near-identical files would drift apart. 401 is
+  // reported as 404: telling an anonymous caller that a resource exists but is protected is exactly
+  // the hint an enumeration attempt is looking for.
+  var (title, message) = code switch
+  {
+    400 => ("درخواست نامعتبر", "اطلاعات ارسال‌شده کامل یا معتبر نبود. لطفاً فرم را بررسی و دوباره ارسال کنید."),
+    403 => ("دسترسی غیرمجاز", "حساب شما اجازهٔ مشاهدهٔ این بخش را ندارد."),
+    404 => ("صفحه پیدا نشد", "نشانی واردشده وجود ندارد یا دسترسی به آن برای شما ممکن نیست."),
+    405 => ("روش درخواست مجاز نیست", "این نشانی با روش ارسال‌شده پشتیبانی نمی‌شود."),
+    _ => ("خطای درخواست", "درخواست شما انجام نشد. لطفاً دوباره تلاش کنید."),
+  };
+
+  ViewData["Title"] = title;
+}
+
+<section class="container-whyland px-4 py-16 sm:py-24">
+  <div class="mx-auto max-w-xl text-center">
+    <p class="text-6xl font-bold text-primary sm:text-7xl" dir="ltr">@code</p>
+
+    <h1 class="mt-4 text-2xl font-bold text-dark sm:text-3xl">@title</h1>
+
+    <p class="mt-3 text-sm leading-relaxed text-body sm:text-base">@message</p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a asp-controller="Home" asp-action="Index"
+         class="rounded-full button-primary px-6 py-2.5 text-sm">
+        بازگشت به صفحه اصلی
+      </a>
+      <a href="javascript:history.back()"
+         class="rounded-full border border-border px-6 py-2.5 text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">
+        صفحه قبل
+      </a>
+    </div>
+  </div>
+</section>

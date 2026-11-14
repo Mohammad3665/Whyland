@@ -1,0 +1,14 @@
+# Loads every dashboard JSON next to this file. Provisioned dashboards are read-only in the UI; edit
+# the file and Grafana picks the change up within updateIntervalSeconds.
+apiVersion: 1
+
+providers:
+  - name: Whyland
+    orgId: 1
+    folder: Whyland
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards

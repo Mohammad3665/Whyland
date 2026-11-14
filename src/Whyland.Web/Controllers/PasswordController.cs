@@ -32,6 +32,9 @@ namespace Whyland.Web.Controllers;
 /// </summary>
 /// <param name="dispatcher">Sends the password commands and queries to the application layer.</param>
 /// <param name="currentUser">Supplies the signed-in user id for the two signed-in flows.</param>
+// Recovery sends codes by SMS and password login checks secrets, so the whole controller shares one
+// per-caller budget (s8.4.4).
+[EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
 public class PasswordController(IDispatcher dispatcher, ICurrentUserService currentUser) : Controller
 {
     /// <summary>Renders the "forgot password" page: the number first, then its code and the new password.</summary>

@@ -1,0 +1,109 @@
+@page
+@using Microsoft.Extensions.Diagnostics.HealthChecks
+@using Whyland.Web.Areas.Admin.Pages.SystemHealth
+@model IndexModel
+@{
+    ViewData["Title"] = "سلامت سیستم";
+}
+
+<div class="row g-5 g-xl-8 mb-5">
+    <div class="col-12">
+        <div class="card card-flush">
+            <div class="card-header pt-6">
+                <div class="card-title">
+                    <h3 class="fw-bold m-0">وضعیت سرویس‌ها</h3>
+                </div>
+                <div class="card-toolbar">
+                    <a asp-page="/SystemHealth/Index" class="btn btn-sm btn-light-primary">
+                        بررسی دوباره
+                    </a>
+                </div>
+            </div>
+
+            <div class="card-body">
+                @if (Model.Report.Status == HealthStatus.Healthy && Model.Report.Entries.Count > 0)
+                {
+                    <div class="notice d-flex bg-light-success rounded border-success border border-dashed p-4 mb-6">
+                        <i class="ki-duotone ki-shield-tick fs-2tx text-success me-4">
+                            <span class="path1"></span>
+                            <span class="path2"></span>
+                        </i>
+                        <div class="d-flex flex-stack flex-grow-1">
+                            <div class="fw-semibold">
+                                <div class="fs-6 text-gray-900">همهٔ سرویس‌ها در دسترس هستند.</div>
+                                <div class="fs-7 text-gray-600">
+                                    آخرین بررسی: @DateTimeOffset.Now.ToString("yyyy/MM/dd - HH:mm:ss")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (Model.Report.Entries.Count == 0)
+                {
+                    <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed p-4 mb-6">
+                        <div class="fw-semibold text-gray-900">هیچ بررسی‌ای ثبت نشده است.</div>
+                    </div>
+                }
+                else
+                {
+                    <div class="notice d-flex bg-light-danger rounded border-danger border border-dashed p-4 mb-6">
+                        <i class="ki-duotone ki-warning-2 fs-2tx text-danger me-4">
+                            <span class="path1"></span>
+                            <span class="path2"></span>
+                        </i>
+                        <div class="fw-semibold">
+                            <div class="fs-6 text-gray-900">دست‌کم یک سرویس در دسترس نیست.</div>
+                            <div class="fs-7 text-gray-600">
+                                جزئیات هر سرویس در جدول زیر است؛ کد وضعیت وضعیت پایان‌ها (probes) در
+                                <span dir="ltr">/health/ready</span> هم قابل مشاهده است.
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="table-responsive">
+                    <table class="table align-middle table-row-dashed fs-6 gy-5">
+                        <thead>
+                            <tr class="text-start text-gray-500 fw-bold fs-7 text-uppercase gs-0">
+                                <th>سرویس</th>
+                                <th>وضعیت</th>
+                                <th>زمان پاسخ</th>
+                                <th>توضیح</th>
+                            </tr>
+                        </thead>
+                        <tbody class="fw-semibold text-gray-800">
+                            @foreach (var entry in Model.Report.Entries.OrderBy(e => e.Key))
+                            {
+                                <tr>
+                                    <td dir="ltr" class="text-start font-monospace">@entry.Key</td>
+                                    <td>
+                                        <span class="badge @IndexModel.BadgeClass(entry.Value.Status)">
+                                            @IndexModel.StatusLabel(entry.Value.Status)
+                                        </span>
+                                    </td>
+                                    <td dir="ltr" class="text-start">@($"{entry.Value.Duration.TotalMilliseconds:0} ms")</td>
+                                    <td class="text-muted">
+                                        @if (!string.IsNullOrEmpty(entry.Value.Description))
+                                        {
+                                            <span dir="ltr" class="d-block">@entry.Value.Description</span>
+                                        }
+                                        @if (entry.Value.Exception is not null)
+                                        {
+                                            <span class="text-danger d-block">@entry.Value.Exception.GetType().Name</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-footer pt-4 text-muted fs-8">
+                مجموع زمان بررسی: <span dir="ltr">@($"{Model.Report.TotalDuration.TotalMilliseconds:0} ms")</span>
+                — وضعیت کلی:
+                <span class="badge @IndexModel.BadgeClass(Model.Report.Status)">@IndexModel.StatusLabel(Model.Report.Status)</span>
+            </div>
+        </div>
+    </div>
+</div>

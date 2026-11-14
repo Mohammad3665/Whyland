@@ -16,6 +16,8 @@ services:
       # it must be overridden to listen on the port published above (matches launchSettings.json).
       - ASPNETCORE_URLS=http://+:5182
       - ConnectionStrings__Postgres=Host=postgres;Port=5432;Database=whyland;Username=postgres;Password=${WHYLAND_POSTGRES_PASSWORD:?Set WHYLAND_POSTGRES_PASSWORD (see .env.example)}
+      # Carts and caching; a managed Redis replaces this in a real deployment.
+      - Redis__ConnectionString=redis:6379,abortConnect=false
       # Optional Google sign-in; with this file the redirect URI is http://localhost:5182/signin-google.
       - Auth__GoogleClientId=${WHYLAND_GOOGLE_CLIENT_ID:-}
       - Auth__GoogleClientSecret=${WHYLAND_GOOGLE_CLIENT_SECRET:-}
@@ -23,4 +25,6 @@ services:
       - ~/.vsdbg:/remote_debugger:rw
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy

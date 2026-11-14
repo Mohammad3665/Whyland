@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Options;
+using StackExchange.Redis;
+using Whyland.Application.Common.Abstractions.Caching;
 using Whyland.Application.Common.Abstractions.Storage;
 using Whyland.Application.Common.Abstractions.Video;
 using Whyland.Application.Common.Interfaces.Localization;
@@ -7,6 +10,7 @@ using Whyland.Infrastructure.Video;
 using Whyland.Infrastructure.Persistence.Conventions;
 using Whyland.Infrastructure.Persistence.Interceptors;
 using Whyland.Infrastructure.Persistence.UnitOfWork;
+using Whyland.Infrastructure.Redis;
 using Whyland.Infrastructure.Services;
 using Whyland.Sms.Provider.DependencyInjection;
 using Whyland.Application.Common.Options;
@@ -98,6 +102,21 @@ public static class DependencyInjection
         services.AddSingleton<IRegistrationTicketService, RegistrationTicketService>();
 
         services.AddSmsService(configuration);
+
+        // Redis: carts, caching and the request budgets that rely on a shared counter (s2.2.4). One
+        // multiplexer serves the whole process. abortConnect=false keeps the site starting when the
+        // cache is unreachable — a missing cache costs latency, never availability.
+        services.Configure<RedisOptions>(configuration.GetSection(RedisOptions.SectionName));
+        services.AddSingleton<IConnectionMultiplexer>(sp =>
+        {
+            var redisOptions = sp.GetRequiredService<IOptions<RedisOptions>>().Value;
+            var redisConfiguration = ConfigurationOptions.Parse(redisOptions.ConnectionString);
+            redisConfiguration.AbortOnConnectFail = false;
+            redisConfiguration.ConnectTimeout = 5000;
+
+            return ConnectionMultiplexer.Connect(redisConfiguration);
+        });
+        services.AddSingleton<ICacheService, RedisCacheService>();
 
         // System clock abstraction (used by the audit interceptor for UTC stamps).
         services.AddSingleton(TimeProvider.System);

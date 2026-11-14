@@ -30,6 +30,9 @@ namespace Whyland.Web.Controllers;
 /// with a same-origin check on Origin/Referer; the auth cookie itself is SameSite=Lax.
 /// </summary>
 [AllowAnonymous]
+// Every step of this flow sends an SMS or checks a password, so the whole controller shares one
+// per-caller budget instead of each action trusting the page's own cooldown (s8.4.4).
+[EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
 public class AccountController(IDispatcher dispatcher, ILogger<AccountController> logger) : Controller
 {
     /// <summary>The only external provider wired so far (s5.4).</summary>
