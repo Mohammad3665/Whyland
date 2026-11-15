@@ -591,6 +591,37 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
         return this;
     }
 
+    /// <summary>
+    /// Registers a relationship as a filterable "column": a predicate template with one
+    /// <c>{value}</c> hole in place of a column expression, which is how a many-to-many membership
+    /// (a course's categories, an account's roles) is filtered through the same writer a data table
+    /// uses. Filter it with <see cref="WhereColumn"/>; <see cref="FilterOperator.In"/> ORs the
+    /// template once per value.
+    /// </summary>
+    /// <remarks>
+    /// The template is written in code, never assembled from a request, and the only text this
+    /// method inserts into the statement is the parameter name it creates for each value. A
+    /// membership is filtered but never selected or ordered: it names a relationship, not a column.
+    /// </remarks>
+    /// <param name="key">Name a caller filters by, e.g. <c>CategoryId</c>.</param>
+    /// <param name="predicateTemplate">Already-quoted predicate containing the <c>{value}</c> hole.</param>
+    /// <param name="clrType">Type of the values the hole receives, used to convert them.</param>
+    public DapperFluentQueryBuilder<TEntity> Membership(string key, string predicateTemplate, Type clrType)
+    {
+        ValidateIdentifier(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(predicateTemplate);
+        ArgumentNullException.ThrowIfNull(clrType);
+
+        if (!predicateTemplate.Contains("{value}", StringComparison.Ordinal))
+            throw new ArgumentException(
+                "A membership template must contain the {value} hole that the filter fills.",
+                nameof(predicateTemplate));
+
+        _columns[key] = new SqlColumn(predicateTemplate, clrType, predicateTemplate);
+
+        return this;
+    }
+
     /// <summary>Searches a text across several root-table columns.</summary>
     /// <param name="value">Text to look for; empty or null adds nothing.</param>
     /// <param name="columns">Columns the text is matched against, ORed.</param>
