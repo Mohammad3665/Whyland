@@ -1,5 +1,8 @@
 ﻿using Whyland.Application.Features.Auth.Login.VerifyLoginCode;
 
+using System.Diagnostics;
+using Whyland.Application.Common.Observability;
+
 namespace Whyland.Application.Features.Auth.Commands.Login.VerifyLoginCode;
 
 /// <summary>
@@ -27,6 +30,10 @@ public sealed class VerifyLoginCodeCommandHandler(
     /// <summary>Verifies the login code and returns either the signed-in user or a registration ticket.</summary>
     public async Task<Result<VerifyLoginResultDto>> Handle(VerifyLoginCodeCommand command, CancellationToken ct)
     {
+        // One span per sign-in attempt: the trace then shows whether the code was rejected before
+        // any account was resolved, and links the outcome to the rest of the request (s14.3).
+        using var activity = WhylandTelemetry.Auth.StartActivity("auth.login.verify");
+
         // Normalized, not merely trimmed: the code row was stored under the canonical spelling, so
         // a Persian-digit retry would otherwise read as an unknown number.
         var phone = PhoneNormalizer.Normalize(command.PhoneNumber);
@@ -68,6 +75,10 @@ public sealed class VerifyLoginCodeCommandHandler(
                 $"{user.FirstName} {user.LastName}".Trim(),
                 permissions
             );
+
+            activity?.SetTag("auth.method", "otp");
+            WhylandTelemetry.LoginSucceeded("otp");
+
             return new VerifyLoginResultDto(authenticated, null);
         }
 

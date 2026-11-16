@@ -2,10 +2,13 @@
 //
 //   app (Serilog + OpenTelemetry, OTLP)  ->  Alloy  ->  Loki    (logs)
 //                                                   ->  Tempo   (traces)
+//                                                   ->  Prometheus (OTLP metrics)
 //   app (/metrics, scraped)              ->  Alloy  ->  Prometheus (remote write)
 //
 // The application therefore needs exactly one address (alloy:4317) instead of one per backend, and a
-// backend can move without a redeploy of the web image.
+// backend can move without a redeploy of the web image. Metrics arrive twice on purpose: the scraped
+// endpoint carries the HTTP meters, while runtime, database-pool and business counters come through
+// OTLP, and both land in the same Prometheus.
 
 // ---------------------------------------------------------------------------------------------
 // OTLP ingest: logs and traces arrive together, so one receiver feeds one batch processor.
@@ -21,8 +24,9 @@ otelcol.receiver.otlp "whyland" {
   }
 
   output {
-    logs   = [otelcol.processor.batch.whyland.input]
-    traces = [otelcol.processor.batch.whyland.input]
+    logs    = [otelcol.processor.batch.whyland.input]
+    traces  = [otelcol.processor.batch.whyland.input]
+    metrics = [otelcol.processor.batch.whyland.input]
   }
 }
 
@@ -30,8 +34,9 @@ otelcol.processor.batch "whyland" {
   timeout = "5s"
 
   output {
-    logs   = [otelcol.exporter.otlphttp.loki.input]
-    traces = [otelcol.exporter.otlphttp.tempo.input]
+    logs    = [otelcol.exporter.otlphttp.loki.input]
+    traces  = [otelcol.exporter.otlphttp.tempo.input]
+    metrics = [otelcol.exporter.prometheus.whyland.input]
   }
 }
 
@@ -56,9 +61,18 @@ otelcol.exporter.otlphttp "tempo" {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Metrics: Alloy scrapes the application's Prometheus endpoint and remote-writes into Prometheus, so
-// the collection rules live here next to the other pipelines instead of in a separate scrape file.
+// Metrics: Alloy scrapes the application's Prometheus endpoint AND converts the OTLP metrics into
+// Prometheus' remote-write format, so the collection rules live here next to the other pipelines
+// instead of in a separate scrape file.
 // ---------------------------------------------------------------------------------------------
+
+// Turns OTel names into Prometheus ones (dots become underscores, counters gain the _total suffix)
+// and keeps the resource attributes as labels, which is how one dashboard can filter by service.
+otelcol.exporter.prometheus "whyland" {
+  forward_to = [prometheus.remote_write.whyland.receiver]
+
+  resource_to_telemetry_conversion = true
+}
 
 prometheus.scrape "whyland" {
   targets         = [{ "__address__" = "whylandweb:8080", "__metrics_path__" = "/metrics" }]

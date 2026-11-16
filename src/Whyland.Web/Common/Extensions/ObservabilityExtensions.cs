@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Whyland.Application.Common.Observability;
 using Prometheus;
 using Whyland.Infrastructure.HealthChecks;
 using Whyland.Web.Common.Options;
@@ -53,7 +55,27 @@ public static class ObservabilityExtensions
                 tracing
                     .AddAspNetCoreInstrumentation(instrumentation => instrumentation.RecordException = true)
                     .AddHttpClientInstrumentation()
+                    // The application's own spans: sign-in, registration and password flows today,
+                    // order and payment operations once that slice exists (s14.3).
+                    .AddSource(WhylandTelemetry.AuthSourceName)
+                    .AddSource(WhylandTelemetry.PaymentSourceName)
+                    // Npgsql publishes its own ActivitySource, so database spans join the trace without
+                    // an extra instrumentation package.
                     .AddSource("Npgsql")
+                    .AddOtlpExporter(exporter => exporter.Endpoint = new Uri(options.OtlpEndpoint)));
+
+            // Metrics travel over the same OTLP connection; Alloy translates them into Prometheus'
+            // remote-write format next to the scraped endpoint (s14.4). Runtime instrumentation is
+            // what makes CPU, GC and thread-pool pressure visible, and the Npgsql meter reports the
+            // connection pool. Redis publishes no meter, so cache behaviour shows up through the
+            // health probe and request latency instead.
+            telemetry.WithMetrics(metrics =>
+                metrics
+                    .AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation()
+                    .AddRuntimeInstrumentation()
+                    .AddMeter(WhylandTelemetry.MeterName)
+                    .AddMeter("Npgsql")
                     .AddOtlpExporter(exporter => exporter.Endpoint = new Uri(options.OtlpEndpoint)));
         }
 

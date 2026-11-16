@@ -27,6 +27,9 @@ public static class DependencyInjection
         // ErrorLocalizationBehavior sits above the validator so a validation failure is described too —
         // ValidationBehavior short-circuits the pipeline, and anything registered below it never runs.
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
+        // Measures the request behind the log line and reports only what crossed the configured
+        // slow threshold (s14.4.3).
+        services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ErrorLocalizationBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 

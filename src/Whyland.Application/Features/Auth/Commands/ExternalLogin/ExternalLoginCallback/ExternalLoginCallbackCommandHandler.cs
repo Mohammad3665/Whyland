@@ -1,4 +1,7 @@
-﻿namespace Whyland.Application.Features.Auth.ExternalLogin;
+﻿using System.Diagnostics;
+using Whyland.Application.Common.Observability;
+
+namespace Whyland.Application.Features.Auth.ExternalLogin;
 
 /// <summary>
 /// Handles <see cref="ExternalLoginCallbackCommand"/> (s5.4).
@@ -16,7 +19,10 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <summary>Returns the linked account, or the one just created for this provider identity.</summary>
     public async Task<Result<AuthenticatedUserDto>> Handle(ExternalLoginCallbackCommand command, CancellationToken ct)
     {
+        using var activity = WhylandTelemetry.Auth.StartActivity("auth.login.external");
+
         var identity = command.Identity;
+        activity?.SetTag("auth.provider", identity.Provider);
         var link = await unitOfWork.ExternalLoginCommandRepository
             .GetByProviderKeyAsync(identity.Provider, identity.ProviderKey, ct);
 
@@ -104,6 +110,11 @@ public sealed class ExternalLoginCallbackCommandHandler(
         CancellationToken ct)
     {
         var permissions = await unitOfWork.UserQueryRepository.GetPermissionKeysAsync(user.Id, ct);
+
+        // Signed in through the provider, whether the account already existed or was provisioned by
+        // this same callback (s14.4.2).
+        Activity.Current?.SetTag("auth.method", "google");
+        WhylandTelemetry.LoginSucceeded("google");
 
         return new AuthenticatedUserDto(
             user.Id.Value,

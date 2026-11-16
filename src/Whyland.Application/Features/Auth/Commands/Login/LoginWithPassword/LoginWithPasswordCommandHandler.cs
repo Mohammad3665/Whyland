@@ -1,4 +1,6 @@
-﻿namespace Whyland.Application.Features.Auth.Login.LoginWithPassword;
+﻿using Whyland.Application.Common.Observability;
+
+namespace Whyland.Application.Features.Auth.Login.LoginWithPassword;
 
 /// <summary>
 /// Handles <see cref="LoginWithPasswordCommand"/> (s5.1.1, s15.1.4).
@@ -21,6 +23,8 @@ public sealed class LoginWithPasswordCommandHandler(
     /// <summary>Verifies the password and returns the identity for the auth cookie, or a generic failure.</summary>
     public async Task<Result<AuthenticatedUserDto>> Handle(LoginWithPasswordCommand command, CancellationToken ct)
     {
+        using var activity = WhylandTelemetry.Auth.StartActivity("auth.login.password");
+
         var opts = options.Value;
         var phoneNumber = PhoneNormalizer.Normalize(command.PhoneNumber);
 
@@ -48,6 +52,9 @@ public sealed class LoginWithPasswordCommandHandler(
         await unitOfWork.SaveAsync(ct);
 
         var permissions = await unitOfWork.UserQueryRepository.GetPermissionKeysAsync(user.Id, ct);
+
+        activity?.SetTag("auth.method", "password");
+        WhylandTelemetry.LoginSucceeded("password");
 
         return new AuthenticatedUserDto(
             user.Id.Value,

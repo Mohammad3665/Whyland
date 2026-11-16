@@ -1,5 +1,8 @@
 ﻿using Whyland.Application.Features.Auth.Registration.CompleteRegistration;
 
+using System.Diagnostics;
+using Whyland.Application.Common.Observability;
+
 namespace Whyland.Application.Features.Auth.Commands.Registration.CompleteRegistration;
 
 /// <summary>
@@ -19,6 +22,8 @@ public sealed class CompleteRegistrationCommandHandler(
     /// <summary>Creates the account from a valid ticket and returns the authenticated user, or an error.</summary>
     public async Task<Result<AuthenticatedUserDto>> Handle(CompleteRegistrationCommand command, CancellationToken ct)
     {
+        using var activity = WhylandTelemetry.Auth.StartActivity("auth.registration.complete");
+
         // The ticket proves the phone was verified in the prior step; it is burned here.
         var phone = tickets.Consume(command.Ticket);
         if (phone is null)
@@ -61,6 +66,8 @@ public sealed class CompleteRegistrationCommandHandler(
 
         // A freshly-registered public user holds no admin permissions; the cookie is still issued.
         var permissions = await unitOfWork.UserQueryRepository.GetPermissionKeysAsync(user.Id, ct);
+
+        WhylandTelemetry.RegistrationCompleted();
 
         return new AuthenticatedUserDto(
             user.Id.Value,

@@ -100,6 +100,9 @@ public static class ServiceCollectionExtensions
             options.MultipartBodyLengthLimit = MaxUploadBytes(configuration));
 
         services.Configure<AuthOptions>(configuration.GetSection(AuthOptions.SectionName));
+        // The slow-handler threshold shares the Observability section with the HTTP one, so both
+        // "slow request" and "slow query" are configured in the same place (s14.4.3).
+        services.Configure<PerformanceOptions>(configuration.GetSection(PerformanceOptions.SectionName));
         services.Configure<AdminAccountOptions>(configuration.GetSection(AdminAccountOptions.SectionName));
 
         services
