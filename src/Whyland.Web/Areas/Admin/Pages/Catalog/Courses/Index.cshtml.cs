@@ -12,6 +12,7 @@ using Whyland.Domain.Model.Catalog.Course.Identifiers;
 using Whyland.Domain.Model.Identity.InstructorProfile.Identifiers;
 using Whyland.Shared.Enums;
 using Whyland.Shared.Filters;
+using Whyland.Web.Common.Sanitization;
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses;
 
@@ -245,6 +246,7 @@ public class CoursesModel(
         public string ShortDescription { get; set; } = string.Empty;
 
         /// <summary>The full HTML description from the rich-text editor.</summary>
+        [RichText]
         public string? Description { get; set; }
 
         /// <summary>The unique URL-safe slug.</summary>

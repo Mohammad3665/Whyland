@@ -10,6 +10,7 @@ using Whyland.Application.Common.Options;
 using Whyland.Infrastructure;
 using Whyland.Web.Common.Json;
 using Whyland.Web.Common.ModelBinding;
+using Whyland.Web.Common.Sanitization;
 
 namespace Whyland.Web.Common.Extensions;
 
@@ -81,10 +82,13 @@ public static class ServiceCollectionExtensions
         // shared by both, which is why this is registered once here instead of per Add* call.
         services.Configure<MvcOptions>(options =>
         {
-            // First: a wrapped key is a single value on the wire, not the complex object the
-            // default binder would look for under "Id.Value".
-            options.ModelBinderProviders.Insert(0, new StronglyTypedIdModelBinderProvider());
-            options.ModelBinderProviders.Insert(1, new EasternDigitsModelBinderProvider());
+            // First: every string and every form object is cleaned as it is bound, which is what
+            // reaches Razor Pages handler arguments as well as controller parameters (s7.2.2).
+            options.ModelBinderProviders.Insert(0, new SanitizingModelBinderProvider(options.ModelBinderProviders));
+            // Then: a wrapped key is a single value on the wire, not the complex object the default
+            // binder would look for under "Id.Value".
+            options.ModelBinderProviders.Insert(1, new StronglyTypedIdModelBinderProvider());
+            options.ModelBinderProviders.Insert(2, new EasternDigitsModelBinderProvider());
         });
 
         // The [FromBody] half of the same translation: a JSON payload carries the raw key, so the

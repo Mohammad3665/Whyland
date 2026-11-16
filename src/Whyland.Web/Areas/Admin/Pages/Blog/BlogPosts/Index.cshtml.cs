@@ -13,6 +13,7 @@ using Whyland.Domain.Model.Blog.BlogPost.Identifiers;
 using Whyland.Domain.Model.Blog.BlogPost.Repositories;
 using Whyland.Shared.Dtos.Identity.User;
 using Whyland.Shared.Enums;
+using Whyland.Web.Common.Sanitization;
 using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Blog.BlogPosts;
@@ -259,6 +260,7 @@ public class BlogPostsModel(
         public string ShortDescription { get; set; } = string.Empty;
 
         /// <summary>The full HTML body from the rich-text editor.</summary>
+        [RichText]
         public string Content { get; set; } = string.Empty;
 
         /// <summary>The blog category the post is filed under.</summary>

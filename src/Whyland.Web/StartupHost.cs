@@ -1,6 +1,7 @@
 using Serilog.Sinks.OpenTelemetry;
 using Whyland.Application.Common.Mappings;
 using Whyland.Web.Common.Options;
+using Whyland.Web.Common.Sanitization;
 
 namespace Whyland.Web;
 
@@ -20,6 +21,12 @@ public class StartupHost
     {
         var builder = WebApplication.CreateBuilder(args);
 
+        // One sanitizer serves every request and both filters; it is stateless and thread-safe, so a
+        // single instance is enough.
+        builder.Services.AddSingleton<InputSanitizer>();
+        builder.Services.AddScoped<InputSanitizationFilter>();
+        builder.Services.AddScoped<InputSanitizationPageFilter>();
+
         builder.Services.AddRazorPages(options =>
         {
             // The pages are routed as an area (/Admin/Users), so the gate has to be an area
@@ -27,7 +34,14 @@ public class StartupHost
             // which left every admin page anonymous.
             options.Conventions.AuthorizeAreaFolder("Admin", "/", "AdminPanelAccess");
         }).WithRazorPagesRoot("/Areas/Admin/Pages");
-        builder.Services.AddControllersWithViews();
+
+        // The MVC filter collection is the global one for both programming models, so registering here
+        // covers controller actions and admin page handlers alike (s7.2.2).
+        builder.Services.AddControllersWithViews(options =>
+        {
+            options.Filters.AddService<InputSanitizationFilter>();
+            options.Filters.AddService<InputSanitizationPageFilter>();
+        });
         builder.Services.AddMapping();
 
         // Kestrel's default body limit (30 MB) is below the configured video ceiling; the form limit
