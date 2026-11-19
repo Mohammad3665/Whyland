@@ -15,5 +15,8 @@
   "Episode.AccessDenied": "شما اجازه دسترسی به ویدیوی این اپیزود را ندارید.",
   "Episode.VideoRejected": "فایل ویدیو پذیرفته نشد: {Reason}",
   "Episode.VideoUploadFailed": "ذخیره ویدیو ناموفق بود؛ لطفاً دوباره تلاش کنید.",
-  "Episode.VideoDeleteFailed": "حذف ویدیو ناموفق بود؛ لطفاً دوباره تلاش کنید."
+  "Episode.VideoDeleteFailed": "حذف ویدیو ناموفق بود؛ لطفاً دوباره تلاش کنید.",
+  "Episode.RestoreFailed": "خطا در بازگردانی اپیزود، لطفاً مجدداً تلاش کنید.",
+  "Episode.SectionNotRestored": "بازگردانی انجام نشد: سرفصل این اپیزود هنوز در سطل اشغال است. ابتدا سرفصل را بازگردانی کنید.",
+  "Episode.PurgeFailed": "حذف دائمی اپیزود انجام نشد؛ لطفاً مجدداً تلاش کنید."
 }

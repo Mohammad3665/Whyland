@@ -28,6 +28,33 @@ public interface IEpisodeCommandRepository
     /// <param name="episode">The tracked episode to soft-delete.</param>
     void SoftDelete(EpisodeEntity episode);
 
+    /// <summary>Returns one trashed episode, lifting the soft-delete filter.</summary>
+    /// <param name="id">Episode identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<EpisodeEntity?> GetDeletedByIdAsync(EpisodeId id, CancellationToken ct = default);
+
+    /// <summary>Returns the episode with every attachment, deleted ones included, for a permanent delete.</summary>
+    /// <param name="id">Episode identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<EpisodeEntity?> GetForPurgeAsync(EpisodeId id, CancellationToken ct = default);
+
+    /// <summary>Returns the episode with its live attachments loaded.</summary>
+    /// <param name="id">Episode identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<EpisodeEntity?> GetWithAttachmentsAsync(EpisodeId id, CancellationToken ct = default);
+
+    /// <summary>Marks the episode and its attachments as deleted.</summary>
+    /// <param name="episode">The tracked episode loaded through <see cref="GetWithAttachmentsAsync"/>.</param>
+    void SoftDeleteCascade(EpisodeEntity episode);
+
+    /// <summary>Clears the episode's deletion stamp.</summary>
+    /// <param name="episode">The tracked episode to restore.</param>
+    void Restore(EpisodeEntity episode);
+
+    /// <summary>Removes the episode for good; the database cascades its attachments.</summary>
+    /// <param name="episode">The tracked episode to purge.</param>
+    void Purge(EpisodeEntity episode);
+
     /// <summary>Checks whether the episode still has a live attachment.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>

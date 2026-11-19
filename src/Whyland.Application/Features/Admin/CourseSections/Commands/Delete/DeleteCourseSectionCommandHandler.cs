@@ -18,16 +18,15 @@ public sealed class DeleteCourseSectionCommandHandler(IUnitOfWork unitOfWork)
     /// <returns>A success result, or an error describing the failure.</returns>
     public async Task<Result> Handle(DeleteCourseSectionCommand command, CancellationToken ct)
     {
-        var section = await unitOfWork.CourseSectionCommandRepository.GetByIdAsync(command.Id, ct);
+        var section = await unitOfWork.CourseSectionCommandRepository.GetWithEpisodesAsync(command.Id, ct);
         if (section is null)
             return CourseSectionErrors.NotFound(command.Id);
 
-        if (await unitOfWork.CourseSectionCommandRepository.HasEpisodesAsync(command.Id, ct))
-            return CourseSectionErrors.HasEpisodes(command.Id);
-
         var courseId = section.CourseId;
 
-        unitOfWork.CourseSectionCommandRepository.SoftDelete(section);
+        // The section goes to the trash together with its episodes and their attachments; each of
+        // those rows can then be restored or purged from its own trash independently.
+        unitOfWork.CourseSectionCommandRepository.SoftDeleteCascade(section);
 
         // First save persists the soft delete so the compaction below does not
         // include (and renumber around) the deleted row.

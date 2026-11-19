@@ -51,6 +51,14 @@ public static class FaqErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<FaqEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The FAQ could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<FaqEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>The FAQ could not be hard-deleted (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<FaqEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The FAQs could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<FaqEntity>(nameof(ListFailed), ErrorType.Unexpected);

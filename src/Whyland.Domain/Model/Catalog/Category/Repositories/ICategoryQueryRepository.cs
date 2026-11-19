@@ -25,4 +25,17 @@ public interface ICategoryQueryRepository
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns one page of the categories that were soft-deleted — the trash list. The rows carry
+    /// the same fields as the live listing plus the deletion stamp, so the trash table and its
+    /// details modal work exactly like the ordinary one.
+    /// </summary>
+    /// <param name="filter">Pagination, ordering and search criteria.</param>
+    /// <param name="conditions">Generic field/operator/value conditions, ANDed together.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<DataTableResult<CategoryTrashItemDto>> GetDeletedForDataTableAsync(
+        DataTableFilter filter,
+        IReadOnlyList<FilterCondition>? conditions = null,
+        CancellationToken ct = default);
 }

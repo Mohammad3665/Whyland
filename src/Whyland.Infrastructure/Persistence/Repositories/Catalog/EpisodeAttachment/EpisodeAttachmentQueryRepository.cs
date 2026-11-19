@@ -2,6 +2,7 @@ using EpisodeAttachmentEntity = Whyland.Domain.Model.Catalog.EpisodeAttachment.E
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Catalog.Episode;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
+using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.EpisodeAttachment;
 
@@ -38,6 +39,33 @@ public sealed class EpisodeAttachmentQueryRepository(NpgsqlDataSource dataSource
             .OrderBy(x => x.CreatedAt)
             .TieBreakBy(x => x.Id)
             .GetAllAsync<EpisodeAttachmentListItemDto>(dataSource, ct);
+
+    /// <summary>
+    /// Returns the soft-deleted attachments of one episode, newest deletion first. The storage path
+    /// is not read: the trash only shows the metadata the live listing shows.
+    /// </summary>
+    /// <param name="episodeId">The episode whose trashed attachments are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<IReadOnlyList<EpisodeAttachmentTrashItemDto>> GetDeletedAsync(
+        EpisodeId episodeId,
+        CancellationToken ct = default)
+        => DapperFluentQueryBuilder<EpisodeAttachmentEntity>.Create(
+                $"{catalog}.EpisodeAttachments",
+                x => x.Id,
+                x => x.EpisodeId,
+                x => x.FileName,
+                x => x.ContentType,
+                x => x.Size,
+                x => x.CreatedAt,
+                x => x.DeletedAt)
+            .LeftJoin<UserEntity>($"{SchemaConstants.Identity}.Users", x => x.DeletedBy, u => u.Id, "du")
+            .Builder
+            .SelectExpression("du.\"FirstName\" || ' ' || du.\"LastName\"", nameof(EpisodeAttachmentTrashItemDto.DeletedByName))
+            .Where(x => x.EpisodeId, episodeId.Value)
+            .Where(x => x.IsDeleted, true)
+            .IgnoreQueryFilters()
+            .OrderBy(x => x.DeletedAt, true)
+            .GetAllAsync<EpisodeAttachmentTrashItemDto>(dataSource, ct);
 
     /// <summary>
     /// Resolves the file metadata the download endpoint needs, or null when the attachment is gone.

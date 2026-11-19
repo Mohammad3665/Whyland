@@ -58,6 +58,12 @@ public class UserProfile : BaseEntity<UserProfileId>
     /// </summary>
     public string? Avatar { get; private set; }
 
+    /// <summary>
+    /// True once the account itself chose what its avatar is — an upload or a removal — so a provider
+    /// sign-in must leave the column alone from then on, including keeping an avatar the owner deleted.
+    /// </summary>
+    public bool AvatarIsUserChoice { get; private set; }
+
     #endregion
 
     #region Construction
@@ -137,6 +143,25 @@ public class UserProfile : BaseEntity<UserProfileId>
 
         Avatar = normalized;
         return Result.Success();
+    }
+
+    /// <summary>
+    /// Stores the avatar the account itself picked — an upload from the edit form, the removal of the
+    /// current one, or the picture an operator chose on the instructor page. The choice is recorded
+    /// with it, so a later provider sign-in never overwrites or restores it.
+    /// </summary>
+    /// <param name="avatar">The stored relative path, or null when the owner removed the avatar.</param>
+    /// <returns>
+    /// A successful <see cref="Result"/> when the value fits its column,
+    /// or a failure describing the violated limit. On failure, the instance is left unchanged.
+    /// </returns>
+    public Result SetAvatarByOwner(string? avatar)
+    {
+        var result = SetAvatar(avatar);
+        if (result.IsSuccess)
+            AvatarIsUserChoice = true;
+
+        return result;
     }
 
     #endregion

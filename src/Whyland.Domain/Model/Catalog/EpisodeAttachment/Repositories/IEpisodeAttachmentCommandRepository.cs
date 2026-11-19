@@ -28,6 +28,19 @@ public interface IEpisodeAttachmentCommandRepository
     /// <param name="attachment">The tracked attachment to soft-delete.</param>
     void SoftDelete(EpisodeAttachmentEntity attachment);
 
+    /// <summary>Returns one trashed attachment, lifting the soft-delete filter.</summary>
+    /// <param name="id">Attachment identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<EpisodeAttachmentEntity?> GetDeletedByIdAsync(EpisodeAttachmentId id, CancellationToken ct = default);
+
+    /// <summary>Clears the attachment's deletion stamp.</summary>
+    /// <param name="attachment">The tracked attachment to restore.</param>
+    void Restore(EpisodeAttachmentEntity attachment);
+
+    /// <summary>Removes the attachment row for good.</summary>
+    /// <param name="attachment">The tracked attachment to purge.</param>
+    void Purge(EpisodeAttachmentEntity attachment);
+
     /// <summary>Counts the live attachments of one episode, against the configured maximum (s7.8).</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>

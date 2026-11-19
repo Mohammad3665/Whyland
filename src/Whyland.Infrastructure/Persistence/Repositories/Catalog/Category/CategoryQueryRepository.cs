@@ -70,9 +70,41 @@ public class CategoryQueryRepository(NpgsqlDataSource dataSource) : ICategoryQue
             ]),
         searchColumns: [nameof(CategoryEntity.Name), nameof(CategoryEntity.LatinName)]);
 
+    /// <summary>
+    /// The trash list: the same rows the live listing hides, with their deletion stamp. Nothing is
+    /// computed here — a deleted row needs no tree order, depth or child count — so the joins are
+    /// only the parent name and the three author names, and the newest deletion comes first.
+    /// Neither the parent join nor the author join filters deleted rows: the parent of a trashed
+    /// category may have been trashed too, and its name is still the one the modal should show.
+    /// </summary>
+    private static readonly SqlDataTableSpec TrashSpec = new(
+        from: $"""
+            {catalog}."Categories" c
+            LEFT JOIN {catalog}."Categories" p ON p."Id" = c."ParentId"
+            {SqlDataTableSpec.AuthorJoin("c", SqlDataTableSpec.CreatedByAlias, "CreatedBy")}
+            {SqlDataTableSpec.AuthorJoin("c", SqlDataTableSpec.UpdatedByAlias, "UpdatedBy")}
+            {SqlDataTableSpec.AuthorJoin("c", "du", "DeletedBy")}
+            """,
+        baseWhere: """c."IsDeleted" = TRUE""",
+        defaultOrder: """c."DeletedAt" DESC, c."Id" DESC""",
+        columns: SqlDataTableSpec.WithExtras(
+            SqlDataTableSpec.ColumnsOf<CategoryEntity>("c"),
+            [
+                ("ParentName", """p."Name" """, typeof(string)),
+                ("DeletedByName", """du."FirstName" || ' ' || du."LastName" """, typeof(string)),
+                .. SqlDataTableSpec.AuthorNames(),
+            ]),
+        searchColumns: [nameof(CategoryEntity.Name), nameof(CategoryEntity.LatinName)]);
+
     public Task<DataTableResult<CategoryListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<CategoryListItemDto>(dataSource, filter, conditions, ct);
+
+    public Task<DataTableResult<CategoryTrashItemDto>> GetDeletedForDataTableAsync(
+        DataTableFilter filter,
+        IReadOnlyList<FilterCondition>? conditions = null,
+        CancellationToken ct = default)
+        => TrashSpec.GetDataTableAsync<CategoryTrashItemDto>(dataSource, filter, conditions, ct);
 }

@@ -1,6 +1,7 @@
 using CourseSectionEntity = Whyland.Domain.Model.Catalog.CourseSection.Entities.CourseSection;
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Catalog.CourseSection;
+using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.CourseSection;
 
@@ -52,4 +53,40 @@ public sealed class CourseSectionQueryRepository(NpgsqlDataSource dataSource) : 
             .OrderBy(x => x.DisplayOrder)
             .TieBreakBy(x => x.Id)
             .GetAllAsync<CourseSectionListItemDto>(dataSource, ct);
+
+    /// <summary>
+    /// Returns the soft-deleted sections of one course, newest deletion first. The episode count is
+    /// the full number of child rows still attached (deleted or not), because a trashed section
+    /// carries the whole branch the cascade removed with it.
+    /// </summary>
+    /// <param name="courseId">The course whose trashed sections are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<IReadOnlyList<CourseSectionTrashItemDto>> GetDeletedAsync(
+        CourseId courseId,
+        CancellationToken ct = default)
+    {
+        var episodeCount = $"""
+            (SELECT COUNT(*)::int
+             FROM {catalog}."Episodes" e
+             WHERE e."SectionId" = {SectionIdColumn})
+            """;
+
+        return DapperFluentQueryBuilder<CourseSectionEntity>.Create(
+                $"{catalog}.CourseSections",
+                x => x.Id,
+                x => x.CourseId,
+                x => x.Title,
+                x => x.DisplayOrder,
+                x => x.CreatedAt,
+                x => x.DeletedAt)
+            .SelectExpression(episodeCount, nameof(CourseSectionTrashItemDto.EpisodeCount))
+            .LeftJoin<UserEntity>($"{SchemaConstants.Identity}.Users", x => x.DeletedBy, u => u.Id, "du")
+            .Builder
+            .SelectExpression("du.\"FirstName\" || ' ' || du.\"LastName\"", nameof(CourseSectionTrashItemDto.DeletedByName))
+            .Where(x => x.CourseId, courseId.Value)
+            .Where(x => x.IsDeleted, true)
+            .IgnoreQueryFilters()
+            .OrderBy(x => x.DeletedAt, true)
+            .GetAllAsync<CourseSectionTrashItemDto>(dataSource, ct);
+    }
 }

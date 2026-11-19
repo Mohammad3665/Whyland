@@ -30,6 +30,24 @@ public interface ICourseCommandRepository
     /// <returns>True when another live course already uses the slug.</returns>
     Task<bool> IsSlugTakenAsync(string slug, CourseId? excludeId = null, CancellationToken ct = default);
 
+    /// <summary>Returns one trashed course, lifting the soft-delete filter so restore and purge can see it.</summary>
+    /// <param name="id">Course identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CourseEntity?> GetDeletedByIdAsync(CourseId id, CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns the course with every child row — deleted ones included — so a permanent delete can
+    /// also remove the files those rows point at.
+    /// </summary>
+    /// <param name="id">Course identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CourseEntity?> GetForPurgeAsync(CourseId id, CancellationToken ct = default);
+
+    /// <summary>Returns the course with its whole curriculum (sections, episodes, attachments) and FAQs loaded.</summary>
+    /// <param name="id">Course identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CourseEntity?> GetWithCurriculumAsync(CourseId id, CancellationToken ct = default);
+
     #endregion
 
     #region Writes
@@ -46,6 +64,18 @@ public interface ICourseCommandRepository
     /// <summary>Marks the course as soft-deleted (hidden by the global query filter).</summary>
     /// <param name="course">The tracked course to soft-delete.</param>
     void SoftDelete(CourseEntity course);
+
+    /// <summary>Marks the course and every child row (FAQ, section, episode, attachment) as deleted.</summary>
+    /// <param name="course">The tracked course loaded through <see cref="GetWithCurriculumAsync"/>.</param>
+    void SoftDeleteCascade(CourseEntity course);
+
+    /// <summary>Clears the course's deletion stamp.</summary>
+    /// <param name="course">The tracked course to restore.</param>
+    void Restore(CourseEntity course);
+
+    /// <summary>Removes the course for good; the database cascades its children.</summary>
+    /// <param name="course">The tracked course to purge.</param>
+    void Purge(CourseEntity course);
 
     #endregion
 }

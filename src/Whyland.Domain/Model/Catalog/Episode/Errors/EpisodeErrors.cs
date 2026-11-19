@@ -64,6 +64,21 @@ public static class EpisodeErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<EpisodeEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The episode could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<EpisodeEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>
+    /// The section this episode belongs to is still in the trash, so the episode has nowhere live to
+    /// return to.
+    /// </summary>
+    public static DomainError SectionNotRestored() =>
+        DomainError.For<EpisodeEntity>(nameof(SectionNotRestored), ErrorType.Validation);
+
+    /// <summary>The episode could not be hard-deleted (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<EpisodeEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The episodes could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<EpisodeEntity>(nameof(ListFailed), ErrorType.Unexpected);

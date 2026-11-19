@@ -100,11 +100,34 @@ public sealed class AuditableEntityInterceptor(TimeProvider timeProvider, ICurre
         // --- Soft delete ---
         foreach (var entry in context.ChangeTracker.Entries<ISoftDeletable>())
         {
-            if (entry.State != EntityState.Deleted) continue;
+            if (entry.State == EntityState.Deleted)
+            {
+                // A row that is already in the trash is being purged for good: there is no flag left
+                // to raise, and turning the remove into another soft delete would report a successful
+                // permanent delete while leaving the row in the table.
+                if (entry.Property(nameof(ISoftDeletable.IsDeleted)).OriginalValue is true)
+                    continue;
 
-            entry.State = EntityState.Modified;
-            entry.Property(nameof(ISoftDeletable.IsDeleted)).CurrentValue = true;
-            entry.Property(nameof(ISoftDeletable.DeletedAt)).CurrentValue = now;
+                entry.State = EntityState.Modified;
+                entry.Property(nameof(ISoftDeletable.IsDeleted)).CurrentValue = true;
+                entry.Property(nameof(ISoftDeletable.DeletedAt)).CurrentValue = now;
+                entry.Property(nameof(ISoftDeletable.DeletedBy)).CurrentValue = userId;
+                continue;
+            }
+
+            if (entry.State != EntityState.Modified) continue;
+
+            // The aggregates delete themselves through MarkDeleted(), which only knows the entity:
+            // it raises the flag and takes the timestamp, but the account that performed the delete
+            // is known here and nowhere else. Without this branch every soft-deleted row reaches the
+            // trash with an empty DeletedBy and the details modal has no name to show.
+            var deletedFlag = entry.Property(nameof(ISoftDeletable.IsDeleted));
+            if (!deletedFlag.IsModified || deletedFlag.CurrentValue is not true) continue;
+
+            var deletedAt = entry.Property(nameof(ISoftDeletable.DeletedAt));
+            if (deletedAt.CurrentValue is null)
+                deletedAt.CurrentValue = now;
+
             entry.Property(nameof(ISoftDeletable.DeletedBy)).CurrentValue = userId;
         }
     }

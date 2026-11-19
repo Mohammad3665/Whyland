@@ -10,5 +10,8 @@
   "EpisodeAttachment.CreateFailed": "خطا در ذخیره پیوست، لطفاً مجدداً تلاش کنید.",
   "EpisodeAttachment.DeleteFailed": "خطا در حذف پیوست، لطفاً مجدداً تلاش کنید.",
   "EpisodeAttachment.ListFailed": "خطا در دریافت پیوست‌ها، لطفاً مجدداً تلاش کنید.",
-  "EpisodeAttachment.UploadFailed": "آپلود پیوست ناموفق بود؛ لطفاً دوباره تلاش کنید."
+  "EpisodeAttachment.UploadFailed": "آپلود پیوست ناموفق بود؛ لطفاً دوباره تلاش کنید.",
+  "EpisodeAttachment.RestoreFailed": "خطا در بازگردانی پیوست، لطفاً مجدداً تلاش کنید.",
+  "EpisodeAttachment.EpisodeNotRestored": "بازگردانی انجام نشد: اپیزود این پیوست هنوز در سطل اشغال است. ابتدا اپیزود را بازگردانی کنید.",
+  "EpisodeAttachment.PurgeFailed": "حذف دائمی پیوست انجام نشد؛ لطفاً مجدداً تلاش کنید."
 }

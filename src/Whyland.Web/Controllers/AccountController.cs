@@ -42,6 +42,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     /// <summary>Claim the Google handler fills with the account's public profile picture.</summary>
     private const string GooglePictureClaim = "urn:google:picture";
 
+    /// <summary>Claim the Google handler fills with whether it vouches for the released address.</summary>
+    private const string GoogleEmailVerifiedClaim = "urn:google:email_verified";
+
     /// <summary>Claim the Google handler fills with the published birthday, when the project reads it.</summary>
     private const string GoogleBirthDateClaim = "birthdate";
 
@@ -215,6 +218,8 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
             Provider: GoogleProvider,
             ProviderKey: external.Principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty,
             Email: external.Principal.FindFirstValue(ClaimTypes.Email),
+            EmailVerified: bool.TryParse(
+                external.Principal.FindFirstValue(GoogleEmailVerifiedClaim), out var emailVerified) && emailVerified,
             FirstName: external.Principal.FindFirstValue(ClaimTypes.GivenName) ?? string.Empty,
             LastName: external.Principal.FindFirstValue(ClaimTypes.Surname) ?? string.Empty,
             Picture: external.Principal.FindFirstValue(GooglePictureClaim),

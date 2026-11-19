@@ -17,6 +17,14 @@ public interface IBlogCategoryCommandRepository
     Task<BlogCategoryEntity?> GetByIdAsync(BlogCategoryId id, CancellationToken ct = default);
 
     /// <summary>
+    /// Returns the tracked blog category only when it sits in the trash. The live read deliberately
+    /// hides deleted rows, so the trash actions need this one.
+    /// </summary>
+    /// <param name="id">Blog category identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<BlogCategoryEntity?> GetDeletedByIdAsync(BlogCategoryId id, CancellationToken ct = default);
+
+    /// <summary>
     /// Returns every live blog category, tracked. The handlers walk the tree out of this single read —
     /// the loop check, the cascade that disables a subtree and the renumbering all need the whole
     /// taxonomy at once.
@@ -60,6 +68,17 @@ public interface IBlogCategoryCommandRepository
     /// <summary>Marks the blog category as soft-deleted, keeping the row for its audit trail.</summary>
     /// <param name="category">The tracked category to soft-delete.</param>
     void SoftDelete(BlogCategoryEntity category);
+
+    /// <summary>Clears the deletion stamp so the category returns to the live listing.</summary>
+    /// <param name="category">The tracked, deleted category to bring back.</param>
+    void Restore(BlogCategoryEntity category);
+
+    /// <summary>
+    /// Stages the row for a permanent delete. The change is persisted on SaveAsync; a row that still
+    /// has a referencing post or child makes the database refuse it, which the caller reports.
+    /// </summary>
+    /// <param name="category">The tracked, deleted category to remove for good.</param>
+    void Purge(BlogCategoryEntity category);
 
     /// <summary>
     /// Switches off every live descendant of <paramref name="id"/>: a disabled category is not

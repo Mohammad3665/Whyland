@@ -43,8 +43,15 @@ public sealed class GetBlogPostFilterFieldsQueryHandler :
     [
         new("AuthorName", Labels["AuthorName"], "string", FilterFieldCatalog.Text),
         new("CategoryName", Labels["CategoryName"], "string", FilterFieldCatalog.Text),
-        new("DeletedByName", Labels["DeletedByName"], "string", FilterFieldCatalog.Text),
     ];
+
+    /// <summary>
+    /// The soft-delete columns are never offered by the live listing: a deleted row does not reach
+    /// it, and a live one has all of them empty. The trash page reads the same picker, where
+    /// filtering by them would be equally pointless.
+    /// </summary>
+    private static readonly HashSet<string> SoftDeleteFields =
+        new(StringComparer.OrdinalIgnoreCase) { "IsDeleted", "DeletedAt", "DeletedBy", "DeletedByName" };
 
     /// <summary>
     /// Returns the filterable fields of a blog post: the entity's scalar properties, then the
@@ -58,6 +65,7 @@ public sealed class GetBlogPostFilterFieldsQueryHandler :
     {
         var fields = FilterFieldCatalog
             .Describe(typeof(BlogPost), Labels, [])
+            .Where(x => !SoftDeleteFields.Contains(x.Property))
             .ToList();
 
         ReplaceKind(fields, nameof(BlogPost.AuthorId), "blogAuthor");

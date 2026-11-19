@@ -77,6 +77,25 @@ public static class BlogPostErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<BlogPostEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The post could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<BlogPostEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>
+    /// A live post already uses the slug this trashed row brings back. The slug is unique across the
+    /// blog because it is the public URL segment, so the restore cannot proceed.
+    /// </summary>
+    /// <param name="slug">The slug that clashed.</param>
+    public static DomainError RestoreSlugTaken(string slug) =>
+        DomainError.For<BlogPostEntity>(nameof(RestoreSlugTaken), ErrorType.Validation, nameof(BlogPostEntity.Slug), ("Slug", slug));
+
+    /// <summary>
+    /// The post could not be hard-deleted: a row still references it, so the database refused the
+    /// delete.
+    /// </summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<BlogPostEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The posts could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<BlogPostEntity>(nameof(ListFailed), ErrorType.Unexpected);

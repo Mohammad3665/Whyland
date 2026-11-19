@@ -23,6 +23,29 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
     public Task<EpisodeEntity?> GetByIdAsync(EpisodeId id, CancellationToken ct = default)
         => context.Episodes.FirstOrDefaultAsync(x => x.Id == id, ct);
 
+    /// <summary>Reads one trashed episode, lifting the global soft-delete filter.</summary>
+    /// <param name="id">Episode identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<EpisodeEntity?> GetDeletedByIdAsync(EpisodeId id, CancellationToken ct = default)
+        => context.Episodes.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
+    /// <summary>Reads the episode with every attachment, deleted ones included, for a permanent delete.</summary>
+    /// <param name="id">Episode identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<EpisodeEntity?> GetForPurgeAsync(EpisodeId id, CancellationToken ct = default)
+        => context.Episodes.IgnoreQueryFilters()
+            .Include(x => x.Attachments)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+
+    /// <summary>Reads the episode with its live attachments loaded.</summary>
+    /// <param name="id">Episode identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<EpisodeEntity?> GetWithAttachmentsAsync(EpisodeId id, CancellationToken ct = default)
+        => context.Episodes
+            .Include(x => x.Attachments)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+
     /// <summary>Stages an existing episode for update; persisted on SaveAsync.</summary>
     /// <param name="episode">The tracked episode to update.</param>
     public void Update(EpisodeEntity episode)
@@ -31,6 +54,24 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
     /// <summary>Marks the episode as soft-deleted (hidden by the global query filter).</summary>
     /// <param name="episode">The tracked episode to soft-delete.</param>
     public void SoftDelete(EpisodeEntity episode) => episode.MarkDeleted();
+
+    /// <summary>Stages the deletion stamp on the episode and each of its attachments.</summary>
+    /// <param name="episode">The tracked episode loaded with its attachments.</param>
+    public void SoftDeleteCascade(EpisodeEntity episode)
+    {
+        episode.MarkDeleted();
+
+        foreach (var attachment in episode.Attachments)
+            attachment.MarkDeleted();
+    }
+
+    /// <summary>Clears the episode's deletion stamp.</summary>
+    /// <param name="episode">The tracked episode to restore.</param>
+    public void Restore(EpisodeEntity episode) => episode.Restore();
+
+    /// <summary>Removes the episode row; the database cascade removes its attachments.</summary>
+    /// <param name="episode">The tracked episode to purge.</param>
+    public void Purge(EpisodeEntity episode) => context.Episodes.Remove(episode);
 
     /// <summary>Checks whether the episode still has a live attachment.</summary>
     /// <param name="episodeId">Episode identifier.</param>

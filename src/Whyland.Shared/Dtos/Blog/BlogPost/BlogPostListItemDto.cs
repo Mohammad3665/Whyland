@@ -3,9 +3,12 @@ namespace Whyland.Shared.Dtos.Blog.BlogPost;
 /// <summary>
 /// One row of the admin blog post table, and at the same time everything the edit form and details
 /// modal need: the post's own fields, the resolved author and category, both public image URLs and
-/// the audit/soft-delete columns. Opening a row is therefore a lookup in the rows the table already
-/// holds and never a second round-trip.
-/// </summary>
+/// the audit columns. Opening a row is therefore a lookup in the rows the table already holds and
+/// never a second round-trip.
+/// <para>
+/// The soft-delete columns are deliberately absent: a deleted row never reaches this list, and a
+/// live one has nothing to show there. They live on <see cref="BlogPostTrashItemDto"/> instead.
+/// </para>
 /// <param name="Id">The unique identifier of the post.</param>
 /// <param name="Title">The post title.</param>
 /// <param name="ShortDescription">The excerpt shown in listings.</param>
@@ -26,10 +29,6 @@ namespace Whyland.Shared.Dtos.Blog.BlogPost;
 /// <param name="UpdatedAt">UTC timestamp of the last change; null until the first update.</param>
 /// <param name="UpdatedBy">Identifier of the last editing account.</param>
 /// <param name="UpdatedByName">Full name of the last editing account, when it resolved.</param>
-/// <param name="IsDeleted">Whether the row is soft-deleted.</param>
-/// <param name="DeletedAt">UTC timestamp of the soft delete, when there was one.</param>
-/// <param name="DeletedBy">Identifier of the account that soft-deleted the row.</param>
-/// <param name="DeletedByName">Full name of the account that soft-deleted the row, when it resolved.</param>
 public sealed record BlogPostListItemDto(
     long Id,
     string Title,
@@ -50,8 +49,4 @@ public sealed record BlogPostListItemDto(
     string? CreatedByName,
     DateTime? UpdatedAt,
     Guid? UpdatedBy,
-    string? UpdatedByName,
-    bool IsDeleted,
-    DateTime? DeletedAt,
-    Guid? DeletedBy,
-    string? DeletedByName);
+    string? UpdatedByName);

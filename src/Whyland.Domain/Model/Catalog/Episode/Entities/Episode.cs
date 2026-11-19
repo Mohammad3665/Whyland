@@ -268,6 +268,16 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
     }
 
     /// <summary>
+    /// Brings a soft-deleted episode back into the live list by clearing every deletion stamp.
+    /// </summary>
+    public void Restore()
+    {
+        IsDeleted = false;
+        DeletedAt = null;
+        DeletedBy = null;
+    }
+
+    /// <summary>
     /// Trims, validates and assigns every editable value. Shared by create and update so both paths
     /// enforce exactly the same rules; on failure the instance is left unchanged.
     /// </summary>

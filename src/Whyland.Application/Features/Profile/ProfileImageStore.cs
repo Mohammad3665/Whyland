@@ -1,4 +1,5 @@
 using Whyland.Application.Common.Abstractions.Storage;
+using Whyland.Application.Features.Admin.InstructorProfiles;
 
 namespace Whyland.Application.Features.Profile;
 
@@ -58,6 +59,22 @@ public static class ProfileImageStore
 
         return storage.DeleteAsync(AreaKey, fileName, ct);
     }
+
+    /// <summary>
+    /// Deletes a stored picture whichever of the two avatar stores wrote it. An account avatar and the
+    /// instructor image of the same person are one face, so either column may hold a path that belongs
+    /// to the other area; routing on the path keeps the right directory from being left behind.
+    /// </summary>
+    /// <param name="storage">The image storage service.</param>
+    /// <param name="storedPath">The relative path held by either column, when any.</param>
+    /// <param name="ct">A token to cancel the removal.</param>
+    public static Task<Result> DeleteStoredAsync(
+        IImageStorageService storage,
+        string? storedPath,
+        CancellationToken ct = default)
+        => InstructorProfileImageStore.IsOwnedPath(storedPath)
+            ? InstructorProfileImageStore.DeleteAsync(storage, storedPath, ct)
+            : DeleteAsync(storage, storedPath, ct);
 
     /// <summary>
     /// Builds the public URL of a stored relative path, or null when there is no avatar. A value that

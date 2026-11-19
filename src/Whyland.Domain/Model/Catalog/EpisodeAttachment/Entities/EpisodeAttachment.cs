@@ -127,6 +127,17 @@ public class EpisodeAttachment : BaseEntity<EpisodeAttachmentId>, ISoftDeletable
     }
 
     /// <summary>
+    /// Brings a soft-deleted attachment back into the live list by clearing every deletion stamp.
+    /// The file itself was never removed by the soft delete, so the download works again.
+    /// </summary>
+    public void Restore()
+    {
+        IsDeleted = false;
+        DeletedAt = null;
+        DeletedBy = null;
+    }
+
+    /// <summary>
     /// Validates and assigns the file metadata. Shared with create so the rules live in one place;
     /// on failure the instance is left unchanged.
     /// </summary>

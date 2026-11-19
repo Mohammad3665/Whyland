@@ -28,6 +28,19 @@ public interface IFaqCommandRepository
     /// <param name="faq">The tracked Faq to soft-delete.</param>
     void SoftDelete(FaqEntity faq);
 
+    /// <summary>Returns one trashed FAQ, lifting the soft-delete filter.</summary>
+    /// <param name="id">Faq identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<FaqEntity?> GetDeletedByIdAsync(FaqId id, CancellationToken ct = default);
+
+    /// <summary>Clears the FAQ's deletion stamp.</summary>
+    /// <param name="faq">The tracked FAQ to restore.</param>
+    void Restore(FaqEntity faq);
+
+    /// <summary>Removes the FAQ row for good.</summary>
+    /// <param name="faq">The tracked FAQ to purge.</param>
+    void Purge(FaqEntity faq);
+
     /// <summary>Checks whether a non-deleted Faq with the given title exists.</summary>
     /// <param name="title">Title to check.</param>
     /// <param name="excludeId">Optional id to exclude (for update scenarios).</param>

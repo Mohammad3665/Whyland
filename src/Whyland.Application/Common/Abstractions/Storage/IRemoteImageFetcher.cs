@@ -30,8 +30,13 @@ public interface IRemoteImageFetcher
 /// <param name="FileName">A file name whose extension matches <paramref name="ContentType"/>.</param>
 /// <param name="ContentType">The media type the provider answered with.</param>
 /// <param name="Length">Number of downloaded bytes.</param>
+/// <param name="IsGeneratedPlaceholder">
+/// True when the bytes are the letter picture a provider generates for an account that has no picture
+/// of its own rather than a photograph the person chose.
+/// </param>
 public sealed record RemoteImage(
     Stream Content,
     string FileName,
     string ContentType,
-    long Length);
+    long Length,
+    bool IsGeneratedPlaceholder = false);

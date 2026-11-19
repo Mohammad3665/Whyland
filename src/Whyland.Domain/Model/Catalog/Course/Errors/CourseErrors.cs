@@ -81,6 +81,19 @@ public static class CourseErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<CourseEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The course could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<CourseEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>A live course already uses the slug this trashed row brings back.</summary>
+    /// <param name="slug">The slug that clashed.</param>
+    public static DomainError RestoreSlugTaken(string slug) =>
+        DomainError.For<CourseEntity>(nameof(RestoreSlugTaken), ErrorType.Validation, nameof(CourseEntity.Slug), ("Slug", slug));
+
+    /// <summary>The course could not be hard-deleted (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<CourseEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The courses could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<CourseEntity>(nameof(ListFailed), ErrorType.Unexpected);

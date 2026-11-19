@@ -28,6 +28,33 @@ public interface ICourseSectionCommandRepository
     /// <param name="section">The tracked section to soft-delete.</param>
     void SoftDelete(CourseSectionEntity section);
 
+    /// <summary>Returns one trashed section, lifting the soft-delete filter.</summary>
+    /// <param name="id">Section identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CourseSectionEntity?> GetDeletedByIdAsync(CourseSectionId id, CancellationToken ct = default);
+
+    /// <summary>Returns the section with every child row, deleted ones included, for a permanent delete's file cleanup.</summary>
+    /// <param name="id">Section identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CourseSectionEntity?> GetForPurgeAsync(CourseSectionId id, CancellationToken ct = default);
+
+    /// <summary>Returns the section with its live episodes and their attachments loaded.</summary>
+    /// <param name="id">Section identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CourseSectionEntity?> GetWithEpisodesAsync(CourseSectionId id, CancellationToken ct = default);
+
+    /// <summary>Marks the section and every child row (episode, attachment) as deleted.</summary>
+    /// <param name="section">The tracked section loaded through <see cref="GetWithEpisodesAsync"/>.</param>
+    void SoftDeleteCascade(CourseSectionEntity section);
+
+    /// <summary>Clears the section's deletion stamp.</summary>
+    /// <param name="section">The tracked section to restore.</param>
+    void Restore(CourseSectionEntity section);
+
+    /// <summary>Removes the section for good; the database cascades its episodes.</summary>
+    /// <param name="section">The tracked section to purge.</param>
+    void Purge(CourseSectionEntity section);
+
     /// <summary>Checks whether the section still has a live episode.</summary>
     /// <param name="sectionId">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>

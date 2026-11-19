@@ -335,9 +335,6 @@ function fillPostDetails(post) {
   detailText("#bpd-created-by", detailActor(post.createdByName, post.createdBy));
   detailText("#bpd-updated-at", AdminTable.faDateTime(post.updatedAt));
   detailText("#bpd-updated-by", detailActor(post.updatedByName, post.updatedBy));
-  detailText("#bpd-is-deleted", post.isDeleted ? "حذف شده" : "خیر");
-  detailText("#bpd-deleted-at", AdminTable.faDateTime(post.deletedAt));
-  detailText("#bpd-deleted-by", detailActor(post.deletedByName, post.deletedBy));
 
   $("#bpd-edit")
     .off("click.blogPostDetails")

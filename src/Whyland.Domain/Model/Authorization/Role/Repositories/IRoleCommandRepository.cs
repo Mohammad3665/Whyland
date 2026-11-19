@@ -19,6 +19,11 @@ public interface IRoleCommandRepository
     /// <param name="ct">Cancellation token.</param>
     Task<RoleEntity?> GetByIdAsync(RoleId id, CancellationToken ct = default);
 
+    /// <summary>Returns one trashed role, lifting the soft-delete filter.</summary>
+    /// <param name="id">Role identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<RoleEntity?> GetDeletedByIdAsync(RoleId id, CancellationToken ct = default);
+
     /// <summary>
     /// Whether another live role already uses this name. A role name is unique across the whole
     /// table — unlike a category name, which only has to be unique inside its sibling group — because
@@ -58,6 +63,14 @@ public interface IRoleCommandRepository
     /// </summary>
     /// <param name="role">The tracked role to soft-delete.</param>
     void SoftDelete(RoleEntity role);
+
+    /// <summary>Clears the role's deletion stamp.</summary>
+    /// <param name="role">The tracked role to restore.</param>
+    void Restore(RoleEntity role);
+
+    /// <summary>Removes the role row for good.</summary>
+    /// <param name="role">The tracked role to purge.</param>
+    void Purge(RoleEntity role);
 
     /// <summary>
     /// Makes the role's grant set exactly the given permission identifiers: rows missing from the

@@ -1395,6 +1395,9 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<bool>("AvatarIsUserChoice")
+                        .HasColumnType("boolean");
+
                     b.Property<DateOnly?>("BirthDate")
                         .HasColumnType("date");
 

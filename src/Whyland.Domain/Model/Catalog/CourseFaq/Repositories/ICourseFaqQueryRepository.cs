@@ -17,4 +17,11 @@ public interface ICourseFaqQueryRepository
     Task<IReadOnlyList<CourseFaqListItemDto>> GetForCourseAsync(
         CourseId courseId,
         CancellationToken ct = default);
+
+    /// <summary>Returns the soft-deleted questions of one course, newest deletion first.</summary>
+    /// <param name="courseId">The course whose trashed questions are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<CourseFaqTrashItemDto>> GetDeletedAsync(
+        CourseId courseId,
+        CancellationToken ct = default);
 }

@@ -206,6 +206,17 @@ public class BlogCategory : BaseEntity<BlogCategoryId>, ISoftDeletable
     }
 
     /// <summary>
+    /// Brings a soft-deleted category back into the live list by clearing every deletion stamp, so
+    /// the row is indistinguishable from one that was never deleted.
+    /// </summary>
+    public void Restore()
+    {
+        IsDeleted = false;
+        DeletedAt = null;
+        DeletedBy = null;
+    }
+
+    /// <summary>
     /// Trims, validates and assigns every editable value. Shared by create and update so both paths
     /// enforce exactly the same rules; on failure the instance is left unchanged. Update hands in
     /// the current order and parent, so this method never moves a row on its own.

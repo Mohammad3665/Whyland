@@ -1,19 +1,17 @@
-using Whyland.Application.Common.Abstractions.Storage;
-
 namespace Whyland.Application.Features.Admin.Episodes.Commands.Delete;
 
 /// <summary>
 /// Handles <see cref="DeleteEpisodeCommand"/> by soft-deleting an episode that no longer carries
-/// attachments, removing its protected video file and compacting the section order. An episode with
-/// attachments is refused: deleting it would orphan the files and their metadata (s7.8).
+/// attachments and compacting the section order. An episode with attachments is refused: deleting it
+/// would orphan the files and their metadata (s7.8).
 /// </summary>
+/// <remarks>
+/// The protected video file stays where it is. A soft delete only hides the row, so the episode can be
+/// brought back with its video intact; the file is removed by a hard delete, which is the only step
+/// after which no row points at it.
+/// </remarks>
 /// <param name="unitOfWork">The unit of work providing access to episode persistence.</param>
-/// <param name="videoStorage">The protected storage that owns the episode video file.</param>
-/// <param name="logger">The logger used to record a file that could not be removed.</param>
-public sealed class DeleteEpisodeCommandHandler(
-    IUnitOfWork unitOfWork,
-    IVideoStorageService videoStorage,
-    ILogger<DeleteEpisodeCommandHandler> logger)
+public sealed class DeleteEpisodeCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<DeleteEpisodeCommand>
 {
     /// <summary>
@@ -25,30 +23,20 @@ public sealed class DeleteEpisodeCommandHandler(
     /// <returns>A success result, or an error describing the failure.</returns>
     public async Task<Result> Handle(DeleteEpisodeCommand command, CancellationToken ct)
     {
-        var episode = await unitOfWork.EpisodeCommandRepository.GetByIdAsync(command.Id, ct);
+        var episode = await unitOfWork.EpisodeCommandRepository.GetWithAttachmentsAsync(command.Id, ct);
         if (episode is null)
             return EpisodeErrors.NotFound(command.Id.Value);
 
-        if (await unitOfWork.EpisodeCommandRepository.HasAttachmentsAsync(command.Id, ct))
-            return EpisodeErrors.HasAttachments(command.Id.Value);
-
         var sectionId = episode.SectionId;
-        var videoKey = episode.Video;
 
-        unitOfWork.EpisodeCommandRepository.SoftDelete(episode);
+        // The episode goes to the trash together with its attachments; the files themselves stay on
+        // disk so a restore still finds them, and a permanent delete removes them.
+        unitOfWork.EpisodeCommandRepository.SoftDeleteCascade(episode);
 
         // First save persists the soft delete so the compaction below does not include the hidden row.
         var saveResult = await unitOfWork.SaveAsync(ct);
         if (saveResult.IsFailure)
             return EpisodeErrors.SoftDeleteFailed();
-
-        // An external link is not a file this platform owns, so there is nothing to delete.
-        if (!string.IsNullOrWhiteSpace(videoKey) && !Episode.IsExternalVideo(videoKey))
-        {
-            var deleted = await videoStorage.DeleteAsync(videoKey, ct);
-            if (deleted.IsFailure)
-                logger.LogWarning("The video file of deleted episode {EpisodeId} could not be removed.", episode.Id.Value);
-        }
 
         await unitOfWork.EpisodeCommandRepository.RenumberAsync(sectionId, ct);
 

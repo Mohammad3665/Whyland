@@ -26,6 +26,10 @@ public interface ICourseQueryRepository
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default);
 
+    /// <summary>Returns the soft-deleted courses — the trash list — newest deletion first.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<CourseTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
+
     /// <summary>Returns the editable course, including its selected category and instructor ids.</summary>
     /// <param name="id">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>

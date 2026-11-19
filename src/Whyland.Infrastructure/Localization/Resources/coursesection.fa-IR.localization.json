@@ -8,5 +8,8 @@
   "CourseSection.UpdateFailed": "خطا در ویرایش سرفصل، لطفاً مجدداً تلاش کنید.",
   "CourseSection.SoftDeleteFailed": "خطا در حذف سرفصل، لطفاً مجدداً تلاش کنید.",
   "CourseSection.ListFailed": "خطا در دریافت سرفصل‌ها، لطفاً مجدداً تلاش کنید.",
-  "CourseSection.ReorderFailed": "خطا در ذخیره ترتیب سرفصل‌ها، لطفاً مجدداً تلاش کنید."
+  "CourseSection.ReorderFailed": "خطا در ذخیره ترتیب سرفصل‌ها، لطفاً مجدداً تلاش کنید.",
+  "CourseSection.RestoreFailed": "خطا در بازگردانی سرفصل، لطفاً مجدداً تلاش کنید.",
+  "CourseSection.CourseNotRestored": "بازگردانی انجام نشد: دورهٔ این سرفصل هنوز در سطل اشغال است. ابتدا دوره را بازگردانی کنید.",
+  "CourseSection.PurgeFailed": "حذف دائمی سرفصل انجام نشد؛ لطفاً مجدداً تلاش کنید."
 }

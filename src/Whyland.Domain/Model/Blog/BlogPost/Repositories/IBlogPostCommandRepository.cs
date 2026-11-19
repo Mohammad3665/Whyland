@@ -15,6 +15,14 @@ public interface IBlogPostCommandRepository
     Task<BlogPostEntity?> GetByIdAsync(BlogPostId id, CancellationToken ct = default);
 
     /// <summary>
+    /// Returns the tracked blog post only when it sits in the trash. The live read deliberately
+    /// hides deleted rows, so the trash actions need this one.
+    /// </summary>
+    /// <param name="id">Blog post identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<BlogPostEntity?> GetDeletedByIdAsync(BlogPostId id, CancellationToken ct = default);
+
+    /// <summary>
     /// Whether another live blog post already uses this slug.
     /// </summary>
     /// <param name="slug">The slug to look for, already trimmed and lower-cased.</param>
@@ -37,6 +45,17 @@ public interface IBlogPostCommandRepository
     /// <summary>Marks the blog post as soft-deleted, keeping the row for its audit trail.</summary>
     /// <param name="post">The tracked post to soft-delete.</param>
     void SoftDelete(BlogPostEntity post);
+
+    /// <summary>Clears the deletion stamp so the post returns to the live listing.</summary>
+    /// <param name="post">The tracked, deleted post to bring back.</param>
+    void Restore(BlogPostEntity post);
+
+    /// <summary>
+    /// Stages the row for a permanent delete. The change is persisted on SaveAsync; the stored cover
+    /// image is removed by the handler afterwards, because only it knows the storage service.
+    /// </summary>
+    /// <param name="post">The tracked, deleted post to remove for good.</param>
+    void Purge(BlogPostEntity post);
 
     /// <summary>
     /// Applies the display-order values produced by the drag &amp; drop table. Only the rows in the

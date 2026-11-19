@@ -1,6 +1,7 @@
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Content.Faq;
 using FaqEntity = Whyland.Domain.Model.Content.Faq.Entities.Faq;
+using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Content.Faq;
 
@@ -49,4 +50,24 @@ public class FaqQueryRepository(NpgsqlDataSource dataSource) : IFaqQueryReposito
         DataTableFilter filter,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<FaqListItemDto>(dataSource, filter, null, ct);
+
+    /// <summary>Returns the soft-deleted FAQs, newest deletion first.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<IReadOnlyList<FaqTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
+        => DapperFluentQueryBuilder<FaqEntity>.Create(
+                $"{content}.Faqs",
+                x => x.Id,
+                x => x.Title,
+                x => x.Description,
+                x => x.DisplayOrder,
+                x => x.IsActive,
+                x => x.CreatedAt,
+                x => x.DeletedAt)
+            .LeftJoin<UserEntity>($"{SchemaConstants.Identity}.Users", x => x.DeletedBy, u => u.Id, "du")
+            .Builder
+            .SelectExpression("du.\"FirstName\" || ' ' || du.\"LastName\"", nameof(FaqTrashItemDto.DeletedByName))
+            .Where(x => x.IsDeleted, true)
+            .IgnoreQueryFilters()
+            .OrderBy(x => x.DeletedAt, true)
+            .GetAllAsync<FaqTrashItemDto>(dataSource, ct);
 }

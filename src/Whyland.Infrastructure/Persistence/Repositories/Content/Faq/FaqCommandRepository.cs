@@ -24,6 +24,21 @@ public class FaqCommandRepository(WhylandDbContext context) : IFaqCommandReposit
 
     public void SoftDelete(FaqEntity faq) => faq.MarkDeleted();
 
+    /// <summary>Reads one trashed FAQ, lifting the global soft-delete filter.</summary>
+    /// <param name="id">Faq identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<FaqEntity?> GetDeletedByIdAsync(FaqId id, CancellationToken ct = default)
+        => context.Faqs.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
+    /// <summary>Clears the FAQ's deletion stamp.</summary>
+    /// <param name="faq">The tracked FAQ to restore.</param>
+    public void Restore(FaqEntity faq) => faq.Restore();
+
+    /// <summary>Removes the FAQ row for good.</summary>
+    /// <param name="faq">The tracked FAQ to purge.</param>
+    public void Purge(FaqEntity faq) => context.Faqs.Remove(faq);
+
     public void Update(FaqEntity faq)
         => context.Entry(faq).State = EntityState.Modified;
 

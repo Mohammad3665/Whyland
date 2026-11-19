@@ -7,7 +7,7 @@ namespace Whyland.Shared.Dtos.Identity.InstructorProfile;
 /// <param name="LastName">Account family name.</param>
 /// <param name="Email">Account e-mail, when present.</param>
 /// <param name="PhoneNumber">Account phone number, when present.</param>
-/// <param name="ProfileImageUrl">Public profile image URL, when set.</param>
+/// <param name="ProfileImageUrl">Public URL of the instructor image, else the account avatar; null when neither exists.</param>
 /// <param name="Specialization">Instructor specialty, when set.</param>
 /// <param name="CourseCount">Number of live courses assigned to the instructor.</param>
 /// <param name="CreatedAt">UTC creation time.</param>
@@ -30,7 +30,7 @@ public sealed record InstructorProfileListItemDto(
 /// <param name="LastName">Account family name.</param>
 /// <param name="Email">Account e-mail, when present.</param>
 /// <param name="PhoneNumber">Account phone number, when present.</param>
-/// <param name="ProfileImageUrl">Public profile image URL, when set.</param>
+/// <param name="ProfileImageUrl">Public URL of the instructor image, else the account avatar; null when neither exists.</param>
 /// <param name="Bio">Short biography.</param>
 /// <param name="Biography">Full biography.</param>
 /// <param name="Specialization">Area of expertise.</param>

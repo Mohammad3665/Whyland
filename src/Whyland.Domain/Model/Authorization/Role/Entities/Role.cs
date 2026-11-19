@@ -160,6 +160,18 @@ public class Role : BaseEntity<RoleId>, ISoftDeletable
         DeletedAt ??= DateTime.UtcNow;
     }
 
+    /// <summary>
+    /// Brings a soft-deleted role back into the live list by clearing every deletion stamp. The
+    /// grants and user assignments that the delete handler stripped are not recreated; the operator
+    /// assigns them again from the permissions dialog.
+    /// </summary>
+    public void Restore()
+    {
+        IsDeleted = false;
+        DeletedAt = null;
+        DeletedBy = null;
+    }
+
     #endregion
 
     #region Relations

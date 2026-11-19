@@ -163,6 +163,68 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
         => TableSpec.GetDataTableAsync<CourseListItemDto>(dataSource, filter, conditions, ct);
 
     /// <summary>
+    /// The trash list: the courses the live listing hides, with their deletion stamp and the same
+    /// display columns, newest deletion first. Category and instructor names are correlated
+    /// subqueries for the same reason as in the live spec: one course may have several of each.
+    /// </summary>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<IReadOnlyList<CourseTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
+    {
+        var idColumn = DapperFluentQueryBuilder<CourseEntity>.RootColumn(nameof(CourseEntity.Id));
+        var imageColumn = DapperFluentQueryBuilder<CourseEntity>.RootColumn(nameof(CourseEntity.MainImage));
+
+        var mainImageUrl = $"""
+            CASE WHEN {imageColumn} IS NULL OR {imageColumn} = ''
+                 THEN NULL ELSE '/uploads/images/' || {imageColumn} END
+            """;
+
+        var categoryNames = $"""
+            COALESCE((
+                SELECT string_agg(DISTINCT cat."Name", '، ' ORDER BY cat."Name")
+                FROM {catalog}."CourseCategories" cc
+                JOIN {catalog}."Categories" cat ON cat."Id" = cc."CategoryId"
+                WHERE cc."CourseId" = {idColumn}
+            ), '')
+            """;
+
+        var instructorNames = $"""
+            COALESCE((
+                SELECT string_agg(DISTINCT iu."FirstName" || ' ' || iu."LastName", '، ')
+                FROM {catalog}."CourseInstructors" ci
+                JOIN {identity}."InstructorProfiles" ip ON ip."Id" = ci."InstructorProfileId"
+                JOIN {identity}."Users" iu ON iu."Id" = ip."UserId"
+                WHERE ci."CourseId" = {idColumn}
+            ), '')
+            """;
+
+        return DapperFluentQueryBuilder<CourseEntity>.Create(
+                $"{catalog}.Courses",
+                x => x.Id,
+                x => x.Name,
+                x => x.LatinName,
+                x => x.Slug,
+                x => x.Price,
+                x => x.DiscountType,
+                x => x.DiscountValue,
+                x => x.IsSaleActive,
+                x => x.DisplayStatus,
+                x => x.IsFeatured,
+                x => x.IsAmazing,
+                x => x.CreatedAt,
+                x => x.DeletedAt)
+            .SelectExpression(mainImageUrl, nameof(CourseTrashItemDto.MainImageUrl))
+            .SelectExpression(categoryNames, nameof(CourseTrashItemDto.CategoryNames))
+            .SelectExpression(instructorNames, nameof(CourseTrashItemDto.InstructorNames))
+            .LeftJoin<UserEntity>($"{identity}.Users", x => x.DeletedBy, u => u.Id, "du")
+            .Builder
+            .SelectExpression("du.\"FirstName\" || ' ' || du.\"LastName\"", nameof(CourseTrashItemDto.DeletedByName))
+            .Where(x => x.IsDeleted, true)
+            .IgnoreQueryFilters()
+            .OrderBy(x => x.DeletedAt, true)
+            .GetAllAsync<CourseTrashItemDto>(dataSource, ct);
+    }
+
+    /// <summary>
     /// Reads the editable course, its selected category ids and its selected instructor ids over
     /// one pooled connection. A missing row returns null before the two link lists are read.
     /// </summary>

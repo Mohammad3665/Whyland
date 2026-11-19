@@ -28,6 +28,10 @@ public interface IFaqQueryRepository
         DataTableFilter filter,
         CancellationToken ct = default);
 
+    /// <summary>Returns the soft-deleted FAQs, newest deletion first.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<FaqTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
+
     /// <summary>
     /// Returns all active FAQs ordered by DisplayOrder (ascending),
     /// for the public site FAQ section.

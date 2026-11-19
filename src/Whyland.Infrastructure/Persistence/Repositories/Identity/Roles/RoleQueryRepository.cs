@@ -4,6 +4,7 @@ using Whyland.Shared.Dtos.Authorization.Role;
 using Whyland.Shared.Filters;
 
 using RoleEntity = Whyland.Domain.Model.Authorization.Role.Entities.Role;
+using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Identity.Roles;
 
@@ -55,6 +56,42 @@ public sealed class RoleQueryRepository(NpgsqlDataSource dataSource) : IRoleQuer
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<RoleListItemDto>(dataSource, filter, conditions, ct);
+
+    /// <summary>
+    /// Returns the soft-deleted roles, newest deletion first, with the same counts and author names
+    /// the live catalog shows. The delete handler strips the grants and user assignments, so the
+    /// counts describe what a restore brings back: nothing but the role row itself.
+    /// </summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public Task<IReadOnlyList<RoleTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
+    {
+        var idColumn = DapperFluentQueryBuilder<RoleEntity>.RootColumn(nameof(RoleEntity.Id));
+
+        return DapperFluentQueryBuilder<RoleEntity>.Create(
+                $"{identity}.Roles",
+                x => x.Id,
+                x => x.Name,
+                x => x.Title,
+                x => x.IsSystem,
+                x => x.CreatedAt,
+                x => x.DeletedAt)
+            .SelectExpression(
+                $"(SELECT COUNT(*) FROM {identity}.\"UserRoles\" ur WHERE ur.\"RoleId\" = {idColumn})",
+                nameof(RoleTrashItemDto.UserCount))
+            .SelectExpression(
+                $"(SELECT COUNT(*) FROM {identity}.\"RolePermissions\" rp WHERE rp.\"RoleId\" = {idColumn})",
+                nameof(RoleTrashItemDto.PermissionCount))
+            .LeftJoin<UserEntity>($"{identity}.Users", x => x.CreatedBy, u => u.Id, "cu")
+            .Builder
+            .SelectExpression("cu.\"FirstName\" || ' ' || cu.\"LastName\"", nameof(RoleTrashItemDto.CreatedByName))
+            .LeftJoin<UserEntity>($"{identity}.Users", x => x.DeletedBy, u => u.Id, "du")
+            .Builder
+            .SelectExpression("du.\"FirstName\" || ' ' || du.\"LastName\"", nameof(RoleTrashItemDto.DeletedByName))
+            .Where(x => x.IsDeleted, true)
+            .IgnoreQueryFilters()
+            .OrderBy(x => x.DeletedAt, true)
+            .GetAllAsync<RoleTrashItemDto>(dataSource, ct);
+    }
 
     // The grant table has no soft-delete column of its own, so the live-row guard belongs on the
     // permission this reads back: a retired key must not come pre-selected into the editor.

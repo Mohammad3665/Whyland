@@ -17,6 +17,14 @@ public interface ICategoryCommandRepository
     Task<CategoryEntity?> GetByIdAsync(CategoryId id, CancellationToken ct = default);
 
     /// <summary>
+    /// Returns the tracked category only when it sits in the trash. The live <see cref="GetByIdAsync"/>
+    /// cannot be used for the trash actions, because it deliberately hides deleted rows.
+    /// </summary>
+    /// <param name="id">Category identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CategoryEntity?> GetDeletedByIdAsync(CategoryId id, CancellationToken ct = default);
+
+    /// <summary>
     /// Returns every live category, tracked. The handlers walk the tree out of this single read —
     /// depth checks, the cascade that disables a subtree and the renumbering all need the whole
     /// catalogue at once, and it is small enough to read in one go.
@@ -55,6 +63,18 @@ public interface ICategoryCommandRepository
     /// <summary>Marks the category as soft-deleted (hidden by the global query filter).</summary>
     /// <param name="category">The tracked category to soft-delete.</param>
     void SoftDelete(CategoryEntity category);
+
+    /// <summary>Clears the deletion stamp so the category returns to the live listing.</summary>
+    /// <param name="category">The tracked, deleted category to bring back.</param>
+    void Restore(CategoryEntity category);
+
+    /// <summary>
+    /// Stages the row for a permanent delete. The change is persisted on SaveAsync; a row that is
+    /// still referenced (by a course, for instance) makes the database refuse it, which the caller
+    /// reports as a failed purge.
+    /// </summary>
+    /// <param name="category">The tracked, deleted category to remove for good.</param>
+    void Purge(CategoryEntity category);
 
     /// <summary>
     /// Switches off every live descendant of <paramref name="id"/>: a disabled category is hidden on

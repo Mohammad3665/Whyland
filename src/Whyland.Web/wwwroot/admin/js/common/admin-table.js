@@ -321,6 +321,24 @@
     );
   }
 
+  /**
+   * DataTables' Persian strings, in the wording the rest of the panel uses. A page whose table is
+   * created here - rather than through admin-crud.js - passes this as its `language` option, so no
+   * table is left with DataTables' own English labels.
+   */
+  var FA_LANGUAGE = {
+    search: "جستجو:",
+    lengthMenu: "_MENU_ مورد",
+    info: "نمایش _START_ تا _END_ از _TOTAL_ مورد",
+    infoEmpty: "هیچ موردی یافت نشد",
+    infoFiltered: "(فیلتر شده از _MAX_ مورد)",
+    zeroRecords: "موردی یافت نشد",
+    emptyTable: "داده‌ای موجود نیست",
+    loadingRecords: "در حال بارگذاری...",
+    processing: "در حال پردازش...",
+    paginate: { first: "اول", last: "آخر", next: "بعدی", previous: "قبلی" },
+  };
+
   /** A Metronic soft badge, built as a node so the caller can append anything to it. */
   function badge(modifier, text) {
     return $('<span class="badge d-inline-block me-1 mb-1">')
@@ -1010,6 +1028,7 @@
     latinDigits: latinDigits,
     faDate: faDate,
     faDateTime: faDateTime,
+    faLanguage: FA_LANGUAGE,
     OPERATOR_LABELS: OPERATOR_LABELS,
     VALUE_LABELS: VALUE_LABELS,
   };

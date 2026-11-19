@@ -47,6 +47,18 @@ public static class CourseFaqErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<CourseFaqEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The course question could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<CourseFaqEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>The course this question belongs to is still in the trash.</summary>
+    public static DomainError CourseNotRestored() =>
+        DomainError.For<CourseFaqEntity>(nameof(CourseNotRestored), ErrorType.Validation);
+
+    /// <summary>The question could not be hard-deleted (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<CourseFaqEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The course FAQs could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<CourseFaqEntity>(nameof(ListFailed), ErrorType.Unexpected);

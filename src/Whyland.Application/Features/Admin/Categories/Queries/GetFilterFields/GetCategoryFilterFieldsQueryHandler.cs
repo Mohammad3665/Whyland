@@ -57,6 +57,14 @@ public sealed class GetCategoryFilterFieldsQueryHandler :
     /// the category itself, so reflection over the entity cannot see them. Both are whitelisted by
     /// <c>CategoryQueryRepository</c>, which is what makes them filterable.
     /// </summary>
+    /// <summary>
+    /// The soft-delete columns are never offered by the live listing: a deleted row does not reach
+    /// it, and a live one has all three empty, so a filter on them could only ever return everything
+    /// or nothing. The trash page reads the same picker, where they would be equally pointless.
+    /// </summary>
+    private static readonly HashSet<string> SoftDeleteFields =
+        new(StringComparer.OrdinalIgnoreCase) { "IsDeleted", "DeletedAt", "DeletedBy" };
+
     private static readonly FilterFieldDto[] Computed =
     [
         new("ParentName", Labels["ParentName"], "string", Text),
@@ -77,7 +85,7 @@ public sealed class GetCategoryFilterFieldsQueryHandler :
     {
         var fields = typeof(Domain.Model.Catalog.Category.Entities.Category)
             .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-            .Where(x => x.CanRead)
+            .Where(x => x.CanRead && !SoftDeleteFields.Contains(x.Name))
             .Select(Describe)
             .Where(x => x is not null)
             .Select(x => x!)

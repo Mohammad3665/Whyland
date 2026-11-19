@@ -12,7 +12,7 @@ using Whyland.Infrastructure.Persistence.Context;
 namespace Whyland.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(WhylandDbContext))]
-    [Migration("20261111000207_Init")]
+    [Migration("20261120181347_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -1397,6 +1397,9 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                     b.Property<string>("Avatar")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("AvatarIsUserChoice")
+                        .HasColumnType("boolean");
 
                     b.Property<DateOnly?>("BirthDate")
                         .HasColumnType("date");

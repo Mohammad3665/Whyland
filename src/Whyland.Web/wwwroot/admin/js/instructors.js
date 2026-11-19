@@ -260,6 +260,7 @@ function initInstructorTable() {
       order: [],
       pageLength: 10,
       lengthMenu: [10, 25, 50, 100],
+      language: AdminTable.faLanguage,
       // Cell contents are written by createdRow, not bound as column data, so the child row has
       // to be built from the real nodes instead of the (empty) internal row data.
       responsive: {

@@ -595,9 +595,6 @@ function openDetailsModal(id) {
   setDetails("#cd-created-by", cat.createdByName);
   setDetails("#cd-updated-at", AdminTable.faDateTime(cat.updatedAt));
   setDetails("#cd-updated-by", cat.updatedByName);
-  setDetails("#cd-is-deleted", cat.isDeleted ? "حذف شده" : "خیر");
-  setDetails("#cd-deleted-at", AdminTable.faDateTime(cat.deletedAt));
-  setDetails("#cd-deleted-by", cat.deletedBy);
 
   // The modal has no row of its own to point back at, so the button closes over the id.
   $("#cd-edit")

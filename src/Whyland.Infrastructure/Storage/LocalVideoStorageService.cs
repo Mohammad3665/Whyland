@@ -162,29 +162,34 @@ public sealed class LocalVideoStorageService(
             // The declared length alone is not trusted; the byte count is re-checked while copying.
             var storedLength = await CopyToBoundedFileAsync(content, tempPath, contentLength, ct);
 
-            await using var probeStream = new FileStream(
+            TimeSpan stored;
+
+            // The probe handle is closed in its own scope before the move below: Windows refuses to
+            // move a file that any handle still has open (FileShare.Read does not grant delete).
+            await using (var probeStream = new FileStream(
                 tempPath,
                 FileMode.Open,
                 FileAccess.Read,
                 FileShare.Read,
                 BufferSize,
-                FileOptions.Asynchronous | FileOptions.SequentialScan);
+                FileOptions.Asynchronous | FileOptions.SequentialScan))
+            {
+                if (!await Mp4ContainerProbe.HasFtypAsync(probeStream, ct))
+                    throw new InvalidDataException("The uploaded file is not an MP4 container.");
 
-            if (!await Mp4ContainerProbe.HasFtypAsync(probeStream, ct))
-                throw new InvalidDataException("The uploaded file is not an MP4 container.");
+                var duration = await Mp4ContainerProbe.ReadDurationAsync(probeStream, ct);
 
-            var duration = await Mp4ContainerProbe.ReadDurationAsync(probeStream, ct);
+                if (duration is not { } realDuration || realDuration <= TimeSpan.Zero)
+                    throw new InvalidDataException("The MP4 video header could not provide a usable duration.");
 
-            if (duration is not { } realDuration || realDuration <= TimeSpan.Zero)
-                throw new InvalidDataException("The MP4 video header could not provide a usable duration.");
+                var maxDuration = TimeSpan.FromSeconds(_options.MaxDurationSeconds);
+                if (realDuration > maxDuration)
+                    throw new InvalidDataException(
+                        $"The video is {realDuration.TotalSeconds:F0}s long; the configured maximum is {maxDuration.TotalSeconds:F0}s.");
 
-            var maxDuration = TimeSpan.FromSeconds(_options.MaxDurationSeconds);
-            if (realDuration > maxDuration)
-                throw new InvalidDataException(
-                    $"The video is {realDuration.TotalSeconds:F0}s long; the configured maximum is {maxDuration.TotalSeconds:F0}s.");
-
-            var stored = TimeSpan.FromSeconds(
-                Math.Round(realDuration.TotalSeconds, MidpointRounding.AwayFromZero));
+                stored = TimeSpan.FromSeconds(
+                    Math.Round(realDuration.TotalSeconds, MidpointRounding.AwayFromZero));
+            }
 
             File.Move(tempPath, finalPath);
 

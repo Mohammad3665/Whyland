@@ -18,6 +18,11 @@ public class RoleCommandRepository(WhylandDbContext context) : IRoleCommandRepos
         return context.Roles.FirstOrDefaultAsync(x => x.Id == id, ct);
     }
 
+    /// <summary>Reads one trashed role, lifting the global soft-delete filter.</summary>
+    public Task<RoleEntity?> GetDeletedByIdAsync(RoleId id, CancellationToken ct = default)
+        => context.Roles.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
     public Task<bool> IsNameTakenAsync(string name, RoleId? excludeId = null, CancellationToken ct = default)
     {
         var excluded = excludeId is { } skip ? skip : (RoleId?)null;
@@ -50,6 +55,12 @@ public class RoleCommandRepository(WhylandDbContext context) : IRoleCommandRepos
         => await context.Roles.AddAsync(role, ct);
 
     public void SoftDelete(RoleEntity role) => role.MarkDeleted();
+
+    /// <summary>Clears the role's deletion stamp.</summary>
+    public void Restore(RoleEntity role) => role.Restore();
+
+    /// <summary>Removes the role row for good.</summary>
+    public void Purge(RoleEntity role) => context.Roles.Remove(role);
 
     public async Task ReplacePermissionsAsync(
         RoleId roleId,

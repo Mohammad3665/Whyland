@@ -46,12 +46,16 @@ public sealed class ExternalLoginCallbackCommandHandler(
         // the provider published — the picture, plus the birthday and gender when it releases them. An
         // account that signed in before this step existed gets the row on its next sign-in, and a value
         // the owner already filled in is never replaced.
-        if (await EnsureProfileAsync(user, identity, ct)
-            && (await unitOfWork.SaveAsync(ct)).IsFailure)
+        var profileSync = await EnsureProfileAsync(user, identity, ct);
+
+        if (profileSync.Changed && (await unitOfWork.SaveAsync(ct)).IsFailure)
         {
             // Profile details are secondary data; they must never keep the account out of its session.
             logger.LogWarning(
                 "The provider details of account {UserId} could not be stored.", user.Id.Value);
+
+            // The picture was written for a row that was not saved, so nothing points at it.
+            await DiscardAvatarAsync(profileSync.StoredAvatar, ct);
         }
 
         return await AuthenticatedAsync(user, ct);
@@ -60,18 +64,22 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <summary>
     /// Creates the account a first-time Google sign-in stands for: the names and e-mail the provider
     /// released, no phone, no password, plus the link that makes the next sign-in resolve to this row.
+    /// <para>
+    /// When the provider vouches for an address that already has an account here, that account is the
+    /// person signing in — the sign-in links to it instead of opening a second row without the e-mail
+    /// and without the profile details the person had already filled in.
+    /// </para>
     /// </summary>
     private async Task<Result<AuthenticatedUserDto>> ProvisionAsync(ExternalIdentityDto identity, CancellationToken ct)
     {
         var email = string.IsNullOrWhiteSpace(identity.Email) ? null : identity.Email.Trim();
 
-        // An e-mail claim is a hint, never a proof of ownership, so it must not link this Google
-        // identity to the account that already uses it — and the partial unique index on Users.Email
-        // forbids keeping the address either, so the new row is created without it.
-        if (email is not null
-            && await unitOfWork.UserCommandRepository.GetTrackedByEmailAsync(email, ct) is not null)
+        // Only an address the provider itself verified is matched: an unverified claim belongs to
+        // nobody, and linking on it would hand one person's account to another.
+        if (email is not null && identity.EmailVerified
+            && await unitOfWork.UserCommandRepository.GetTrackedByEmailAsync(email, ct) is { } existing)
         {
-            email = null;
+            return await LinkAsync(existing, identity, ct);
         }
 
         var firstName = identity.FirstName.Trim();
@@ -83,7 +91,8 @@ public sealed class ExternalLoginCallbackCommandHandler(
             firstName = email.Split('@')[0];
 
         // No phone number and no password: this account signs in through the provider link only,
-        // and a number is asked for if and when it decides to have a password (s5.4).
+        // and a number is asked for if and when it decides to have a password (s5.4). The address is
+        // kept because no row uses it — the branch above proved that.
         var created = User.Create(
             Clip(firstName, User.MaxFirstNameLength)!, Clip(lastName, User.MaxLastNameLength)!, email: Clip(email, User.MaxEmailLength));
 
@@ -99,7 +108,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
         await unitOfWork.UserCommandRepository.AddAsync(user, ct);
 
         // Staged before the save below, so the account and the profile it arrives with are one write.
-        await EnsureProfileAsync(user, identity, ct);
+        var profileSync = await EnsureProfileAsync(user, identity, ct);
 
         // The two claim values come from the provider, so the entity checks their shape. Nothing is
         // persisted on a refusal: the account staged above is only written by the save below.
@@ -107,13 +116,19 @@ public sealed class ExternalLoginCallbackCommandHandler(
             user.Id, identity.Provider, identity.ProviderKey);
 
         if (link.IsFailure)
+        {
+            await DiscardAvatarAsync(profileSync.StoredAvatar, ct);
             return UserErrors.LoginFailed();
+        }
 
         await unitOfWork.ExternalLoginCommandRepository.AddAsync(link.Data!, ct);
 
         var saveResult = await unitOfWork.SaveAsync(ct);
         if (saveResult.IsFailure)
+        {
+            await DiscardAvatarAsync(profileSync.StoredAvatar, ct);
             return UserErrors.LoginFailed();
+        }
 
         // A provisioned account is an account: it gets the ordinary-user role like every other one,
         // before the cookie reads the permissions that role resolves to.
@@ -122,6 +137,50 @@ public sealed class ExternalLoginCallbackCommandHandler(
         var grantResult = await unitOfWork.SaveAsync(ct);
         if (grantResult.IsFailure)
             return UserErrors.LoginFailed();
+
+        return await AuthenticatedAsync(user, ct);
+    }
+
+    /// <summary>
+    /// Signs in the local account that already holds the address Google verified, by attaching the
+    /// provider link to it: the account keeps its number, its password, its roles and the profile
+    /// details the person filled in, and the next sign-in resolves to it directly.
+    /// </summary>
+    /// <param name="user">The tracked account already using the address.</param>
+    /// <param name="identity">The claims the provider released.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    private async Task<Result<AuthenticatedUserDto>> LinkAsync(
+        User user,
+        ExternalIdentityDto identity,
+        CancellationToken ct)
+    {
+        // A deactivated account must not authenticate through a provider either.
+        if (!user.IsActive)
+            return UserErrors.InvalidCredentials();
+
+        // The same profile step as a linked sign-in: a picture the provider published fills an empty
+        // avatar, and a value the owner already chose is left alone.
+        var profileSync = await EnsureProfileAsync(user, identity, ct);
+
+        var link = Domain.Model.Identity.ExternalLogin.Entities.ExternalLogin.Create(
+            user.Id, identity.Provider, identity.ProviderKey);
+
+        if (link.IsFailure)
+        {
+            await DiscardAvatarAsync(profileSync.StoredAvatar, ct);
+            return UserErrors.LoginFailed();
+        }
+
+        await unitOfWork.ExternalLoginCommandRepository.AddAsync(link.Data!, ct);
+
+        user.RecordSuccessfulLogin(DateTime.UtcNow);
+
+        if ((await unitOfWork.SaveAsync(ct)).IsFailure)
+        {
+            await DiscardAvatarAsync(profileSync.StoredAvatar, ct);
+            logger.LogWarning("The provider link of account {UserId} could not be stored.", user.Id.Value);
+            return UserErrors.LoginFailed();
+        }
 
         return await AuthenticatedAsync(user, ct);
     }
@@ -163,33 +222,53 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <param name="user">The tracked account whose profile receives the details.</param>
     /// <param name="identity">The claims the provider released.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>True when a profile row or one of its values was staged for the next save.</returns>
-    private async Task<bool> EnsureProfileAsync(User user, ExternalIdentityDto identity, CancellationToken ct)
+    /// <returns>What was staged: whether the next save carries a change, and the avatar file it wrote.</returns>
+    private async Task<ProfileSync> EnsureProfileAsync(User user, ExternalIdentityDto identity, CancellationToken ct)
     {
-        var avatar = await ProviderAvatarAsync(identity.Picture, ct);
         var birthDate = ProviderBirthDate(identity.BirthDate);
         var gender = ProviderGender(identity.Gender);
+        string? storedAvatar = null;
 
         try
         {
             var profile = await unitOfWork.UserCommandRepository.GetTrackedProfileAsync(user.Id, ct);
 
+            // An instructor image is already the face of this account: it is a picture chosen in the
+            // panel, so the provider picture must not take its place.
+            var instructorImage = (await unitOfWork.InstructorProfileCommandRepository
+                .GetTrackedByUserIdAsync(user.Id, ct))?.ProfileImage;
+
+            // The picture is downloaded and stored only when it is about to be written. An avatar the
+            // owner uploaded - or one the owner deleted on purpose - is never replaced, and a file
+            // stored for a row that keeps its own picture would leave one orphan behind on every
+            // single sign-in.
+            var providerAvatar = string.IsNullOrWhiteSpace(instructorImage) && WantsProviderAvatar(profile)
+                ? await ProviderAvatarAsync(identity.Picture, ct)
+                : null;
+
+            storedAvatar = providerAvatar?.StoredPath;
+
             if (profile is null)
             {
                 var created = UserProfile.Create(user.Id);
                 if (created.IsFailure)
-                    return false;
+                {
+                    await DiscardAvatarAsync(storedAvatar, ct);
+                    return ProfileSync.Nothing;
+                }
 
                 profile = created.Data!;
 
-                if (avatar is not null)
-                    profile.SetAvatar(avatar);
+                if (providerAvatar is not null)
+                    profile.SetAvatar(providerAvatar.Value);
+                else if (!string.IsNullOrWhiteSpace(instructorImage))
+                    profile.SetAvatarByOwner(instructorImage);
 
                 if (birthDate is not null || gender is not null)
                     profile.UpdatePersonal(birthDate, gender);
 
                 await unitOfWork.UserCommandRepository.AddProfileAsync(profile, ct);
-                return true;
+                return new ProfileSync(true, storedAvatar);
             }
 
             var changed = false;
@@ -197,11 +276,18 @@ public sealed class ExternalLoginCallbackCommandHandler(
             // An avatar the owner uploaded belongs to them, so it wins over the provider's. An
             // absolute URL is a provider picture stored before it was copied to this server, and
             // replacing it with the local copy is not an override: the owner never chose that value.
-            if ((string.IsNullOrWhiteSpace(profile.Avatar) || IsProviderUrl(profile.Avatar))
-                && avatar is not null
-                && !string.Equals(profile.Avatar, avatar, StringComparison.Ordinal))
+            if (providerAvatar is not null
+                && !string.Equals(profile.Avatar, providerAvatar.Value, StringComparison.Ordinal))
             {
-                changed |= profile.SetAvatar(avatar).IsSuccess;
+                changed |= profile.SetAvatar(providerAvatar.Value).IsSuccess;
+            }
+            // An account whose picture lives only on its instructor profile gets it here too, so both
+            // pages show the same face; a picture the owner deleted stays deleted.
+            else if (!profile.AvatarIsUserChoice
+                && string.IsNullOrWhiteSpace(profile.Avatar)
+                && !string.IsNullOrWhiteSpace(instructorImage))
+            {
+                changed |= profile.SetAvatarByOwner(instructorImage).IsSuccess;
             }
 
             // Same rule for the personal details: the provider only fills what is still blank.
@@ -211,14 +297,48 @@ public sealed class ExternalLoginCallbackCommandHandler(
             if (nextBirthDate != profile.BirthDate || nextGender != profile.Gender)
                 changed |= profile.UpdatePersonal(nextBirthDate, nextGender).IsSuccess;
 
-            return changed;
+            // A picture the row did not take must not stay on disk either.
+            if (!changed)
+                await DiscardAvatarAsync(storedAvatar, ct);
+
+            return new ProfileSync(changed, changed ? storedAvatar : null);
         }
         catch (Exception ex)
         {
             // Profile details must never stand between the account and its sign-in.
+            await DiscardAvatarAsync(storedAvatar, ct);
+
             logger.LogWarning(ex, "The provider details of account {UserId} could not be stored.", user.Id.Value);
-            return false;
+            return ProfileSync.Nothing;
         }
+    }
+
+    /// <summary>
+    /// Tells whether the provider picture may still become this account's avatar: a missing row and an
+    /// empty avatar take it, and so does the provider URL an older sign-in stored, because copying it
+    /// to this server is not an override of a choice the owner made. A row whose avatar was chosen or
+    /// removed by the account itself takes nothing, which is what keeps a deleted picture deleted.
+    /// </summary>
+    /// <param name="profile">The tracked profile row, when the account has one.</param>
+    private static bool WantsProviderAvatar(UserProfile? profile) =>
+        profile is null ||
+        (!profile.AvatarIsUserChoice &&
+         (string.IsNullOrWhiteSpace(profile.Avatar) || IsProviderUrl(profile.Avatar)));
+
+    /// <summary>
+    /// Removes an avatar file this handler wrote that no row ended up pointing at, so a skipped or
+    /// failed write never leaves a file behind.
+    /// </summary>
+    /// <param name="storedPath">The relative path of the written file, when one was written.</param>
+    /// <param name="ct">A token to cancel the removal.</param>
+    private async Task DiscardAvatarAsync(string? storedPath, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(storedPath))
+            return;
+
+        var deleted = await ProfileImageStore.DeleteAsync(storage, storedPath, ct);
+        if (deleted.IsFailure)
+            logger.LogWarning("The unused avatar file {AvatarPath} could not be removed.", storedPath);
     }
 
     /// <summary>
@@ -232,7 +352,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// </summary>
     /// <param name="picture">The picture claim of the external identity.</param>
     /// <param name="ct">A token to cancel the download and the write.</param>
-    private async Task<string?> ProviderAvatarAsync(string? picture, CancellationToken ct)
+    private async Task<ProviderAvatarValue?> ProviderAvatarAsync(string? picture, CancellationToken ct)
     {
         var url = ProviderAvatar(picture);
         if (url is null)
@@ -240,7 +360,15 @@ public sealed class ExternalLoginCallbackCommandHandler(
 
         var image = await imageFetcher.FetchAsync(url, ct);
         if (image is null)
-            return url;
+            return new ProviderAvatarValue(url, StoredPath: null);
+
+        // An account without a picture of its own still answers with a letter picture; storing it
+        // would put an avatar in the column that nobody ever chose. No avatar is better than that.
+        if (image.IsGeneratedPlaceholder)
+        {
+            await image.Content.DisposeAsync();
+            return null;
+        }
 
         try
         {
@@ -251,13 +379,15 @@ public sealed class ExternalLoginCallbackCommandHandler(
                 new ProfileAvatarUpload(content, image.FileName, image.ContentType, image.Length),
                 ct);
 
-            return stored.IsSuccess ? stored.Data!.RelativePath : url;
+            return stored.IsSuccess
+                ? new ProviderAvatarValue(stored.Data!.RelativePath, stored.Data!.RelativePath)
+                : new ProviderAvatarValue(url, StoredPath: null);
         }
         catch (Exception ex)
         {
             // A picture that cannot be processed keeps the provider URL, exactly like before.
             logger.LogWarning(ex, "The provider avatar could not be stored; the provider URL is kept.");
-            return url;
+            return new ProviderAvatarValue(url, StoredPath: null);
         }
     }
 
@@ -283,10 +413,14 @@ public sealed class ExternalLoginCallbackCommandHandler(
         if (string.IsNullOrEmpty(value) || value.Length > UserProfile.MaxAvatarLength)
             return null;
 
-        return value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-               value.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-            ? value
-            : null;
+        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) is false &&
+            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase) is false)
+        {
+            return null;
+        }
+
+        // The generic silhouette Google publishes for a missing picture is not this person either.
+        return value.Contains("/a/default-user", StringComparison.OrdinalIgnoreCase) ? null : value;
     }
 
     /// <summary>
@@ -310,4 +444,22 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <summary>Cuts a provider-supplied value to the column length instead of failing the insert.</summary>
     private static string? Clip(string? value, int maxLength) =>
         value is null || value.Length <= maxLength ? value : value[..maxLength];
+
+    /// <summary>
+    /// What a profile sync staged for the next save.
+    /// </summary>
+    /// <param name="Changed">True when the profile row carries a change for the next save.</param>
+    /// <param name="StoredAvatar">The avatar file written by the sync, so a save that fails can remove it.</param>
+    private sealed record ProfileSync(bool Changed, string? StoredAvatar)
+    {
+        /// <summary>The result of a sync that staged nothing.</summary>
+        public static ProfileSync Nothing { get; } = new(false, StoredAvatar: null);
+    }
+
+    /// <summary>
+    /// The provider picture as it can be written into the avatar column, with the file stored for it.
+    /// </summary>
+    /// <param name="Value">The avatar value: a local relative path, or the provider URL when no copy could be made.</param>
+    /// <param name="StoredPath">The relative path of the file written on this server, or null when the URL was kept.</param>
+    private sealed record ProviderAvatarValue(string Value, string? StoredPath);
 }

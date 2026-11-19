@@ -600,6 +600,7 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                     BirthDate = table.Column<DateOnly>(type: "date", nullable: true),
                     Gender = table.Column<int>(type: "integer", nullable: true),
                     Avatar = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
+                    AvatarIsUserChoice = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),

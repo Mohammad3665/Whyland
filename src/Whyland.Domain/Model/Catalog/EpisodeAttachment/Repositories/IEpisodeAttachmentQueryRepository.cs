@@ -19,6 +19,13 @@ public interface IEpisodeAttachmentQueryRepository
         EpisodeId episodeId,
         CancellationToken ct = default);
 
+    /// <summary>Returns the soft-deleted attachments of one episode, newest deletion first.</summary>
+    /// <param name="episodeId">The episode whose trashed attachments are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<EpisodeAttachmentTrashItemDto>> GetDeletedAsync(
+        EpisodeId episodeId,
+        CancellationToken ct = default);
+
     /// <summary>
     /// Resolves the file metadata the download endpoint needs, or null when the attachment is gone.
     /// </summary>

@@ -4,6 +4,7 @@ using CourseEntity = Whyland.Domain.Model.Catalog.Course.Entities.Course;
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Catalog.Episode;
 using Whyland.Domain.Model.Catalog.Episode.Repositories;
+using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Episode;
 
@@ -79,6 +80,46 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
             .OrderBy(x => x.DisplayOrder)
             .TieBreakBy(x => x.Id)
             .GetAllAsync<EpisodeListItemDto>(dataSource, ct);
+
+    /// <summary>
+    /// Returns the soft-deleted episodes of one section, newest deletion first. The attachment count
+    /// covers every child row still attached, since the cascade moves the whole branch to the trash.
+    /// </summary>
+    /// <param name="sectionId">The section whose trashed episodes are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<IReadOnlyList<EpisodeTrashItemDto>> GetDeletedAsync(
+        CourseSectionId sectionId,
+        CancellationToken ct = default)
+    {
+        var attachmentCount = $"""
+            (SELECT COUNT(*)::int
+             FROM {catalog}."EpisodeAttachments" a
+             WHERE a."EpisodeId" = {DapperFluentQueryBuilder<EpisodeEntity>.RootColumn(nameof(EpisodeEntity.Id))})
+            """;
+
+        return DapperFluentQueryBuilder<EpisodeEntity>.Create(
+                $"{catalog}.Episodes",
+                x => x.Id,
+                x => x.SectionId,
+                x => x.Title,
+                x => x.Description,
+                x => x.DisplayOrder,
+                x => x.IsFree,
+                x => x.CreatedAt,
+                x => x.DeletedAt)
+            .SelectExpression(DurationSecondsColumn, nameof(EpisodeTrashItemDto.DurationSeconds))
+            .SelectExpression(HasVideoColumn, nameof(EpisodeTrashItemDto.HasVideo))
+            .SelectExpression(attachmentCount, nameof(EpisodeTrashItemDto.AttachmentCount))
+            .SelectExpression(VideoUrlColumn, nameof(EpisodeTrashItemDto.VideoUrl))
+            .LeftJoin<UserEntity>($"{identity}.Users", x => x.DeletedBy, u => u.Id, "du")
+            .Builder
+            .SelectExpression("du.\"FirstName\" || ' ' || du.\"LastName\"", nameof(EpisodeTrashItemDto.DeletedByName))
+            .Where(x => x.SectionId, sectionId.Value)
+            .Where(x => x.IsDeleted, true)
+            .IgnoreQueryFilters()
+            .OrderBy(x => x.DeletedAt, true)
+            .GetAllAsync<EpisodeTrashItemDto>(dataSource, ct);
+    }
 
     /// <summary>Returns the section header data the episodes page needs, or null when it is gone.</summary>
     /// <param name="sectionId">Section identifier.</param>

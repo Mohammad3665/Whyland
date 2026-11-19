@@ -31,6 +31,24 @@ public sealed class EpisodeAttachmentCommandRepository(WhylandDbContext context)
     /// <param name="attachment">The tracked attachment to soft-delete.</param>
     public void SoftDelete(EpisodeAttachmentEntity attachment) => attachment.MarkDeleted();
 
+    /// <summary>Reads one trashed attachment, lifting the global soft-delete filter.</summary>
+    /// <param name="id">Attachment identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<EpisodeAttachmentEntity?> GetDeletedByIdAsync(
+        EpisodeAttachmentId id,
+        CancellationToken ct = default)
+        => context.EpisodeAttachments.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
+    /// <summary>Clears the attachment's deletion stamp.</summary>
+    /// <param name="attachment">The tracked attachment to restore.</param>
+    public void Restore(EpisodeAttachmentEntity attachment) => attachment.Restore();
+
+    /// <summary>Removes the attachment row for good.</summary>
+    /// <param name="attachment">The tracked attachment to purge.</param>
+    public void Purge(EpisodeAttachmentEntity attachment)
+        => context.EpisodeAttachments.Remove(attachment);
+
     /// <summary>Counts the live attachments of one episode, against the configured maximum (s7.8).</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>

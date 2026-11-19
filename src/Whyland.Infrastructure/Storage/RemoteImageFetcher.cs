@@ -1,3 +1,4 @@
+using SkiaSharp;
 using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Infrastructure.Storage;
@@ -61,13 +62,78 @@ public sealed class RemoteImageFetcher(ILogger<RemoteImageFetcher> logger) : IRe
                 return null;
             }
 
-            return new RemoteImage(new MemoryStream(bytes, writable: false), fileName, response.Content.Headers.ContentType!.MediaType!, bytes.Length);
+            return new RemoteImage(
+                new MemoryStream(bytes, writable: false),
+                fileName,
+                response.Content.Headers.ContentType!.MediaType!,
+                bytes.Length,
+                IsGeneratedLetterAvatar(bytes));
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or OperationCanceledException)
         {
             // The picture is secondary data: a slow or unreachable provider must not fail a sign-in.
             logger.LogWarning(ex, "The provider image could not be downloaded.");
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Tells whether a downloaded picture is the letter picture a provider draws for an account that
+    /// has no picture of its own, rather than a photograph the person chose.
+    /// <para>
+    /// Google publishes that picture under the same claim as a real one and no longer marks it as
+    /// default, so the image itself is the only thing that separates them: a flat background with one
+    /// glyph is painted from a handful of colours, while a photograph spreads over hundreds, even on a
+    /// plain studio backdrop. Bytes that cannot be decoded are treated as a real picture — the storage
+    /// pipeline re-validates whatever is stored anyway.
+    /// </para>
+    /// </summary>
+    /// <param name="bytes">The downloaded image.</param>
+    private static bool IsGeneratedLetterAvatar(byte[] bytes)
+    {
+        try
+        {
+            using var stream = new MemoryStream(bytes, writable: false);
+            using var codec = SKCodec.Create(stream);
+
+            if (codec is null || codec.Info.Width < 16 || codec.Info.Height < 16)
+                return false;
+
+            var info = new SKImageInfo(
+                codec.Info.Width, codec.Info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+
+            using var bitmap = new SKBitmap(info);
+
+            if (codec.GetPixels(info, bitmap.GetPixels()) != SKCodecResult.Success)
+                return false;
+
+            var step = Math.Max(1, Math.Max(info.Width, info.Height) / 64);
+            var buckets = new Dictionary<int, int>();
+            var samples = 0;
+
+            for (var y = 0; y < info.Height; y += step)
+            {
+                for (var x = 0; x < info.Width; x += step)
+                {
+                    var pixel = bitmap.GetPixel(x, y);
+
+                    // Four bits per channel: enough to keep a photograph's variety, coarse enough to
+                    // fold the compression noise around a glyph edge into the flat colour it borders.
+                    var bucket = (pixel.Red >> 4) << 8 | (pixel.Green >> 4) << 4 | (pixel.Blue >> 4);
+
+                    buckets[bucket] = buckets.GetValueOrDefault(bucket) + 1;
+                    samples++;
+                }
+            }
+
+            return samples > 0
+                && buckets.Count <= 24
+                && buckets.Values.Max() >= samples * 0.35;
+        }
+        catch (Exception)
+        {
+            // A picture that cannot be inspected is kept: a missing avatar is worse than a shared one.
+            return false;
         }
     }
 

@@ -61,44 +61,68 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
         """;
 
     /// <summary>
-    /// The admin list. It joins the category for its name, the author for the person's name, and the
-    /// audit/deleted authors for readable names instead of guids. The row carries the article body,
-    /// so the edit form and details modal are filled from the page's row cache without another
-    /// request.
+    /// The joined source both lists read: the post, its category for the name column, its author and
+    /// the three audit/deleted authors for readable names instead of guids. The category join keeps a
+    /// deleted category: a post in the trash may point at one, and both lists still show its name.
     /// </summary>
+    private static readonly string From = $"""
+        {blog}."BlogPosts" p
+        LEFT JOIN {blog}."BlogCategories" bc ON bc."Id" = p."CategoryId"
+        LEFT JOIN {SchemaConstants.Identity}."Users" {AuthorAlias}
+            ON {AuthorAlias}."Id" = p."AuthorId"
+        {SqlDataTableSpec.AuthorJoin("p", SqlDataTableSpec.CreatedByAlias, "CreatedBy")}
+        {SqlDataTableSpec.AuthorJoin("p", SqlDataTableSpec.UpdatedByAlias, "UpdatedBy")}
+        {SqlDataTableSpec.AuthorJoin("p", "du", "DeletedBy")}
+        """;
+
+    /// <summary>
+    /// The whitelist both lists share. The row carries the article body, so the edit form and details
+    /// modal are filled from the page's row cache without another request.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<string, SqlColumn> Columns = SqlDataTableSpec.WithExtras(
+        SqlDataTableSpec.ColumnsOf<BlogPostEntity>("p"),
+        [
+            ("ImageUrl", ImageUrlColumn, typeof(string)),
+            ("ThumbnailUrl", ThumbnailUrlColumn, typeof(string)),
+            ("DisplayStatus", DisplayStatusColumn, typeof(string)),
+            ("AuthorName", AuthorNameColumn, typeof(string)),
+            ("CategoryName", CategoryNameColumn, typeof(string)),
+            .. SqlDataTableSpec.AuthorNames(),
+            ("DeletedByName", DeletedByNameColumn, typeof(string)),
+        ]);
+
+    private static readonly string[] SearchColumns =
+    [
+        nameof(BlogPostEntity.Title),
+        nameof(BlogPostEntity.ShortDescription),
+        nameof(BlogPostEntity.Slug),
+    ];
+
+    /// <summary>The admin list: the live posts in display order.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
-        from: $"""
-            {blog}."BlogPosts" p
-            JOIN {blog}."BlogCategories" bc ON bc."Id" = p."CategoryId" AND bc."IsDeleted" = FALSE
-            LEFT JOIN {SchemaConstants.Identity}."Users" {AuthorAlias}
-                ON {AuthorAlias}."Id" = p."AuthorId"
-            {SqlDataTableSpec.AuthorJoin("p", SqlDataTableSpec.CreatedByAlias, "CreatedBy")}
-            {SqlDataTableSpec.AuthorJoin("p", SqlDataTableSpec.UpdatedByAlias, "UpdatedBy")}
-            {SqlDataTableSpec.AuthorJoin("p", "du", "DeletedBy")}
-            """,
+        from: From,
         baseWhere: """p."IsDeleted" = FALSE""",
         defaultOrder: """p."DisplayOrder" ASC, p."Id" DESC""",
-        columns: SqlDataTableSpec.WithExtras(
-            SqlDataTableSpec.ColumnsOf<BlogPostEntity>("p"),
-            [
-                ("ImageUrl", ImageUrlColumn, typeof(string)),
-                ("ThumbnailUrl", ThumbnailUrlColumn, typeof(string)),
-                ("DisplayStatus", DisplayStatusColumn, typeof(string)),
-                ("AuthorName", AuthorNameColumn, typeof(string)),
-                ("CategoryName", CategoryNameColumn, typeof(string)),
-                .. SqlDataTableSpec.AuthorNames(),
-                ("DeletedByName", DeletedByNameColumn, typeof(string)),
-            ]),
-        searchColumns:
-        [
-            nameof(BlogPostEntity.Title),
-            nameof(BlogPostEntity.ShortDescription),
-            nameof(BlogPostEntity.Slug),
-        ]);
+        columns: Columns,
+        searchColumns: SearchColumns);
+
+    /// <summary>The trash list: the soft-deleted posts, newest deletion first.</summary>
+    private static readonly SqlDataTableSpec TrashSpec = new(
+        from: From,
+        baseWhere: """p."IsDeleted" = TRUE""",
+        defaultOrder: """p."DeletedAt" DESC, p."Id" DESC""",
+        columns: Columns,
+        searchColumns: SearchColumns);
 
     public Task<DataTableResult<BlogPostListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<BlogPostListItemDto>(dataSource, filter, conditions, ct);
+
+    public Task<DataTableResult<BlogPostTrashItemDto>> GetDeletedForDataTableAsync(
+        DataTableFilter filter,
+        IReadOnlyList<FilterCondition>? conditions = null,
+        CancellationToken ct = default)
+        => TrashSpec.GetDataTableAsync<BlogPostTrashItemDto>(dataSource, filter, conditions, ct);
 }

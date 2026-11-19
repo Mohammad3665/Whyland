@@ -45,6 +45,9 @@ public static class ServiceCollectionExtensions
     /// <summary>Claim type the callback reads the published picture from.</summary>
     private const string GooglePictureClaim = "urn:google:picture";
 
+    /// <summary>Claim type telling whether Google vouches for the address it released.</summary>
+    private const string GoogleEmailVerifiedClaim = "urn:google:email_verified";
+
     /// <summary>Scope that lets the app read the birthday on the Google account.</summary>
     private const string GoogleBirthdayScope = "https://www.googleapis.com/auth/user.birthday.read";
 
@@ -244,6 +247,10 @@ public static class ServiceCollectionExtensions
             // The profile avatar starts from this URL on a sign-in, so it has to be mapped: nothing
             // else fills Google's own picture claim, and without this line no avatar ever arrives.
             options.ClaimActions.MapJsonKey(GooglePictureClaim, "picture");
+
+            // Whether Google vouches for the address: only a verified one may be matched against an
+            // account that already uses it, because an unverified claim belongs to nobody.
+            options.ClaimActions.MapJsonKey(GoogleEmailVerifiedClaim, "email_verified");
 
             // .NET 10's OAuth handler no longer queries the user-information endpoint itself — it
             // hands OnCreatingTicket an empty JSON document, so the ClaimActions above would map

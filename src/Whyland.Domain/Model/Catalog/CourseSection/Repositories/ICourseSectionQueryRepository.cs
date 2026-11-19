@@ -17,4 +17,11 @@ public interface ICourseSectionQueryRepository
     Task<IReadOnlyList<CourseSectionListItemDto>> GetForCourseAsync(
         CourseId courseId,
         CancellationToken ct = default);
+
+    /// <summary>Returns the soft-deleted sections of one course, newest deletion first.</summary>
+    /// <param name="courseId">The course whose trashed sections are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<CourseSectionTrashItemDto>> GetDeletedAsync(
+        CourseId courseId,
+        CancellationToken ct = default);
 }

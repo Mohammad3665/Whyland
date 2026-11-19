@@ -29,6 +29,10 @@ public interface IRoleQueryRepository
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default);
 
+    /// <summary>Returns the soft-deleted roles, newest deletion first.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    Task<IReadOnlyList<RoleTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
+
     /// <summary>
     /// The permission identifiers currently granted to a role — what the editor has to pre-select.
     /// </summary>

@@ -1,4 +1,6 @@
+using Whyland.Application.Features.Profile;
 using Whyland.Domain.Model.Identity.InstructorProfile.Errors;
+using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.UserProfile;
 
 namespace Whyland.Application.Features.Admin.InstructorProfiles.Commands.Create;
 
@@ -44,6 +46,7 @@ public sealed class CreateInstructorProfileCommandHandler(
 
         var profile = created.Data!;
         StoredImage? storedImage = null;
+        string? previousOwnerAvatar = null;
 
         if (command.Image is not null)
         {
@@ -59,6 +62,31 @@ public sealed class CreateInstructorProfileCommandHandler(
                 await InstructorProfileImageStore.DeleteAsync(imageStorageService, storedImage.RelativePath, ct);
                 return imageSet.Error;
             }
+
+            // The account shows the same picture: the profile page and the instructor page are one
+            // face, and the account's own choice is what both rows record.
+            var owner = await unitOfWork.UserCommandRepository.GetTrackedProfileAsync(user.Id, ct);
+            if (owner is null)
+            {
+                var ownerCreated = UserProfileEntity.Create(user.Id);
+                if (ownerCreated.IsFailure)
+                {
+                    await InstructorProfileImageStore.DeleteAsync(imageStorageService, storedImage.RelativePath, ct);
+                    return ownerCreated.Error;
+                }
+
+                owner = ownerCreated.Data!;
+                await unitOfWork.UserCommandRepository.AddProfileAsync(owner, ct);
+            }
+
+            previousOwnerAvatar = owner.Avatar;
+
+            var avatarSet = owner.SetAvatarByOwner(storedImage.RelativePath);
+            if (avatarSet.IsFailure)
+            {
+                await InstructorProfileImageStore.DeleteAsync(imageStorageService, storedImage.RelativePath, ct);
+                return avatarSet.Error;
+            }
         }
 
         try
@@ -70,6 +98,13 @@ public sealed class CreateInstructorProfileCommandHandler(
             {
                 await InstructorProfileImageStore.DeleteAsync(imageStorageService, storedImage?.RelativePath, ct);
                 return InstructorProfileErrors.CreateFailed();
+            }
+
+            // Both rows point at the new file now, so the account's previous picture is unused.
+            if (previousOwnerAvatar is not null &&
+                !string.Equals(previousOwnerAvatar, storedImage?.RelativePath, StringComparison.Ordinal))
+            {
+                await ProfileImageStore.DeleteStoredAsync(imageStorageService, previousOwnerAvatar, ct);
             }
 
             return profile.Id;

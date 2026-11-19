@@ -86,6 +86,25 @@ public static class CategoryErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<CategoryEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The category could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<CategoryEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>
+    /// A live category of the same sibling group already holds the name this trashed row brings
+    /// back, so restoring it would leave two indistinguishable rows in the same level.
+    /// </summary>
+    /// <param name="name">The name that clashed.</param>
+    public static DomainError RestoreNameTaken(string name) =>
+        DomainError.For<CategoryEntity>(nameof(RestoreNameTaken), ErrorType.Validation, nameof(CategoryEntity.Name), ("Name", name));
+
+    /// <summary>
+    /// The category could not be hard-deleted: it is still referenced by another row (a course, for
+    /// instance), so the database refused the delete.
+    /// </summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<CategoryEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The categories could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<CategoryEntity>(nameof(ListFailed), ErrorType.Unexpected);

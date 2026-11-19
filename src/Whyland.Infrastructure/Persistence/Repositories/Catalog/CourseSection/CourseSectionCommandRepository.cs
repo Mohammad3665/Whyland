@@ -22,6 +22,33 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     public Task<CourseSectionEntity?> GetByIdAsync(CourseSectionId id, CancellationToken ct = default)
         => context.CourseSections.FirstOrDefaultAsync(x => x.Id == id, ct);
 
+    /// <summary>Reads one trashed section, lifting the global soft-delete filter.</summary>
+    /// <param name="id">Section identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<CourseSectionEntity?> GetDeletedByIdAsync(CourseSectionId id, CancellationToken ct = default)
+        => context.CourseSections.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
+    /// <summary>Reads the section with every child row, deleted ones included, for a permanent delete.</summary>
+    /// <param name="id">Section identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<CourseSectionEntity?> GetForPurgeAsync(
+        CourseSectionId id,
+        CancellationToken ct = default)
+        => context.CourseSections.IgnoreQueryFilters()
+            .Include(x => x.Episodes).ThenInclude(e => e.Attachments)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+
+    /// <summary>Reads the section with every live episode and its attachments.</summary>
+    /// <param name="id">Section identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<CourseSectionEntity?> GetWithEpisodesAsync(
+        CourseSectionId id,
+        CancellationToken ct = default)
+        => context.CourseSections
+            .Include(x => x.Episodes).ThenInclude(e => e.Attachments)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+
     /// <summary>Stages an existing section for update; persisted on SaveAsync.</summary>
     /// <param name="section">The tracked section to update.</param>
     public void Update(CourseSectionEntity section)
@@ -30,6 +57,32 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     /// <summary>Marks the section as soft-deleted (hidden by the global query filter).</summary>
     /// <param name="section">The tracked section to soft-delete.</param>
     public void SoftDelete(CourseSectionEntity section) => section.MarkDeleted();
+
+    /// <summary>
+    /// Stages the deletion stamp on the section, its episodes and their attachments. Removing a
+    /// section without its playlist would leave live episodes with no visible section.
+    /// </summary>
+    /// <param name="section">The tracked section loaded with its episodes.</param>
+    public void SoftDeleteCascade(CourseSectionEntity section)
+    {
+        section.MarkDeleted();
+
+        foreach (var episode in section.Episodes)
+        {
+            episode.MarkDeleted();
+
+            foreach (var attachment in episode.Attachments)
+                attachment.MarkDeleted();
+        }
+    }
+
+    /// <summary>Clears the section's deletion stamp.</summary>
+    /// <param name="section">The tracked section to restore.</param>
+    public void Restore(CourseSectionEntity section) => section.Restore();
+
+    /// <summary>Removes the section row; the database cascade removes its episodes.</summary>
+    /// <param name="section">The tracked section to purge.</param>
+    public void Purge(CourseSectionEntity section) => context.CourseSections.Remove(section);
 
     /// <summary>Checks whether the section still has a live episode.</summary>
     /// <param name="sectionId">Section identifier.</param>

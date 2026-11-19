@@ -17,6 +17,13 @@ public interface IEpisodeQueryRepository
     /// <returns>Read-only list of episodes ordered by DisplayOrder.</returns>
     Task<IReadOnlyList<EpisodeListItemDto>> GetForSectionAsync(CourseSectionId sectionId, CancellationToken ct = default);
 
+    /// <summary>Returns the soft-deleted episodes of one section, newest deletion first.</summary>
+    /// <param name="sectionId">The section whose trashed episodes are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<EpisodeTrashItemDto>> GetDeletedAsync(
+        CourseSectionId sectionId,
+        CancellationToken ct = default);
+
     /// <summary>Returns the section header data the episodes page needs, or null when it is gone.</summary>
     /// <param name="sectionId">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>

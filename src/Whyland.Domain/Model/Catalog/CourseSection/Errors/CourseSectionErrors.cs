@@ -52,6 +52,21 @@ public static class CourseSectionErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<CourseSectionEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The section could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<CourseSectionEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>
+    /// The course this section belongs to is still in the trash, so restoring the section alone
+    /// would leave a live curriculum under a hidden course.
+    /// </summary>
+    public static DomainError CourseNotRestored() =>
+        DomainError.For<CourseSectionEntity>(nameof(CourseNotRestored), ErrorType.Validation);
+
+    /// <summary>The section could not be hard-deleted (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<CourseSectionEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The sections could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<CourseSectionEntity>(nameof(ListFailed), ErrorType.Unexpected);

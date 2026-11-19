@@ -36,6 +36,15 @@ public class CategoryCommandRepository(WhylandDbContext context) : ICategoryComm
     public Task<CategoryEntity?> GetByIdAsync(CategoryId id, CancellationToken ct = default)
         => Live.FirstOrDefaultAsync(x => x.Id == id, ct);
 
+    /// <summary>
+    /// Reads one trashed row. The global soft-delete filter hides every deleted row from an ordinary
+    /// query, so the filter has to be lifted here: without it the lookup always came back empty and
+    /// both restore and the permanent delete answered "not found".
+    /// </summary>
+    public Task<CategoryEntity?> GetDeletedByIdAsync(CategoryId id, CancellationToken ct = default)
+        => context.Categories.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
     public async Task<IReadOnlyList<CategoryEntity>> GetLiveAllAsync(CancellationToken ct = default)
         => await Live
             .OrderBy(x => x.ParentId ?? NoParent)
@@ -71,6 +80,10 @@ public class CategoryCommandRepository(WhylandDbContext context) : ICategoryComm
         => context.Entry(category).State = EntityState.Modified;
 
     public void SoftDelete(CategoryEntity category) => category.MarkDeleted();
+
+    public void Restore(CategoryEntity category) => category.Restore();
+
+    public void Purge(CategoryEntity category) => context.Categories.Remove(category);
 
     public async Task<int> DeactivateDescendantsAsync(CategoryId id, CancellationToken ct = default)
     {

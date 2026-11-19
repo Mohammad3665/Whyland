@@ -75,6 +75,25 @@ public static class BlogCategoryErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<BlogCategoryEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The category could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<BlogCategoryEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>
+    /// A live category already uses the slug this trashed row brings back. The slug is unique across
+    /// the taxonomy because it is the public URL segment, so the restore cannot proceed.
+    /// </summary>
+    /// <param name="slug">The slug that clashed.</param>
+    public static DomainError RestoreSlugTaken(string slug) =>
+        DomainError.For<BlogCategoryEntity>(nameof(RestoreSlugTaken), ErrorType.Validation, nameof(BlogCategoryEntity.Slug), ("Slug", slug));
+
+    /// <summary>
+    /// The category could not be hard-deleted: a post or a child still references it, so the
+    /// database refused the delete.
+    /// </summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<BlogCategoryEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The categories could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<BlogCategoryEntity>(nameof(ListFailed), ErrorType.Unexpected);

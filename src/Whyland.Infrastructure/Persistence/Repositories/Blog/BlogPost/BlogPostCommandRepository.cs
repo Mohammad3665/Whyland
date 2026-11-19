@@ -15,6 +15,15 @@ public class BlogPostCommandRepository(WhylandDbContext context) : IBlogPostComm
     public Task<BlogPostEntity?> GetByIdAsync(BlogPostId id, CancellationToken ct = default)
         => Live.FirstOrDefaultAsync(x => x.Id == id, ct);
 
+    /// <summary>
+    /// Reads one trashed row. The global soft-delete filter hides every deleted row from an ordinary
+    /// query, so the filter has to be lifted here: without it the lookup always came back empty and
+    /// both restore and the permanent delete answered "not found".
+    /// </summary>
+    public Task<BlogPostEntity?> GetDeletedByIdAsync(BlogPostId id, CancellationToken ct = default)
+        => context.BlogPosts.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
     public Task<bool> IsSlugTakenAsync(
         string slug,
         BlogPostId? excludeId = null,
@@ -35,6 +44,10 @@ public class BlogPostCommandRepository(WhylandDbContext context) : IBlogPostComm
         => context.Entry(post).State = EntityState.Modified;
 
     public void SoftDelete(BlogPostEntity post) => post.MarkDeleted();
+
+    public void Restore(BlogPostEntity post) => post.Restore();
+
+    public void Purge(BlogPostEntity post) => context.BlogPosts.Remove(post);
 
     public async Task ReorderAsync(
         IReadOnlyList<BlogPostOrdering> ordering, CancellationToken ct = default)

@@ -1,4 +1,5 @@
 using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
+using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.UserProfile;
 using InstructorProfileEntity = Whyland.Domain.Model.Identity.InstructorProfile.Entities.InstructorProfile;
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Identity.InstructorProfile;
@@ -15,10 +16,29 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
 {
     private const string IdentitySchema = SchemaConstants.Identity;
 
-    private const string ProfileImageExpression = """
-        CASE WHEN ip."ProfileImage" IS NULL OR ip."ProfileImage" = ''
-             THEN NULL
-             ELSE '/uploads/images/' || ip."ProfileImage" END
+    /// <summary>Public prefix every stored image path is served under.</summary>
+    private const string UploadsRoot = "/uploads/images/";
+
+    /// <summary>
+    /// The ordinary account avatar, resolved to a public URL. A value that already is an absolute
+    /// URL - the picture a provider published for the account - is passed through unchanged,
+    /// because prefixing the upload root would never resolve.
+    /// </summary>
+    private const string ProfileAvatarExpression = """
+        CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
+             WHEN TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
+             ELSE '/uploads/images/' || TRIM(p."Avatar") END
+        """;
+
+    /// <summary>
+    /// The image the list shows for an instructor: the picture of the instructor profile when it has
+    /// one, otherwise the avatar of the owning account, which is where a teacher's own upload lives.
+    /// </summary>
+    private static readonly string ProfileImageExpression = $$"""
+        COALESCE(
+            CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL
+                 ELSE '{{UploadsRoot}}' || TRIM(ip."ProfileImage") END,
+            {{ProfileAvatarExpression}})
         """;
 
     private const string CourseCountExpression = """
@@ -33,6 +53,7 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
     private const string From = $"""
         {IdentitySchema}."InstructorProfiles" ip
         JOIN {IdentitySchema}."Users" u ON u."Id" = ip."UserId"
+        LEFT JOIN {IdentitySchema}."UserProfiles" p ON p."UserId" = u."Id"
         """;
 
     private static readonly SqlDataTableSpec TableSpec = new(
@@ -70,9 +91,16 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
         object value,
         CancellationToken ct)
     {
+        // The picture of the profile, otherwise the avatar of the owning account: a teacher who
+        // uploaded a face on the account page must not end up with initials on this page.
         const string profileImageExpr = """
-            CASE WHEN {0} IS NULL OR {0} = '' THEN NULL
-                ELSE '/uploads/images/' || {0} END
+            COALESCE(
+                CASE WHEN NULLIF({0}, '') IS NULL THEN NULL
+                     WHEN {0} LIKE 'http://%' OR {0} LIKE 'https://%' THEN {0}
+                     ELSE '/uploads/images/' || {0} END,
+                CASE WHEN NULLIF({1}, '') IS NULL THEN NULL
+                     WHEN {1} LIKE 'http://%' OR {1} LIKE 'https://%' THEN {1}
+                     ELSE '/uploads/images/' || {1} END)
             """;
 
         const string courseCountExpr = """
@@ -84,13 +112,23 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
             ), 0)
             """;
 
-        var profileImage = string.Format(profileImageExpr, DapperFluentQueryBuilder<InstructorProfileEntity>.RootColumn("ProfileImage"));
+        var profileImage = string.Format(
+            profileImageExpr,
+            DapperFluentQueryBuilder<InstructorProfileEntity>.RootColumn("ProfileImage"),
+            "\"p\".\"Avatar\"");
         var courseCount = string.Format(courseCountExpr, DapperFluentQueryBuilder<InstructorProfileEntity>.RootColumn("Id"));
 
+        // The two joins are named because the image expression reads both aliases; a join returns a
+        // reference to the joined table, so they are added first and the select chain starts after.
         var builder = DapperFluentQueryBuilder<InstructorProfileEntity>
             .Create("identity.InstructorProfiles")
-            .ClearSelect()
-            .Join<UserEntity>("identity.Users", p => p.UserId, u => u.Id)
+            .ClearSelect();
+
+        builder.Join<InstructorProfileEntity, UserEntity>("identity.Users", x => x.UserId, u => u.Id, "u");
+        builder.LeftJoin<InstructorProfileEntity, UserProfileEntity>(
+            "identity.UserProfiles", x => x.UserId, p => p.UserId, "p");
+
+        builder = builder
             .SelectFrom<InstructorProfileEntity>(x => x.Id)
             .SelectFrom<InstructorProfileEntity>(x => x.UserId)
             .SelectFrom<UserEntity>(x => x.FirstName, "FirstName")

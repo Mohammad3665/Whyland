@@ -46,6 +46,12 @@ public sealed class UpdateProfileCommandHandler(
         var profile = await unitOfWork.UserCommandRepository.GetTrackedProfileAsync(user.Id, ct);
         var previousAvatar = profile?.Avatar;
 
+        // The instructor page of the same person shows the same face, so its image is reconciled in
+        // this same write; the picture it held is collected here to be dropped with the old avatar.
+        var instructor = await unitOfWork.InstructorProfileCommandRepository
+            .GetTrackedByUserIdAsync(user.Id, ct);
+        var previousInstructorImage = instructor?.ProfileImage;
+
         StoredImage? storedImage = null;
         if (command.Avatar is not null)
         {
@@ -90,15 +96,30 @@ public sealed class UpdateProfileCommandHandler(
             }
 
             // No upload and no removal request leaves the current avatar exactly as it is.
+            var avatarChosen = storedImage is not null || command.RemoveAvatar;
             var nextAvatar = storedImage is not null
                 ? storedImage.RelativePath
                 : command.RemoveAvatar ? null : profile.Avatar;
 
-            var avatarResult = profile.SetAvatar(nextAvatar);
+            // A picture the account picked - or deleted - is its own decision, recorded with the value
+            // so the provider picture of a later Google sign-in never takes its place.
+            var avatarResult = avatarChosen
+                ? profile.SetAvatarByOwner(nextAvatar)
+                : profile.SetAvatar(nextAvatar);
             if (avatarResult.IsFailure)
             {
                 await RemoveStoredAvatarAsync(storedImage, ct);
                 return avatarResult.Error;
+            }
+
+            if (avatarChosen && instructor is not null)
+            {
+                var synced = instructor.SetProfileImage(profile.Avatar);
+                if (synced.IsFailure)
+                {
+                    await RemoveStoredAvatarAsync(storedImage, ct);
+                    return synced.Error;
+                }
             }
 
             var saveResult = await unitOfWork.SaveAsync(ct);
@@ -108,9 +129,12 @@ public sealed class UpdateProfileCommandHandler(
                 return UserProfileErrors.UpdateFailed();
             }
 
-            // The row now points at the new file, so the old one can go.
-            if (!string.Equals(previousAvatar, profile.Avatar, StringComparison.Ordinal))
-                await ProfileImageStore.DeleteAsync(imageStorageService, previousAvatar, ct);
+            // Both rows now point at the new file, so neither old picture is needed any more.
+            if (avatarChosen)
+            {
+                await DeleteReplacedAsync(previousAvatar, profile.Avatar, previousInstructorImage, ct);
+                await DeleteReplacedAsync(previousInstructorImage, profile.Avatar, previousAvatar, ct);
+            }
 
             return Result.Success();
         }
@@ -121,6 +145,31 @@ public sealed class UpdateProfileCommandHandler(
             await RemoveStoredAvatarAsync(storedImage, ct);
             return UserProfileErrors.UpdateFailed();
         }
+    }
+
+    /// <summary>
+    /// Removes a picture an edit replaced, unless it is what either column still points at. A value
+    /// that is still in use - the same file was written to both columns by an earlier sync - has to
+    /// stay on disk, or the surviving row would show a broken image.
+    /// </summary>
+    /// <param name="path">The replaced path, when there was one.</param>
+    /// <param name="current">The value both rows hold now.</param>
+    /// <param name="alsoQuoted">The other replaced path, which is spared as well when it matches.</param>
+    /// <param name="ct">A token to cancel the removal.</param>
+    private async Task DeleteReplacedAsync(
+        string? path,
+        string? current,
+        string? alsoQuoted,
+        CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(path) ||
+            string.Equals(path, current, StringComparison.Ordinal) ||
+            string.Equals(path, alsoQuoted, StringComparison.Ordinal))
+            return;
+
+        var deleted = await ProfileImageStore.DeleteStoredAsync(imageStorageService, path, ct);
+        if (deleted.IsFailure)
+            logger.LogWarning("The replaced avatar '{AvatarPath}' could not be removed.", path);
     }
 
     /// <summary>Removes a freshly stored avatar after the edit was rejected.</summary>

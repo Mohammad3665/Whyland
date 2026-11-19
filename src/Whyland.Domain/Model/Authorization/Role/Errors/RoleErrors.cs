@@ -67,6 +67,25 @@ public static class RoleErrors
     public static DomainError SoftDeleteFailed() =>
         DomainError.For<RoleEntity>(nameof(SoftDeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The role could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<RoleEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>A live role already holds the name this trashed row brings back.</summary>
+    /// <param name="name">The name that clashed.</param>
+    public static DomainError RestoreNameTaken(string name) =>
+        DomainError.For<RoleEntity>(nameof(RestoreNameTaken), ErrorType.Validation, nameof(RoleEntity.Name), ("Name", name));
+
+    /// <summary>The role could not be hard-deleted (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<RoleEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
+    /// <summary>
+    /// The trash list could not be read; masked behind a generic message.
+    /// </summary>
+    public static DomainError TrashListFailed() =>
+        DomainError.For<RoleEntity>(nameof(TrashListFailed), ErrorType.Unexpected);
+
     /// <summary>The role list could not be read; masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<RoleEntity>(nameof(ListFailed), ErrorType.Unexpected);

@@ -67,6 +67,21 @@ public static class EpisodeAttachmentErrors
     public static DomainError DeleteFailed() =>
         DomainError.For<EpisodeAttachmentEntity>(nameof(DeleteFailed), ErrorType.Unexpected);
 
+    /// <summary>The attachment could not be restored from the trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<EpisodeAttachmentEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>
+    /// The episode this attachment belongs to is still in the trash, so restoring the file alone
+    /// would leave a live download under a hidden episode.
+    /// </summary>
+    public static DomainError EpisodeNotRestored() =>
+        DomainError.For<EpisodeAttachmentEntity>(nameof(EpisodeNotRestored), ErrorType.Validation);
+
+    /// <summary>The attachment could not be hard-deleted (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<EpisodeAttachmentEntity>(nameof(PurgeFailed), ErrorType.Validation);
+
     /// <summary>The attachments could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<EpisodeAttachmentEntity>(nameof(ListFailed), ErrorType.Unexpected);

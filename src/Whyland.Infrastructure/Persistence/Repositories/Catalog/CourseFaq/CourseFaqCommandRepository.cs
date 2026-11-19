@@ -31,6 +31,21 @@ public sealed class CourseFaqCommandRepository(WhylandDbContext context) : ICour
     /// <param name="faq">The tracked question to soft-delete.</param>
     public void SoftDelete(CourseFaqEntity faq) => faq.MarkDeleted();
 
+    /// <summary>Reads one trashed question, lifting the global soft-delete filter.</summary>
+    /// <param name="id">Course FAQ identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    public Task<CourseFaqEntity?> GetDeletedByIdAsync(CourseFaqId id, CancellationToken ct = default)
+        => context.CourseFaqs.IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
+    /// <summary>Clears the question's deletion stamp.</summary>
+    /// <param name="faq">The tracked question to restore.</param>
+    public void Restore(CourseFaqEntity faq) => faq.Restore();
+
+    /// <summary>Removes the question row for good.</summary>
+    /// <param name="faq">The tracked question to purge.</param>
+    public void Purge(CourseFaqEntity faq) => context.CourseFaqs.Remove(faq);
+
     /// <summary>Stages the new display-order sequence for one course; persisted on SaveAsync.</summary>
     /// <param name="courseId">The course whose FAQ list is reordered.</param>
     /// <param name="orderedIds">The question ids in the desired order (index + 1 becomes DisplayOrder).</param>

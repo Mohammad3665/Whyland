@@ -338,6 +338,17 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
     }
 
     /// <summary>
+    /// Brings a soft-deleted course back into the live list by clearing every deletion stamp, so
+    /// the row is indistinguishable from one that was never deleted.
+    /// </summary>
+    public void Restore()
+    {
+        IsDeleted = false;
+        DeletedAt = null;
+        DeletedBy = null;
+    }
+
+    /// <summary>
     /// Sets the price directly. Used by the seeding paths; the admin form goes through
     /// <see cref="Update"/> so the discount is validated against the new price.
     /// </summary>

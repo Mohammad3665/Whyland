@@ -25,4 +25,16 @@ public interface IBlogPostQueryRepository
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns one page of the posts that were soft-deleted — the trash list. The rows carry the
+    /// same fields as the live listing plus the deletion stamp.
+    /// </summary>
+    /// <param name="filter">Pagination, ordering and search criteria.</param>
+    /// <param name="conditions">Generic field/operator/value conditions, ANDed together.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<DataTableResult<BlogPostTrashItemDto>> GetDeletedForDataTableAsync(
+        DataTableFilter filter,
+        IReadOnlyList<FilterCondition>? conditions = null,
+        CancellationToken ct = default);
 }
