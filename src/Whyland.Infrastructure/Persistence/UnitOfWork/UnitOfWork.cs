@@ -4,6 +4,7 @@ using Whyland.Domain.Model.Blog.BlogPost.Repositories;
 using Whyland.Domain.Model.Catalog.Course.Repositories;
 using Whyland.Domain.Model.Catalog.Episode.Repositories;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
+using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
 using Whyland.Infrastructure.Persistence.Repositories.Catalog.Category;
@@ -18,6 +19,7 @@ using Whyland.Infrastructure.Persistence.Repositories.Identity.InstructorProfile
 using Whyland.Infrastructure.Persistence.Repositories.Identity.OtpRequest;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.Roles;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.User;
+using Whyland.Infrastructure.Persistence.Repositories.Interactions.FavoriteCourse;
 
 namespace Whyland.Infrastructure.Persistence.UnitOfWork;
 
@@ -217,6 +219,21 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public IInstructorProfileQueryRepository InstructorProfileQueryRepository =>
         _instructorProfileQueryRepository ??= new InstructorProfileQueryRepository(dataSource);
+
+    private IProfileQueryRepository? _profileQueryRepository;
+    /// <summary>
+    /// Lazily creates the singleton-per-unit-of-work <see cref="IProfileQueryRepository"/>,
+    /// built on the pooled Npgsql data source for Dapper queries.
+    /// </summary>
+    public IProfileQueryRepository ProfileQueryRepository =>
+        _profileQueryRepository ??= new ProfileQueryRepository(dataSource);
+
+    private IFavoriteCourseCommandRepository? _favoriteCourseCommandRepository;
+    /// <summary>
+    /// Lazily creates the singleton-per-unit-of-work <see cref="IFavoriteCourseCommandRepository"/>.
+    /// </summary>
+    public IFavoriteCourseCommandRepository FavoriteCourseCommandRepository =>
+        _favoriteCourseCommandRepository ??= new FavoriteCourseCommandRepository(context);
 
     private IExternalLoginCommandRepository? _externalLoginCommandRepository;
 

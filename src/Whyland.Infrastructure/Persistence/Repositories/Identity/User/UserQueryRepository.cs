@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Whyland.Application.Features.Profile;
 using Whyland.Domain.Model.Identity.UserProfile.Enums;
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Authorization.Role;
@@ -38,16 +39,28 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
         """;
 
     /// <summary>
-    /// The instructor image is stored as a relative path, while the table renders an image URL;
-    /// the expression owns that conversion so the browser receives a usable source. An instructor
-    /// image wins over the ordinary profile avatar, because it is the picture the account chose
-    /// for the public instructor profile.
+    /// The profile avatar is stored as a relative path, while the table renders an image source:
+    /// the expression owns that conversion so the browser receives a usable URL. A value that
+    /// already is an absolute URL - the picture a provider published for the account - is passed
+    /// through unchanged, because prefixing the upload root would never resolve.
+    /// </summary>
+    private static readonly string ProfileAvatarColumn = $$"""
+        CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
+             WHEN TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
+             ELSE '{{UploadsRoot}}' || TRIM(p."Avatar") END
+        """;
+
+    /// <summary>
+    /// The instructor image and the profile avatar, both resolved to a public URL; the expression
+    /// owns that conversion so the browser receives a usable source. An instructor image wins over
+    /// the ordinary profile avatar, because it is the picture the account chose for the public
+    /// instructor profile.
     /// </summary>
     private static readonly string AvatarColumn = $$"""
         COALESCE(
             CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL
                  ELSE '{{UploadsRoot}}' || TRIM(ip."ProfileImage") END,
-            p."Avatar")
+            {{ProfileAvatarColumn}})
         """;
 
     /// <summary>
@@ -212,7 +225,9 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
                     row.HasPassword,
                     assigned.Select(x => x.Title).ToList(),
                     assigned.Select(x => x.Id).ToList(),
-                    row.Avatar,
+                    // The modal renders this straight into an <img>, so the stored path is resolved
+                    // here instead of leaving it to the browser's relative-URL guessing.
+                    ProfileImageStore.ToPublicUrl(row.Avatar),
                     row.BirthDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                     row.Gender is null ? null : Enum.GetName(typeof(Gender), row.Gender.Value),
                     links,

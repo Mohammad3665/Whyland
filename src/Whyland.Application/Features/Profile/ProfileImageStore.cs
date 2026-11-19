@@ -1,0 +1,97 @@
+using Whyland.Application.Common.Abstractions.Storage;
+
+namespace Whyland.Application.Features.Profile;
+
+/// <summary>
+/// The one place that knows where profile avatars live and how a stored path becomes a public URL.
+/// <para>
+/// The row stores the relative path returned by the storage service, never a public URL, exactly like
+/// the course and blog images; a move of the storage root then costs a configuration change instead of
+/// a data migration.
+/// </para>
+/// </summary>
+public static class ProfileImageStore
+{
+    /// <summary>Logical area configured for avatars under <c>FileStorage:Areas</c>.</summary>
+    public const string AreaKey = "Profile";
+
+    /// <summary>Public prefix the storage root is served under.</summary>
+    public const string PublicRoot = "/uploads/images/";
+
+    /// <summary>Directory segment an avatar is stored in.</summary>
+    private const string OriginalSegment = "/originals/";
+
+    /// <summary>
+    /// Stores one uploaded avatar. It is re-encoded like every other public image but gets no
+    /// thumbnail: the profile renders it at its own size.
+    /// </summary>
+    public static Task<Result<StoredImage>> SaveAsync(
+        IImageStorageService storage,
+        ProfileAvatarUpload upload,
+        CancellationToken ct = default)
+        => storage.SaveAsync(
+            upload.Content,
+            upload.FileName,
+            upload.ContentType,
+            upload.Length,
+            AreaKey,
+            new ImageStorageSaveOptions
+            {
+                GenerateThumbnail = false,
+                OptimizeImage = true,
+                ConvertToWebP = true,
+            },
+            ct);
+
+    /// <summary>
+    /// Deletes the file behind a stored relative path. Only paths this store owns are touched;
+    /// anything else is ignored.
+    /// </summary>
+    public static Task<Result> DeleteAsync(
+        IImageStorageService storage,
+        string? storedPath,
+        CancellationToken ct = default)
+    {
+        var fileName = FileNameOf(storedPath);
+        if (fileName is null)
+            return Task.FromResult(Result.Success());
+
+        return storage.DeleteAsync(AreaKey, fileName, ct);
+    }
+
+    /// <summary>
+    /// Builds the public URL of a stored relative path, or null when there is no avatar. A value that
+    /// already is an absolute http(s) URL — the picture a provider published for the account — is
+    /// returned as it is, because prefixing the upload root would never resolve.
+    /// </summary>
+    public static string? ToPublicUrl(string? storedPath)
+    {
+        if (string.IsNullOrWhiteSpace(storedPath))
+            return null;
+
+        var value = storedPath.Trim();
+
+        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            return value;
+
+        return PublicRoot + value.TrimStart('/');
+    }
+
+    /// <summary>Returns the stored file name when the path belongs to the avatar area.</summary>
+    public static string? FileNameOf(string? storedPath)
+    {
+        if (string.IsNullOrWhiteSpace(storedPath))
+            return null;
+
+        var normalized = storedPath.Trim().Replace('\\', '/').TrimStart('/');
+
+        // The service names files with a GUID and one of its output extensions; requiring the avatar
+        // directory keeps an arbitrary value in the column from reaching the disk.
+        if (!normalized.StartsWith("profiles/originals/", StringComparison.Ordinal))
+            return null;
+
+        var fileName = Path.GetFileName(normalized);
+        return string.IsNullOrWhiteSpace(fileName) ? null : fileName;
+    }
+}

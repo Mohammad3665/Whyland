@@ -1,4 +1,5 @@
 ﻿using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
+using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.UserProfile;
 
 namespace Whyland.Domain.Model.Identity.User.Repositories;
 
@@ -66,4 +67,18 @@ public interface IUserCommandRepository
     /// <param name="roleName">The role name to check for.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     Task<bool> IsInRoleAsync(UserId userId, string roleName, CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns the tracked profile row of an account, or null when the account has none yet. The edit
+    /// form needs the tracked row so a change of birth date, gender or avatar is persisted with the
+    /// same unit of work as the name.
+    /// </summary>
+    /// <param name="userId">The account whose profile is read.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    Task<UserProfileEntity?> GetTrackedProfileAsync(UserId userId, CancellationToken ct = default);
+
+    /// <summary>Attaches a new profile row so <see cref="Whyland.Application.Common.Abstractions.UnitOfWork.IUnitOfWork.SaveAsync"/> writes it.</summary>
+    /// <param name="profile">The row built by <c>UserProfile.Create</c>.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    Task AddProfileAsync(UserProfileEntity profile, CancellationToken ct = default);
 }

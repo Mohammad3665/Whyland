@@ -130,6 +130,46 @@ WHYLAND_GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxx
 `.env` is git-ignored; `compose.yaml` and `compose.debug.yaml` pass both values to the container as
 `Auth__GoogleClientId` / `Auth__GoogleClientSecret`.
 
+## What the profile receives on the first Google sign-in
+
+Every Google sign-in opens the account's `UserProfiles` row, even when Google released nothing, and
+fills it with what the provider published:
+
+| Profile field | Source |
+| --- | --- |
+| `Avatar` | the `picture` claim of the OpenID user-info (always requested) |
+| `BirthDate` | the `birthdays` field of the People API, **opt-in** (see below) |
+| `Gender` | the `genders` field of the People API, **opt-in** (see below) |
+
+The first name, last name and e-mail live on `Users`, not on the profile (s5.1.1). Anything Google
+did not release stays empty, and the owner enters it in the edit-profile form.
+
+A field the owner already filled in is never replaced by a claim, and an avatar the owner uploaded is
+never replaced by Google's picture. When Google hides the year of the birthday (`0000`), the value is
+not a calendar date and is skipped.
+
+### Reading the birthday and gender (optional)
+
+Google does **not** return the birthday or the gender in its OpenID user-info response. They are only
+available from the [People API](https://developers.google.com/people), which needs two restricted
+scopes. Because a consent screen that has not approved those scopes refuses the whole sign-in, they
+are off by default:
+
+1. Enable the **People API** in the same Google Cloud project.
+2. Add `https://www.googleapis.com/auth/user.birthday.read` and
+   `https://www.googleapis.com/auth/user.gender.read` to the OAuth consent screen (they are
+   *sensitive/restricted* scopes, so a production screen needs Google's review; *Testing* works for
+   the listed test users).
+3. Turn the read on:
+
+```bash
+dotnet user-secrets set "Auth:GoogleReadPersonalDetails" "true" --project src/Whyland.Web
+```
+
+or `Auth__GoogleReadPersonalDetails=true` in the container environment. If the call is refused (the
+scopes were not granted), sign-in still succeeds with the names, the e-mail and the picture, and the
+birthday and gender simply stay empty.
+
 ## When the keys are absent
 
 Nothing breaks: the Google provider is not registered at all, the login page renders no Google

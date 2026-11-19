@@ -1,0 +1,28 @@
+using Whyland.Domain.Common.Errors;
+
+using InvoiceEntity = Whyland.Domain.Model.Commerce.Invoice.Entities.Invoice;
+
+namespace Whyland.Domain.Model.Commerce.Invoice.Errors;
+
+/// <summary>
+/// Every failure the <see cref="InvoiceEntity"/> aggregate can report, including the ones raised by the
+/// handlers that read it.
+/// <para>
+/// Each factory carries only the code, the category and the arguments the message needs; the wording
+/// lives in the localization catalog.
+/// </para>
+/// </summary>
+public static class InvoiceErrors
+{
+    /// <summary>
+    /// No invoice with that identifier belongs to the account. The same failure answers an identifier
+    /// that does not exist and one that belongs to someone else, so a guess discloses nothing.
+    /// </summary>
+    /// <param name="id">The identifier that was looked up.</param>
+    public static DomainError NotFound(InvoiceId id) =>
+        DomainError.For<InvoiceEntity>(nameof(NotFound), ErrorType.NotFound, field: null, ("Id", id));
+
+    /// <summary>The invoice could not be read (persistence failure); masked behind a generic message.</summary>
+    public static DomainError ReadFailed() =>
+        DomainError.For<InvoiceEntity>(nameof(ReadFailed), ErrorType.Unexpected);
+}

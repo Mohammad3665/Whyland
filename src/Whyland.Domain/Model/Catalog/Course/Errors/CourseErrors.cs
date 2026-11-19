@@ -92,4 +92,17 @@ public static class CourseErrors
     /// <summary>The category and instructor selectors could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError OptionsFailed() =>
         DomainError.For<CourseEntity>(nameof(OptionsFailed), ErrorType.Unexpected);
+
+    /// <summary>
+    /// The account has no wishlist link to that course, so there is nothing to remove. The wishlist is
+    /// a link row rather than an aggregate of its own, so its failures are reported here.
+    /// </summary>
+    /// <param name="courseId">The course that was asked about.</param>
+    public static DomainError NotInWishlist(CourseId courseId) =>
+        DomainError.For<CourseEntity>(
+            nameof(NotInWishlist), ErrorType.NotFound, field: null, ("CourseId", courseId));
+
+    /// <summary>The wishlist link could not be removed (persistence failure); masked behind a generic message.</summary>
+    public static DomainError FavoriteRemoveFailed() =>
+        DomainError.For<CourseEntity>(nameof(FavoriteRemoveFailed), ErrorType.Unexpected);
 }

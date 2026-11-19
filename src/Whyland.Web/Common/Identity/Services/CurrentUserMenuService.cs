@@ -1,4 +1,5 @@
 using Whyland.Application.Common.Abstractions.UnitOfWork;
+using Whyland.Application.Features.Profile;
 using Whyland.Domain.Model.Identity.User.Identifiers;
 
 namespace Whyland.Web.Common.Identity.Services;
@@ -34,7 +35,8 @@ public sealed class CurrentUserMenuService(IUnitOfWork unitOfWork)
         return new CurrentUserMenu(
             FullName: $"{account.FirstName} {account.LastName}".Trim(),
             PhoneNumber: account.PhoneNumber,
-            AvatarUrl: account.Avatar,
+            // The column stores a path inside the storage root; the menu needs the URL it is served at.
+            AvatarUrl: ProfileImageStore.ToPublicUrl(account.Avatar),
             CanOpenAdminPanel: user.HasClaim(CustomClaimTypes.Permissions, Permissions.Dashboard.View));
     }
 }

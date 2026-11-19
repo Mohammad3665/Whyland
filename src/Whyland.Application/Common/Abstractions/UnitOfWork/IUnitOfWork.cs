@@ -12,6 +12,7 @@ using Whyland.Domain.Model.Identity.ExternalLogin.Repositories;
 using Whyland.Domain.Model.Identity.InstructorProfile.Repositories;
 using Whyland.Domain.Model.Identity.OtpRequest.Repositories;
 using Whyland.Domain.Model.Identity.User.Repositories;
+using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Domain.Model.Content.Faq.Repositories;
 
 namespace Whyland.Application.Common.Abstractions.UnitOfWork;
@@ -156,6 +157,17 @@ public interface IUnitOfWork : IAsyncDisposable
     /// Repository for write (command) operations on external provider links (s5.4).
     /// </summary>
     IExternalLoginCommandRepository ExternalLoginCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for the signed-in account's own pages: the dashboard, the edit form and the lists
+    /// under it.
+    /// </summary>
+    IProfileQueryRepository ProfileQueryRepository { get; }
+
+    /// <summary>
+    /// Repository for write operations on the favorite (wishlist) link between an account and a course.
+    /// </summary>
+    IFavoriteCourseCommandRepository FavoriteCourseCommandRepository { get; }
 
     #endregion
 

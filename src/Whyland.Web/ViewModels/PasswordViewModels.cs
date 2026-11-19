@@ -67,3 +67,15 @@ public sealed class SendPhoneCodeViewModel
     /// <summary>The number to bind, in any Persian/international spelling.</summary>
     public string PhoneNumber { get; set; } = string.Empty;
 }
+
+/// <summary>
+/// The SMS code that proves the number being attached to the signed-in account.
+/// </summary>
+public sealed class VerifyPhoneCodeViewModel
+{
+    /// <summary>The number the code was sent to, in any Persian/international spelling.</summary>
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    /// <summary>The code as typed; Persian digits are accepted and converted by the controller.</summary>
+    public string Code { get; set; } = string.Empty;
+}

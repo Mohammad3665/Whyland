@@ -8,9 +8,15 @@ namespace Whyland.Shared.Dtos.Identity;
 /// <param name="Email">Email claim when the provider released one; never a verification proof.</param>
 /// <param name="FirstName">Given name claim, may be empty.</param>
 /// <param name="LastName">Family name claim, may be empty.</param>
+/// <param name="Picture">Public URL of the provider's profile picture, when it released one.</param>
+/// <param name="BirthDate">Birthday the provider published, when it released one.</param>
+/// <param name="Gender">Gender the provider published, e.g. "male"; null when it released none.</param>
 public sealed record ExternalIdentityDto(
     string Provider,
     string ProviderKey,
     string? Email,
     string FirstName,
-    string LastName);
+    string LastName,
+    string? Picture,
+    DateOnly? BirthDate = null,
+    string? Gender = null);

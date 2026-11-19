@@ -1,0 +1,349 @@
+@model Whyland.Web.ViewModels.ProfileFavoritesViewModel
+@using Whyland.Web.Common.Formatting
+@{
+  ViewData["Title"] = "دوره‌های مورد علاقه";
+  string? message = TempData["ProfileMessage"] as string;
+  string? error = TempData["ProfileError"] as string ?? ViewData["Error"] as string;
+}
+
+<!-- #region PROFILE MESSAGES -->
+@* Messages are shown by the toast component (page-toast.js spends these). *@
+@if (message is not null)
+{
+  <div hidden data-toast="success">@message</div>
+}
+@if (error is not null)
+{
+  <div hidden data-toast="error">@error</div>
+}
+<!-- endregion -->
+
+    <!-- #region BREADCRUMB -->
+    <div class="border-b border-border bg-[#f8f9fa]">
+      <div class="container-whyland px-4 py-4">
+        <nav aria-label="مسیر صفحه">
+          <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+            <li>
+              <a href="/" class="transition-colors hover:text-primary">صفحه اصلی</a>
+            </li>
+            <li aria-hidden="true" class="text-gray-300">/</li>
+            <li>
+              <a href="/Profile" class="transition-colors hover:text-primary">حساب کاربری</a>
+            </li>
+            <li aria-hidden="true" class="text-gray-300">/</li>
+            <li class="font-medium text-dark" aria-current="page">دوره‌های مورد علاقه</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+    <!-- endregion -->
+
+    <!-- #region FAVORITES -->
+    <section class="py-10 sm:py-14">
+      <div class="container-whyland px-4">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-[290px_1fr] lg:gap-10">
+
+          <!-- ==================== PROFILE SIDEBAR ==================== -->
+          <aside class="lg:sticky lg:top-24 self-start">
+            <div class="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+              <!-- User Summary (card) -->
+              <div class="border-b border-border px-5 pb-5 pt-8 text-center">
+                <!-- Avatar -->
+                <div
+                  class="mx-auto flex size-20 items-center justify-center overflow-hidden rounded-full border-2 border-primary/20 bg-[#f8f9fa]">
+                  @if (Model.AvatarUrl is not null)
+                  {
+                    <img src="@Model.AvatarUrl" alt="تصویر پروفایل کاربر" class="h-full w-full object-cover" />
+                  }
+                  else
+                  {
+                    <img src="@Url.Content("~/public/assets/icons/user.svg")" alt="حساب کاربری بدون تصویر پروفایل"
+                      class="size-12" />
+                  }
+                </div>
+
+                <!-- Name -->
+                <h2 class="mt-3 text-sm font-bold text-dark sm:text-base">
+                  @Model.FullName
+                </h2>
+                <p class="mt-1 text-xs text-body" dir="ltr">
+                  @Model.PhoneNumber
+                </p>
+
+                <!-- Membership Date -->
+                <div class="mt-3 flex items-center justify-center gap-1.5 text-xs text-body">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" class="size-4 text-gray-400">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4" />
+                    <path d="M8 3v4" />
+                    <path d="M3 11h18" />
+                  </svg>
+                  <span>
+                    عضو وایلند از
+                    <span>@Model.JoinedAt</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Sidebar Links -->
+              <nav class="p-3" aria-label="منوی پروفایل">
+                <ul class="flex flex-col gap-1">
+                  <li>
+                    <a href="/Profile"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path d="M4.5 20c1.6-3.7 4.3-5.3 7.5-5.3s5.9 1.6 7.5 5.3" />
+                      </svg>
+                      <span class="flex-1">اطلاعات کاربری</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/Profile/Edit"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" />
+                        <path d="M13.5 6.5l3 3" />
+                      </svg>
+                      <span class="flex-1">ویرایش اطلاعات</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/Password/Change"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <rect x="5" y="11" width="14" height="9" rx="2" />
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                      </svg>
+                      <span class="flex-1">تغییر رمز عبور</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/Profile/Courses"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z" />
+                        <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20" />
+                      </svg>
+                      <span class="flex-1">دوره‌های خریداری شده</span>
+                    </a>
+                  </li>
+                  <!-- Active item -->
+                  <li>
+                    <a href="/Profile/Favorites"
+                      class="flex items-center gap-3 rounded-xl bg-[#fff4ef] px-3.5 py-3 text-xs font-bold text-primary transition-colors sm:text-sm"
+                      aria-current="page">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0">
+                        <path
+                          d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z" />
+                      </svg>
+                      <span class="flex-1">دوره‌های مورد علاقه</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/Profile/Payments"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                        <path d="M2 10h20" />
+                      </svg>
+                      <span class="flex-1">تاریخچه پرداخت‌ها</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/Profile/Invoices"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <path d="M15 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+                        <path d="M15 3v4h4" />
+                        <path d="M9 13h6" />
+                        <path d="M9 17h6" />
+                      </svg>
+                      <span class="flex-1">فاکتورها</span>
+                    </a>
+                  </li>
+                  <li class="my-2 border-t border-border"></li>
+                  <li>
+                    <a href="#"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <circle cx="8" cy="21" r="1" />
+                        <circle cx="19" cy="21" r="1" />
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                      </svg>
+                      <span class="flex-1">سبد خرید</span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#" onclick="document.getElementById('profile-logout').submit(); return false;"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <path d="m16 17 5-5-5-5" />
+                        <path d="M21 12H9" />
+                      </svg>
+                      <span class="flex-1">خروج</span>
+                    </a>
+                  </li>
+                </ul>
+              </nav>
+
+              <!-- Sidebar Footer -->
+              <div class="border-t border-border p-3">
+                <a href="/"
+                  class="flex w-full items-center justify-center gap-2 rounded-full border border-primary py-2.5 text-center text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" class="size-4">
+                    <path d="M4 9 5.5 4h13L20 9" />
+                    <path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9z" />
+                    <path d="M9 20v-5h6v5" />
+                  </svg>
+                  ورود به فروشگاه
+                </a>
+              </div>
+            </div>
+          </aside>
+          <!-- endregion -->
+
+          <!-- ==================== MAIN CONTENT ==================== -->
+          <div>
+            <!-- Page Heading -->
+            <div class="mb-6 text-center sm:text-right">
+              <h1 class="text-xl font-bold text-dark sm:text-2xl">دوره‌های مورد علاقه</h1>
+              <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">
+                دوره‌هایی که نشان کرده‌اید؛ هر وقت خواستید به سبد خرید اضافه کنید و یاد بگیرید.
+              </p>
+            </div>
+
+            <!-- ==================== FAVORITES LIST ==================== -->
+            <div id="favorites-list" class="@(Model.Favorites.Count == 0 ? "hidden" : "flex flex-col space-y-6")">
+
+              @foreach (var course in Model.Favorites)
+              {
+                <article
+                  class="group flex flex-col sm:gap-5 sm:flex-row border border-border overflow-hidden rounded-2xl">
+                  <a href="#"
+                    class="relative block h-48 w-full shrink-0 overflow-hidden sm:h-auto sm:self-stretch sm:w-70">
+                    <img src="@(course.ImageUrl ?? Url.Content("~/public/assets/images/course-01.png"))" alt="@course.Name"
+                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    @if (!string.IsNullOrEmpty(course.CategoryName))
+                    {
+                      <span
+                        class="absolute right-3 top-3 rounded-lg bg-dark/80 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">@course.CategoryName</span>
+                    }
+                  </a>
+                  <div class="px-4 pt-4 sm:px-0 sm:pt-5 flex flex-1 flex-col justify-between">
+                    <div class="pb-2">
+                      <p class="mb-1.5 text-xs text-gray-400 sm:text-sm">
+                        توسط
+                        <span class="font-bold text-gray-700">@(course.InstructorName ?? DisplayFormat.Empty)</span>
+                      </p>
+                      <h3 class="line-clamp-1 text-base font-semibold leading-6 text-dark sm:text-lg">
+                        <a href="#" class="transition-colors hover:text-primary">@course.Name</a>
+                      </h3>
+                    </div>
+                    <div class="mt-4 py-2 flex flex-wrap items-center gap-3 border-t border-border justify-between">
+                      <div class="flex items-center gap-2">
+                        @if (course.Price is null)
+                        {
+                          <span class="text-sm font-bold text-emerald-500 sm:text-base">رایگان</span>
+                        }
+                        else if (course.FinalPrice is not null && course.FinalPrice < course.Price)
+                        {
+                          <span class="text-sm text-gray-400 line-through sm:text-base">@DisplayFormat.Toman(course.Price)</span>
+                          <span class="text-sm font-bold text-red-500 sm:text-base">@DisplayFormat.Toman(course.FinalPrice)</span>
+                        }
+                        else
+                        {
+                          <span class="text-sm font-bold text-gray-900 sm:text-base">@DisplayFormat.Toman(course.Price)</span>
+                        }
+                      </div>
+                      <div class="flex items-center gap-3 sm:ml-5">
+                        <form method="post" asp-controller="Profile" asp-action="RemoveFavorite" class="contents">
+                          <input type="hidden" name="courseId" value="@course.CourseId" />
+                          <button type="submit" aria-label="حذف از علاقه‌مندی‌ها"
+                            class="remove-favorite cursor-pointer flex items-center justify-center size-7 rounded-lg border border-red-500 bg-transparent text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 sm:size-8">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5">
+                              <polyline points="3 6 5 6 21 6" />
+                              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                              <path d="M10 11v6" />
+                              <path d="M14 11v6" />
+                              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                            </svg>
+                            <span class="sr-only">حذف از علاقه‌مندی‌ها</span>
+                          </button>
+                        </form>
+
+                        <button type="button"
+                          class="add-to-cart rounded-full button-primary px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+                          افزودن به سبد خرید
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+
+            <!-- ==================== EMPTY STATE (shown when no favorites) ==================== -->
+            <div id="favorites-empty" class="@(Model.Favorites.Count == 0 ? "" : "hidden")">
+              <div class="rounded-2xl border border-dashed border-border bg-white px-6 py-12 text-center sm:py-16">
+                <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-[#fff4ef] text-primary">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" class="size-9">
+                    <path
+                      d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z" />
+                  </svg>
+                </div>
+                <h2 class="mt-5 text-base font-bold text-dark sm:text-lg">لیست علاقه‌مندی‌های شما خالی است!</h2>
+                <p class="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-body sm:text-sm">
+                  با زدن نشان قلب روی هر دوره، آن را به لیست علاقه‌مندی‌های خود اضافه کنید تا اینجا نمایش داده شود.
+                </p>
+                <a href="/"
+                  class="mt-6 inline-block rounded-full button-primary px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+                  مشاهده دوره‌ها
+                </a>
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <nav class="mt-10 flex items-center justify-center gap-2" aria-label="صفحه‌بندی">
+              <button type="button" aria-label="صفحه بعد"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
+                <img src="~/public/assets/icons/arrow-right.svg" alt="" aria-hidden="true"
+                  class="size-3 object-contain translate-x-px" />
+              </button>
+              <a href="#" aria-current="page"
+                class="flex size-9 items-center justify-center rounded-full bg-dark text-sm font-semibold text-white">۱</a>
+              <a href="#"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">۲</a>
+              <a href="#"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">۳</a>
+              <button type="button" aria-label="صفحه قبل"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
+                <img src="~/public/assets/icons/arrow-left.svg" alt="" aria-hidden="true"
+                  class="size-3 object-contain -translate-x-px" />
+              </button>
+            </nav>
+          </div>
+          <!-- endregion -->
+        </div>
+      </div>
+    </section>
+    <!-- endregion -->
+
+@* Signing out is a POST in this app; the template's trailing link hands its click to this form. *@
+<form id="profile-logout" method="post" asp-controller="Account" asp-action="Logout" hidden>
+  @Html.AntiForgeryToken()
+</form>

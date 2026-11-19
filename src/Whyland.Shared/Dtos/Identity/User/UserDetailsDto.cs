@@ -14,7 +14,7 @@ namespace Whyland.Shared.Dtos.Identity.User;
 /// <param name="HasPassword">Whether a local password is stored.</param>
 /// <param name="Roles">Display titles of the assigned roles; empty means an ordinary user.</param>
 /// <param name="RoleIds">Ids of the assigned roles, so the edit modal preselects them.</param>
-/// <param name="Avatar">Avatar path/URL from the profile, when set.</param>
+/// <param name="Avatar">Public URL of the profile avatar, when set.</param>
 /// <param name="BirthDate">Date of birth as "yyyy-MM-dd" (Gregorian), when set.</param>
 /// <param name="Gender">Profile gender as the enum name ("Male"/"Female"), when set.</param>
 /// <param name="Providers">External login providers linked to the account (e.g. "Google").</param>

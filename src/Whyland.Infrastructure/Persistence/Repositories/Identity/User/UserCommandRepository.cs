@@ -87,4 +87,14 @@ public sealed class UserCommandRepository(WhylandDbContext context) : IUserComma
 
     public Task<bool> IsInRoleAsync(UserId userId, string roleName, CancellationToken ct = default)
         => context.UserRoles.AnyAsync(x => x.UserId == userId && x.Role.Name == roleName, ct);
+
+    // The profile is one-to-one and optional, so an account that never filled the edit form simply
+    // has no row here; the caller decides whether that means "create on save".
+    public Task<Domain.Model.Identity.UserProfile.Entities.UserProfile?> GetTrackedProfileAsync(
+        UserId userId, CancellationToken ct = default)
+        => context.UserProfiles.FirstOrDefaultAsync(x => x.UserId == userId, ct);
+
+    public async Task AddProfileAsync(
+        Domain.Model.Identity.UserProfile.Entities.UserProfile profile, CancellationToken ct = default)
+        => await context.UserProfiles.AddAsync(profile, ct);
 }

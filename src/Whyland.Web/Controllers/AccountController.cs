@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Whyland.Application.Common.Validation;
@@ -37,6 +38,15 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
 {
     /// <summary>The only external provider wired so far (s5.4).</summary>
     private const string GoogleProvider = "Google";
+
+    /// <summary>Claim the Google handler fills with the account's public profile picture.</summary>
+    private const string GooglePictureClaim = "urn:google:picture";
+
+    /// <summary>Claim the Google handler fills with the published birthday, when the project reads it.</summary>
+    private const string GoogleBirthDateClaim = "birthdate";
+
+    /// <summary>Claim the Google handler fills with the published gender, when the project reads it.</summary>
+    private const string GoogleGenderClaim = "gender";
     /// <summary>Renders the single login page (step 1 shown; steps 2 and 3 are toggled by JS).</summary>
     [HttpGet]
     public IActionResult Login()
@@ -206,7 +216,13 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
             ProviderKey: external.Principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty,
             Email: external.Principal.FindFirstValue(ClaimTypes.Email),
             FirstName: external.Principal.FindFirstValue(ClaimTypes.GivenName) ?? string.Empty,
-            LastName: external.Principal.FindFirstValue(ClaimTypes.Surname) ?? string.Empty);
+            LastName: external.Principal.FindFirstValue(ClaimTypes.Surname) ?? string.Empty,
+            Picture: external.Principal.FindFirstValue(GooglePictureClaim),
+            BirthDate: ParseBirthDate(
+                external.Principal.FindFirstValue(GoogleBirthDateClaim)
+                ?? external.Principal.FindFirstValue(ClaimTypes.DateOfBirth)),
+            Gender: external.Principal.FindFirstValue(GoogleGenderClaim)
+                ?? external.Principal.FindFirstValue(ClaimTypes.Gender));
 
         if (string.IsNullOrEmpty(identity.ProviderKey))
         {
@@ -274,6 +290,10 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     private bool IsThisHost(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
         string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The claim as a calendar date; a missing or malformed value simply means "not released".</summary>
+    private static DateOnly? ParseBirthDate(string? value) =>
+        DateOnly.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
     /// <summary>Normalizes Persian/international formats to 09xxxxxxxxx (idempotent; the same
     /// helper the command handlers use, so one number has exactly one spelling everywhere).</summary>

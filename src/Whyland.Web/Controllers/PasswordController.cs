@@ -2,6 +2,7 @@ using Whyland.Application.Features.Auth.Password.ChangePassword;
 using Whyland.Application.Features.Auth.Password.ForgotPassword;
 using Whyland.Application.Features.Auth.Password.RequestPhoneBindingCode;
 using Whyland.Application.Features.Auth.Password.SetPassword;
+using Whyland.Application.Features.Auth.Password.VerifyPhoneBinding;
 using Whyland.Application.Features.Auth.Queries.PasswordState;
 using Whyland.Domain.Model.Identity.User.Identifiers;
 using Whyland.Web.ViewModels;
@@ -177,7 +178,7 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
             return ChangeWithError(result.Error.Description);
 
         TempData["PasswordMessage"] = "رمز عبور با موفقیت تغییر کرد.";
-        return RedirectToAction(nameof(Change));
+        return RedirectToAction(nameof(Index), controllerName:"Profile");
     }
 
     /// <summary>
@@ -198,6 +199,32 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
 
         if (result.IsFailure)
             return Json(new { success = false, error = result.Error.Description });
+
+        return Json(new { success = true });
+    }
+
+    /// <summary>
+    /// Proves the number with the code that was just sent and stores it on the signed-in account.
+    /// No password is written here: an account that signs in with Google can own a verified number
+    /// without ever having one.
+    /// </summary>
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> VerifyPhoneCode([FromBody] VerifyPhoneCodeViewModel model, CancellationToken ct)
+    {
+        var userId = currentUser.UserId;
+        if (userId is null)
+            return Json(new { success = false, error = "برای این کار باید وارد حساب خود شوید." });
+
+        if (string.IsNullOrWhiteSpace(model?.PhoneNumber) || string.IsNullOrWhiteSpace(model.Code))
+            return Json(new { success = false, error = "شماره موبایل و کد تایید را وارد کنید." });
+
+        var result = await dispatcher.Send(
+            new VerifyPhoneBindingCommand(userId.Value, model.PhoneNumber, Digits.ToLatin(model.Code)), ct);
+
+        if (result.IsFailure)
+            return Json(new { success = false, error = result.Error.Description ?? "کد نامعتبر است." });
 
         return Json(new { success = true });
     }

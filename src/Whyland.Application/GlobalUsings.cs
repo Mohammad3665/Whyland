@@ -59,6 +59,7 @@ global using Whyland.Shared.Dtos.Identity;          // identity DTOs
 
 global using Whyland.Shared.Dtos.Identity.User;     // user administration DTOs
 global using Whyland.Shared.Dtos.Identity.InstructorProfile; // instructor administration DTOs
+global using Whyland.Shared.Dtos.Identity.Profile; // the signed-in account's own pages
 
 #endregion
 

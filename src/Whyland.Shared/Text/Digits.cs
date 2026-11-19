@@ -41,6 +41,27 @@ public static class Digits
         return new string(chars);
     }
 
+    /// <summary>
+    /// Returns <paramref name="value"/> with Latin digits replaced by their Persian equivalents,
+    /// which is how the interface writes a number back to a Persian reader.
+    /// </summary>
+    /// <param name="value">Any text; null becomes an empty string.</param>
+    public static string ToPersian(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return string.Empty;
+
+        var chars = value.ToCharArray();
+
+        for (var i = 0; i < chars.Length; i++)
+        {
+            if (chars[i] is >= '0' and <= '9')
+                chars[i] = Persian[chars[i] - '0'];
+        }
+
+        return new string(chars);
+    }
+
     /// <summary>True when the text holds at least one Persian or Arabic-Indic digit.</summary>
     public static bool ContainsEasternDigits(string value)
         => value.AsSpan().IndexOfAny(Persian + ArabicIndic) >= 0;

@@ -10,8 +10,8 @@ namespace Whyland.Application.Features.Auth.Password.SetPassword;
 /// <para>
 /// A Google-provisioned account has no phone number, and one is required before a password exists:
 /// without a verified number a forgotten password could never be recovered. The number is bound with
-/// a code of the <see cref="OtpPurpose.PhoneBinding"/> purpose, so a login code cannot be replayed
-/// here (s5.4).
+/// a code of the <see cref="OtpPurpose.PhoneBinding"/> purpose through <see cref="PhoneBinder"/>, so
+/// a login code cannot be replayed here (s5.4).
 /// </para>
 /// </summary>
 /// <param name="unitOfWork">Provides the tracked user row and the OTP lookups.</param>
@@ -32,7 +32,11 @@ public sealed class SetPasswordCommandHandler(
         if (!string.IsNullOrWhiteSpace(user.PasswordHash))
             return UserErrors.AlreadyHasPassword();
 
-        var bindResult = await BindPhoneAsync(user, command, ct);
+        // The phone number the account is missing is attached here, because a password without a
+        // verified recovery channel could never be reset.
+        var bindResult = await PhoneBinder.BindAsync(
+            unitOfWork, passwordHasher, user, command.PhoneNumber, command.Code, ct);
+
         if (bindResult.IsFailure)
             return bindResult;
 
@@ -41,45 +45,5 @@ public sealed class SetPasswordCommandHandler(
 
         var saveResult = await unitOfWork.SaveAsync(ct);
         return saveResult.IsFailure ? UserErrors.LoginFailed() : Result.Success();
-    }
-
-    /// <summary>
-    /// Attaches and marks as verified the phone number the account is missing. A number that is
-    /// already bound is left alone: it can never be swapped through this form, precisely so it cannot
-    /// silently become the recovery channel of a different account.
-    /// </summary>
-    private async Task<Result> BindPhoneAsync(User user, SetPasswordCommand command, CancellationToken ct)
-    {
-        if (!string.IsNullOrWhiteSpace(user.PhoneNumber))
-            return Result.Success();
-
-        if (string.IsNullOrWhiteSpace(command.PhoneNumber) || string.IsNullOrWhiteSpace(command.Code))
-            return UserErrors.PhoneRequired();
-
-        var phone = PhoneNormalizer.Normalize(command.PhoneNumber);
-        var otp = await unitOfWork.OtpRequestCommandRepository.GetLatestUsableAsync(
-            phone, OtpPurpose.PhoneBinding, ct);
-
-        // One generic failure for missing / used / expired / exhausted, as on the login step.
-        if (otp is null || otp.IsUsed || otp.ExpiresAt <= DateTime.UtcNow)
-            return UserErrors.InvalidOtp();
-
-        if (!passwordHasher.Verify(command.Code, otp.CodeHash))
-        {
-            otp.RegisterFailedAttempt();
-
-            await unitOfWork.SaveAsync(ct);
-            return UserErrors.InvalidOtp();
-        }
-
-        var owner = await unitOfWork.UserQueryRepository.GetByPhoneAsync(phone, ct);
-        if (owner is not null && owner.Id != user.Id)
-            return UserErrors.PhoneTaken(phone);
-
-        // Correct code: burn it so it can never be replayed, then store the verified number.
-        otp.MarkUsed();
-        user.BindPhoneNumber(phone);
-
-        return Result.Success();
     }
 }

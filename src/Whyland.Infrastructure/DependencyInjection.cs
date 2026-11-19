@@ -77,6 +77,10 @@ public static class DependencyInjection
         services.AddSingleton<ImageUploadValidator>();
         services.AddSingleton<IImageStorageService, LocalImageStorageService>();
 
+        // Provider avatars are downloaded once and stored by that same pipeline, so a Google sign-in
+        // is served its picture from this server instead of hotlinking Google's CDN.
+        services.AddSingleton<IRemoteImageFetcher, RemoteImageFetcher>();
+
         // Protected media pipeline for episode videos and attachments: both adapters serialize their
         // writes through a per-process gate, so only the local implementation exists (s8.1.1).
         services.Configure<EpisodeVideoOptions>(

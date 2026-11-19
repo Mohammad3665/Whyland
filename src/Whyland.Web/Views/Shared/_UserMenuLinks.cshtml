@@ -35,9 +35,9 @@
       پنل مدیریت
     </a>
   }
-  @* Requested change: the profile row takes the place of the password row in this menu. There is no
-     profile page yet, so this link has no destination until that page is built. *@
-  <a href="#"
+  @* The profile row takes the place of the password row in this menu; the dashboard links onwards to
+     the password page, so that entry is not lost. *@
+  <a asp-controller="Profile" asp-action="Index"
     class="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-dark transition-colors hover:bg-gray-50 hover:text-primary">
     پروفایل من
   </a>

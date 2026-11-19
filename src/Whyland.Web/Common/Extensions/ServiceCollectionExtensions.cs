@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Net.Http.Headers;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http.Features;
@@ -32,6 +34,26 @@ public static class ServiceCollectionExtensions
 
     /// <summary>Configuration keys holding the Google OAuth client credentials.</summary>
     private const string GoogleClientSecretKey = "Auth:GoogleClientSecret";
+
+    /// <summary>
+    /// Turns on reading the birthday and gender the Google account publishes. Off by default: both
+    /// scopes are restricted, and a consent screen that has not approved them refuses the whole
+    /// sign-in, so the picture and names keep working while this stays off.
+    /// </summary>
+    private const string GooglePersonalDetailsKey = "Auth:GoogleReadPersonalDetails";
+
+    /// <summary>Claim type the callback reads the published picture from.</summary>
+    private const string GooglePictureClaim = "urn:google:picture";
+
+    /// <summary>Scope that lets the app read the birthday on the Google account.</summary>
+    private const string GoogleBirthdayScope = "https://www.googleapis.com/auth/user.birthday.read";
+
+    /// <summary>Scope that lets the app read the gender on the Google account.</summary>
+    private const string GoogleGenderScope = "https://www.googleapis.com/auth/user.gender.read";
+
+    /// <summary>People API call returning those two fields for the signed-in account.</summary>
+    private const string GooglePeopleEndpoint =
+        "https://people.googleapis.com/v1/people/me?personFields=birthdays,genders";
 
     /// <summary>
     /// Single source of truth for "may we offer Google sign-in". Registration below and the login
@@ -170,6 +192,7 @@ public static class ServiceCollectionExtensions
     {
         var clientId = configuration[GoogleClientIdKey];
         var clientSecret = configuration[GoogleClientSecretKey];
+        var personalDetails = configuration.GetValue<bool>(GooglePersonalDetailsKey);
 
         if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
             return builder;
@@ -204,11 +227,23 @@ public static class ServiceCollectionExtensions
             options.Scope.Add("email");
             options.Scope.Add("profile");
 
+            // Google never puts the birthday or the gender in its user-info response; they are read
+            // from the People API with two restricted scopes, so they are opt-in.
+            if (personalDetails)
+            {
+                options.Scope.Add(GoogleBirthdayScope);
+                options.Scope.Add(GoogleGenderScope);
+            }
+
             // The subject id is the only stable identifier; names are pre-filled hints, never proofs.
             options.ClaimActions.MapJsonKey(ClaimTypes.NameIdentifier, "sub");
             options.ClaimActions.MapJsonKey(ClaimTypes.Email, "email");
             options.ClaimActions.MapJsonKey(ClaimTypes.GivenName, "given_name");
             options.ClaimActions.MapJsonKey(ClaimTypes.Surname, "family_name");
+
+            // The profile avatar starts from this URL on a sign-in, so it has to be mapped: nothing
+            // else fills Google's own picture claim, and without this line no avatar ever arrives.
+            options.ClaimActions.MapJsonKey(GooglePictureClaim, "picture");
 
             // .NET 10's OAuth handler no longer queries the user-information endpoint itself — it
             // hands OnCreatingTicket an empty JSON document, so the ClaimActions above would map
@@ -240,6 +275,9 @@ public static class ServiceCollectionExtensions
                     );
 
                     context.RunClaimActions(user.RootElement);
+
+                    if (personalDetails)
+                        await AddPersonalDetailsAsync(context, context.HttpContext.RequestAborted);
                 }
             };
 
@@ -249,4 +287,92 @@ public static class ServiceCollectionExtensions
 
         return builder;
     }
+
+    /// <summary>
+    /// Adds the birthday and gender the Google account publishes to the temporary principal, so the
+    /// profile row a first sign-in opens can start with them. Everything here is best-effort: a detail
+    /// the account did not publish must never keep it out of a sign-in that already succeeded.
+    /// </summary>
+    /// <param name="context">The ticket being built, holding the access token and its identity.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    private static async Task AddPersonalDetailsAsync(OAuthCreatingTicketContext context, CancellationToken ct)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, GooglePeopleEndpoint);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", context.TokenResponse.AccessToken);
+
+        using var response = await context.Backchannel.SendAsync(
+            request, HttpCompletionOption.ResponseHeadersRead, ct);
+
+        // The scopes may not have been granted; the names, the e-mail and the picture still sign in.
+        if (!response.IsSuccessStatusCode)
+            return;
+
+        using var people = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+
+        if (FirstBirthday(people.RootElement) is { } birthDate)
+            context.Identity?.AddClaim(new Claim(
+                "birthdate", birthDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
+
+        if (FirstGender(people.RootElement) is { } gender)
+            context.Identity?.AddClaim(new Claim("gender", gender));
+    }
+
+    /// <summary>
+    /// The first birthday on the person that names a real year. A yearless one — Google answers
+    /// <c>0000</c> when the account hides it — is not a calendar date the profile can store.
+    /// </summary>
+    /// <param name="person">The People API response body.</param>
+    private static DateOnly? FirstBirthday(JsonElement person)
+    {
+        if (!person.TryGetProperty("birthdays", out var birthdays) || birthdays.ValueKind != JsonValueKind.Array)
+            return null;
+
+        foreach (var entry in birthdays.EnumerateArray())
+        {
+            if (!entry.TryGetProperty("date", out var date))
+                continue;
+
+            if (Integer(date, "year") is not { } year || year < 1)
+                continue;
+
+            if (Integer(date, "month") is not { } month || month is < 1 or > 12)
+                continue;
+
+            if (Integer(date, "day") is not { } day || day is < 1 or > 31)
+                continue;
+
+            var text = string.Format(CultureInfo.InvariantCulture, "{0:D4}-{1:D2}-{2:D2}", year, month, day);
+
+            if (DateOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
+                && parsed <= DateOnly.FromDateTime(DateTime.UtcNow))
+            {
+                return parsed;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The first gender value on the person, e.g. "male", or null when none is set.</summary>
+    /// <param name="person">The People API response body.</param>
+    private static string? FirstGender(JsonElement person)
+    {
+        if (!person.TryGetProperty("genders", out var genders) || genders.ValueKind != JsonValueKind.Array)
+            return null;
+
+        foreach (var entry in genders.EnumerateArray())
+        {
+            if (entry.TryGetProperty("value", out var value)
+                && value.GetString() is { Length: > 0 } gender)
+            {
+                return gender;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Reads an optional integer property of a People API date object.</summary>
+    private static int? Integer(JsonElement element, string property) =>
+        element.TryGetProperty(property, out var value) && value.TryGetInt32(out var number) ? number : null;
 }
