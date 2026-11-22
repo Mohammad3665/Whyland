@@ -50,6 +50,11 @@ public static class CourseErrors
     public static DomainError NotFound(CourseId id) =>
         DomainError.For<CourseEntity>(nameof(NotFound), ErrorType.NotFound, field: null, ("Id", id));
 
+    /// <summary>No published course exists with the given slug.</summary>
+    /// <param name="slug">The slug that was looked up.</param>
+    public static DomainError NotFoundBySlug(string slug) =>
+        DomainError.For<CourseEntity>(nameof(NotFoundBySlug), ErrorType.NotFound, field: null, ("Slug", slug));
+
     /// <summary>Another course already uses this slug.</summary>
     /// <param name="slug">The slug that is already taken.</param>
     public static DomainError SlugTaken(string slug) =>
@@ -118,4 +123,14 @@ public static class CourseErrors
     /// <summary>The wishlist link could not be removed (persistence failure); masked behind a generic message.</summary>
     public static DomainError FavoriteRemoveFailed() =>
         DomainError.For<CourseEntity>(nameof(FavoriteRemoveFailed), ErrorType.Unexpected);
+
+    /// <summary>The course is already on the account's wishlist.</summary>
+    /// <param name="courseId">The course that was already saved.</param>
+    public static DomainError AlreadyInWishlist(CourseId courseId) =>
+        DomainError.For<CourseEntity>(
+            nameof(AlreadyInWishlist), ErrorType.Validation, field: null, ("CourseId", courseId));
+
+    /// <summary>The wishlist link could not be added (persistence failure); masked behind a generic message.</summary>
+    public static DomainError FavoriteAddFailed() =>
+        DomainError.For<CourseEntity>(nameof(FavoriteAddFailed), ErrorType.Unexpected);
 }

@@ -122,6 +122,10 @@ public static class DependencyInjection
         });
         services.AddSingleton<ICacheService, RedisCacheService>();
 
+        // The cart is a document per account in the same instance, but it is not a cache: its writes
+        // are reported instead of swallowed, so it gets its own adapter (s9.3).
+        services.AddSingleton<ICartStore, RedisCartStore>();
+
         // System clock abstraction (used by the audit interceptor for UTC stamps).
         services.AddSingleton(TimeProvider.System);
 

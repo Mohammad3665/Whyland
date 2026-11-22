@@ -161,7 +161,7 @@
                   </li>
                   <li class="my-2 border-t border-border"></li>
                   <li>
-                    <a href="#"
+                    <a href="/Cart"
                       class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
@@ -262,7 +262,17 @@
                           <span class="payment-status @ProfileDisplay.StatusClass(payment.Status)">@ProfileDisplay.StatusLabel(payment.Status)</span>
                         </td>
                         <td dir="ltr">@(string.IsNullOrWhiteSpace(payment.TrackingNumber) ? DisplayFormat.Empty : payment.TrackingNumber)</td>
-                        <td><a href="#" class="payment-details-btn">مشاهده جزئیات</a></td>
+                        <td>
+                          @if (payment.InvoiceId is not null)
+                          {
+                            <a asp-controller="Profile" asp-action="Invoice" asp-route-id="@payment.InvoiceId"
+                              class="payment-details-btn">مشاهده جزئیات</a>
+                          }
+                          else
+                          {
+                            <span class="text-xs text-gray-400">@DisplayFormat.Empty</span>
+                          }
+                        </td>
                       </tr>
                     }
 

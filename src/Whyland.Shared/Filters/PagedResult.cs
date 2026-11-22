@@ -10,4 +10,14 @@ namespace Whyland.Shared.Filters;
 /// <param name="Page">The one-based page that was read.</param>
 /// <param name="PageSize">The page size that was applied.</param>
 /// <param name="TotalCount">How many rows match the filters, across all pages.</param>
-public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, long TotalCount);
+public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, long TotalCount)
+{
+    /// <summary>How many pages the total count fills; zero when nothing matched.</summary>
+    public int TotalPages => PageSize <= 0 ? 0 : (int)Math.Ceiling(TotalCount / (double)PageSize);
+
+    /// <summary>True when there is a page before this one.</summary>
+    public bool HasPrevious => Page > 1;
+
+    /// <summary>True when there is a page after this one.</summary>
+    public bool HasNext => Page < TotalPages;
+}

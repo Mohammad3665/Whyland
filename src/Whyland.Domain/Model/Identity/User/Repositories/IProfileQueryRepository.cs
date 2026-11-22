@@ -1,4 +1,5 @@
 using Whyland.Shared.Dtos.Identity.Profile;
+using Whyland.Shared.Filters;
 
 namespace Whyland.Domain.Model.Identity.User.Repositories;
 
@@ -22,15 +23,27 @@ public interface IProfileQueryRepository
     /// <param name="ct">A token to cancel the operation.</param>
     Task<ProfileAccountDto?> GetAccountAsync(UserId userId, CancellationToken ct = default);
 
-    /// <summary>Returns the courses the account owns, newest purchase first.</summary>
+    /// <summary>Returns one page of the courses the account owns, newest purchase first.</summary>
     /// <param name="userId">The signed-in account.</param>
+    /// <param name="page">The one-based page to read.</param>
+    /// <param name="pageSize">How many rows one page holds.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    Task<IReadOnlyList<ProfileCourseItemDto>> GetCoursesAsync(UserId userId, CancellationToken ct = default);
+    Task<PagedResult<ProfileCourseItemDto>> GetCoursesAsync(
+        UserId userId,
+        int page,
+        int pageSize,
+        CancellationToken ct = default);
 
-    /// <summary>Returns the courses the account marked as a favorite, newest first.</summary>
+    /// <summary>Returns one page of the courses the account marked as a favorite, newest first.</summary>
     /// <param name="userId">The signed-in account.</param>
+    /// <param name="page">The one-based page to read.</param>
+    /// <param name="pageSize">How many rows one page holds.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    Task<IReadOnlyList<ProfileFavoriteItemDto>> GetFavoritesAsync(UserId userId, CancellationToken ct = default);
+    Task<PagedResult<ProfileFavoriteItemDto>> GetFavoritesAsync(
+        UserId userId,
+        int page,
+        int pageSize,
+        CancellationToken ct = default);
 
     /// <summary>Returns the account's payments, newest first.</summary>
     /// <param name="userId">The signed-in account.</param>

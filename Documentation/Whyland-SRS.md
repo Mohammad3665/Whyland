@@ -1,5 +1,10 @@
 # Software Requirements Specification (SRS)
 
+> ⚠️ **This is the requirements document, not a status report.** The real implementation state and
+> the deliberate deviations are in [Appendix 18](#18-appendix--implementation-status-and-deliberate-deviations)
+> at the end of this file and in the [Development Guide](./Whyland-Development-Guide.md). Where this
+> document contradicts Appendix 18, Appendix 18 describes the code that exists.
+
 ## Whyland — Educational Platform
 
 > [🇮🇷 نسخه فارسی SRS](./Whyland-SRS-fa.md) · This is the English version.
@@ -117,6 +122,7 @@
   - [17.1 Explicit Business Rules Summary](#171-explicit-business-rules-summary)
   - [17.2 Implementation Principles](#172-implementation-principles)
   - [17.3 Conclusion](#173-conclusion)
+- **[18. Appendix — Implementation status and deliberate deviations](#18-appendix--implementation-status-and-deliberate-deviations)**
 
 ## 1. Introduction & Project Scope
 
@@ -4417,3 +4423,77 @@ Grafana
 ```
 
 The system must remain extendable without introducing unnecessary features outside the defined scope. Dynamic roles and permissions are a core requirement, while payment and SMS providers are deliberately abstracted so real integrations can later be added without changing the core business model.
+
+---
+
+## 18. Appendix — Implementation status and deliberate deviations
+
+This appendix is synced with the code as of 2026-11-20 and supersedes the requirement text above for
+the *current* state. Full detail: [Development Guide](./Whyland-Development-Guide.md) and
+[Page inventory](./Whyland-Remaining-Pages.md).
+
+### 18.1 Chapter status
+
+| Chapter | Status | Note |
+| --- | --- | --- |
+| 2 — Architecture | ✅ | Clean Architecture, CQRS/MediatR, Result, UoW, Options |
+| 3 — Domain & persistence | ✅ | EF (write) + Dapper (read), strongly typed `long` keys |
+| 4 — Deletion & audit | ✅ | Soft delete + Trash/Restore/Purge + interceptor |
+| 5 — Users & auth | ✅ | OTP, password, Google; phone-before-purchase still ⬜ |
+| 6 — Roles & permissions | 🟡 | Role CRUD ✅; permissions CRUD page ⬜ |
+| 7 — Catalog | 🟡 | Domain + admin CRUD ✅; episode progress and add-favorite ⬜ |
+| 8 — Media | ✅ | Streaming/download with a per-request access check |
+| 9 — Cart/order/payment/coupon | ⬜ | Domain entities only |
+| 10 — Invoice | ⬜ | Entities + an empty profile page; no issuance or PDF |
+| 11 — SMS | ✅ | Standalone service + Refit client + dashboard |
+| 12 — Public content | 🟡 | Admin CRUD ✅; public rendering and real SiteSetting ⬜ |
+| 13 — UI | 🟡 | Profile/login ✅; public site (catalog/blog/FAQ/cart/checkout) ⬜ |
+| 14 — Observability | ✅ | Serilog + OTel + Loki/Tempo/Prometheus/Grafana |
+| 15 — Security | 🟡 | Except one-time download tokens and the guard on seven admin shell pages |
+| 16 — Tests | ⬜ | No test project exists |
+
+### 18.2 Deliberate deviations from this document
+
+1. **s2.4 — the admin panel is not a separate project:** it is an Area inside `Whyland.Web`.
+   `Whyland.Shared` was added.
+2. **s3.1 — keys are strongly typed `long`, not `Guid`.**
+3. **s5.3 — password recovery uses an SMS code, not a token:** `PasswordResetToken` was removed and
+   three `OtpPurpose` values separate the flows.
+4. **s5.1/s5.6 — e-mail is not an identifier:** sign-in and recovery use the phone number; e-mail is
+   metadata.
+5. **s5.4 — Google links by verified e-mail:** contrary to s5.4's "never merge" wording, when
+   `email_verified = true` and an account already holds that address, that account is linked and
+   signed in (no new user). An unverified address is never used for linking.
+6. **s5.4 — avatar rules:** `AvatarIsUserChoice` prevents Google from replacing a picture the owner
+   chose or removed, and Google's generated letter avatar is rejected by pixel analysis.
+7. **s7.2 — `Course` has no `IntroductionVideo`, `TotalDurationMinutes` or `ProgressPercentage`.**
+   The video lives on `Episode.Video` and may be an external URL.
+8. **s7.5 — `InstructorProfile.Address` does not exist.**
+9. **s7.4 — an internal `MaxChildren = 3`** rule was added for categories (not in this document).
+10. **s8.2 — one-time download tokens are not implemented:** access is re-checked on every
+    `/media/...` request.
+11. **s9.3 — there is no Redis cart:** Redis is a 24-hour cache only and no `Cart`/`CartItem` exists
+    in code.
+12. **s11.3.5 — SMS templates are not in the database:** they are in-memory inside `Whyland.Sms` and
+    are lost on restart; they are curated in that service's dashboard, not in the admin panel.
+13. **s6.2 — there is no permissions CRUD page:** the catalogue is seeded from `Permissions.cs` and is
+    only assigned through the role modal.
+14. **s12.3 — `SiteSetting` is not seeded and has no query/command;** the three admin settings pages
+    show demo data.
+15. **s16 — no tests have been written.** This is the project's only explicit quality debt.
+16. **s4.1 — a hard delete (Purge) was added to the Trash pages.** The SRS only asked for soft
+    delete; every deletable entity now has Trash with Restore and Purge (users excepted).
+17. **s5.1 — users are never deleted, only deactivated.** The users page toggles `IsActive` and has
+    no Trash.
+18. **s6.5 — seven admin shell pages have no permission guard:** the dashboard, the three Commerce
+    pages and the three SiteSettings pages carry neither `[HasPermission]` nor a fallback policy, so
+    an anonymous visitor can open them. Close this gap when those modules are wired.
+
+### 18.3 Remaining work, in dependency order
+
+1. Commerce: Redis cart → coupons → idempotent orders/payments → expiry job → enrolment → invoice →
+   checkout.
+2. Public site: public catalog/blog/FAQ queries → views → player and watch progress.
+3. `SiteSetting`: seed + query/command + consumption by the public layout.
+4. Unit tests (pricing/coupons/access) and one integration test for authentication.
+5. Admin dashboard/sales reports, or remove the dead sidebar links.

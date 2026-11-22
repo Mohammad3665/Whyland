@@ -4,6 +4,7 @@ using Whyland.Domain.Model.Blog.BlogPost.Repositories;
 using Whyland.Domain.Model.Catalog.Course.Repositories;
 using Whyland.Domain.Model.Catalog.Episode.Repositories;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
+using Whyland.Domain.Model.Commerce.Cart.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
@@ -13,6 +14,7 @@ using Whyland.Infrastructure.Persistence.Repositories.Catalog.CourseFaq;
 using Whyland.Infrastructure.Persistence.Repositories.Catalog.CourseSection;
 using Whyland.Infrastructure.Persistence.Repositories.Catalog.Episode;
 using Whyland.Infrastructure.Persistence.Repositories.Catalog.EpisodeAttachment;
+using Whyland.Infrastructure.Persistence.Repositories.Commerce.Cart;
 using Whyland.Infrastructure.Persistence.Repositories.Content.Faq;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.ExternalLogin;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.InstructorProfile;
@@ -234,6 +236,22 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public IFavoriteCourseCommandRepository FavoriteCourseCommandRepository =>
         _favoriteCourseCommandRepository ??= new FavoriteCourseCommandRepository(context);
+
+    private ICartQueryRepository? _cartQueryRepository;
+
+    /// <summary>
+    /// Lazily creates the Dapper read repository that resolves the catalog rows behind a cart.
+    /// </summary>
+    public ICartQueryRepository CartQueryRepository =>
+        _cartQueryRepository ??= new CartQueryRepository(dataSource);
+
+    private IPublicCourseQueryRepository? _publicCourseQueryRepository;
+
+    /// <summary>
+    /// Lazily creates the Dapper read repository behind the public course listing and course page.
+    /// </summary>
+    public IPublicCourseQueryRepository PublicCourseQueryRepository =>
+        _publicCourseQueryRepository ??= new PublicCourseQueryRepository(dataSource);
 
     private IExternalLoginCommandRepository? _externalLoginCommandRepository;
 

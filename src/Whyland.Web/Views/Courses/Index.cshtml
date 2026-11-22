@@ -1,0 +1,494 @@
+@model Whyland.Web.ViewModels.CourseCatalogViewModel
+@using System.Globalization
+@using Whyland.Shared.Dtos.Catalog.PublicCourse
+@using Whyland.Shared.Enums
+@using Whyland.Shared.Filters
+@using Whyland.Web.Common.Formatting
+@{
+  ViewData["Title"] = "وایلند | همه دوره‌ها";
+  var catalog = Model.Catalog;
+}
+
+@functions {
+  /// <summary>A template cover for a course whose own image is missing, chosen from its id.</summary>
+  private static string FallbackCover(long id) =>
+    $"/public/assets/images/course-{((id % 10) + 1).ToString("00", CultureInfo.InvariantCulture)}.png";
+
+  /// <summary>The image a card shows, falling back to a template cover when none is stored.</summary>
+  private static string Cover(PublicCourseCardDto course) =>
+    string.IsNullOrWhiteSpace(course.ImageUrl) ? FallbackCover(course.Id) : course.ImageUrl!;
+
+  /// <summary>Formats a whole number of minutes as hours and minutes.</summary>
+  private static string Duration(int minutes)
+  {
+    if (minutes <= 0) return "—";
+    var hours = minutes / 60;
+    var rest = minutes % 60;
+    if (hours == 0) return $"{DisplayFormat.Count(rest)} دقیقه";
+    if (rest == 0) return $"{DisplayFormat.Count(hours)} ساعت";
+    return $"{DisplayFormat.Count(hours)} ساعت و {DisplayFormat.Count(rest)} دقیقه";
+  }
+
+  /// <summary>The Persian label of one filter operator.</summary>
+  private static string OperatorLabel(FilterOperator value) => value switch
+  {
+    FilterOperator.Equals => "برابر",
+    FilterOperator.NotEquals => "نابرابر",
+    FilterOperator.Contains => "شامل",
+    FilterOperator.StartsWith => "شروع با",
+    FilterOperator.EndsWith => "پایان با",
+    FilterOperator.GreaterThan => "بزرگ‌تر از",
+    FilterOperator.GreaterThanOrEqual => "بزرگ‌تر یا مساوی",
+    FilterOperator.LessThan => "کوچک‌تر از",
+    FilterOperator.LessThanOrEqual => "کوچک‌تر یا مساوی",
+    FilterOperator.In => "یکی از",
+    _ => value.ToString(),
+  };
+
+  /// <summary>The Persian label of a filter field, falling back to its property name.</summary>
+  private string FieldLabel(string property) =>
+    Model.Catalog.FilterFields.FirstOrDefault(x => string.Equals(x.Property, property, StringComparison.OrdinalIgnoreCase))?.Label
+    ?? property;
+}
+
+@section Styles {
+  <link rel="stylesheet" href="~/public/src/css/admin-toast.css" asp-append-version="true" />
+}
+
+<!-- #region BREADCRUMB -->
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li>
+          <a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-primary">صفحه اصلی</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li>
+          <a asp-controller="Courses" asp-action="Index" class="transition-colors hover:text-primary">دوره‌ها</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark" aria-current="page">
+          همه دوره‌ها
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- endregion -->
+
+<!-- #region COURSE LISTING SECTION -->
+<section id="course-listing" class="py-10 lg:py-14">
+  <div class="container-whyland px-4">
+    <!-- Main Grid: Sidebar (right) + Courses (left) -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px]">
+      <!-- #region SIDEBAR FILTERS -->
+      <aside class="order-2 lg:order-2">
+        <div class="space-y-8 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto pl-4 scrollbar-thin">
+          <!-- Course Category -->
+          <div class="border-b border-border pb-6">
+            <h3 class="mb-4 text-base font-bold text-dark">
+              دسته‌بندی دوره
+            </h3>
+            @if (catalog.Categories.Count == 0)
+            {
+              <p class="text-xs text-body">هنوز دسته‌بندی‌ای برای دوره‌ها ثبت نشده است.</p>
+            }
+            else
+            {
+              <ul class="space-y-3">
+                @if (Model.CategoryId is not null)
+                {
+                  <li class="flex items-center justify-between p-1">
+                    <a href="@Model.ClearCategoryUrl()"
+                      class="text-xs font-medium text-primary transition-colors hover:text-primary sm:text-sm">
+                      همه دسته‌بندی‌ها
+                    </a>
+                  </li>
+                }
+                @foreach (var category in catalog.Categories)
+                {
+                  var selected = Model.CategoryId == category.Id;
+                  <li class="flex items-center justify-between p-1">
+                    <a href="@Model.CategoryUrl(category.Id)" aria-current="@(selected ? "true" : null)"
+                      class="flex cursor-pointer items-center gap-2">
+                      <span class="custom-checkbox pointer-events-none">
+                        <span class="checkbox">
+                          <input type="checkbox" tabindex="-1" checked="@(selected ? "checked" : null)" aria-hidden="true" />
+                          <svg>
+                            <use xlink:href="#checkbox-30" class="checkbox"></use>
+                          </svg>
+                        </span>
+                      </span>
+                      <span class="text-xs font-medium @(selected ? "text-primary" : "text-dark") sm:text-sm">@category.Name</span>
+                    </a>
+                    <span class="text-xs text-gray-400">@DisplayFormat.Count(category.CourseCount)</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <!-- Instructors -->
+          @if (catalog.Instructors.Count > 0)
+          {
+            <div class="border-b border-border pb-6">
+              <h3 class="mb-4 text-base font-bold text-dark">مدرسین</h3>
+              <ul class="space-y-3">
+                @if (Model.InstructorProfileId is not null)
+                {
+                  <li class="flex items-center justify-between p-1">
+                    <a href="@Model.ClearInstructorUrl()"
+                      class="text-xs font-medium text-primary transition-colors hover:text-primary sm:text-sm">
+                      همه مدرسین
+                    </a>
+                  </li>
+                }
+                @foreach (var instructor in catalog.Instructors)
+                {
+                  var selected = Model.InstructorProfileId == instructor.Id;
+                  <li class="flex items-center justify-between p-1">
+                    <a href="@Model.InstructorUrl(instructor.Id)" aria-current="@(selected ? "true" : null)"
+                      class="flex cursor-pointer items-center gap-2">
+                      <span class="custom-checkbox pointer-events-none">
+                        <span class="checkbox">
+                          <input type="checkbox" tabindex="-1" checked="@(selected ? "checked" : null)" aria-hidden="true" />
+                          <svg>
+                            <use xlink:href="#checkbox-30" class="checkbox"></use>
+                          </svg>
+                        </span>
+                      </span>
+                      <span class="text-xs font-medium @(selected ? "text-primary" : "text-dark") sm:text-sm">@instructor.Name</span>
+                    </a>
+                    <span class="text-xs text-gray-400">@DisplayFormat.Count(instructor.CourseCount)</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          <!-- Price -->
+          <div class="border-b border-border pb-6">
+            <h3 class="mb-4 text-base font-bold text-dark">قیمت</h3>
+            <ul class="space-y-3">
+              <li class="flex items-center justify-between p-1">
+                <a href="@Model.PriceUrl("all")" class="flex cursor-pointer items-center gap-2">
+                  <span class="custom-checkbox pointer-events-none">
+                    <span class="checkbox">
+                      <input type="checkbox" tabindex="-1" checked="@(Model.Price == "all" ? "checked" : null)" aria-hidden="true" />
+                      <svg>
+                        <use xlink:href="#checkbox-30" class="checkbox"></use>
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="text-xs font-medium @(Model.Price == "all" ? "text-primary" : "text-dark") sm:text-sm">همه</span>
+                </a>
+                <span class="text-xs text-gray-400">@DisplayFormat.Count(catalog.TotalCount)</span>
+              </li>
+              <li class="flex items-center justify-between p-1">
+                <a href="@Model.PriceUrl("free")" class="flex cursor-pointer items-center gap-2">
+                  <span class="custom-checkbox pointer-events-none">
+                    <span class="checkbox">
+                      <input type="checkbox" tabindex="-1" checked="@(Model.Price == "free" ? "checked" : null)" aria-hidden="true" />
+                      <svg>
+                        <use xlink:href="#checkbox-30" class="checkbox"></use>
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="text-xs font-medium @(Model.Price == "free" ? "text-primary" : "text-dark") sm:text-sm">رایگان</span>
+                </a>
+                <span class="text-xs text-gray-400">@DisplayFormat.Count(catalog.FreeCount)</span>
+              </li>
+              <li class="flex items-center justify-between p-1">
+                <a href="@Model.PriceUrl("paid")" class="flex cursor-pointer items-center gap-2">
+                  <span class="custom-checkbox pointer-events-none">
+                    <span class="checkbox">
+                      <input type="checkbox" tabindex="-1" checked="@(Model.Price == "paid" ? "checked" : null)" aria-hidden="true" />
+                      <svg>
+                        <use xlink:href="#checkbox-30" class="checkbox"></use>
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="text-xs font-medium @(Model.Price == "paid" ? "text-primary" : "text-dark") sm:text-sm">پولی</span>
+                </a>
+                <span class="text-xs text-gray-400">@DisplayFormat.Count(catalog.PaidCount)</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Generic filter picker -->
+          <div class="pb-2">
+            <h3 class="mb-4 text-base font-bold text-dark">فیلتر پیشرفته</h3>
+
+            @if (Model.Filters.Count > 0)
+            {
+              <div class="mb-4 flex flex-wrap items-center gap-2">
+                @for (var index = 0; index < Model.Filters.Count; index++)
+                {
+                  var condition = Model.Filters[index];
+                  <a href="@Model.RemoveFilterUrl(index)"
+                    class="inline-flex items-center gap-1 rounded-full border border-border bg-white px-2.5 py-1 text-[11px] font-medium text-dark transition-colors hover:border-primary hover:text-primary"
+                    aria-label="حذف فیلتر @FieldLabel(condition.Property)">
+                    <span>@FieldLabel(condition.Property) @OperatorLabel(condition.Operator) @condition.Value</span>
+                    <span aria-hidden="true">×</span>
+                  </a>
+                }
+                <a href="@Model.ClearFiltersUrl()" class="text-[11px] font-semibold text-primary">پاک کردن همه</a>
+              </div>
+            }
+
+            <form method="get" action="/courses" id="course-filter-form" class="space-y-3">
+              <input type="hidden" name="search" value="@Model.Search" />
+              <input type="hidden" name="sort" value="@Model.Sort" />
+              <input type="hidden" name="category" value="@Model.CategoryId" />
+              <input type="hidden" name="instructor" value="@Model.InstructorProfileId" />
+              <input type="hidden" name="price" value="@(Model.Price == "all" ? null : Model.Price)" />
+              @for (var index = 0; index < Model.Filters.Count; index++)
+              {
+                <input type="hidden" name="filters[@index].Property" value="@Model.Filters[index].Property" />
+                <input type="hidden" name="filters[@index].Operator" value="@Model.Filters[index].Operator" />
+                <input type="hidden" name="filters[@index].Value" value="@Model.Filters[index].Value" />
+              }
+
+              <label class="block text-xs font-medium text-dark" for="filter-field">فیلتر روی</label>
+              <select id="filter-field" name="newProperty"
+                class="w-full cursor-pointer rounded-lg border border-border bg-white px-3 py-2 text-xs text-dark focus:border-primary focus:outline-none">
+                @foreach (var field in catalog.FilterFields)
+                {
+                  <option value="@field.Property">@field.Label</option>
+                }
+              </select>
+
+              <label class="block text-xs font-medium text-dark" for="filter-operator">عملگر</label>
+              <select id="filter-operator" name="newOperator" dir="ltr"
+                class="w-full cursor-pointer rounded-lg border border-border bg-white px-3 py-2 text-xs text-dark focus:border-primary focus:outline-none"></select>
+
+              <label class="block text-xs font-medium text-dark" for="filter-value">مقدار</label>
+              <div id="filter-value-wrap"></div>
+
+              <button type="submit"
+                class="w-full rounded-full button-primary px-4 py-2 text-xs">
+                افزودن فیلتر
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+      <!-- endregion -->
+
+      <!-- #region COURSE LIST -->
+      <div class="order-1 lg:order-1">
+        <!-- Page Header: Title + Search + Sort -->
+        <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 class="text-2xl font-bold leading-tight text-dark sm:text-3xl">
+              همه دوره‌ها
+            </h1>
+            <p class="mt-1 text-xs text-body sm:text-sm">
+              @DisplayFormat.Count((int)catalog.Courses.TotalCount) دوره یافت شد
+            </p>
+          </div>
+
+          <form method="get" action="/courses" class="flex flex-col items-center gap-3 sm:flex-row">
+            <input type="hidden" name="category" value="@Model.CategoryId" />
+            <input type="hidden" name="instructor" value="@Model.InstructorProfileId" />
+            <input type="hidden" name="price" value="@(Model.Price == "all" ? null : Model.Price)" />
+            @for (var index = 0; index < Model.Filters.Count; index++)
+            {
+              <input type="hidden" name="filters[@index].Property" value="@Model.Filters[index].Property" />
+              <input type="hidden" name="filters[@index].Operator" value="@Model.Filters[index].Operator" />
+              <input type="hidden" name="filters[@index].Value" value="@Model.Filters[index].Value" />
+            }
+
+            <!-- Sort Dropdown -->
+            <div class="relative w-full sm:w-44">
+              <select name="sort" aria-label="مرتب‌سازی" onchange="this.form.submit()"
+                class="w-full cursor-pointer appearance-none rounded-full border border-border bg-white py-2.5 pr-4 pl-9 text-sm text-dark focus:border-primary focus:outline-none">
+                <option value="newest" selected="@(Model.Sort == "newest" ? "selected" : null)">جدیدترین</option>
+                <option value="popular" selected="@(Model.Sort == "popular" ? "selected" : null)">محبوب‌ترین</option>
+                <option value="cheapest" selected="@(Model.Sort == "cheapest" ? "selected" : null)">ارزان‌ترین</option>
+                <option value="expensive" selected="@(Model.Sort == "expensive" ? "selected" : null)">گران‌ترین</option>
+              </select>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2"
+                class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-gray-400">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+
+            <!-- Search Box -->
+            <div class="relative w-full sm:w-64">
+              <input type="text" name="search" value="@Model.Search" maxlength="200" placeholder="جستجوی دوره..."
+                class="w-full rounded-full border border-border bg-white py-2.5 pr-4 pl-11 text-sm text-dark placeholder:text-gray-400 focus:border-primary focus:outline-none" />
+              <button type="submit" aria-label="جستجو"
+                class="absolute left-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" class="size-3.5">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-4-4" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        @if (catalog.Courses.Items.Count == 0)
+        {
+          <div class="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
+            <h2 class="text-base font-bold text-dark sm:text-lg">دوره‌ای با این فیلترها پیدا نشد</h2>
+            <p class="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-body sm:text-sm">
+              فیلترها را تغییر دهید یا همه دوره‌ها را ببینید.
+            </p>
+            <a href="@Model.AllUrl()"
+              class="mt-5 inline-flex rounded-full button-primary px-6 py-2.5 text-xs">
+              نمایش همه دوره‌ها
+            </a>
+          </div>
+        }
+        else
+        {
+          <div id="courses-list" class="flex flex-col space-y-6">
+            @foreach (var course in catalog.Courses.Items)
+            {
+              var url = $"/courses/{course.Slug}";
+              <article
+                class="course-item group flex flex-col sm:gap-5 first:pt-0 last:pb-0 sm:flex-row border sm:border-x-0 sm:border-y border-border overflow-hidden rounded-2xl sm:rounded-none sm:rounded-tr-2xl sm:rounded-br-2xl">
+                <a href="@url"
+                  class="relative block h-48 w-full shrink-0 overflow-hidden sm:h-auto sm:self-stretch sm:w-70">
+                  <img src="@Cover(course)" alt="@course.Name" onerror="this.onerror=null;this.src='@FallbackCover(course.Id)'"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  @if (!string.IsNullOrWhiteSpace(course.CategoryNames))
+                  {
+                    <span
+                      class="absolute right-3 top-3 rounded-lg bg-dark/80 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">@course.CategoryNames</span>
+                  }
+                  @if (course.IsFeatured)
+                  {
+                    <span
+                      class="absolute left-3 top-3 rounded-lg bg-amber-400/90 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">ویژه</span>
+                  }
+                  else if (course.IsAmazing)
+                  {
+                    <span
+                      class="absolute left-3 top-3 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">شگفت‌انگیز</span>
+                  }
+                </a>
+                <div class="px-4 pt-4 sm:px-0 sm:pt-5 flex flex-1 flex-col justify-between">
+                  <div class="pb-7">
+                    <p class="mb-1.5 text-xs text-gray-400 sm:text-sm">
+                      توسط
+                      <span class="font-bold text-gray-700">@(string.IsNullOrWhiteSpace(course.InstructorNames) ? "وایلند" : course.InstructorNames)</span>
+                    </p>
+                    <h3 class="line-clamp-1 text-base font-semibold leading-6 text-dark sm:text-lg">
+                      <a href="@url" class="transition-colors hover:text-primary">@course.Name</a>
+                    </h3>
+                    <div
+                      class="mt-3 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2 text-xs text-body">
+                      <div class="flex items-center gap-1.5">
+                        <img src="~/public/assets/icons/times.svg" alt="" aria-hidden="true"
+                          class="size-4 object-contain" /><span>@Duration(course.DurationMinutes)</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <img src="~/public/assets/icons/students.svg" alt="" aria-hidden="true"
+                          class="size-4 object-contain" /><span>@DisplayFormat.Count(course.StudentCount) دانشجو</span>
+                      </div>
+                      <div class="flex items-center gap-1.5">
+                        <img src="~/public/assets/icons/lessons.svg" alt="" aria-hidden="true"
+                          class="size-4 object-contain" /><span>@DisplayFormat.Count(course.EpisodeCount) درس</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-4 py-3 flex items-center border-t border-border justify-between sm:mt-6">
+                    <div class="flex items-center gap-2">
+                      @if (course.Price is null)
+                      {
+                        <span class="text-sm font-bold text-emerald-500 sm:text-base">رایگان</span>
+                      }
+                      else if (course.FinalPrice is { } final && final < course.Price.Value)
+                      {
+                        <span class="text-sm text-gray-400 line-through sm:text-base">@DisplayFormat.Toman(course.Price)</span>
+                        <span class="text-sm font-bold text-red-500 sm:text-base">@DisplayFormat.Toman(final)</span>
+                      }
+                      else
+                      {
+                        <span class="text-sm font-bold text-gray-900 sm:text-base">@DisplayFormat.Toman(course.FinalPrice)</span>
+                      }
+                    </div>
+                    <a href="@url"
+                      class="text-sm font-semibold text-dark transition-colors hover:text-primary">مشاهده بیشتر</a>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Pagination -->
+          <nav class="mt-10 flex items-center justify-center gap-2" aria-label="صفحه‌بندی">
+            @if (catalog.Courses.HasPrevious)
+            {
+              <a href="@Model.PageUrl(catalog.Courses.Page - 1)" aria-label="صفحه بعد"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
+                <img src="~/public/assets/icons/arrow-right.svg" alt="" aria-hidden="true"
+                  class="size-3 object-contain translate-x-px" />
+              </a>
+            }
+            else
+            {
+              <span aria-hidden="true"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-300 opacity-60">
+                <img src="~/public/assets/icons/arrow-right.svg" alt="" class="size-3 object-contain translate-x-px" />
+              </span>
+            }
+
+            @{
+              var lastPage = catalog.Courses.TotalPages;
+              var start = Math.Max(1, catalog.Courses.Page - 2);
+              var end = Math.Min(lastPage, start + 4);
+              start = Math.Max(1, end - 4);
+            }
+            @for (var number = start; number <= end; number++)
+            {
+              if (number == catalog.Courses.Page)
+              {
+                <span aria-current="page"
+                  class="flex size-9 items-center justify-center rounded-full bg-dark text-sm font-semibold text-white">@DisplayFormat.Count(number)</span>
+              }
+              else
+              {
+                <a href="@Model.PageUrl(number)"
+                  class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">@DisplayFormat.Count(number)</a>
+              }
+            }
+
+            @if (catalog.Courses.HasNext)
+            {
+              <a href="@Model.PageUrl(catalog.Courses.Page + 1)" aria-label="صفحه قبل"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
+                <img src="~/public/assets/icons/arrow-left.svg" alt="" aria-hidden="true"
+                  class="size-3 object-contain -translate-x-px" />
+              </a>
+            }
+            else
+            {
+              <span aria-hidden="true"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-300 opacity-60">
+                <img src="~/public/assets/icons/arrow-left.svg" alt="" class="size-3 object-contain -translate-x-px" />
+              </span>
+            }
+          </nav>
+        }
+      </div>
+      <!-- endregion -->
+    </div>
+  </div>
+</section>
+<!-- endregion -->
+
+<script type="application/json" id="course-filter-fields">
+  @Html.Raw(System.Text.Json.JsonSerializer.Serialize(catalog.FilterFields,
+      new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }))
+</script>
+
+@section Scripts {
+  <script src="~/public/src/js/course-filters.js" asp-append-version="true"></script>
+}

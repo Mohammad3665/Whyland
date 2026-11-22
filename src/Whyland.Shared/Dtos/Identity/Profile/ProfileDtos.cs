@@ -84,6 +84,7 @@ public sealed record ProfileFavoriteItemDto(
 /// <param name="TrackingNumber">Reference the gateway returned, when it returned one.</param>
 /// <param name="PaidAt">UTC time the gateway confirmed the payment.</param>
 /// <param name="CreatedAt">UTC time the payment row was created.</param>
+/// <param name="InvoiceId">Identifier of the invoice issued for the order, so the row can open it.</param>
 public sealed record ProfilePaymentItemDto(
     Guid Id,
     Guid OrderId,
@@ -93,7 +94,8 @@ public sealed record ProfilePaymentItemDto(
     int Status,
     string? TrackingNumber,
     DateTime? PaidAt,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    Guid? InvoiceId);
 
 /// <summary>One invoice as the «فاکتورها» list renders it.</summary>
 /// <param name="Id">Identifier of the invoice.</param>

@@ -16,6 +16,10 @@ public interface IFavoriteCourseCommandRepository
     /// <returns>The tracked link, or null.</returns>
     Task<FavoriteCourseEntity?> GetAsync(UserId userId, CourseId courseId, CancellationToken ct = default);
 
+    /// <summary>Adds the link; persisted on SaveAsync.</summary>
+    /// <param name="favorite">The new link to track.</param>
+    void Add(FavoriteCourseEntity favorite);
+
     /// <summary>Removes the link; persisted on SaveAsync.</summary>
     /// <param name="favorite">The tracked link to remove.</param>
     void Remove(FavoriteCourseEntity favorite);

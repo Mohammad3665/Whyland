@@ -1,6 +1,7 @@
 using Whyland.Application.Features.Profile;
 using Whyland.Domain.Model.Identity.UserProfile.Enums;
 using Whyland.Shared.Dtos.Identity.Profile;
+using Whyland.Shared.Filters;
 using Whyland.Web.Common.Formatting;
 
 namespace Whyland.Web.ViewModels;
@@ -83,15 +84,71 @@ public sealed class ProfileEditFormModel
 /// <summary>The «دوره‌های خریداری شده» list.</summary>
 public sealed class ProfileCoursesViewModel : ProfilePageViewModel
 {
-    /// <summary>The purchased courses, newest first.</summary>
-    public IReadOnlyList<ProfileCourseItemDto> Courses { get; init; } = [];
+    /// <summary>One page of the purchased courses, newest first.</summary>
+    public PagedResult<ProfileCourseItemDto> Courses { get; init; } = new([], 1, 6, 0);
+
+    /// <summary>The pager under the list; it links back to this action with another page number.</summary>
+    public PagerViewModel Pager => new(Courses.Page, Courses.TotalPages, "Courses", "Profile");
 }
 
 /// <summary>The «دوره‌های مورد علاقه» list.</summary>
 public sealed class ProfileFavoritesViewModel : ProfilePageViewModel
 {
-    /// <summary>The favorited courses, newest first.</summary>
-    public IReadOnlyList<ProfileFavoriteItemDto> Favorites { get; init; } = [];
+    /// <summary>One page of the favorited courses, newest first.</summary>
+    public PagedResult<ProfileFavoriteItemDto> Favorites { get; init; } = new([], 1, 6, 0);
+
+    /// <summary>The pager under the list; it links back to this action with another page number.</summary>
+    public PagerViewModel Pager => new(Favorites.Page, Favorites.TotalPages, "Favorites", "Profile");
+}
+
+/// <summary>
+/// What the shared pager under a list needs to draw itself: the page it is on, how many there are and
+/// the action that reads another one. It links with a plain <c>?page=</c>, so the pages stay
+/// bookmarkable and work without script.
+/// </summary>
+public sealed class PagerViewModel
+{
+    /// <summary>Builds a pager for one list.</summary>
+    /// <param name="page">The page currently shown.</param>
+    /// <param name="totalPages">How many pages the list fills.</param>
+    /// <param name="action">The action that renders the list.</param>
+    /// <param name="controller">The controller that action belongs to.</param>
+    public PagerViewModel(int page, int totalPages, string action, string controller)
+    {
+        Page = page;
+        TotalPages = totalPages;
+        Action = action;
+        Controller = controller;
+    }
+
+    /// <summary>The page currently shown.</summary>
+    public int Page { get; }
+
+    /// <summary>How many pages the list fills.</summary>
+    public int TotalPages { get; }
+
+    /// <summary>The action that renders the list.</summary>
+    public string Action { get; }
+
+    /// <summary>The controller that action belongs to.</summary>
+    public string Controller { get; }
+
+    /// <summary>True when there is a page before this one.</summary>
+    public bool HasPrevious => Page > 1;
+
+    /// <summary>True when there is a page after this one.</summary>
+    public bool HasNext => Page < TotalPages;
+
+    /// <summary>The page links to draw: at most five numbers around the current page.</summary>
+    public IReadOnlyList<int> Pages
+    {
+        get
+        {
+            var end = Math.Min(TotalPages, Math.Max(Page - 2, 1) + 4);
+            var start = Math.Max(1, end - 4);
+            return Enumerable.Range(start, Math.Max(0, end - start + 1)).ToList();
+        }
+    }
 }
 
 /// <summary>The «تاریخچه پرداخت‌ها» table.</summary>

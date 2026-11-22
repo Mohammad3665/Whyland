@@ -172,7 +172,7 @@
                   </li>
                   <li class="my-2 border-t border-border"></li>
                   <li>
-                    <a href="#"
+                    <a href="/Cart"
                       class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
@@ -226,9 +226,9 @@
             </div>
 
             <!-- ==================== FAVORITES LIST ==================== -->
-            <div id="favorites-list" class="@(Model.Favorites.Count == 0 ? "hidden" : "flex flex-col space-y-6")">
+            <div id="favorites-list" class="@(Model.Favorites.Items.Count == 0 ? "hidden" : "flex flex-col space-y-6")">
 
-              @foreach (var course in Model.Favorites)
+              @foreach (var course in Model.Favorites.Items)
               {
                 <article
                   class="group flex flex-col sm:gap-5 sm:flex-row border border-border overflow-hidden rounded-2xl">
@@ -285,10 +285,14 @@
                           </button>
                         </form>
 
-                        <button type="button"
-                          class="add-to-cart rounded-full button-primary px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
-                          افزودن به سبد خرید
-                        </button>
+                        <form method="post" asp-controller="Cart" asp-action="Add" class="contents">
+                          <input type="hidden" name="courseId" value="@course.CourseId" />
+                          <input type="hidden" name="quantity" value="1" />
+                          <button type="submit"
+                            class="add-to-cart cursor-pointer rounded-full button-primary px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+                            افزودن به سبد خرید
+                          </button>
+                        </form>
                       </div>
                     </div>
                   </div>
@@ -297,7 +301,7 @@
             </div>
 
             <!-- ==================== EMPTY STATE (shown when no favorites) ==================== -->
-            <div id="favorites-empty" class="@(Model.Favorites.Count == 0 ? "" : "hidden")">
+            <div id="favorites-empty" class="@(Model.Favorites.Items.Count == 0 ? "" : "hidden")">
               <div class="rounded-2xl border border-dashed border-border bg-white px-6 py-12 text-center sm:py-16">
                 <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-[#fff4ef] text-primary">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -318,24 +322,7 @@
             </div>
 
             <!-- Pagination -->
-            <nav class="mt-10 flex items-center justify-center gap-2" aria-label="صفحه‌بندی">
-              <button type="button" aria-label="صفحه بعد"
-                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
-                <img src="~/public/assets/icons/arrow-right.svg" alt="" aria-hidden="true"
-                  class="size-3 object-contain translate-x-px" />
-              </button>
-              <a href="#" aria-current="page"
-                class="flex size-9 items-center justify-center rounded-full bg-dark text-sm font-semibold text-white">۱</a>
-              <a href="#"
-                class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">۲</a>
-              <a href="#"
-                class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">۳</a>
-              <button type="button" aria-label="صفحه قبل"
-                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
-                <img src="~/public/assets/icons/arrow-left.svg" alt="" aria-hidden="true"
-                  class="size-3 object-contain -translate-x-px" />
-              </button>
-            </nav>
+            <partial name="_Pager" model="Model.Pager" />
           </div>
           <!-- endregion -->
         </div>

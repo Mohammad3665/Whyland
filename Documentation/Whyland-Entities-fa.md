@@ -2,784 +2,421 @@
 
 # موجودیت‌های (Entities) پروژه Whyland
 
-این فایل تمام Entity های اصلی مورد نیاز برای پیاده‌سازی پروژه Whyland بر اساس سند SRS را شامل می‌شود. هر بخش شامل نام Entity و کد کلاس C# مربوط به آن است.
+این سند از کد واقعی `src/Whyland.Domain/Model` و Configurationهای EF استخراج شده است. هر موجودیت
+یک جدول با چهار ستون دارد:
+
+| ستون | معنی |
+| --- | --- |
+| **فیلد** | نام property در Domain |
+| **نوع** | نوع C# / نوع شناسه |
+| **محدودیت** | سقف ستون در دیتابیس، الزامی‌بودن، یکتایی، دقت اعشار |
+| **نکته** | رفتار، مقدار مشتق، قاعدهٔ کسب‌وکار و هر انحراف از SRS |
+
+## قواعد مشترک (در همهٔ موجودیت‌ها)
+
+کلیدها **Strongly-Typed و `long`** هستند (PostgreSQL identity)، نه `Guid`؛ هر Aggregate یک
+`readonly record struct` مثل `CourseId(long Value)` دارد.
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Id` | `TKey` (record struct روی `long`) | PK، identity | از `BaseEntity<TKey>` |
+| `CreatedAt` | `DateTime` | الزامی، UTC | با `AuditableEntityInterceptor` پر می‌شود |
+| `CreatedBy` | `UserId?` | — | interceptor؛ هرگز از کلاینت |
+| `UpdatedAt` | `DateTime?` | — | تا اولین ویرایش `null` |
+| `UpdatedBy` | `UserId?` | — | interceptor |
+
+موجودیت‌های دارای `ISoftDeletable` سه ستون زیر را هم دارند (فیلتر سراسری EF آن‌ها را پنهان می‌کند و
+صفحهٔ Trash با `IgnoreQueryFilters` می‌خواند):
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `IsDeleted` | `bool` | پیش‌فرض `false` | فیلتر سراسری |
+| `DeletedAt` | `DateTime?` | — | — |
+| `DeletedBy` | `UserId?` | — | — |
+
 ---
-## 1. User
 
-Entity احراز هویت کاربر (بدون استفاده از ASP.NET Core Identity).
+## 1. User — `Identity/User`
 
-```csharp
-public class User
-{
-    public Guid Id { get; set; }
-    public string FirstName { get; set; }
-    public string LastName { get; set; }
-    public string? PhoneNumber { get; set; }
-    public string? Email { get; set; }
-    public string? PasswordHash { get; set; }
-    public bool IsActive { get; set; }
-    public DateTime? LastLoginAt { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
+هویت با **شمارهٔ تلفن** است، نه ایمیل. نام کاربری وجود ندارد. Soft Delete ندارد.
 
-    public UserProfile? UserProfile { get; set; }
-    public InstructorProfile? InstructorProfile { get; set; }
-    public ICollection<UserRole> UserRoles { get; set; }
-    public ICollection<ExternalLogin> ExternalLogins { get; set; }
-    public ICollection<UserEpisodeProgress> EpisodeProgresses { get; set; }
-}
-```
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `FirstName` | `string` | الزامی، ≤۱۰۰ | — |
+| `LastName` | `string` | الزامی، ≤۱۰۰ | — |
+| `PhoneNumber` | `string?` | ≤۲۰، ایندکس یکتا با فیلتر `IS NOT NULL` | شناسهٔ ورود و بازیابی |
+| `Email` | `string?` | ≤۲۵۶، ایندکس یکتا با فیلتر `IS NOT NULL` | فقط متادیتا؛ ورود با آن ممکن نیست |
+| `PasswordHash` | `string?` | ≤۵۱۲ | BCrypt؛ `null` یعنی حساب بدون رمز |
+| `IsActive` | `bool` | ایندکس‌دار، پیش‌فرض `true` | `false` ورود را می‌بندد |
+| `LastLoginAt` | `DateTime?` | — | — |
+| `FailedLoginAttempts` | `int` | — | شمارندهٔ قفل رمز |
+| `LockoutUntilUtc` | `DateTime?` | — | — |
+| `Profile` | `UserProfile?` | یک‌به‌یک | — |
+| `InstructorProfile` | `InstructorProfile?` | یک‌به‌یک | — |
+| `UserRoles` | `ICollection<UserRole>` | — | حداقل نقش `User` در ساخت |
+
+## 2. UserProfile — `Identity/UserProfile`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | FK، ایندکس یکتا | یک ردیف برای هر کاربر |
+| `BirthDate` | `DateOnly?` | — | از People API یا فرم |
+| `Gender` | `Gender?` | — | `Male` / `Female` |
+| `Avatar` | `string?` | ≤۲۵۶ | مسیر ذخیره‌شده |
+| `AvatarIsUserChoice` | `bool` | پیش‌فرض `false` | **انحراف:** وقتی کاربر آپلود/حذف کند true می‌شود و Google دیگر تغییرش نمی‌دهد |
+
+## 3. InstructorProfile — `Identity/InstructorProfile`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | FK، ایندکس یکتا | — |
+| `ProfileImage` | `string?` | ≤۲۵۶ | با آواتار کاربر سینک می‌شود |
+| `Bio` | `string?` | ≤۱۰۰۰ | — |
+| `Biography` | `string?` | ≤۴۰۰۰ | — |
+| `Specialization` | `string?` | ≤۲۰۰ | — |
+| `Website` | `string?` | ≤۲۵۶ | — |
+| `LinkedIn` | `string?` | ≤۲۵۶ | — |
+| `Instagram` | `string?` | ≤۲۵۶ | — |
+| `ShebaNumber` | `string?` | ≤۲۶ | — |
+| `BankAccountNumber` | `string?` | ≤۲۶ | — |
+| `CourseInstructors` | `ICollection<CourseInstructor>` | — | — |
+
+> **انحراف:** `Address` وجود ندارد.
+
+## 4. ExternalLogin — `Identity/ExternalLogin`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | FK، ایندکس‌دار | — |
+| `Provider` | `string` | الزامی، ≤۱۰۰ | مثلاً `Google` |
+| `ProviderKey` | `string` | الزامی، ≤۲۵۶ | `sub` گوگل |
+| `CreatedAt` | `DateTime` | الزامی | جفت `(Provider, ProviderKey)` **یکتا** |
+
+## 5. Role — `Authorization/Role`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Name` | `string` | الزامی، ≤۱۰۰، یکتا با فیلتر `IsDeleted = false` | `SuperAdmin` / `Admin` / `Instructor` / `User` |
+| `Title` | `string` | الزامی، ≤۱۰۰ | — |
+| `IsSystem` | `bool` | — | نقش سیستمی |
+| `UserRoles` | `ICollection<UserRole>` | — | — |
+| `RolePermissions` | `ICollection<RolePermission>` | — | — |
+
+## 6. Permission — `Authorization/Permission`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Name` | `string` | الزامی، ≤۱۰۰ | — |
+| `Key` | `string` | الزامی، ≤۱۰۰، ایندکس یکتا | فقط از `Permissions.cs` (۴۱ کلید) |
+| `IsSystem` | `bool` | پیش‌فرض `true` | — |
+| `RolePermissions` | `ICollection<RolePermission>` | — | — |
+
+## 7. UserRole — `Authorization/UserRole`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | PK مرکب، FK | — |
+| `RoleId` | `RoleId` | PK مرکب، FK | بدون تخصیص تکراری |
+| `CreatedAt` | `DateTime` | الزامی | — |
+
+## 8. RolePermission — `Authorization/RolePermission`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `RoleId` | `RoleId` | PK مرکب، FK | — |
+| `PermissionId` | `PermissionId` | PK مرکب، FK | — |
+| `CreatedAt` | `DateTime` | الزامی | — |
+
+## 9. Category — `Catalog/Category`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Name` | `string` | الزامی، ≤۲۰۰ | — |
+| `LatinName` | `string` | الزامی، ≤۲۰۰ | — |
+| `DisplayOrder` | `int` | — | — |
+| `ParentId` | `CategoryId?` | FK خودارجاع | حداکثر عمق ۳، بدون والد خود/دایره |
+| `IsActive` | `bool` | — | دستهٔ غیرفعال برای دورهٔ جدید انتخابی نیست |
+| `Children` | `ICollection<Category>` | — | سقف داخلی `MaxChildren = 3` (انحراف) |
+
+## 10. Course — `Catalog/Course`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Name` | `string` | الزامی، ≤۲۰۰ | — |
+| `LatinName` | `string` | الزامی، ≤۲۰۰ | — |
+| `ShortDescription` | `string` | الزامی، ≤۵۰۰ | — |
+| `Description` | `string?` | بدون سقف ستون | HTML |
+| `Slug` | `string` | الزامی، ≤۳۰۰، یکتا با فیلتر `IsDeleted = false` | — |
+| `MainImage` | `string?` | ≤۵۱۲ | — |
+| `Price` | `decimal?` | `numeric(18,2)` | **`null` = رایگان** |
+| `DiscountType` | `DiscountType` | — | None/Percentage/FixedAmount |
+| `DiscountValue` | `decimal?` | `numeric(18,2)` | — |
+| `IsSaleActive` | `bool` | — | مستقل از وضعیت نمایش |
+| `DisplayStatus` | `DisplayStatus` | ایندکس‌دار | Draft/Published/Hidden |
+| `IsFeatured` / `IsAmazing` | `bool` | ایندکس‌دار | — |
+| `IsFree` / `IsPaid` | `bool` | مشتق (بدون ستون) | بر اساس `Price` |
+| `GetEffectivePrice()` | `decimal` | — | نقطهٔ مرکزی قیمت پس از تخفیف |
+
+> **انحراف:** `IntroductionVideo`، `TotalDurationMinutes` و `ProgressPercentage` وجود ندارند.
+
+## 11. CourseCategory — `Catalog/CourseCategory`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `CourseId` | `CourseId` | PK مرکب، FK | — |
+| `CategoryId` | `CategoryId` | PK مرکب، FK | بدون تکرار |
+
+## 12. CourseInstructor — `Catalog/CourseInstructor`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `CourseId` | `CourseId` | PK مرکب، FK | — |
+| `InstructorProfileId` | `InstructorProfileId` | PK مرکب، FK | **نه `UserId`** |
+
+## 13. CourseSection — `Catalog/CourseSection`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `CourseId` | `CourseId` | FK، ایندکس `(CourseId, DisplayOrder)` | — |
+| `Title` | `string` | الزامی، ≤۲۰۰ | — |
+| `DisplayOrder` | `int` | — | ترتیب نمایش |
+| `Episodes` | `ICollection<Episode>` | — | — |
+
+## 14. Episode — `Catalog/Episode`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `SectionId` | `CourseSectionId` | FK، ایندکس `(SectionId, DisplayOrder)` | — |
+| `Title` | `string` | الزامی، ≤۲۰۰ | — |
+| `Description` | `string?` | بدون سقف ستون (قاعدهٔ دامنه ۲۰۰۰) | — |
+| `Video` | `string?` | ≤۱۰۲۴ | مسیر MP4 ذخیره‌شده یا URL خارجی HTTP(S) |
+| `Duration` | `TimeSpan?` | حداکثر ۲۴ ساعت | — |
+| `IsFree` | `bool` | — | پیش‌نمایش عمومی |
+| `DisplayOrder` | `int` | — | — |
+| `HasExternalVideo` | `bool` | مشتق | — |
+| `Attachments` | `ICollection<EpisodeAttachment>` | — | — |
+
+> **انحراف:** پشتیبانی از ویدیوی خارجی اضافه شده است.
+
+## 15. EpisodeAttachment — `Catalog/EpisodeAttachment`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `EpisodeId` | `EpisodeId` | FK | — |
+| `FileName` | `string` | الزامی، ≤۲۵۶ | نام نمایشی/دانلود |
+| `StoragePath` | `string` | الزامی، ≤۵۱۲ | کلید ذخیره‌سازی |
+| `ContentType` | `string` | الزامی، ≤۱۲۸ | — |
+| `Size` | `long` | — | بایت |
+
+## 16. UserEpisodeProgress — `Learning/UserEpisodeProgress`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | PK مرکب، FK | — |
+| `EpisodeId` | `EpisodeId` | PK مرکب، FK | — |
+| `Status` | `EpisodeWatchStatus` | — | NotWatched/InProgress/Watched/Locked |
+| `LastWatchedPosition` | `TimeSpan?` | — | — |
+| `FirstWatchedAt` | `DateTime?` | — | — |
+| `CompletedAt` | `DateTime?` | — | — |
+| `LastWatchedAt` | `DateTime?` | — | — |
+
+> **وضعیت:** فقط موجودیت؛ هیچ Command/Query برای ثبت پیشرفت یا محاسبهٔ `Locked` وجود ندارد.
+
+## 17. CourseFaq — `Catalog/CourseFaq`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `CourseId` | `CourseId` | FK، ایندکس `(CourseId, DisplayOrder)` | — |
+| `Title` | `string` | الزامی، ≤۲۰۰ | — |
+| `Description` | `string` | الزامی، بدون سقف ستون (قاعدهٔ دامنه ۲۰۰۰) | — |
+| `DisplayOrder` | `int` | — | — |
+| `IsActive` | `bool` | پیش‌فرض `true` | — |
+
+## 18. FavoriteCourse — `Interactions/FavoriteCourse`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | PK مرکب، FK | — |
+| `CourseId` | `CourseId` | PK مرکب، FK | بدون تکرار |
+| `CreatedAt` | `DateTime` | الزامی | — |
+
+## 19. UserCourse — `Learning/UserCourse`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | PK مرکب، FK | — |
+| `CourseId` | `CourseId` | PK مرکب، FK | — |
+| `OrderId` | `OrderId` | FK | — |
+| `PurchasedAt` | `DateTime` | الزامی | — |
+
+> **وضعیت:** موجودیت آماده است ولی چیزی آن را پر نمی‌کند، چون پرداخت وجود ندارد.
+
+## 20. Coupon — `Commerce/Coupon`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Code` | `string` | الزامی، ≤۵۰، یکتا با فیلتر `IsDeleted = false` | مقایسهٔ بدون حساسیت به حروف در Application |
+| `Type` | `CouponType` | — | Percentage/FixedAmount |
+| `Value` | `decimal` | `numeric(18,2)` | — |
+| `MinOrderAmount` | `decimal?` | `numeric(18,2)` | — |
+| `UsageLimit` | `int?` | — | `null` = بدون سقف |
+| `UsedCount` | `int` | — | فقط‌خواندنی برای ادمین |
+| `StartDate` / `EndDate` | `DateTime` | ایندکس‌دار | `Start < End` |
+| `IsActive` | `bool` | پیش‌فرض `true` | — |
+
+> **وضعیت:** هیچ Query/Command یا صفحهٔ متصل به دیتابیس ندارد.
+
+## 21. Order — `Commerce/Order`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `UserId` | `UserId` | FK، ایندکس‌دار | — |
+| `TotalAmount` | `decimal` | `numeric(18,2)` | مبلغ قابل پرداخت |
+| `Status` | `OrderStatus` | ایندکس‌دار | Pending/Paid/Cancelled/Failed |
+| `PaidAt` | `DateTime?` | — | — |
+| `ExpiresAt` | `DateTime?` | — | انقضای Pending |
+| `CouponId` | `CouponId?` | FK، ایندکس‌دار | — |
+| `CouponDiscountAmount` | `decimal` | `numeric(18,2)` | — |
+| `OrderItems` | `ICollection<OrderItem>` | — | — |
+| `Payments` | `ICollection<Payment>` | — | — |
+
+## 22. OrderItem — `Commerce/OrderItem`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `OrderId` | `OrderId` | FK، ایندکس‌دار | — |
+| `CourseId` | `CourseId` | FK، ایندکس‌دار | — |
+| `Quantity` | `int` | — | — |
+| `UnitPrice` | `decimal` | `numeric(18,2)` | snapshot زمان خرید |
+| `TotalPrice` | `decimal` | `numeric(18,2)` | — |
+
+## 23. Payment — `Commerce/Payment`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `OrderId` | `OrderId` | FK، ایندکس‌دار | — |
+| `PaymentMethod` | `PaymentMethod` | — | BankGateway/ZarinPal/SnappPay |
+| `Amount` | `decimal` | `numeric(18,2)` | — |
+| `Status` | `PaymentStatus` | ایندکس‌دار | Pending/Successful/Failed/Cancelled |
+| `TrackingNumber` | `string?` | ≤۱۰۰، ایندکس یکتا | — |
+| `PaidAt` | `DateTime?` | — | — |
+
+## 24. Invoice — `Commerce/Invoice`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `InvoiceNumber` | `string` | الزامی، ≤۵۰، یکتا با فیلتر `IsDeleted = false` | — |
+| `InvoiceDate` | `DateTime` | الزامی | — |
+| `OrderId` / `PaymentId` / `UserId` | شناسه‌ها | FK، ایندکس‌دار | — |
+| `CustomerName` | `string` | الزامی، ≤۲۰۰ | snapshot |
+| `CustomerPhone` | `string` | الزامی، ≤۲۰ | snapshot |
+| `CustomerEmail` | `string` | الزامی، ≤۲۵۶ | snapshot |
+| `Subtotal` | `decimal` | `numeric(18,2)` | — |
+| `Discount` | `decimal` | `numeric(18,2)` | تخفیف دوره‌ها |
+| `CouponCode` | `string?` | ≤۵۰ | snapshot |
+| `CouponDiscount` | `decimal` | `numeric(18,2)` | — |
+| `Tax` | `decimal` | `numeric(18,2)` | — |
+| `FinalAmount` | `decimal` | `numeric(18,2)` | — |
+| `PaymentStatus` | `PaymentStatus` | — | snapshot وضعیت |
+| `Items` | `IReadOnlyCollection<InvoiceItem>` | — | فقط‌خواندنی |
+
+## 25. InvoiceItem — `Commerce/InvoiceItem`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `InvoiceId` | `InvoiceId` | FK، ایندکس‌دار | — |
+| `CourseId` | `CourseId` | FK، ایندکس‌دار | — |
+| `ProductName` | `string` | الزامی، ≤۲۰۰ | snapshot نام دوره |
+| `Quantity` | `int` | — | — |
+| `UnitPrice` | `decimal` | `numeric(18,2)` | — |
+| `Discount` | `decimal` | `numeric(18,2)` | — |
+| `TotalPrice` | `decimal` | `numeric(18,2)` | — |
+
+> **وضعیت تجارت (۲۰ تا ۲۵):** همه Domain هستند؛ سبد Redis، ساخت سفارش، پرداخت، صدور فاکتور و PDF
+> پیاده‌سازی نشده‌اند.
+
+## 26. BlogCategory — `Blog/BlogCategory`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Name` | `string` | الزامی، ≤۲۰۰ | — |
+| `LatinName` | `string` | الزامی، ≤۲۰۰ | — |
+| `Slug` | `string` | الزامی، ≤۳۰۰، یکتا با فیلتر `IsDeleted = false` | — |
+| `DisplayOrder` | `int` | ایندکس `(ParentId, DisplayOrder)` | — |
+| `ParentId` | `BlogCategoryId?` | FK خودارجاع | بدون والد خود/دایره |
+| `IsActive` | `bool` | — | — |
+| `BlogPosts` | `ICollection<BlogPost>` | — | — |
+
+## 27. BlogPost — `Blog/BlogPost`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Title` | `string` | الزامی، ≤۲۰۰ | — |
+| `ShortDescription` | `string` | الزامی، ≤۵۰۰ | — |
+| `Content` | `string` | الزامی، بدون سقف ستون | HTML |
+| `AuthorId` | `UserId` | FK، `Restrict` | نویسنده حذف نمی‌شود |
+| `CategoryId` | `BlogCategoryId` | FK، ایندکس‌دار | — |
+| `Image` | `string?` | ≤۵۱۲ | — |
+| `DisplayOrder` | `int` | ایندکس `(CategoryId, DisplayOrder)` | — |
+| `DisplayStatus` | `DisplayStatus` | ایندکس‌دار | Draft/Published/Hidden |
+| `Slug` | `string` | الزامی، ≤۳۰۰، یکتا با فیلتر `IsDeleted = false` | — |
+
+## 28. Faq — `Content/Faq`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Title` | `string` | الزامی، ≤۲۰۰ | — |
+| `Description` | `string` | الزامی، ≤۲۰۰۰ | — |
+| `DisplayOrder` | `int` | ایندکس‌دار | — |
+| `IsActive` | `bool` | — | — |
+
+## 29. SiteSetting — `Settings/SiteSetting`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `Key` | `string` | الزامی، ≤۲۰۰، یکتا با فیلتر `IsDeleted = false` | — |
+| `Value` | `string?` | ≤۲۰۰۰ | بر اساس `DataType` تفسیر می‌شود |
+| `Group` | `SettingGroup` | ایندکس‌دار | General/SEO/Contact |
+| `DataType` | `SettingDataType` | — | String/Integer/Boolean/Decimal/Json |
+| `IsPublic` | `bool` | — | قابل خواندن برای سایت عمومی |
+| `Description` | `string?` | ≤۵۰۰ | — |
+
+> **وضعیت:** Seed نمی‌شود و Query/Command ندارد؛ سه صفحهٔ تنظیمات ادمین پوسته‌اند.
+
+## 30. OtpRequest — `Identity/OtpRequest`
+
+| فیلد | نوع | محدودیت | نکته |
+| --- | --- | --- | --- |
+| `PhoneNumber` | `string` | الزامی، ≤۲۰، ایندکس `(PhoneNumber, ExpiresAt)` | — |
+| `CodeHash` | `string` | الزامی، ≤۲۵۶ | هرگز plaintext |
+| `AttemptCount` | `int` | — | — |
+| `MaxAttempts` | `int` | — | از پیکربندی `Auth` |
+| `ExpiresAt` | `DateTime` | الزامی | — |
+| `IsUsed` | `bool` | — | یک‌بارمصرف |
+| `Purpose` | `OtpPurpose` | ایندکس `(PhoneNumber, Purpose, CreatedAt)` | Login/PhoneBinding/PasswordReset |
+
 ---
-## 2. UserProfile
 
-اطلاعات پروفایل تکمیلی کاربر که از اطلاعات احراز هویت جدا نگه‌داری می‌شود.
-
-```csharp
-public class UserProfile
-{
-    public Guid UserId { get; set; }
-    public DateTime? BirthDate { get; set; }
-    public string? Gender { get; set; }
-    public string? Avatar { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-
-    public User User { get; set; }
-}
-```
----
-## 3. InstructorProfile
-
-اطلاعات اختصاصی مدرس که یک User را گسترش می‌دهد.
-
-```csharp
-public class InstructorProfile
-{
-    public Guid UserId { get; set; }
-    public string? ProfileImage { get; set; }
-    public string? Bio { get; set; }
-    public string? Biography { get; set; }
-    public string? Specialization { get; set; }
-    public string? Website { get; set; }
-    public string? LinkedIn { get; set; }
-    public string? Instagram { get; set; }
-    public string? Address { get; set; }
-    public string? ShebaNumber { get; set; }
-    public string? BankAccountNumber { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-
-    public User User { get; set; }
-    public ICollection<CourseInstructor> CourseInstructors { get; set; }
-}
-```
----
-## 4. ExternalLogin
-
-رکورد اتصال حساب کاربری محلی به هویت خارجی (Google) — از بخش احراز هویت گوگل استنتاج شده است.
-
-```csharp
-public class ExternalLogin
-{
-    public Guid Id { get; set; }
-    public Guid UserId { get; set; }
-    public string Provider { get; set; }        // e.g. "Google"
-    public string ProviderKey { get; set; }      // external provider's unique user id
-    public DateTime CreatedAt { get; set; }
-
-    public User User { get; set; }
-}
-```
----
-## 5. Role
-
-نقش‌های پویا (Dynamic Roles).
-
-```csharp
-public class Role
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; }
-    public string Title { get; set; }
-    public bool IsSystem { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public ICollection<UserRole> UserRoles { get; set; }
-    public ICollection<RolePermission> RolePermissions { get; set; }
-}
-```
----
-## 6. Permission
-
-مجوزهای پویا (Dynamic Permissions) که با کلید یکتا شناسایی می‌شوند.
-
-```csharp
-public class Permission
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; }
-    public string Key { get; set; }
-    public bool IsSystem { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public ICollection<RolePermission> RolePermissions { get; set; }
-}
-```
----
-## 7. UserRole
-
-جدول واسط برای تخصیص نقش به کاربر.
-
-```csharp
-public class UserRole
-{
-    public Guid UserId { get; set; }
-    public Guid RoleId { get; set; }
-
-    public User User { get; set; }
-    public Role Role { get; set; }
-}
-```
----
-## 8. RolePermission
-
-جدول واسط برای تخصیص مجوز به نقش.
-
-```csharp
-public class RolePermission
-{
-    public Guid RoleId { get; set; }
-    public Guid PermissionId { get; set; }
-
-    public Role Role { get; set; }
-    public Permission Permission { get; set; }
-}
-```
----
-## 9. Category
-
-دسته‌بندی سلسله‌مراتبی دوره‌ها (حداکثر سه سطح).
-
-```csharp
-public class Category
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; }
-    public string LatinName { get; set; }
-    public int DisplayOrder { get; set; }
-    public Guid? ParentId { get; set; }
-    public bool IsActive { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public Category? Parent { get; set; }
-    public ICollection<Category> Children { get; set; }
-    public ICollection<CourseCategory> CourseCategories { get; set; }
-}
-```
----
-## 10. Course
-
-موجودیت اصلی دوره آموزشی.
-
-```csharp
-public class Course
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; }
-    public string LatinName { get; set; }
-    public string ShortDescription { get; set; }
-    public string? Description { get; set; }
-    public string Slug { get; set; }
-    public string? MainImage { get; set; }
-    public decimal? Price { get; set; }
-    public DiscountType DiscountType { get; set; }
-    public decimal? DiscountValue { get; set; }
-    public bool IsSaleActive { get; set; }
-    public DisplayStatus DisplayStatus { get; set; }
-    public bool IsFeatured { get; set; }
-    public bool IsAmazing { get; set; }
-    public string? IntroductionVideo { get; set; }
-    public TimeSpan? TotalDurationMinutes { get; set; }
-    public int? ProgressPercentage { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public ICollection<CourseCategory> CourseCategories { get; set; }
-    public ICollection<CourseInstructor> CourseInstructors { get; set; }
-    public ICollection<CourseSection> CourseSections { get; set; }
-    public ICollection<CourseFaq> CourseFaqs { get; set; }
-}
-```
-
-### Enum های مرتبط با Course
-
-```csharp
-public enum DiscountType
-{
-    None,
-    Percentage,
-    FixedAmount
-}
-``````csharp
-public enum DisplayStatus
-{
-    Draft,
-    Published,
-    Hidden
-}
-```
----
-## 11. CourseCategory
-
-جدول واسط بین Course و Category (رابطه چند به چند).
-
-```csharp
-public class CourseCategory
-{
-    public Guid CourseId { get; set; }
-    public Guid CategoryId { get; set; }
-
-    public Course Course { get; set; }
-    public Category Category { get; set; }
-}
-```
----
-## 12. CourseInstructor
-
-جدول واسط بین Course و InstructorProfile (رابطه چند به چند).
-
-```csharp
-public class CourseInstructor
-{
-    public Guid CourseId { get; set; }
-    public Guid InstructorUserId { get; set; }
-
-    public Course Course { get; set; }
-    public InstructorProfile Instructor { get; set; }
-}
-```
----
-## 13. CourseSection
-
-بخش‌های تشکیل‌دهنده یک دوره.
-
-```csharp
-public class CourseSection
-{
-    public Guid Id { get; set; }
-    public Guid CourseId { get; set; }
-    public string Title { get; set; }
-    public int DisplayOrder { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public Course Course { get; set; }
-    public ICollection<Episode> Episodes { get; set; }
-}
-```
----
-## 14. Episode
-
-قسمت‌های آموزشی داخل هر بخش (Section).
-
-```csharp
-public class Episode
-{
-    public Guid Id { get; set; }
-    public Guid SectionId { get; set; }
-    public string Title { get; set; }
-    public string? Description { get; set; }
-    public string? Video { get; set; }
-    public TimeSpan? Duration { get; set; }
-    public bool IsFree { get; set; }
-    public int DisplayOrder { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public CourseSection Section { get; set; }
-    public ICollection<EpisodeAttachment> Attachments { get; set; }
-    public ICollection<UserEpisodeProgress> UserProgresses { get; set; }
-}
-```
----
-## 15. EpisodeAttachment
-
-فایل‌های پیوست هر قسمت (Episode) با محدودیت‌های قابل تنظیم.
-
-```csharp
-public class EpisodeAttachment
-{
-    public Guid Id { get; set; }
-    public Guid EpisodeId { get; set; }
-    public string FileName { get; set; }
-    public string StoragePath { get; set; }
-    public string ContentType { get; set; }
-    public long Size { get; set; }
-    public DateTime CreatedAt { get; set; }
-
-    public Episode Episode { get; set; }
-}
-```
----
-## 16. UserEpisodeProgress
-
-وضعیت مشاهده و پیشرفت هر اپیزود را به‌صورت مستقل برای هر کاربر نگه‌داری می‌کند. این Entity رابطه بین یک کاربر مشخص و یک اپیزود مشخص را مدل می‌کند.
-
-```csharp
-public class UserEpisodeProgress
-{
-    public Guid UserId { get; set; }
-    public Guid EpisodeId { get; set; }
-    public EpisodeWatchStatus Status { get; set; }
-    public TimeSpan? LastWatchedPosition { get; set; }   // last playback position
-    public DateTime? FirstWatchedAt { get; set; }        // when the user first started this episode
-    public DateTime? CompletedAt { get; set; }           // when the user fully watched it
-    public DateTime? LastWatchedAt { get; set; }         // last time the user watched it
-    public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-
-    public User User { get; set; }
-    public Episode Episode { get; set; }
-}
-```
-
-### Enum مرتبط با UserEpisodeProgress
-
-```csharp
-public enum EpisodeWatchStatus
-{
-    NotWatched,
-    InProgress,
-    Watched,
-    Locked
-}
-```
----
-## 17. CourseFaq
-
-سوالات متداول اختصاصی هر دوره.
-
-```csharp
-public class CourseFaq
-{
-    public Guid Id { get; set; }
-    public Guid CourseId { get; set; }
-    public string Title { get; set; }
-    public string Description { get; set; }
-    public int DisplayOrder { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public Course Course { get; set; }
-}
-```
----
-## 18. FavoriteCourse
-
-علاقه‌مندی‌های کاربر به دوره‌ها.
-
-```csharp
-public class FavoriteCourse
-{
-    public Guid UserId { get; set; }
-    public Guid CourseId { get; set; }
-    public DateTime CreatedAt { get; set; }
-
-    public User User { get; set; }
-    public Course Course { get; set; }
-}
-```
----
-## 19. UserCourse
-
-دسترسی کاربر به دوره خریداری‌شده (Enrollment).
-
-```csharp
-public class UserCourse
-{
-    public Guid UserId { get; set; }
-    public Guid CourseId { get; set; }
-    public Guid OrderId { get; set; }
-    public DateTime PurchasedAt { get; set; }
-
-    public User User { get; set; }
-    public Course Course { get; set; }
-    public Order Order { get; set; }
-}
-```
----
-## 20. Cart and CartItem (Redis Shopping Cart Concept)
-
-سبد خرید در Redis نگهداری می‌شود و Entity پایگاه‌داده محسوب نمی‌شود. این کلاس‌ها صرفاً مدل‌های داده‌ای هستند که به‌صورت JSON در Redis ذخیره می‌شوند (کلید: `cart:{userId}`).
-
-سبد خرید حداکثر یک کوپن اعمال‌شده را با کد آن نگه‌داری می‌کند. مبلغ تخفیف در سبد ذخیره نمی‌شود و سرور باید آن را در هر بار خواندن مجدداً محاسبه کند.
-
-```csharp
-public class Cart
-{
-    public List<CartItem> Items { get; set; } = [];
-    public string? CouponCode { get; set; }
-}
-
-public class CartItem
-{
-    public Guid CourseId { get; set; }
-    public int Quantity { get; set; }
-}
-```
----
-## 21. Order
-
-سفارش ایجادشده از سبد خرید.
-
-```csharp
-public class Order
-{
-    public Guid Id { get; set; }
-    public Guid UserId { get; set; }
-    public decimal TotalAmount { get; set; }
-    public OrderStatus Status { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? PaidAt { get; set; }
-    public DateTime? ExpiresAt { get; set; }              // set while the order is Pending
-    public Guid? CouponId { get; set; }
-    public decimal CouponDiscountAmount { get; set; }     // 0 when no coupon is applied
-
-    public User User { get; set; }
-    public Coupon? Coupon { get; set; }
-    public ICollection<OrderItem> OrderItems { get; set; }
-    public ICollection<Payment> Payments { get; set; }
-}
-```
-
-### Enum مرتبط با Order
-
-```csharp
-public enum OrderStatus
-{
-    Pending,
-    Paid,
-    Cancelled,
-    Failed
-}
-```
----
-## 22. OrderItem
-
-اقلام هر سفارش (هر دوره داخل سفارش).
-
-```csharp
-public class OrderItem
-{
-    public Guid Id { get; set; }
-    public Guid OrderId { get; set; }
-    public Guid CourseId { get; set; }
-    public int Quantity { get; set; }
-    public decimal UnitPrice { get; set; }
-    public decimal TotalPrice { get; set; }
-
-    public Order Order { get; set; }
-    public Course Course { get; set; }
-}
-```
----
-## 23. PaymentMethod (Enum)
-
-روش‌های پرداخت به صورت Enum.
-
-```csharp
-public enum PaymentMethod
-{
-    BankGateway,
-    ZarinPal,
-    SnappPay
-}
-```
----
-## 24. Payment
-
-تراکنش مالی مرتبط با یک سفارش.
-
-```csharp
-public class Payment
-{
-    public Guid Id { get; set; }
-    public Guid OrderId { get; set; }
-    public PaymentMethod PaymentMethod { get; set; }
-    public decimal Amount { get; set; }
-    public PaymentStatus Status { get; set; }
-    public string? TrackingNumber { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public DateTime? PaidAt { get; set; }
-
-    public Order Order { get; set; }
-}
-```
-
-### Enum مرتبط با Payment
-
-```csharp
-public enum PaymentStatus
-{
-    Pending,
-    Successful,
-    Failed,
-    Cancelled
-}
-```
----
-## 25. Invoice
-
-سند مالی نهایی مرتبط با سفارش پرداخت‌شده.
-
-```csharp
-public class Invoice
-{
-    public Guid Id { get; private set; }
-    public string InvoiceNumber { get; private set; }
-    public DateTime InvoiceDate { get; private set; }
-
-    public Guid OrderId { get; private set; }
-    public Guid PaymentId { get; private set; }
-    public Guid UserId { get; private set; }
-
-    public string CustomerName { get; private set; }
-    public string CustomerPhone { get; private set; }
-    public string CustomerEmail { get; private set; }
-
-    public decimal Subtotal { get; private set; }
-    public decimal Discount { get; private set; }         // includes the coupon discount
-    public string? CouponCode { get; private set; }       // snapshot, null when no coupon was used
-    public decimal CouponDiscount { get; private set; }   // snapshot, 0 when no coupon was used
-    public decimal Tax { get; private set; }
-    public decimal FinalAmount { get; private set; }
-
-    public PaymentStatus PaymentStatus { get; private set; }
-
-    public DateTime CreatedAt { get; private set; }
-    public Guid? CreatedBy { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public Guid? UpdatedBy { get; private set; }
-    public bool IsDeleted { get; private set; }
-    public DateTime? DeletedAt { get; private set; }
-    public Guid? DeletedBy { get; private set; }
-
-    private readonly List<InvoiceItem> _items = new();
-    public IReadOnlyCollection<InvoiceItem> Items => _items.AsReadOnly();
-
-    public Order Order { get; private set; }
-    public User User { get; private set; }
-}
-```
----
-## 26. InvoiceItem
-
-آیتم های فاکتور.
-
-```csharp
-public class InvoiceItem
-{
-    public Guid Id { get; private set; }
-    public Guid InvoiceId { get; private set; }
-    public Guid CourseId { get; private set; }
-    public string ProductName { get; private set; }
-    public int Quantity { get; private set; }
-    public decimal UnitPrice { get; private set; }
-    public decimal Discount { get; private set; }
-    public decimal TotalPrice { get; private set; }
-}
-```
----
-## 27. BlogPost
-
-مقالات وبلاگ عمومی سایت.
-
-```csharp
-public class BlogPost
-{
-    public Guid Id { get; set; }
-    public string Title { get; set; }
-    public string ShortDescription { get; set; }
-    public string Content { get; set; }
-    public Guid AuthorId { get; set; }
-    public Guid? CategoryId { get; set; }
-    public string? Image { get; set;}
-    public int DisplayOrder { get; set; }
-    public DisplayStatus DisplayStatus { get; set; }
-    public string Slug { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public User Author { get; set; }
-    public BlogCategory? Category { get; set; }
-}
-```
----
-## 28. BlogCategory
-
-دسته‌بندی سلسله‌مراتبی مطالب وبلاگ.
-
-```csharp
-public class BlogCategory
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; }
-    public string LatinName { get; set; }
-    public string Slug { get; set; }
-    public int DisplayOrder { get; set; }
-    public Guid? ParentId { get; set; }
-    public bool IsActive { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public BlogCategory? Parent { get; set; }
-    public ICollection<BlogCategory> Children { get; set; }
-    public ICollection<BlogPost> BlogPosts { get; set; }
-}
-```
----
-## 29. Faq
-
-سوالات متداول عمومی سایت (مجزا از CourseFaq).
-
-```csharp
-public class Faq
-{
-    public Guid Id { get; set; }
-    public string Title { get; set; }
-    public string Description { get; set; }
-    public int DisplayOrder { get; set; }
-    public bool IsActive { get; set; }
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-}
-```
----
-## 30. SiteSetting
-
-تنظیمات پویای سایت (کلید/مقدار) — عمومی، سئو و اطلاعات تماس.
-
-```csharp
-public class SiteSetting
-{
-    public Guid Id { get; set; }
-    public string Key { get; set; }
-    public string? Value { get; set; }
-    public string Group { get; set; }   // e.g. "General", "SEO", "Contact"
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-}
-```
----
-## 31. OtpRequest
-
-رکورد درخواست/تایید کد یک‌بار مصرف برای احراز هویت با شماره تلفن — از بخش احراز هویت تلفنی استنتاج شده است.
-
-```csharp
-public class OtpRequest
-{
-    public Guid Id { get; set; }
-    public string PhoneNumber { get; set; }
-    public string CodeHash { get; set; }
-    public int AttemptCount { get; set; }
-    public int MaxAttempts { get; set; }
-    public DateTime ExpiresAt { get; set; }
-    public bool IsUsed { get; set; }
-    public DateTime CreatedAt { get; set; }
-}
-```
----
-## 32. PasswordResetToken (حذف شد)
-
-بازیابی رمز عبور دیگر توکن نمی‌دهد: صفحهٔ «فراموشی رمز عبور» کد شش‌رقمی OTP با
-`OtpRequests.Purpose = PasswordReset` پیامک می‌کند و رمز جدید را در همان درخواست ذخیره می‌کند.
-
-## 33. Coupon
-
-کد تخفیف برای سفارشات.
-
-```csharp
-public class Coupon
-{
-    public Guid Id { get; set; }
-    public string Code { get; set; } = string.Empty;
-    public CouponType Type { get; set; }
-    public decimal Value { get; set; }
-    public decimal? MinOrderAmount { get; set; }
-    public int? UsageLimit { get; set; }
-    public int UsedCount { get; set; }
-    public DateTime StartDate { get; set; }
-    public DateTime EndDate { get; set; }
-    public bool IsActive { get; set; } = true;
-    public DateTime CreatedAt { get; set; }
-    public Guid? CreatedBy { get; set; }
-    public DateTime? UpdatedAt { get; set; }
-    public Guid? UpdatedBy { get; set; }
-    public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
-    public Guid? DeletedBy { get; set; }
-
-    public ICollection<Order> Orders { get; set; } = [];
-}
-
-public enum CouponType
-{
-    Percentage,
-    FixedAmount
-}
-```
+## حذف‌شده‌ها و مفاهیم بدون موجودیت
+
+| مورد | وضعیت | نکته |
+| --- | --- | --- |
+| `PasswordResetToken` | حذف شد | بازیابی با OTP از نوع `PasswordReset` |
+| `SmsTemplate` | موجودیت DB نیست | In-Memory در سرویس `Whyland.Sms` |
+| `Cart` / `CartItem` | وجود ندارد | سبد Redis (s9.3) پیاده نشده است |
+
+## Enumها
+
+| Enum | مقادیر |
+| --- | --- |
+| `DiscountType` | None, Percentage, FixedAmount |
+| `DisplayStatus` | Draft, Published, Hidden |
+| `Gender` | Male, Female |
+| `EpisodeWatchStatus` | NotWatched, InProgress, Watched, Locked |
+| `CouponType` | Percentage, FixedAmount |
+| `OrderStatus` | Pending, Paid, Cancelled, Failed |
+| `PaymentMethod` | BankGateway, ZarinPal, SnappPay |
+| `PaymentStatus` | Pending, Successful, Failed, Cancelled |
+| `OtpPurpose` | Login, PhoneBinding, PasswordReset |
+| `SettingGroup` | General, SEO, Contact |
+| `SettingDataType` | String, Integer, Boolean, Decimal, Json |

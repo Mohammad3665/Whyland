@@ -1,0 +1,160 @@
+@model Whyland.Web.ViewModels.CartViewModel
+@using Whyland.Web.Common.Formatting
+@{
+  ViewData["Title"] = "سبد خرید";
+  string? message = TempData["CartMessage"] as string;
+  string? error = TempData["CartError"] as string ?? ViewData["Error"] as string;
+}
+
+<!-- #region CART MESSAGES -->
+@if (message is not null)
+{
+  <div hidden data-toast="success">@message</div>
+}
+@if (error is not null)
+{
+  <div hidden data-toast="error">@error</div>
+}
+<!-- endregion -->
+
+<!-- #region BREADCRUMB -->
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li>
+          <a href="/" class="transition-colors hover:text-primary">صفحه اصلی</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark" aria-current="page">سبد خرید</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- endregion -->
+
+<!-- #region CART -->
+<section class="py-10 sm:py-14">
+  <div class="container-whyland px-4">
+    <div class="mb-6 text-center sm:text-right">
+      <h1 class="text-xl font-bold text-dark sm:text-2xl">سبد خرید</h1>
+      <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">
+        دوره‌هایی که انتخاب کرده‌اید؛ مبلغ نهایی پیش از پرداخت دوباره در سرور محاسبه می‌شود.
+      </p>
+    </div>
+
+    @if (Model.Cart.Count == 0)
+    {
+      <!-- ==================== EMPTY STATE ==================== -->
+      <div class="rounded-2xl border border-dashed border-border bg-white px-6 py-12 text-center sm:py-16">
+        <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-[#fff4ef] text-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" class="size-9">
+            <circle cx="8" cy="21" r="1" />
+            <circle cx="19" cy="21" r="1" />
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+          </svg>
+        </div>
+        <h2 class="mt-5 text-base font-bold text-dark sm:text-lg">سبد خرید شما خالی است!</h2>
+        <p class="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-body sm:text-sm">
+          از صفحهٔ دوره‌ها یا علاقه‌مندی‌ها، دورهٔ موردنظرتان را به سبد خرید اضافه کنید.
+        </p>
+        <a href="/Profile/Favorites"
+          class="mt-6 inline-block rounded-full button-primary px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+          مشاهده علاقه‌مندی‌ها
+        </a>
+      </div>
+    }
+    else
+    {
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:gap-8">
+
+        <!-- ==================== LINES ==================== -->
+        <div class="flex flex-col gap-4">
+          @foreach (var item in Model.Cart.Items)
+          {
+            <article class="flex flex-col gap-4 rounded-2xl border border-border bg-white p-4 sm:flex-row sm:items-center">
+              <div class="block h-32 w-full shrink-0 overflow-hidden rounded-xl sm:h-24 sm:w-36">
+                <img src="@(item.ImageUrl ?? Url.Content("~/public/assets/images/course-01.png"))" alt="@item.Name"
+                  class="h-full w-full object-cover" />
+              </div>
+
+              <div class="flex-1">
+                <p class="mb-1 text-xs text-gray-400">
+                  توسط
+                  <span class="font-bold text-gray-700">@(item.InstructorName ?? DisplayFormat.Empty)</span>
+                </p>
+                <h2 class="text-sm font-semibold leading-6 text-dark sm:text-base">@item.Name</h2>
+                <p class="mt-1 text-xs text-body">تعداد: @item.Quantity</p>
+              </div>
+
+              <div class="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                <div class="flex items-center gap-2">
+                  @if (item.FinalPrice is null)
+                  {
+                    <span class="text-sm font-bold text-emerald-500 sm:text-base">رایگان</span>
+                  }
+                  else if (item.Price is not null && item.FinalPrice < item.Price)
+                  {
+                    <span class="text-xs text-gray-400 line-through sm:text-sm">@DisplayFormat.Toman(item.Price)</span>
+                    <span class="text-sm font-bold text-red-500 sm:text-base">@DisplayFormat.Toman(item.FinalPrice)</span>
+                  }
+                  else
+                  {
+                    <span class="text-sm font-bold text-gray-900 sm:text-base">@DisplayFormat.Toman(item.FinalPrice)</span>
+                  }
+                </div>
+
+                <form method="post" asp-controller="Cart" asp-action="Remove">
+                  <input type="hidden" name="courseId" value="@item.CourseId" />
+                  <button type="submit"
+                    class="cursor-pointer text-xs font-medium text-red-500 transition-colors hover:text-red-600">
+                    حذف از سبد
+                  </button>
+                </form>
+              </div>
+            </article>
+          }
+        </div>
+
+        <!-- ==================== SUMMARY ==================== -->
+        <aside class="lg:sticky lg:top-24 self-start">
+          <div class="rounded-2xl border border-border bg-white p-5 shadow-sm">
+            <h2 class="text-sm font-bold text-dark sm:text-base">خلاصهٔ سفارش</h2>
+
+            <dl class="mt-4 flex flex-col gap-3 text-xs text-body sm:text-sm">
+              <div class="flex items-center justify-between">
+                <dt>تعداد دوره</dt>
+                <dd class="font-semibold text-dark">@Model.Cart.Count</dd>
+              </div>
+              <div class="flex items-center justify-between border-t border-border pt-3">
+                <dt>جمع جزء</dt>
+                <dd class="font-semibold text-dark">@DisplayFormat.Toman(Model.Cart.Subtotal)</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="font-bold text-dark">مبلغ قابل پرداخت</dt>
+                <dd class="text-base font-bold text-primary">@DisplayFormat.Toman(Model.Cart.Subtotal)</dd>
+              </div>
+            </dl>
+
+            <button type="button" disabled
+              class="mt-5 w-full cursor-not-allowed rounded-full button-primary px-6 py-3 text-xs font-semibold text-white opacity-60 sm:text-sm">
+              ادامهٔ فرآیند خرید
+            </button>
+            <p class="mt-2 text-center text-[11px] leading-relaxed text-gray-400">
+              پرداخت در گام بعدی تجارت فعال می‌شود.
+            </p>
+
+            <form method="post" asp-controller="Cart" asp-action="Clear" class="mt-4">
+              <button type="submit"
+                class="w-full cursor-pointer rounded-full border border-border px-6 py-2.5 text-xs font-semibold text-dark transition-colors hover:border-red-500 hover:text-red-500 sm:text-sm">
+                خالی کردن سبد خرید
+              </button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>
+<!-- endregion -->

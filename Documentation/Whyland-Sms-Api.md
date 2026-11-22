@@ -1,5 +1,10 @@
 # Whyland SMS service — API contract v1
 
+> **Status:** implemented and in use. **Deliberate deviation from SRS s11.3.5:** the templates are
+> stored **in memory** in this service (with its own dashboard), not in a database table managed from
+> the admin panel. Everything below describes the code that exists; see
+> [SRS Appendix 18](./Whyland-SRS.md#18-appendix--implementation-status-and-deliberate-deviations).
+
 Phase 5 of the development guide (s11). The service is a standalone HTTP API with **no Whyland
 business logic**; the main application reaches it only through `ISmsService`
 (`Whyland.Application`) → `WhylandSmsService` (`Whyland.Infrastructure`) → `Whyland.Sms.Provider`.

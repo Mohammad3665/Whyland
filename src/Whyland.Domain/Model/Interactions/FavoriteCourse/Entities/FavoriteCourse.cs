@@ -24,6 +24,28 @@ public class FavoriteCourse
 
     #endregion
 
+    #region Construction
+
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
+    private FavoriteCourse() { }
+
+    /// <summary>
+    /// Creates the wishlist link of one account and one course. Whether the course is public, and
+    /// whether the link already exists, are questions about other rows the handler answers.
+    /// </summary>
+    /// <param name="userId">The account that owns the link.</param>
+    /// <param name="courseId">The course being saved.</param>
+    /// <returns>The new link, stamped with the current UTC time.</returns>
+    public static FavoriteCourse Create(UserId userId, CourseId courseId) =>
+        new()
+        {
+            UserId = userId,
+            CourseId = courseId,
+            CreatedAt = DateTime.UtcNow,
+        };
+
+    #endregion
+
     #region Relations
 
     /// <summary>

@@ -18,5 +18,7 @@ public sealed class FavoriteCourseCommandRepository(WhylandDbContext context) : 
         => context.FavoriteCourses.FirstOrDefaultAsync(
             x => x.UserId == userId && x.CourseId == courseId, ct);
 
+    public void Add(FavoriteCourseEntity favorite) => context.FavoriteCourses.Add(favorite);
+
     public void Remove(FavoriteCourseEntity favorite) => context.FavoriteCourses.Remove(favorite);
 }

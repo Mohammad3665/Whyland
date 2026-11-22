@@ -12,6 +12,7 @@ using Whyland.Domain.Model.Commerce.Invoice.Identifiers;
 using Whyland.Domain.Model.Identity.User.Identifiers;
 using Whyland.Domain.Model.Identity.UserProfile.Enums;
 using Whyland.Shared.Dtos.Identity.Profile;
+using Whyland.Shared.Filters;
 using Whyland.Web.Common.Formatting;
 using Whyland.Web.ViewModels;
 
@@ -58,39 +59,45 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
         return View(ToEditViewModel(account));
     }
 
-    /// <summary>Renders the purchased courses with their learning progress.</summary>
+    /// <summary>Renders one page of the purchased courses with their learning progress.</summary>
+    /// <param name="page">The page to show; out-of-range numbers are settled by the query.</param>
     /// <param name="ct">A token to cancel the request.</param>
     [HttpGet]
-    public async Task<IActionResult> Courses(CancellationToken ct)
+    public async Task<IActionResult> Courses(int page = 1, CancellationToken ct = default)
     {
         var account = await ReadAccountAsync(ct);
         if (account is null)
             return SignInAgain();
 
-        var result = await dispatcher.Send(new GetProfileCoursesQuery(UserIdOf(account)), ct);
+        var result = await dispatcher.Send(new GetProfileCoursesQuery(UserIdOf(account), page), ct);
 
         return View(new ProfileCoursesViewModel
         {
             Account = account,
-            Courses = result.IsSuccess ? result.Data : [],
+            Courses = result.IsSuccess
+                ? result.Data
+                : new PagedResult<ProfileCourseItemDto>([], 1, ProfileListPaging.PageSize, 0),
         });
     }
 
-    /// <summary>Renders the wishlist.</summary>
+    /// <summary>Renders one page of the wishlist.</summary>
+    /// <param name="page">The page to show; out-of-range numbers are settled by the query.</param>
     /// <param name="ct">A token to cancel the request.</param>
     [HttpGet]
-    public async Task<IActionResult> Favorites(CancellationToken ct)
+    public async Task<IActionResult> Favorites(int page = 1, CancellationToken ct = default)
     {
         var account = await ReadAccountAsync(ct);
         if (account is null)
             return SignInAgain();
 
-        var result = await dispatcher.Send(new GetProfileFavoritesQuery(UserIdOf(account)), ct);
+        var result = await dispatcher.Send(new GetProfileFavoritesQuery(UserIdOf(account), page), ct);
 
         return View(new ProfileFavoritesViewModel
         {
             Account = account,
-            Favorites = result.IsSuccess ? result.Data : [],
+            Favorites = result.IsSuccess
+                ? result.Data
+                : new PagedResult<ProfileFavoriteItemDto>([], 1, ProfileListPaging.PageSize, 0),
         });
     }
 
@@ -243,6 +250,8 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
         else
             TempData["ProfileMessage"] = "دوره از علاقه‌مندی‌ها حذف شد.";
 
+        // Back to the first page: the removed row may have been the only one on the page that was
+        // showing, and a page that no longer exists would be an empty wishlist.
         return RedirectToAction(nameof(Favorites));
     }
 

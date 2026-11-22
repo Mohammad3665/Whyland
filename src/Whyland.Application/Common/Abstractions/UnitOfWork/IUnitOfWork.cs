@@ -8,6 +8,7 @@ using Whyland.Domain.Model.Catalog.CourseFaq.Repositories;
 using Whyland.Domain.Model.Catalog.CourseSection.Repositories;
 using Whyland.Domain.Model.Catalog.Episode.Repositories;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
+using Whyland.Domain.Model.Commerce.Cart.Repositories;
 using Whyland.Domain.Model.Identity.ExternalLogin.Repositories;
 using Whyland.Domain.Model.Identity.InstructorProfile.Repositories;
 using Whyland.Domain.Model.Identity.OtpRequest.Repositories;
@@ -168,6 +169,17 @@ public interface IUnitOfWork : IAsyncDisposable
     /// Repository for write operations on the favorite (wishlist) link between an account and a course.
     /// </summary>
     IFavoriteCourseCommandRepository FavoriteCourseCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for the catalog rows behind the cart and the ownership check (s9.2, s9.3).
+    /// </summary>
+    ICartQueryRepository CartQueryRepository { get; }
+
+    /// <summary>
+    /// Repository behind the public course listing and course page (s7.2, s13.2): published rows
+    /// only, resolved against a whitelist of public filter columns.
+    /// </summary>
+    IPublicCourseQueryRepository PublicCourseQueryRepository { get; }
 
     #endregion
 

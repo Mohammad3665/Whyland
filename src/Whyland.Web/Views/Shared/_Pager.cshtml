@@ -1,0 +1,64 @@
+@model Whyland.Web.ViewModels.PagerViewModel
+@using Whyland.Web.Common.Formatting
+@*
+  The pager under a list. Every control is a real link that asks the server for another page, so it
+  works without script and a page can be bookmarked. It draws nothing when the list fits one page.
+*@
+@if (Model.TotalPages > 1)
+{
+  <nav class="mt-10 flex items-center justify-center gap-2" aria-label="صفحه‌بندی">
+    @if (Model.HasPrevious)
+    {
+      <a asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Model.Page - 1)"
+        aria-label="صفحه قبل"
+        class="flex size-9 items-center justify-center rounded-full border border-border text-gray-500 transition-colors hover:border-primary hover:text-primary">
+        <img src="~/public/assets/icons/arrow-right.svg" alt="" aria-hidden="true"
+          class="size-3 object-contain translate-x-px" />
+      </a>
+    }
+    else
+    {
+      <span aria-hidden="true"
+        class="flex size-9 items-center justify-center rounded-full border border-border text-gray-300 opacity-60">
+        <img src="~/public/assets/icons/arrow-right.svg" alt="" aria-hidden="true"
+          class="size-3 object-contain translate-x-px" />
+      </span>
+    }
+
+    @foreach (var number in Model.Pages)
+    {
+      if (number == Model.Page)
+      {
+        <span aria-current="page"
+          class="flex size-9 items-center justify-center rounded-full bg-dark text-sm font-semibold text-white">
+          @DisplayFormat.Count(number)
+        </span>
+      }
+      else
+      {
+        <a asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@number"
+          class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">
+          @DisplayFormat.Count(number)
+        </a>
+      }
+    }
+
+    @if (Model.HasNext)
+    {
+      <a asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-page="@(Model.Page + 1)"
+        aria-label="صفحه بعد"
+        class="flex size-9 items-center justify-center rounded-full border border-border text-gray-500 transition-colors hover:border-primary hover:text-primary">
+        <img src="~/public/assets/icons/arrow-left.svg" alt="" aria-hidden="true"
+          class="size-3 object-contain -translate-x-px" />
+      </a>
+    }
+    else
+    {
+      <span aria-hidden="true"
+        class="flex size-9 items-center justify-center rounded-full border border-border text-gray-300 opacity-60">
+        <img src="~/public/assets/icons/arrow-left.svg" alt="" aria-hidden="true"
+          class="size-3 object-contain -translate-x-px" />
+      </span>
+    }
+  </nav>
+}

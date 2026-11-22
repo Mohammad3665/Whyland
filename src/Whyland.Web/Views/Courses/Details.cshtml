@@ -1,0 +1,558 @@
+@model Whyland.Web.ViewModels.CourseDetailsViewModel
+@using System.Globalization
+@using Whyland.Shared.Dtos.Catalog.PublicCourse
+@using Whyland.Web.Common.Formatting
+@{
+  var page = Model.Page;
+  var course = page.Course;
+  var viewer = page.Viewer;
+  var canWatchAll = viewer.IsEnrolled || viewer.IsStaff;
+  var canBuy = course.IsSaleActive && !viewer.IsEnrolled;
+  var category = course.CategoryNames;
+
+  ViewData["Title"] = $"وایلند | {course.Name}";
+
+  string? message = TempData["CourseMessage"] as string;
+  string? error = TempData["CourseError"] as string;
+
+  var playableEpisode = page.ActiveEpisodeId is { } activeId
+      ? page.Sections.SelectMany(x => x.Episodes).FirstOrDefault(x => x.Id == activeId)
+      : null;
+}
+
+@functions {
+  /// <summary>A template cover for a course whose own image is missing, chosen from its id.</summary>
+  private static string FallbackCover(long id) =>
+    $"/public/assets/images/course-{((id % 10) + 1).ToString("00", CultureInfo.InvariantCulture)}.png";
+
+  /// <summary>The cover the page shows, falling back to a template image when none is stored.</summary>
+  private static string Cover(string? imageUrl, long id) =>
+    string.IsNullOrWhiteSpace(imageUrl) ? FallbackCover(id) : imageUrl!;
+
+  /// <summary>Formats a whole number of minutes as hours and minutes.</summary>
+  private static string Duration(int minutes)
+  {
+    if (minutes <= 0) return "—";
+    var hours = minutes / 60;
+    var rest = minutes % 60;
+    if (hours == 0) return $"{DisplayFormat.Count(rest)} دقیقه";
+    if (rest == 0) return $"{DisplayFormat.Count(hours)} ساعت";
+    return $"{DisplayFormat.Count(hours)} ساعت و {DisplayFormat.Count(rest)} دقیقه";
+  }
+
+  /// <summary>Formats an episode length as mm:ss, or hh:mm:ss when it runs over an hour.</summary>
+  private static string EpisodeLength(int seconds)
+  {
+    if (seconds <= 0) return "—";
+    var span = TimeSpan.FromSeconds(seconds);
+    var text = span.TotalHours >= 1
+      ? string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}:{2:00}", (int)span.TotalHours, span.Minutes, span.Seconds)
+      : string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}", span.Minutes, span.Seconds);
+
+    return Digits.ToPersian(text);
+  }
+}
+
+<!-- #region MESSAGES -->
+@if (message is not null)
+{
+  <div hidden data-toast="success">@message</div>
+}
+@if (error is not null)
+{
+  <div hidden data-toast="error">@error</div>
+}
+<!-- endregion -->
+
+<!-- #region BREADCRUMB -->
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li>
+          <a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-primary">صفحه اصلی</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li>
+          <a asp-controller="Courses" asp-action="Index" class="transition-colors hover:text-primary">دوره‌ها</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="max-w-55 truncate font-medium text-dark sm:max-w-none" aria-current="page">
+          @course.Name
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- endregion -->
+
+<!-- #region COURSE HERO -->
+<section class="relative overflow-visible bg-[#0d0d0d] pb-6 pt-8 sm:pb-8 lg:pb-10 lg:pt-10">
+  <div class="container-whyland px-4">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
+      <!-- Course Info -->
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          @if (!string.IsNullOrWhiteSpace(category))
+          {
+            <span class="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">@category</span>
+          }
+          <span class="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-400">
+            @(viewer.IsEnrolled ? "خریداری شده" : course.IsSaleActive ? "در حال فروش" : "فروش متوقف شده")
+          </span>
+          @if (!string.IsNullOrWhiteSpace(course.InstructorNames))
+          {
+            <span class="text-xs text-gray-400 sm:text-sm">
+              توسط
+              <span class="font-bold text-gray-200">@course.InstructorNames</span>
+            </span>
+          }
+        </div>
+
+        <h1 class="mt-4 text-2xl font-bold leading-snug text-white sm:text-3xl lg:text-4xl">
+          @course.Name
+        </h1>
+
+        <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-gray-300 sm:text-sm">
+          <div class="flex items-center gap-1.5">
+            <img src="~/public/assets/icons/times.svg" alt="" aria-hidden="true" class="size-4 object-contain" />
+            <span>@Duration(course.DurationMinutes)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <img src="~/public/assets/icons/students.svg" alt="" aria-hidden="true" class="size-4 object-contain" />
+            <span>@DisplayFormat.Count(course.StudentCount) دانشجو</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <img src="~/public/assets/icons/lessons.svg" alt="" aria-hidden="true" class="size-4 object-contain" />
+            <span>@DisplayFormat.Count(course.EpisodeCount) درس</span>
+          </div>
+          @if (course.FreeEpisodeCount > 0)
+          {
+            <div class="flex items-center gap-1.5">
+              <img src="~/public/assets/icons/video.svg" alt="" aria-hidden="true" class="size-4 object-contain" />
+              <span>@DisplayFormat.Count(course.FreeEpisodeCount) قسمت رایگان</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Purchase Card -->
+      <div class="lg:relative">
+        <div class="overflow-hidden rounded-2xl border border-border bg-white shadow-xl lg:absolute lg:inset-x-0 lg:top-0 lg:z-10">
+          <div class="rounded-xl bg-[#eef0ff] text-center">
+            <img src="@Cover(course.ImageUrl, course.Id)" alt="@course.Name"
+              onerror="this.onerror=null;this.src='@FallbackCover(course.Id)'"
+              class="mx-auto h-auto w-full object-contain rounded-tr-xl rounded-tl-xl" />
+          </div>
+
+          <div class="p-5">
+            <!-- Pricing -->
+            <div class="mb-4 flex items-baseline justify-center gap-3">
+              @if (course.Price is null)
+              {
+                <span class="text-2xl font-bold text-emerald-500">رایگان</span>
+              }
+              else if (course.FinalPrice is { } final && final < course.Price.Value)
+              {
+                <span class="text-md text-gray-400 line-through">@DisplayFormat.Toman(course.Price)</span>
+                <span class="text-2xl font-bold text-red-500">@DisplayFormat.Toman(final)</span>
+              }
+              else
+              {
+                <span class="text-2xl font-bold text-gray-900">@DisplayFormat.Toman(course.FinalPrice)</span>
+              }
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex items-center gap-3">
+              @if (viewer.IsSignedIn)
+              {
+                <form method="post" asp-controller="Courses" asp-action="Wishlist" asp-route-courseId="@course.Id"
+                  class="contents">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="slug" value="@course.Slug" />
+                  <input type="hidden" name="intent" value="@(viewer.IsInWishlist ? "remove" : "add")" />
+                  <button type="submit"
+                    class="flex cursor-pointer size-12 shrink-0 items-center justify-center rounded-lg border transition-all active:scale-95 @(viewer.IsInWishlist ? "border-red-400 bg-red-50 text-red-500" : "border-red-400 text-red-500 hover:bg-red-100")"
+                    aria-label="@(viewer.IsInWishlist ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها")"
+                    aria-pressed="@(viewer.IsInWishlist ? "true" : "false")">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                      fill="@(viewer.IsInWishlist ? "currentColor" : "none")" stroke="currentColor" stroke-width="1.8"
+                      class="size-6">
+                      <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+                </form>
+              }
+
+              @if (viewer.IsEnrolled)
+              {
+                <a asp-controller="Profile" asp-action="Courses"
+                  class="flex-1 rounded-full px-5 py-3 text-center text-sm button-primary">
+                  ادامه یادگیری
+                </a>
+              }
+              else if (canBuy)
+              {
+                <form method="post" asp-controller="Cart" asp-action="Add" class="flex-1">
+                  @Html.AntiForgeryToken()
+                  <input type="hidden" name="courseId" value="@course.Id" />
+                  <button type="submit" class="w-full rounded-full px-5 py-3 text-sm button-primary">
+                    افزودن به سبد خرید
+                  </button>
+                </form>
+              }
+              else
+              {
+                <div class="flex-1 rounded-full bg-gray-100 px-5 py-3 text-center text-sm font-semibold text-gray-500">
+                  فروش این دوره در حال حاضر فعال نیست
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- endregion -->
+
+<!-- #region COURSE TABS + CONTENT -->
+<section class="pb-14 pt-10 sm:pt-14 lg:pt-16">
+  <div class="container-whyland px-4">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
+      <!-- Main Column -->
+      <div>
+        <!-- Video -->
+        <div class="mb-8 overflow-hidden rounded-2xl border border-border bg-black">
+          @if (playableEpisode is not null)
+          {
+            var mediaUrl = $"/media/episodes/{playableEpisode.Id}/video";
+            <video id="course-video" class="w-full aspect-video" preload="metadata" controls
+              poster="@Cover(course.ImageUrl, course.Id)">
+              <source id="course-video-source" src="@mediaUrl" type="video/mp4" />
+            </video>
+          }
+          else
+          {
+            <div class="flex aspect-video w-full flex-col items-center justify-center gap-3 px-6 text-center">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.6" class="size-10 text-gray-400">
+                <rect x="2" y="6" width="14" height="12" rx="2" />
+                <path d="m22 8-6 4 6 4V8Z" />
+              </svg>
+              <p class="text-xs leading-relaxed text-gray-400 sm:text-sm">
+                @if (!viewer.IsSignedIn)
+                {
+                  <span>برای تماشای این دوره ابتدا وارد حساب خود شوید.</span>
+                }
+                else if (course.FreeEpisodeCount == 0 && !canWatchAll)
+                {
+                  <span>این دوره پیش‌نمایش رایگان ندارد؛ پس از خرید، ویدیوها در همین صفحه پخش می‌شوند.</span>
+                }
+                else
+                {
+                  <span>ویدیویی برای پخش در دسترس نیست.</span>
+                }
+              </p>
+            </div>
+          }
+        </div>
+
+        <!-- Active episode title and description -->
+        @if (playableEpisode is not null)
+        {
+          <div class="mb-4 flex max-h-72 flex-col rounded-2xl border border-border bg-white px-4 py-3 sm:px-5 sm:py-4">
+            <h2 id="active-episode-title" class="line-clamp-1 shrink-0 text-sm font-bold text-dark sm:text-base"
+              title="@playableEpisode.Title">@playableEpisode.Title</h2>
+            @if (!string.IsNullOrWhiteSpace(playableEpisode.Description))
+            {
+              <p id="active-episode-description"
+                class="scrollbar-thin mt-2 min-h-0 flex-1 overflow-y-auto whitespace-pre-line break-all text-xs leading-6 text-body sm:text-sm">
+                @playableEpisode.Description
+              </p>
+            }
+          </div>
+        }
+
+        <!-- Tabs -->
+        <div id="course-tabs"
+          class="flex overflow-x-auto overflow-y-hidden rounded-t-2xl border-t border-r border-l border-border relative z-10 -mb-px bg-white"
+          role="tablist" aria-label="بخش‌های دوره">
+          <button type="button"
+            class="course-tab-btn flex-1 bg-[#f8f9fa] whitespace-nowrap border-l border-border px-3 lg:px-5 py-4 text-center text-xs lg:text-sm font-bold text-dark transition-colors last:border-l-0 hover:text-primary"
+            data-tab="overview" data-active="true" role="tab" aria-selected="true">
+            بررسی اجمالی
+          </button>
+          <button type="button"
+            class="course-tab-btn flex-1 whitespace-nowrap border-l border-b border-border z-10 px-3 lg:px-5 py-4 text-center text-xs lg:text-sm font-bold text-dark transition-colors last:border-l-0 hover:text-primary"
+            data-tab="curriculum" role="tab" aria-selected="false">
+            سرفصل‌ها
+          </button>
+          <button type="button"
+            class="course-tab-btn flex-1 whitespace-nowrap border-l border-b border-border z-10 px-3 lg:px-5 py-4 text-center text-xs lg:text-sm font-bold text-dark transition-colors last:border-l-0 hover:text-primary"
+            data-tab="instructor" role="tab" aria-selected="false">
+            مدرس
+          </button>
+          <button type="button"
+            class="course-tab-btn flex-1 whitespace-nowrap border-l border-b border-border z-10 px-3 lg:px-5 py-4 text-center text-xs lg:text-sm font-bold text-dark transition-colors last:border-l-0 hover:text-primary"
+            data-tab="faqs" role="tab" aria-selected="false">
+            سوالات متداول
+          </button>
+        </div>
+
+        <!-- #region TAB PANEL: OVERVIEW -->
+        <div id="tab-overview"
+          class="course-tab-panel rounded-b-2xl border border-t-0 border-border bg-[#f8f9fa] p-5 sm:p-6" role="tabpanel">
+          <div class="rich-text space-y-6 text-xs leading-relaxed text-body sm:text-sm">
+            @if (!string.IsNullOrWhiteSpace(course.Description))
+            {
+              @Html.Raw(course.Description)
+            }
+            else
+            {
+              <p>@course.ShortDescription</p>
+            }
+          </div>
+        </div>
+        <!-- endregion -->
+
+        <!-- #region TAB PANEL: CURRICULUM -->
+        <div id="tab-curriculum"
+          class="course-tab-panel hidden rounded-b-2xl border border-t-0 border-border bg-[#f8f9fa] p-5 sm:p-6"
+          role="tabpanel">
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs leading-relaxed text-body sm:text-sm">
+              سرفصل کامل دوره شامل @DisplayFormat.Count(page.Sections.Count) فصل آموزشی و
+              @DisplayFormat.Count(course.EpisodeCount) درس است.
+            </p>
+            <div class="flex shrink-0 items-center gap-3 text-xs sm:text-sm">
+              <span
+                class="flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 font-medium text-dark">
+                <img src="~/public/assets/icons/lessons.svg" alt="" aria-hidden="true" class="size-4 object-contain" />
+                @DisplayFormat.Count(course.EpisodeCount) درس
+              </span>
+              <span
+                class="flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1 font-medium text-dark">
+                <img src="~/public/assets/icons/times.svg" alt="" aria-hidden="true" class="size-4 object-contain" />
+                @Duration(course.DurationMinutes)
+              </span>
+            </div>
+          </div>
+
+          @if (page.Sections.Count == 0)
+          {
+            <p class="rounded-xl border border-dashed border-border bg-white px-4 py-8 text-center text-xs text-body sm:text-sm">
+              سرفصل‌های این دوره هنوز ثبت نشده است.
+            </p>
+          }
+          else
+          {
+            <div
+              class="curriculum-accordion overflow-hidden rounded-xl border border-border bg-white divide-y divide-border">
+              @for (var sectionIndex = 0; sectionIndex < page.Sections.Count; sectionIndex++)
+              {
+                var chapter = page.Sections[sectionIndex];
+                var sectionMinutes = chapter.Episodes.Sum(x => x.DurationSeconds) / 60;
+                var isOpen = sectionIndex == 0;
+
+                <div class="curriculum-item @(isOpen ? "is-open" : null)">
+                  <button type="button"
+                    class="curriculum-toggle flex w-full flex-col items-start gap-2 px-4 py-4 text-right sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+                    <span class="flex items-center gap-2">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" class="curriculum-chevron size-4 shrink-0 text-dark transition-transform">
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                      <span class="text-sm font-bold text-dark sm:text-base">@chapter.Title</span>
+                    </span>
+                    <span class="flex shrink-0 items-center gap-3 whitespace-nowrap text-xs text-gray-400 sm:text-sm">
+                      <span>@DisplayFormat.Count(chapter.Episodes.Count) درس</span>
+                      <span>@Duration(sectionMinutes)</span>
+                    </span>
+                  </button>
+
+                  <div class="curriculum-content max-h-0 overflow-hidden transition-all duration-300 ease-in-out">
+                    <ul class="divide-y divide-border border-t border-border">
+                      @foreach (var episode in chapter.Episodes)
+                      {
+                        var playable = episode.HasVideo && (episode.IsFree || canWatchAll);
+                        var episodeUrl = $"/courses/{course.Slug}?episode={episode.Id}";
+                        var isActive = page.ActiveEpisodeId == episode.Id;
+
+                        <li class="group px-4 py-3.5 sm:px-5 @(playable ? "hover:bg-gray-50 active:bg-gray-100" : null)">
+                          <div class="flex items-center justify-between gap-3">
+                            @if (playable)
+                            {
+                              <a href="@episodeUrl"
+                                class="lesson-title flex min-w-0 flex-1 items-center gap-2 text-xs sm:text-sm cursor-pointer transition-colors @(isActive ? "font-bold text-primary" : "text-dark group-hover:text-primary")">
+                                <img class="size-4 shrink-0 object-contain" src="~/public/assets/icons/video.svg" alt=""
+                                  aria-hidden="true" />
+                                <span class="line-clamp-1 min-w-0" title="@episode.Title">@episode.Title</span>
+                                @if (episode.IsFree)
+                                {
+                                  <span
+                                    class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-600 ring-1 ring-emerald-200 sm:text-xs">رایگان</span>
+                                }
+                              </a>
+                            }
+                            else
+                            {
+                              <span class="flex min-w-0 flex-1 items-center gap-2 text-xs text-dark sm:text-sm">
+                                <img src="~/public/assets/icons/video.svg" alt="" aria-hidden="true"
+                                  class="size-4 shrink-0 object-contain" />
+                                <span class="line-clamp-1 min-w-0" title="@episode.Title">@episode.Title</span>
+                                @if (!episode.HasVideo)
+                                {
+                                  <span class="shrink-0 text-[10px] text-gray-400 sm:text-xs">— بدون ویدیو</span>
+                                }
+                              </span>
+                            }
+
+                            <span class="flex shrink-0 items-center gap-1 sm:gap-3">
+                              <span class="whitespace-nowrap text-xs text-gray-400">@EpisodeLength(episode.DurationSeconds)</span>
+                              @if (episode.HasVideo && !playable)
+                              {
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                  stroke="currentColor" stroke-width="2" class="size-4 shrink-0 text-gray-400" aria-label="قفل">
+                                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                                </svg>
+                              }
+                              else if (playable)
+                              {
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                  stroke="currentColor" stroke-width="2.5" class="size-4 shrink-0 text-emerald-500"
+                                  aria-label="قابل پخش">
+                                  <path d="m5 13 4 4L19 7" />
+                                </svg>
+                              }
+                            </span>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <!-- endregion -->
+
+        <!-- #region TAB PANEL: INSTRUCTOR -->
+        <div id="tab-instructor"
+          class="course-tab-panel hidden rounded-b-2xl border border-t-0 border-border bg-[#f8f9fa] p-5 sm:p-6"
+          role="tabpanel">
+          @if (page.Instructors.Count == 0)
+          {
+            <p class="text-center text-xs text-body sm:text-sm">مدرس این دوره ثبت نشده است.</p>
+          }
+          else
+          {
+            @foreach (var instructor in page.Instructors)
+            {
+              <div class="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-right">
+                <div class="flex size-32 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary text-2xl font-bold text-white">
+                  @if (!string.IsNullOrWhiteSpace(instructor.ImageUrl))
+                  {
+                    <img class="size-full object-cover" src="@instructor.ImageUrl" alt="@instructor.Name" />
+                  }
+                  else
+                  {
+                    @instructor.Name.Substring(0, 1)
+                  }
+                </div>
+                <div>
+                  <h3 class="text-base font-bold text-dark sm:text-lg">@instructor.Name</h3>
+                  @if (!string.IsNullOrWhiteSpace(instructor.Specialization))
+                  {
+                    <p class="mt-1 text-xs font-medium text-primary sm:text-sm">@instructor.Specialization</p>
+                  }
+                  @if (!string.IsNullOrWhiteSpace(instructor.Bio))
+                  {
+                    <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">@instructor.Bio</p>
+                  }
+                  @if (!string.IsNullOrWhiteSpace(instructor.Biography))
+                  {
+                    <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">@instructor.Biography</p>
+                  }
+
+                  @if (!string.IsNullOrWhiteSpace(instructor.Website) || !string.IsNullOrWhiteSpace(instructor.Instagram)
+                     || !string.IsNullOrWhiteSpace(instructor.LinkedIn))
+                  {
+                    <div class="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                      <span class="text-xs font-medium text-dark sm:text-sm">دنبال کردن:</span>
+                      <div class="flex items-center gap-2">
+                        @if (!string.IsNullOrWhiteSpace(instructor.Website))
+                        {
+                          <a href="@instructor.Website" target="_blank" rel="noopener noreferrer" aria-label="وب‌سایت مدرس"
+                            class="flex size-8 items-center justify-center rounded-full border border-border text-xs font-bold text-gray-500 transition-colors hover:border-primary hover:text-primary">W</a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(instructor.Instagram))
+                        {
+                          <a href="@instructor.Instagram" target="_blank" rel="noopener noreferrer" aria-label="اینستاگرام مدرس"
+                            class="flex size-8 items-center justify-center rounded-full border border-border text-xs font-bold text-gray-500 transition-colors hover:border-primary hover:text-primary">IG</a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(instructor.LinkedIn))
+                        {
+                          <a href="@instructor.LinkedIn" target="_blank" rel="noopener noreferrer" aria-label="لینکدین مدرس"
+                            class="flex size-8 items-center justify-center rounded-full border border-border text-xs font-bold text-gray-500 transition-colors hover:border-primary hover:text-primary">in</a>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          }
+        </div>
+        <!-- endregion -->
+
+        <!-- #region TAB PANEL: FAQS -->
+        <div id="tab-faqs"
+          class="course-tab-panel hidden rounded-b-2xl border border-t-0 border-border bg-[#f8f9fa] p-5 sm:p-6"
+          role="tabpanel">
+          @if (page.Faqs.Count == 0)
+          {
+            <p class="text-center text-xs text-body sm:text-sm">سوال متداولی برای این دوره ثبت نشده است.</p>
+          }
+          else
+          {
+            <div class="faq-accordion flex flex-col gap-3">
+              @foreach (var faq in page.Faqs)
+              {
+                <div class="faq-item overflow-hidden rounded-xl border border-border bg-white shadow-sm">
+                  <button type="button"
+                    class="faq-toggle flex w-full items-center justify-between gap-4 px-4 py-4 text-right sm:px-5">
+                    <span class="text-sm font-bold text-dark sm:text-base">@faq.Title</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" class="faq-chevron size-4 shrink-0 transition-transform">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                  <div class="faq-content hidden overflow-hidden transition-all duration-300 ease-in-out">
+                    <p class="border-t border-border px-4 pb-4 pt-3 text-xs leading-relaxed text-body sm:px-5 sm:text-sm">
+                      @faq.Description
+                    </p>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <!-- endregion -->
+      </div>
+
+      <!-- Spacer column keeping the main column aligned with the purchase card -->
+      <div class="hidden lg:block"></div>
+    </div>
+  </div>
+</section>
+<!-- endregion -->
+
+@section Scripts {
+  <script src="~/public/src/js/course-content.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/accordions.js" asp-append-version="true"></script>
+}

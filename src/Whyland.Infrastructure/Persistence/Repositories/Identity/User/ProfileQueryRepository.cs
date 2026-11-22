@@ -7,6 +7,8 @@ using Whyland.Domain.Model.Interactions.FavoriteCourse.Entities;
 using Whyland.Domain.Model.Learning.UserCourse.Entities;
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Identity.Profile;
+using Whyland.Shared.Enums;
+using Whyland.Shared.Filters;
 
 using CourseEntity = Whyland.Domain.Model.Catalog.Course.Entities.Course;
 using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
@@ -121,19 +123,18 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .Limit(1)
             .GetFirstOrDefaultAsync<ProfileAccountDto>(dataSource, ct);
 
-    public async Task<IReadOnlyList<ProfileCourseItemDto>> GetCoursesAsync(
+    public Task<PagedResult<ProfileCourseItemDto>> GetCoursesAsync(
         UserId userId,
+        int page,
+        int pageSize,
         CancellationToken ct = default)
-    {
-        var builder = DapperFluentQueryBuilder<UserCourse>.Create($"{learning}.UserCourses", x => x.UserId)
+        => DapperFluentQueryBuilder<UserCourse>.Create($"{learning}.UserCourses", x => x.UserId)
             .Join<CourseEntity>($"{catalog}.Courses", uc => uc.CourseId, c => c.Id, CourseAlias)
             .Builder
             .Where(x => x.UserId, userId.Value)
             .WhereFrom<CourseEntity>(c => c.IsDeleted, false)
             .ClearSelect()
-            .SelectExpression(DapperFluentQueryBuilder<UserCourse>.RootColumn(nameof(UserCourse.CourseId)), nameof(ProfileCourseItemDto.CourseId));
-
-        return await builder
+            .SelectExpression(DapperFluentQueryBuilder<UserCourse>.RootColumn(nameof(UserCourse.CourseId)), nameof(ProfileCourseItemDto.CourseId))
             .SelectExpression($"{Quote(CourseAlias, nameof(CourseEntity.Name))}", nameof(ProfileCourseItemDto.Name))
             .SelectExpression($"{Quote(CourseAlias, nameof(CourseEntity.Slug))}", nameof(ProfileCourseItemDto.Slug))
             .SelectExpression(ImageUrlColumn, nameof(ProfileCourseItemDto.ImageUrl))
@@ -142,12 +143,26 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .SelectExpression(DapperFluentQueryBuilder<UserCourse>.RootColumn(nameof(UserCourse.PurchasedAt)), nameof(ProfileCourseItemDto.PurchasedAt))
             .SelectExpression(EpisodeCountColumn, nameof(ProfileCourseItemDto.EpisodeCount))
             .SelectExpression(CompletedEpisodesColumn, nameof(ProfileCourseItemDto.CompletedEpisodes))
-            .OrderBy(x => x.PurchasedAt, descending: true)
-            .GetAllAsync<ProfileCourseItemDto>(dataSource, ct);
-    }
+            // The page is read by the shared paged query, which also counts the rows; the sort is the
+            // same newest-purchase-first order the whole list used to be read in.
+            .Sortable(x => x.PurchasedAt)
+            .TieBreakBy(x => x.CourseId)
+            .GetPagedAsync<ProfileCourseItemDto>(
+                dataSource,
+                new QueryRequest
+                {
+                    Page = page,
+                    Take = pageSize,
+                    SortBy = nameof(UserCourse.PurchasedAt),
+                    Sort = SortType.Desc,
+                },
+                nameof(UserCourse.PurchasedAt),
+                ct);
 
-    public Task<IReadOnlyList<ProfileFavoriteItemDto>> GetFavoritesAsync(
+    public Task<PagedResult<ProfileFavoriteItemDto>> GetFavoritesAsync(
         UserId userId,
+        int page,
+        int pageSize,
         CancellationToken ct = default)
         => DapperFluentQueryBuilder<FavoriteCourse>.Create($"{interactions}.FavoriteCourses", x => x.UserId)
             .Join<CourseEntity>($"{catalog}.Courses", fc => fc.CourseId, c => c.Id, CourseAlias)
@@ -163,8 +178,19 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .SelectExpression(CategoryNameColumn, nameof(ProfileFavoriteItemDto.CategoryName))
             .SelectExpression($"{Quote(CourseAlias, nameof(CourseEntity.Price))}", nameof(ProfileFavoriteItemDto.Price))
             .SelectExpression(FinalPriceColumn, nameof(ProfileFavoriteItemDto.FinalPrice))
-            .OrderBy(x => x.CreatedAt, descending: true)
-            .GetAllAsync<ProfileFavoriteItemDto>(dataSource, ct);
+            .Sortable(x => x.CreatedAt)
+            .TieBreakBy(x => x.CourseId)
+            .GetPagedAsync<ProfileFavoriteItemDto>(
+                dataSource,
+                new QueryRequest
+                {
+                    Page = page,
+                    Take = pageSize,
+                    SortBy = nameof(FavoriteCourse.CreatedAt),
+                    Sort = SortType.Desc,
+                },
+                nameof(FavoriteCourse.CreatedAt),
+                ct);
 
     public Task<IReadOnlyList<ProfilePaymentItemDto>> GetPaymentsAsync(
         UserId userId,
@@ -188,6 +214,11 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .Select(x => x.TrackingNumber)
             .Select(x => x.PaidAt)
             .Select(x => x.CreatedAt)
+            // The invoice the row opens is the same lookup the number above came from, so the link and
+            // the number always describe one invoice.
+            .SelectExpression(
+                $"(SELECT inv.\"Id\" FROM {commerce}.\"Invoices\" inv WHERE inv.\"OrderId\" = {Quote(OrderAlias, nameof(OrderEntity.Id))} AND inv.\"IsDeleted\" = FALSE LIMIT 1)",
+                nameof(ProfilePaymentItemDto.InvoiceId))
             .OrderBy(x => x.CreatedAt, descending: true)
             .GetAllAsync<ProfilePaymentItemDto>(dataSource, ct);
 
