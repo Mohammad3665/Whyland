@@ -1,0 +1,169 @@
+using Npgsql;
+using Whyland.Domain.Model.Interactions.Comment.Identifiers;
+using Whyland.Domain.Model.Interactions.Comment.Repositories;
+using Whyland.Infrastructure.Persistence.Extensions;
+using Whyland.Infrastructure.Persistence.Queries;
+using Whyland.Shared.Dtos.Interactions.Comment;
+using Whyland.Shared.Enums;
+using Whyland.Shared.Filters;
+
+using BlogPostEntity = Whyland.Domain.Model.Blog.BlogPost.Entities.BlogPost;
+using CommentEntity = Whyland.Domain.Model.Interactions.Comment.Entities.Comment;
+using CourseEntity = Whyland.Domain.Model.Catalog.Course.Entities.Course;
+using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
+using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.UserProfile;
+
+namespace Whyland.Infrastructure.Persistence.Repositories.Interactions.Comment;
+
+/// <summary>
+/// Dapper reads for comments: the thread under a course, the admin table and one row in full.
+/// Implemented with the shared Dapper query builder, so statements are assembled from typed
+/// properties and the shared engine instead of hand-written SQL strings.
+/// </summary>
+/// <param name="dataSource">The pooled PostgreSQL data source.</param>
+public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQueryRepository
+{
+    private const string interactions = SchemaConstants.Interactions;
+    private const string catalog = SchemaConstants.Catalog;
+    private const string blog = SchemaConstants.Blog;
+    private const string identity = SchemaConstants.Identity;
+
+    /// <summary>The joined row shape every read here starts from.</summary>
+    private static readonly string From = $"""
+        {interactions}."Comments" c
+        JOIN {identity}."Users" u ON u."Id" = c."AuthorId"
+        LEFT JOIN {catalog}."Courses" co ON co."Id" = c."CourseId"
+        LEFT JOIN {blog}."BlogPosts" bp ON bp."Id" = c."BlogPostId"
+        {SqlDataTableSpec.AuthorJoin("c", SqlDataTableSpec.CreatedByAlias, "CreatedBy")}
+        {SqlDataTableSpec.AuthorJoin("c", SqlDataTableSpec.UpdatedByAlias, "UpdatedBy")}
+        {SqlDataTableSpec.AuthorJoin("c", "du", "DeletedBy")}
+        """;
+
+    private const string CourseNameColumn = """co."Name" """;
+    private const string CourseSlugColumn = """co."Slug" """;
+    private const string BlogPostTitleColumn = """bp."Title" """;
+    private const string BlogPostSlugColumn = """bp."Slug" """;
+    private const string AuthorNameColumn = """u."FirstName" || ' ' || u."LastName" """;
+    private const string DeletedByNameColumn = """du."FirstName" || ' ' || du."LastName" """;
+    private const string TargetTypeColumn = """CASE WHEN c."CourseId" IS NOT NULL THEN 'Course' ELSE 'Blog' END""";
+    private const string TargetTitleColumn = """COALESCE(co."Name", bp."Title")""";
+
+    private static readonly IReadOnlyDictionary<string, SqlColumn> Columns = SqlDataTableSpec.WithExtras(
+        SqlDataTableSpec.ColumnsOf<CommentEntity>("c"),
+        [
+            ("CourseName", CourseNameColumn, typeof(string)),
+            ("CourseSlug", CourseSlugColumn, typeof(string)),
+            ("BlogPostTitle", BlogPostTitleColumn, typeof(string)),
+            ("BlogPostSlug", BlogPostSlugColumn, typeof(string)),
+            ("TargetType", TargetTypeColumn, typeof(string)),
+            ("TargetTitle", TargetTitleColumn, typeof(string)),
+            ("AuthorName", AuthorNameColumn, typeof(string)),
+            .. SqlDataTableSpec.AuthorNames(),
+            ("DeletedByName", DeletedByNameColumn, typeof(string)),
+        ]);
+
+    private static readonly string[] SearchColumns =
+    [
+        nameof(CommentEntity.Body),
+        "AuthorName",
+        "CourseName",
+        "BlogPostTitle",
+    ];
+
+    private static readonly SqlDataTableSpec TableSpec = new(
+        from: From,
+        baseWhere: """c."IsDeleted" = FALSE""",
+        defaultOrder: """c."CreatedAt" DESC, c."Id" DESC""",
+        columns: Columns,
+        searchColumns: SearchColumns);
+
+    private static readonly SqlDataTableSpec TrashSpec = new(
+        from: From,
+        baseWhere: """c."IsDeleted" = TRUE""",
+        defaultOrder: """c."DeletedAt" DESC, c."Id" DESC""",
+        columns: Columns,
+        searchColumns: SearchColumns);
+
+    public Task<IReadOnlyList<PublicCommentDto>> GetForCourseAsync(
+        long courseId,
+        CancellationToken ct = default)
+    {
+        var parentReplyAuthorSubquery = $"""
+            (SELECT ru."FirstName" || ' ' || ru."LastName"
+             FROM {identity}."Users" ru
+             JOIN {interactions}."Comments" rpc ON rpc."AuthorId" = ru."Id"
+             WHERE rpc."Id" = {DapperFluentQueryBuilder<CommentEntity>.RootAlias}."ParentId")
+            """;
+
+        return DapperFluentQueryBuilder<CommentEntity>.Create($"{interactions}.Comments", x => x.Id)
+            .Join<UserEntity>($"{identity}.Users", x => x.AuthorId, u => u.Id, "u")
+            .Builder
+            .LeftJoin<UserProfileEntity>($"{identity}.UserProfiles", x => x.AuthorId, up => up.UserId, "up")
+            .Builder
+            .ClearSelect()
+            .Select(x => x.Id)
+            .Select(x => x.ParentId)
+            .Select(x => x.Body)
+            .Select(x => x.AuthorId)
+            .SelectExpression("u.\"FirstName\" || ' ' || u.\"LastName\"", nameof(PublicCommentDto.AuthorName))
+            .SelectExpression("up.\"Avatar\"", nameof(PublicCommentDto.AuthorAvatarPath))
+            .SelectExpression(parentReplyAuthorSubquery, nameof(PublicCommentDto.ReplyToAuthorName))
+            .Select(x => x.CreatedAt)
+            .Where(x => x.CourseId, courseId)
+            .OrderBy(x => x.CreatedAt)
+            .TieBreakBy(x => x.Id)
+            .GetAllAsync<PublicCommentDto>(dataSource, ct);
+    }
+
+    public Task<DataTableResult<CommentListItemDto>> GetForDataTableAsync(
+        DataTableFilter filter,
+        IReadOnlyList<FilterCondition>? conditions = null,
+        CancellationToken ct = default)
+        => TableSpec.GetDataTableAsync<CommentListItemDto>(dataSource, filter, conditions, ct);
+
+    public Task<DataTableResult<CommentTrashItemDto>> GetDeletedForDataTableAsync(
+        DataTableFilter filter,
+        IReadOnlyList<FilterCondition>? conditions = null,
+        CancellationToken ct = default)
+        => TrashSpec.GetDataTableAsync<CommentTrashItemDto>(dataSource, filter, conditions, ct);
+
+    public Task<CommentDto?> GetByIdAsync(CommentId id, CancellationToken ct = default)
+    {
+        return DapperFluentQueryBuilder<CommentEntity>.Create($"{interactions}.Comments", x => x.Id)
+            .Join<UserEntity>($"{identity}.Users", x => x.AuthorId, u => u.Id, "u")
+            .Builder
+            .LeftJoin<CourseEntity>($"{catalog}.Courses", x => x.CourseId, co => co.Id, "co")
+            .Builder
+            .LeftJoin<BlogPostEntity>($"{blog}.BlogPosts", x => x.BlogPostId, bp => bp.Id, "bp")
+            .Builder
+            .ClearSelect()
+            .Select(x => x.Id)
+            .Select(x => x.Body)
+            .Select(x => x.CourseId)
+            .SelectExpression("co.\"Name\"", nameof(CommentDto.CourseName))
+            .SelectExpression("co.\"Slug\"", nameof(CommentDto.CourseSlug))
+            .Select(x => x.BlogPostId)
+            .SelectExpression("bp.\"Title\"", nameof(CommentDto.BlogPostTitle))
+            .SelectExpression("bp.\"Slug\"", nameof(CommentDto.BlogPostSlug))
+            .Select(x => x.ParentId)
+            .Select(x => x.AuthorId)
+            .SelectExpression("u.\"FirstName\" || ' ' || u.\"LastName\"", nameof(CommentDto.AuthorName))
+            .Select(x => x.CreatedAt)
+            .Where(x => x.Id, id.Value)
+            .IgnoreQueryFilters()
+            .GetFirstOrDefaultAsync<CommentDto>(dataSource, ct);
+    }
+
+    public async Task<bool> CourseExistsAsync(long courseId, CancellationToken ct = default)
+    {
+        var row = await DapperFluentQueryBuilder<CourseEntity>.Create($"{catalog}.Courses", x => x.Id)
+            .Where(x => x.Id, courseId)
+            .Where(x => x.DisplayStatus, DisplayStatus.Published)
+            .Limit(1)
+            .GetFirstOrDefaultAsync<IdRow>(dataSource, ct);
+
+        return row is not null;
+    }
+
+    private sealed record IdRow(long Id);
+}

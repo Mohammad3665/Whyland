@@ -1,5 +1,4 @@
 using Whyland.Application.Common.Behaviors;
-using Whyland.Application.Common.Mappings;
 using Whyland.Application.Common.Abstractions.CQRS.Dispatchers;
 
 namespace Whyland.Application;
@@ -20,7 +19,6 @@ public static class DependencyInjection
     /// </remarks>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddMapping();
         // Pipeline behaviors. LoggingBehavior is registered exactly once (outermost)
         // to avoid duplicate log entries; ValidationBehavior then returns validation
         // failures as failure results without reaching the handler.

@@ -48,8 +48,7 @@ public static class ObservabilityExtensions
 
         if (!string.IsNullOrWhiteSpace(options.OtlpEndpoint))
         {
-            // Npgsql publishes its own ActivitySource, so database spans join the trace without an
-            // extra instrumentation package. Redis has no first-party stable source, so cache calls
+            // Redis has no first-party stable source, so cache calls
             // are observable through the health probe and request duration instead.
             telemetry.WithTracing(tracing =>
                 tracing

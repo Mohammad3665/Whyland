@@ -1,5 +1,4 @@
 using Serilog.Sinks.OpenTelemetry;
-using Whyland.Application.Common.Mappings;
 using Whyland.Web.Common.Options;
 using Whyland.Web.Common.Sanitization;
 
@@ -42,11 +41,10 @@ public class StartupHost
             options.Filters.AddService<InputSanitizationFilter>();
             options.Filters.AddService<InputSanitizationPageFilter>();
         });
-        builder.Services.AddMapping();
 
         // Kestrel's default body limit (30 MB) is below the configured video ceiling; the form limit
         // is raised in the same place, from the same configuration.
-        var maxUploadBytes = Whyland.Web.Common.Extensions.ServiceCollectionExtensions
+        var maxUploadBytes = ServiceCollectionExtensions
             .MaxUploadBytes(builder.Configuration);
         builder.WebHost.ConfigureKestrel(options =>
         {

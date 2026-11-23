@@ -1,0 +1,14 @@
+{
+  "name": "whyland.sms.panel",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./tailwind/input.css -o ./wwwroot/panel/style.css",
+    "watch": "tailwindcss -i ./tailwind/input.css -o ./wwwroot/panel/style.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.3"
+  },
+  "dependencies": {
+    "@microsoft/signalr": "^10.0.11"
+  }
+}

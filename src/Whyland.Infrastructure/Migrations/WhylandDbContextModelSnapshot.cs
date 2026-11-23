@@ -2,21 +2,18 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using Whyland.Infrastructure.Persistence.Context;
 
 #nullable disable
 
-namespace Whyland.Infrastructure.Persistence.Migrations
+namespace Whyland.Infrastructure.Migrations
 {
     [DbContext(typeof(WhylandDbContext))]
-    [Migration("20261120181347_Init")]
-    partial class Init
+    partial class WhylandDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -1430,6 +1427,70 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                     b.ToTable("UserProfiles", "identity");
                 });
 
+            modelBuilder.Entity("Whyland.Domain.Model.Interactions.Comment.Entities.Comment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("BlogPostId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<long?>("CourseId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<long?>("ParentId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("BlogPostId", "CreatedAt");
+
+                    b.HasIndex("CourseId", "CreatedAt");
+
+                    b.ToTable("Comments", "interactions", t =>
+                        {
+                            t.HasCheckConstraint("CK_Comments_CourseXorBlogPost", "(\"CourseId\" IS NULL) <> (\"BlogPostId\" IS NULL)");
+                        });
+                });
+
             modelBuilder.Entity("Whyland.Domain.Model.Interactions.FavoriteCourse.Entities.FavoriteCourse", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1855,6 +1916,38 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Whyland.Domain.Model.Interactions.Comment.Entities.Comment", b =>
+                {
+                    b.HasOne("Whyland.Domain.Model.Identity.User.Entities.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Whyland.Domain.Model.Blog.BlogPost.Entities.BlogPost", "BlogPost")
+                        .WithMany()
+                        .HasForeignKey("BlogPostId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Whyland.Domain.Model.Catalog.Course.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Whyland.Domain.Model.Interactions.Comment.Entities.Comment", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Author");
+
+                    b.Navigation("BlogPost");
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("Whyland.Domain.Model.Interactions.FavoriteCourse.Entities.FavoriteCourse", b =>

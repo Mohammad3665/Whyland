@@ -1,0 +1,14 @@
+{
+  "Comment.FieldRequired": "فیلد {Field} نمی‌تواند خالی باشد.",
+  "Comment.FieldTooLong": "فیلد {Field} نمی‌تواند بیشتر از {Max} کاراکتر باشد.",
+  "Comment.InvalidTarget": "دیدگاه باید دقیقاً به یک دوره یا یک مقاله تعلق داشته باشد.",
+  "Comment.NotFound": "دیدگاهی با شناسه {Id} یافت نشد.",
+  "Comment.CourseNotFound": "دوره‌ای با شناسه {CourseId} یافت نشد یا منتشر نشده است.",
+  "Comment.ParentNotFound": "دیدگاهی که به آن پاسخ داده شده در این صفحه وجود ندارد.",
+  "Comment.NotOwner": "فقط نویسندهٔ دیدگاه می‌تواند آن را حذف کند.",
+  "Comment.CreateFailed": "خطا در ثبت دیدگاه، لطفاً مجدداً تلاش کنید.",
+  "Comment.SoftDeleteFailed": "خطا در حذف دیدگاه، لطفاً مجدداً تلاش کنید.",
+  "Comment.RestoreFailed": "خطا در بازگردانی دیدگاه، لطفاً مجدداً تلاش کنید.",
+  "Comment.PurgeFailed": "خطا در حذف دائمی دیدگاه، لطفاً مجدداً تلاش کنید.",
+  "Comment.ListFailed": "خطا در دریافت دیدگاه‌ها، لطفاً مجدداً تلاش کنید."
+}

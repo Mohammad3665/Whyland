@@ -13,6 +13,7 @@ using Whyland.Domain.Model.Identity.ExternalLogin.Repositories;
 using Whyland.Domain.Model.Identity.InstructorProfile.Repositories;
 using Whyland.Domain.Model.Identity.OtpRequest.Repositories;
 using Whyland.Domain.Model.Identity.User.Repositories;
+using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Domain.Model.Content.Faq.Repositories;
 
@@ -169,6 +170,16 @@ public interface IUnitOfWork : IAsyncDisposable
     /// Repository for write operations on the favorite (wishlist) link between an account and a course.
     /// </summary>
     IFavoriteCourseCommandRepository FavoriteCourseCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for write operations on comments left on a course or a blog post.
+    /// </summary>
+    ICommentCommandRepository CommentCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for read operations on comments: the course thread, the admin table and one row.
+    /// </summary>
+    ICommentQueryRepository CommentQueryRepository { get; }
 
     /// <summary>
     /// Repository for the catalog rows behind the cart and the ownership check (s9.2, s9.3).

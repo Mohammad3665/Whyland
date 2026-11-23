@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Whyland.Infrastructure.Persistence.Migrations
+namespace Whyland.Infrastructure.Migrations
 {
     /// <inheritdoc />
     public partial class Init : Migration
@@ -19,6 +19,9 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 name: "catalog");
 
             migrationBuilder.EnsureSchema(
+                name: "interactions");
+
+            migrationBuilder.EnsureSchema(
                 name: "commerce");
 
             migrationBuilder.EnsureSchema(
@@ -26,9 +29,6 @@ namespace Whyland.Infrastructure.Persistence.Migrations
 
             migrationBuilder.EnsureSchema(
                 name: "content");
-
-            migrationBuilder.EnsureSchema(
-                name: "interactions");
 
             migrationBuilder.EnsureSchema(
                 name: "settings");
@@ -681,6 +681,60 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Comments",
+                schema: "interactions",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Body = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
+                    CourseId = table.Column<long>(type: "bigint", nullable: true),
+                    BlogPostId = table.Column<long>(type: "bigint", nullable: true),
+                    ParentId = table.Column<long>(type: "bigint", nullable: true),
+                    AuthorId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DeletedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Comments", x => x.Id);
+                    table.CheckConstraint("CK_Comments_CourseXorBlogPost", "(\"CourseId\" IS NULL) <> (\"BlogPostId\" IS NULL)");
+                    table.ForeignKey(
+                        name: "FK_Comments_BlogPosts_BlogPostId",
+                        column: x => x.BlogPostId,
+                        principalSchema: "blog",
+                        principalTable: "BlogPosts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Comments_Comments_ParentId",
+                        column: x => x.ParentId,
+                        principalSchema: "interactions",
+                        principalTable: "Comments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Comments_Courses_CourseId",
+                        column: x => x.CourseId,
+                        principalSchema: "catalog",
+                        principalTable: "Courses",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Comments_Users_AuthorId",
+                        column: x => x.AuthorId,
+                        principalSchema: "identity",
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CourseInstructors",
                 schema: "catalog",
                 columns: table => new
@@ -1019,6 +1073,36 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 column: "ParentId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Comments_AuthorId",
+                schema: "interactions",
+                table: "Comments",
+                column: "AuthorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Comments_BlogPostId_CreatedAt",
+                schema: "interactions",
+                table: "Comments",
+                columns: new[] { "BlogPostId", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Comments_CourseId_CreatedAt",
+                schema: "interactions",
+                table: "Comments",
+                columns: new[] { "CourseId", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Comments_CreatedAt",
+                schema: "interactions",
+                table: "Comments",
+                column: "CreatedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Comments_ParentId",
+                schema: "interactions",
+                table: "Comments",
+                column: "ParentId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Coupons_Code",
                 schema: "commerce",
                 table: "Coupons",
@@ -1338,8 +1422,8 @@ namespace Whyland.Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "BlogPosts",
-                schema: "blog");
+                name: "Comments",
+                schema: "interactions");
 
             migrationBuilder.DropTable(
                 name: "CourseCategories",
@@ -1406,7 +1490,7 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 schema: "identity");
 
             migrationBuilder.DropTable(
-                name: "BlogCategories",
+                name: "BlogPosts",
                 schema: "blog");
 
             migrationBuilder.DropTable(
@@ -1432,6 +1516,10 @@ namespace Whyland.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "Roles",
                 schema: "identity");
+
+            migrationBuilder.DropTable(
+                name: "BlogCategories",
+                schema: "blog");
 
             migrationBuilder.DropTable(
                 name: "Payments",

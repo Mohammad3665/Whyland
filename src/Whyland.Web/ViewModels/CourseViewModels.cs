@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 
 using Whyland.Shared.Dtos.Catalog.PublicCourse;
+using Whyland.Shared.Dtos.Interactions.Comment;
 using Whyland.Shared.Filters;
 
 namespace Whyland.Web.ViewModels;
@@ -160,4 +161,7 @@ public sealed class CourseDetailsViewModel
 {
     /// <summary>Everything the page renders, already authorized on the server.</summary>
     public required PublicCoursePageDto Page { get; init; }
+
+    /// <summary>The course's comments, already ordered as a thread.</summary>
+    public IReadOnlyList<PublicCommentThreadItemDto> Comments { get; init; } = [];
 }

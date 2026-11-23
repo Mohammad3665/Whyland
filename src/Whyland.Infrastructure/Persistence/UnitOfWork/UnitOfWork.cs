@@ -5,6 +5,7 @@ using Whyland.Domain.Model.Catalog.Course.Repositories;
 using Whyland.Domain.Model.Catalog.Episode.Repositories;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
 using Whyland.Domain.Model.Commerce.Cart.Repositories;
+using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
@@ -21,6 +22,7 @@ using Whyland.Infrastructure.Persistence.Repositories.Identity.InstructorProfile
 using Whyland.Infrastructure.Persistence.Repositories.Identity.OtpRequest;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.Roles;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.User;
+using Whyland.Infrastructure.Persistence.Repositories.Interactions.Comment;
 using Whyland.Infrastructure.Persistence.Repositories.Interactions.FavoriteCourse;
 
 namespace Whyland.Infrastructure.Persistence.UnitOfWork;
@@ -236,6 +238,18 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public IFavoriteCourseCommandRepository FavoriteCourseCommandRepository =>
         _favoriteCourseCommandRepository ??= new FavoriteCourseCommandRepository(context);
+
+    private ICommentCommandRepository? _commentCommandRepository;
+
+    /// <summary>Lazily creates the command repository for comments.</summary>
+    public ICommentCommandRepository CommentCommandRepository =>
+        _commentCommandRepository ??= new CommentCommandRepository(context);
+
+    private ICommentQueryRepository? _commentQueryRepository;
+
+    /// <summary>Lazily creates the Dapper read repository for comments.</summary>
+    public ICommentQueryRepository CommentQueryRepository =>
+        _commentQueryRepository ??= new CommentQueryRepository(dataSource);
 
     private ICartQueryRepository? _cartQueryRepository;
 

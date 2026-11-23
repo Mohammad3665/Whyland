@@ -1,6 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Whyland.Domain.Common.Primitives;
+using Whyland.Domain.Model.Interactions.Comment.Entities;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Entities;
 using Whyland.Domain.Model.Settings.SiteSetting.Entities;
 using Whyland.Domain.Model.Content.Faq.Entities;
@@ -75,6 +76,8 @@ public class WhylandDbContext(DbContextOptions<WhylandDbContext> options)
     public DbSet<BlogCategory> BlogCategories => Set<BlogCategory>();
     /// <summary>User favorites ("wishlist") linking users to courses.</summary>
     public DbSet<FavoriteCourse> FavoriteCourses => Set<FavoriteCourse>();
+    /// <summary>Comments written on a course or on a blog post.</summary>
+    public DbSet<Comment> Comments => Set<Comment>();
     /// <summary>Editable site configuration entries, keyed by name.</summary>
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     /// <summary>Standalone FAQ items shown in the general-purpose FAQ section.</summary>

@@ -47,6 +47,7 @@ public static class InfrastructureSeeder
             Permissions.Blogs.View, Permissions.Blogs.Create, Permissions.Blogs.Edit, Permissions.Blogs.Delete,
             Permissions.BlogCategories.View, Permissions.BlogCategories.Create, Permissions.BlogCategories.Edit, Permissions.BlogCategories.Delete,
             Permissions.Faqs.View, Permissions.Faqs.Create, Permissions.Faqs.Edit, Permissions.Faqs.Delete,
+            Permissions.Comments.View, Permissions.Comments.Delete,
             Permissions.Settings.View, Permissions.Settings.Edit,
         ],
 
@@ -393,6 +394,9 @@ public static class InfrastructureSeeder
             Created(Permission.Create("ایجاد سوالات متداول", Permissions.Faqs.Create)),
             Created(Permission.Create("ویرایش سوالات متداول", Permissions.Faqs.Edit)),
             Created(Permission.Create("حذف سوالات متداول", Permissions.Faqs.Delete)),
+            // Comment moderation (comments on courses and blog posts)
+            Created(Permission.Create("مشاهده دیدگاه‌ها", Permissions.Comments.View)),
+            Created(Permission.Create("حذف دیدگاه‌ها", Permissions.Comments.Delete)),
             // Setting
             Created(Permission.Create("مشاهده تنظیمات", Permissions.Settings.View)),
             Created(Permission.Create("ویرایش تنظیمات", Permissions.Settings.Edit)),

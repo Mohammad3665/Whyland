@@ -3,6 +3,9 @@ using Whyland.Application.Features.Profile.Commands.RemoveFavorite;
 using Whyland.Application.Features.Public.Catalog;
 using Whyland.Application.Features.Public.Catalog.Queries.GetCourseCatalog;
 using Whyland.Application.Features.Public.Catalog.Queries.GetCoursePage;
+using Whyland.Application.Features.Public.Interactions.Comments.Commands.CreateCourseComment;
+using Whyland.Application.Features.Public.Interactions.Comments.Commands.DeleteOwnComment;
+using Whyland.Application.Features.Public.Interactions.Comments.Queries.GetCourseComments;
 using Whyland.Domain.Model.Catalog.Course.Identifiers;
 using Whyland.Shared.Enums;
 using Whyland.Shared.Filters;
@@ -138,7 +141,14 @@ public sealed class CoursesController(
         if (result.IsFailure)
             return NotFound();
 
-        return View(new CourseDetailsViewModel { Page = result.Data });
+        var comments = await dispatcher.Send(
+            new GetCourseCommentsQuery(result.Data.Course.Id, currentUser.UserId?.Value), ct);
+
+        return View(new CourseDetailsViewModel
+        {
+            Page = result.Data,
+            Comments = comments.IsSuccess ? comments.Data : [],
+        });
     }
 
     #endregion
@@ -182,10 +192,80 @@ public sealed class CoursesController(
         return RedirectToAction(nameof(Details), new { slug });
     }
 
+    #endregion
+
+    #region Comments
+
+    /// <summary>
+    /// Writes a comment on the course, or a reply to one of its comments. The author always comes
+    /// from the cookie; the form only carries the text and, for a reply, the parent comment.
+    /// </summary>
+    /// <param name="courseId">The course being commented on.</param>
+    /// <param name="slug">The course page to return to.</param>
+    /// <param name="body">The comment text.</param>
+    /// <param name="parentId">The comment being answered, when this is a reply.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    [HttpPost("{courseId:long}/comments")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddComment(
+        long courseId,
+        [FromForm] string slug,
+        [FromForm] string body,
+        [FromForm] long? parentId,
+        CancellationToken ct)
+    {
+        var userId = currentUser.UserId;
+        if (userId is null)
+            return RedirectToAction(nameof(AccountController.Login), "Account");
+
+        var result = await dispatcher.Send(
+            new CreateCourseCommentCommand(courseId, userId.Value.Value, body, parentId), ct);
+
+        if (result.IsFailure)
+            TempData["CourseError"] = result.Error.Description;
+        else
+            TempData["CourseMessage"] = parentId is null
+                ? "دیدگاه شما ثبت شد."
+                : "پاسخ شما ثبت شد.";
+
+        return Redirect($"{Url.Action(nameof(Details), new { slug })}#comments");
+    }
+
+    /// <summary>
+    /// Removes one of the signed-in account's own comments. The handler re-checks the ownership, so
+    /// a crafted id cannot delete someone else's comment.
+    /// </summary>
+    /// <param name="courseId">The course the comment belongs to.</param>
+    /// <param name="commentId">The comment to remove.</param>
+    /// <param name="slug">The course page to return to.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    [HttpPost("{courseId:long}/comments/{commentId:long}/delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteComment(
+        long courseId,
+        long commentId,
+        [FromForm] string slug,
+        CancellationToken ct)
+    {
+        var userId = currentUser.UserId;
+        if (userId is null)
+            return RedirectToAction(nameof(AccountController.Login), "Account");
+
+        var result = await dispatcher.Send(
+            new DeleteOwnCommentCommand(commentId, userId.Value.Value), ct);
+
+        if (result.IsFailure)
+            TempData["CourseError"] = result.Error.Description;
+        else
+            TempData["CourseMessage"] = "دیدگاه شما حذف شد.";
+
+        return Redirect($"{Url.Action(nameof(Details), new { slug })}#comments");
+    }
+
+    #endregion
+
     /// <summary>Whether a wishlist failure only says the link was already in the requested state.</summary>
     /// <param name="code">The stable error code of the failed command.</param>
     private static bool IsAlreadyInThatState(string? code) =>
         code is "AlreadyInWishlist" or "NotInWishlist";
-
-    #endregion
 }

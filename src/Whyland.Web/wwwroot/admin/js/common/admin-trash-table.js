@@ -201,6 +201,7 @@
         valueWrapEl: "#filterValueWrap",
         chipsEl: "#filterChips",
         fieldsUrl: cfg.fieldsUrl,
+        kinds: cfg.kinds,
         onChange: function () {
           if (table) table.draw(false);
         },

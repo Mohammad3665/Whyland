@@ -1,0 +1,97 @@
+<!--begin::Details Modal-->
+<div class="modal fade" id="kt_modal_comment_details" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-750px">
+        <div class="modal-content rounded">
+            <div class="modal-header pb-0 border-0 justify-content-end">
+                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                    <i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i>
+                </div>
+            </div>
+
+            <div class="modal-body scroll-y px-10 px-lg-15 pt-0 pb-15">
+                <div class="mb-10 text-center">
+                    <h1 class="mb-3">جزئیات دیدگاه</h1>
+                    <div class="text-muted fw-semibold fs-5">متن کامل دیدگاه و مشخصات نویسنده</div>
+                </div>
+
+                <div class="row g-5 mb-8">
+                    <div class="col-md-6">
+                        <div class="text-muted fs-7 mb-1">شناسه دیدگاه</div>
+                        <div class="text-gray-800 fw-semibold" id="details-comment-id"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted fs-7 mb-1">نوع دیدگاه</div>
+                        <div class="text-gray-800 fw-semibold" id="details-comment-type"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted fs-7 mb-1">نویسنده</div>
+                        <div class="text-gray-800 fw-semibold" id="details-comment-author"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted fs-7 mb-1">تاریخ ثبت</div>
+                        <div class="text-gray-800 fw-semibold" id="details-comment-created"></div>
+                    </div>
+                    <div class="col-12">
+                        <div class="text-muted fs-7 mb-1">دوره / مقاله</div>
+                        <div class="text-gray-800 fw-semibold" id="details-comment-target"></div>
+                    </div>
+                    <div class="col-12" id="details-comment-parent-row">
+                        <div class="text-muted fs-7 mb-1">در پاسخ به دیدگاه</div>
+                        <div class="text-gray-800 fw-semibold" id="details-comment-parent" dir="ltr"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="fs-6 fw-semibold text-gray-800 mb-2">متن دیدگاه</label>
+                    <div class="fs-6 text-gray-700 lh-lg" id="details-comment-body"
+                         style="white-space: pre-line; word-break: break-word"></div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-10">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">بستن</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Details Modal-->
+
+<!--begin::Delete Confirmation Modal-->
+<div class="modal fade" id="kt_modal_delete_comment" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-500px">
+        <div class="modal-content rounded">
+            <div class="modal-header pb-0 border-0 justify-content-end">
+                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                    <i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i>
+                </div>
+            </div>
+
+            <div class="modal-body text-center pt-0 pb-15 px-10">
+                <i class="ki-duotone ki-trash fs-5x text-danger mb-5">
+                    <span class="path1"></span><span class="path2"></span><span class="path3"></span>
+                    <span class="path4"></span><span class="path5"></span>
+                </i>
+
+                <h2 class="mb-3">حذف دیدگاه</h2>
+
+                <div class="text-muted fw-semibold fs-5 mb-8">
+                    آیا از حذف دیدگاه
+                    <span class="fw-bold text-gray-900" id="delete-comment-author"></span>
+                    مطمئن هستید؟
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">انصراف</button>
+                    <button type="button" class="btn btn-danger" id="kt_modal_delete_comment_submit">
+                        <span class="indicator-label">بله، حذف شود</span>
+                        <span class="indicator-progress">
+                            لطفاً صبر کنید...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Delete Confirmation Modal-->

@@ -154,6 +154,18 @@ public static class Permissions
         public const string Delete = "faq.delete";
     }
 
+    /// <summary>
+    /// Comment moderation permissions (Interactions/Comments). Comments are written by customers on
+    /// the public site, so the panel only reads and removes them.
+    /// </summary>
+    public static class Comments
+    {
+        /// <summary>Permission to view comments.</summary>
+        public const string View = "comment.view";
+        /// <summary>Permission to delete comments.</summary>
+        public const string Delete = "comment.delete";
+    }
+
     /// <summary>System settings permissions.</summary>
     public static class Settings
     {
