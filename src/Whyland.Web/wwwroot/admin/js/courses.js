@@ -24,6 +24,10 @@ var descriptionEditor = HtmlEditor.create({
   selector: "#Form_Description",
   height: 520,
   minHeight: 420,
+  uploadUrl: AdminTable.handlerUrl("UploadImage"),
+  uploadHeaders: function () {
+    return { RequestVerificationToken: AdminTable.csrfToken() };
+  },
 });
 
 function setDescription(html) {

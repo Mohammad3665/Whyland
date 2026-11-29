@@ -1,4 +1,5 @@
 using Whyland.Application.Common.Abstractions.Storage;
+using Whyland.Application.Features.Admin.EditorImages;
 using Whyland.Domain.Model.Catalog.Course.Errors;
 
 namespace Whyland.Application.Features.Admin.Courses.Commands.Update;
@@ -34,6 +35,9 @@ public sealed class UpdateCourseCommandHandler(
         var slug = command.Slug.Trim().ToLowerInvariant();
         if (await repository.IsSlugTakenAsync(slug, command.Id, ct))
             return CourseErrors.SlugTaken(slug);
+
+        // Recalled before the update so the images dropped from the description can be deleted.
+        var previousDescription = course.Description;
 
         var updated = course.Update(
             command.Name,
@@ -93,6 +97,19 @@ public sealed class UpdateCourseCommandHandler(
         // A failure here costs disk space, never data, so it is logged and the save stands.
         if (newImage is not null || command.RemoveImage)
             await DeleteOldImageAsync(oldImage, ct);
+
+        // Pictures removed from the description are no longer referenced by the row, so their files
+        // are unreachable. A failed delete costs disk space, never data, so the save stands.
+        var unused = await RichTextImageStore.DeleteUnusedAsync(
+            imageStorageService, previousDescription, course.Description, ct);
+
+        if (unused.Count > 0)
+        {
+            logger.LogWarning(
+                "{Count} image(s) removed from course '{Slug}' could not be deleted.",
+                unused.Count,
+                slug);
+        }
 
         return Result.Success();
     }

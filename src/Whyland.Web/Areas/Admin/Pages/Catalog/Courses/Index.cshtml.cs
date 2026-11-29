@@ -6,6 +6,7 @@ using Whyland.Application.Features.Admin.Courses.Queries.GetById;
 using Whyland.Application.Features.Admin.Courses.Queries.GetFilterFields;
 using Whyland.Application.Features.Admin.Courses.Queries.GetForDataTable;
 using Whyland.Application.Features.Admin.Courses.Queries.GetFormOptions;
+using Whyland.Application.Features.Admin.EditorImages;
 using Whyland.Domain.Model.Catalog.Category.Identifiers;
 using Whyland.Domain.Model.Catalog.Course.Enums;
 using Whyland.Domain.Model.Catalog.Course.Identifiers;
@@ -215,6 +216,42 @@ public class CoursesModel(
             if (uploadStream is not null)
                 await uploadStream.DisposeAsync();
         }
+    }
+
+    /// <summary>
+    /// Stores an image inserted in the description editor and returns its public URL
+    /// (<c>?handler=UploadImage</c>). The editor posts one file per request, so a large description
+    /// never carries its pictures inside the HTML.
+    /// </summary>
+    /// <param name="file">The image chosen or pasted in the editor.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnPostUploadImageAsync(IFormFile? file, CancellationToken ct)
+    {
+        // The same editor is used by the create and the edit form, so either key allows the upload.
+        var denied = await DenyUnlessAnyAsync(Permissions.Courses.Create, Permissions.Courses.Edit);
+        if (denied is not null)
+            return denied;
+
+        if (file is null || file.Length == 0)
+        {
+            return new JsonResult(new { isSuccess = false, message = "تصویری انتخاب نشده است." })
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+            };
+        }
+
+        await using var stream = file.OpenReadStream();
+
+        var result = await dispatcher.Send(
+            new UploadEditorImageCommand(stream, file.FileName, file.ContentType, file.Length),
+            ct);
+
+        return result.IsSuccess
+            ? new JsonResult(new { isSuccess = true, location = result.Data })
+            : new JsonResult(new { isSuccess = false, message = MainMessage(result.Error) })
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+            };
     }
 
     /// <summary>Soft-deletes a course from the confirmation modal (<c>?handler=Delete</c>).</summary>

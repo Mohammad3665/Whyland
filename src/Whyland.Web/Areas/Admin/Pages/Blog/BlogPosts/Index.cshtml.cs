@@ -6,6 +6,7 @@ using Whyland.Application.Features.Admin.BlogPosts.Commands.Reorder;
 using Whyland.Application.Features.Admin.BlogPosts.Commands.Update;
 using Whyland.Application.Features.Admin.BlogPosts.Queries.GetFilterFields;
 using Whyland.Application.Features.Admin.BlogPosts.Queries.GetForDataTable;
+using Whyland.Application.Features.Admin.EditorImages;
 using Whyland.Application.Features.Admin.Users.Queries.GetOptions;
 using Whyland.Domain.Model.Blog.BlogCategory.Identifiers;
 using Whyland.Domain.Model.Blog.BlogPost.Entities;
@@ -214,6 +215,43 @@ public class BlogPostsModel(
             if (uploadStream is not null)
                 await uploadStream.DisposeAsync();
         }
+    }
+
+    /// <summary>
+    /// Stores an image inserted in the article editor and returns its public URL
+    /// (?handler=UploadImage). The editor posts one file per request, so the article body keeps
+    /// short URLs instead of base64 payloads.
+    /// </summary>
+    /// <param name="file">The image chosen or pasted in the editor.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The URL to insert, or a flat failure envelope.</returns>
+    public async Task<IActionResult> OnPostUploadImageAsync(IFormFile? file, CancellationToken ct)
+    {
+        // The same editor is used by the create and the edit form, so either key allows the upload.
+        var denied = await DenyUnlessAnyAsync(Permissions.Blogs.Create, Permissions.Blogs.Edit);
+        if (denied is not null)
+            return denied;
+
+        if (file is null || file.Length == 0)
+        {
+            return new JsonResult(new { isSuccess = false, message = "تصویری انتخاب نشده است." })
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+            };
+        }
+
+        await using var stream = file.OpenReadStream();
+
+        var result = await dispatcher.Send(
+            new UploadEditorImageCommand(stream, file.FileName, file.ContentType, file.Length),
+            ct);
+
+        return result.IsSuccess
+            ? new JsonResult(new { isSuccess = true, location = result.Data })
+            : new JsonResult(new { isSuccess = false, message = MainMessage(result.Error) })
+            {
+                StatusCode = StatusCodes.Status400BadRequest,
+            };
     }
 
     /// <summary>Soft-deletes a post from the confirmation modal (?handler=Delete).</summary>

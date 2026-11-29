@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using Whyland.Application.Common.Abstractions.Storage;
+using Whyland.Application.Features.Admin.EditorImages;
 using Whyland.Domain.Model.Catalog.Course.Errors;
 using Whyland.Shared.Dtos.Catalog.Course;
 
@@ -94,6 +95,7 @@ public sealed class PurgeCourseCommandHandler(
             return CourseErrors.NotFound(command.Id);
 
         var image = course.MainImage;
+        var description = course.Description;
         var videos = course.Sections
             .SelectMany(s => s.Episodes)
             .Select(e => e.Video)
@@ -120,6 +122,9 @@ public sealed class PurgeCourseCommandHandler(
 
         if (!string.IsNullOrWhiteSpace(image))
             await CourseImageStore.DeleteAsync(imageStorage, image, ct);
+
+        // The description went with the row, so the pictures it embedded are unreachable too.
+        await RichTextImageStore.DeleteAllAsync(imageStorage, description, ct);
 
         foreach (var video in videos)
             await videoStorage.DeleteAsync(video, ct);

@@ -240,9 +240,14 @@ public sealed class InputSanitizer
 
         var cssProperties = new[]
         {
-            "font-size", "font-family", "color", "background-color", "text-align", "text-decoration",
-            "font-weight", "font-style", "direction", "vertical-align", "list-style-type",
-            "width", "height", "max-width", "padding", "border", "border-collapse",
+            "font-size", "font-family", "color", "background", "background-color", "text-align",
+            "text-decoration", "text-indent", "line-height", "font-weight", "font-style",
+            "direction", "vertical-align", "list-style", "list-style-type", "list-style-position",
+            "width", "height", "max-width", "float",
+            "margin", "margin-top", "margin-right", "margin-bottom", "margin-left",
+            "padding", "padding-top", "padding-right", "padding-bottom", "padding-left",
+            "border", "border-collapse", "border-width", "border-style", "border-color",
+            "border-top", "border-right", "border-bottom", "border-left", "border-radius",
         };
 
         sanitizer.AllowedCssProperties.Clear();

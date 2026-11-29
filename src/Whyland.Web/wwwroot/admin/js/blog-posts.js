@@ -24,6 +24,10 @@ var contentHtmlEditor = HtmlEditor.create({
   selector: "#Form_Content",
   height: 520,
   minHeight: 420,
+  uploadUrl: AdminTable.handlerUrl("UploadImage"),
+  uploadHeaders: function () {
+    return { RequestVerificationToken: AdminTable.csrfToken() };
+  },
 });
 
 /** Sets the editor content. */

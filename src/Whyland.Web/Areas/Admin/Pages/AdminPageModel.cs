@@ -22,13 +22,25 @@ public abstract class AdminPageModel(IAuthorizationService authorizationService)
     /// <param name="permission">The key the handler requires, e.g. <c>Permissions.Categories.Delete</c>.</param>
     /// <returns><c>null</c> when the account holds the key; otherwise the response the handler must return.</returns>
     protected async Task<IActionResult?> DenyUnlessAsync(string permission)
+        => await DenyUnlessAnyAsync(permission);
+
+    /// <summary>
+    /// Checks whether the account holds at least one of the given permission keys. Used by a handler
+    /// that serves the create and the edit form together, such as the editor image upload.
+    /// </summary>
+    /// <param name="permissions">The keys that each allow the handler on their own.</param>
+    /// <returns><c>null</c> when the account holds one of the keys; otherwise the response to return.</returns>
+    protected async Task<IActionResult?> DenyUnlessAnyAsync(params string[] permissions)
     {
         // The permission key doubles as the policy name, which is what [HasPermission] does too:
         // PermissionPolicyProvider builds the requirement for any key it has no named policy for.
-        var result = await authorizationService.AuthorizeAsync(User, null, permission);
+        foreach (var permission in permissions)
+        {
+            var result = await authorizationService.AuthorizeAsync(User, null, permission);
 
-        if (result.Succeeded)
-            return null;
+            if (result.Succeeded)
+                return null;
+        }
 
         // A denial is reported like any other rejected write so a modal shows its toast instead of
         // replacing the page with an HTML error in the middle of an action.

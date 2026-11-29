@@ -34,7 +34,13 @@ public sealed class SanitizingModelBinder(IModelBinder inner, InputSanitizer san
         switch (bindingContext.Result.Model)
         {
             case string text:
-                bindingContext.Result = ModelBindingResult.Success(sanitizer.SanitizeText(text));
+                // An editor field keeps its markup: the property says so with [RichText], which is
+                // the same signal the page-model walk reads. Without this check every HTML field
+                // would be reduced to plain text as it was bound, before any handler saw it.
+                bindingContext.Result = ModelBindingResult.Success(
+                    IsRichText(bindingContext.ModelMetadata)
+                        ? sanitizer.SanitizeHtml(text)
+                        : sanitizer.SanitizeText(text));
                 break;
 
             case not null:
@@ -44,4 +50,13 @@ public sealed class SanitizingModelBinder(IModelBinder inner, InputSanitizer san
                 break;
         }
     }
+
+    /// <summary>
+    /// True when the bound member is an editor field, marked with <see cref="RichTextAttribute"/>,
+    /// so its HTML is cleaned with the rich profile instead of being flattened to plain text.
+    /// </summary>
+    /// <param name="metadata">The metadata of the value being bound.</param>
+    private static bool IsRichText(ModelMetadata metadata) =>
+        metadata.ContainerType?.GetProperty(metadata.PropertyName ?? string.Empty)
+            ?.IsDefined(typeof(RichTextAttribute), inherit: true) == true;
 }

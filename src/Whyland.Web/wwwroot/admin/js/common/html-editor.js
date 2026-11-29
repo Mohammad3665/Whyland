@@ -12,6 +12,8 @@
  *     height:    420,                   // optional, default 420
  *     minHeight: 320,                   // optional
  *     rtl:       true,                  // optional, default true
+ *     uploadUrl: "/Admin/...",          // optional; POST target that stores an inserted image
+ *     uploadHeaders: function () { ... } // optional; headers for that POST (e.g. antiforgery)
  *   });
  *
  *   Fill / read the field:
@@ -51,6 +53,8 @@
         height: 420,
         minHeight: 320,
         rtl: true,
+        uploadUrl: "",
+        uploadHeaders: null,
       },
       cfg || {},
     );
@@ -62,6 +66,73 @@
     var editorId = cfg.selector.replace(/^#/, "");
     var pending = null; // HTML to apply once the editor finishes initializing
     var instance = null; // active TinyMCE editor (null until init())
+
+    /** Resolves the headers for the upload request (a function is called on every upload). */
+    function uploadHeaders() {
+      var headers = cfg.uploadHeaders;
+      return typeof headers === "function" ? headers() || {} : headers || {};
+    }
+
+    /**
+     * Uploads one image and resolves with the URL the editor inserts. Pictures live in the same
+     * storage as every other upload (validated, re-encoded, served from /uploads/images) instead of
+     * being inlined as a base64 data URL inside the stored HTML.
+     */
+    function uploadImage(file) {
+      return new Promise(function (resolve, reject) {
+        if (!cfg.uploadUrl) {
+          reject(new Error("آدرس بارگذاری تصویر تنظیم نشده است."));
+          return;
+        }
+
+        var data = new FormData();
+        data.append("file", file, file.name || "image.png");
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", cfg.uploadUrl);
+
+        var headers = uploadHeaders();
+        Object.keys(headers).forEach(function (name) {
+          if (headers[name]) xhr.setRequestHeader(name, headers[name]);
+        });
+
+        xhr.onload = function () {
+          var response = null;
+          try {
+            response = JSON.parse(xhr.responseText);
+          } catch (error) {
+            response = null;
+          }
+
+          var url = response && (response.location || response.data);
+
+          if (xhr.status >= 200 && xhr.status < 300 && url) {
+            resolve(url);
+            return;
+          }
+
+          reject(
+            new Error(
+              (response && response.message) || "بارگذاری تصویر ناموفق بود.",
+            ),
+          );
+        };
+
+        xhr.onerror = function () {
+          reject(new Error("ارتباط با سرور برای بارگذاری تصویر برقرار نشد."));
+        };
+
+        xhr.send(data);
+      });
+    }
+
+    /** Reports a failed upload in the editor or as a toast when the page has one. */
+    function reportUploadError(error) {
+      var message = (error && error.message) || "بارگذاری تصویر ناموفق بود.";
+
+      if (typeof toastr !== "undefined") toastr.error(message, "خطا");
+      else window.alert(message);
+    }
 
     /** Initializes TinyMCE (idempotent — does nothing when already live). */
     function init() {
@@ -107,9 +178,12 @@
         image_caption: true,
         image_advtab: true,
         image_title: true,
-        automatic_uploads: false,
+        automatic_uploads: true,
         paste_data_images: true,
-        // Pick a local image file and insert it as a base64 data URL.
+        // Both the picker and a pasted/dropped picture are stored on the server, then inserted by URL.
+        images_upload_handler: function (blobInfo) {
+          return uploadImage(blobInfo.blob());
+        },
         file_picker_types: "image",
         file_picker_callback: function (cb) {
           var input = document.createElement("input");
@@ -117,11 +191,13 @@
           input.accept = "image/*";
           input.onchange = function () {
             var file = this.files[0];
-            var reader = new FileReader();
-            reader.onload = function () {
-              cb(reader.result, { title: file.name, alt: file.name });
-            };
-            reader.readAsDataURL(file);
+            if (!file) return;
+
+            uploadImage(file)
+              .then(function (url) {
+                cb(url, { title: file.name, alt: file.name });
+              })
+              .catch(reportUploadError);
           };
           input.click();
         },

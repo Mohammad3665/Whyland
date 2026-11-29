@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Whyland.Application.Common.Abstractions.Storage;
+using Whyland.Application.Features.Admin.EditorImages;
 
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Purge;
 
@@ -32,6 +33,7 @@ public sealed class PurgeBlogPostCommandHandler(
 
         // Remembered before the remove: once the row is gone, the path to its file is gone with it.
         var image = post.Image;
+        var content = post.Content;
 
         repository.Purge(post);
 
@@ -46,6 +48,9 @@ public sealed class PurgeBlogPostCommandHandler(
         }
 
         await BlogPostImageStore.DeleteAsync(imageStorageService, image, ct);
+
+        // The body went with the row, so the pictures it embedded are unreachable too.
+        await RichTextImageStore.DeleteAllAsync(imageStorageService, content, ct);
 
         return Result.Success();
     }
