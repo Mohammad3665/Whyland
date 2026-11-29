@@ -5,6 +5,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 using Whyland.Application.Common.Abstractions.Video;
 using Whyland.Application.Common.Interfaces.Localization;
 using Whyland.Infrastructure.Localization;
+using Whyland.Infrastructure.Payments;
 using Whyland.Infrastructure.Storage;
 using Whyland.Infrastructure.Video;
 using Whyland.Infrastructure.Persistence.Conventions;
@@ -126,6 +127,10 @@ public static class DependencyInjection
         // are reported instead of swallowed, so it gets its own adapter (s9.3).
         services.AddSingleton<ICartStore, RedisCartStore>();
 
+        // Checkout: the pending window and the gateway selected by configuration (s9.6.1, s9.8).
+        services.Configure<PaymentOptions>(configuration.GetSection(PaymentOptions.SectionName));
+        AddPaymentGateway(services, configuration);
+
         // System clock abstraction (used by the audit interceptor for UTC stamps).
         services.AddSingleton(TimeProvider.System);
 
@@ -141,6 +146,31 @@ public static class DependencyInjection
         // to exist on this side as well. Process-wide and once, like the EF convention.
         DapperStronglyTypedIdHandlers.Register(typeof(FaqId).Assembly);
 
+        return services;
+    }
+
+    /// <summary>
+    /// Selects the payment gateway from the "Payment:Provider" setting: "ZarinPal" wires the provider's
+    /// v4 API, anything else keeps the in-process simulator that must never run in production (s9.8).
+    /// </summary>
+    /// <param name="services">The service collection to populate.</param>
+    /// <param name="configuration">Application configuration holding the selected provider.</param>
+    private static IServiceCollection AddPaymentGateway(
+        IServiceCollection services,
+        IConfiguration configuration)
+    {
+        // The demo gateway is always available: the bank-gateway and SnappPay methods are displayed but
+        // settled locally, while ZarinPal goes to the configured provider (s9.8).
+        services.AddSingleton<SimulatedPaymentGateway>();
+        services.AddSingleton<IPaymentGatewaySelector, PaymentGatewaySelector>();
+
+        if (string.Equals(configuration["Payment:Provider"], "ZarinPal", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<IPaymentGateway, ZarinPalPaymentGateway>();
+            return services;
+        }
+
+        services.AddSingleton<IPaymentGateway>(sp => sp.GetRequiredService<SimulatedPaymentGateway>());
         return services;
     }
 

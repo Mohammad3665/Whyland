@@ -1,0 +1,247 @@
+@model Whyland.Web.ViewModels.CheckoutPaymentViewModel
+@using Whyland.Domain.Model.Commerce.Payment.Enums
+@using Whyland.Web.Common.Formatting
+@{
+  ViewData["Title"] = "پرداخت";
+  string? message = TempData["CartMessage"] as string;
+  string? error = TempData["CartError"] as string;
+
+  var summary = Model.Summary;
+}
+
+<!-- #region CHECKOUT MESSAGES -->
+@if (message is not null)
+{
+  <div hidden data-toast="success">@message</div>
+}
+@if (error is not null)
+{
+  <div hidden data-toast="error">@error</div>
+}
+<!-- endregion -->
+
+<!-- #region BREADCRUMB -->
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li>
+          <a href="/" class="transition-colors hover:text-primary">صفحه اصلی</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li>
+          <a href="/Cart" class="transition-colors hover:text-primary">سبد خرید</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li>
+          <a href="@Url.Action(nameof(Whyland.Web.Controllers.CheckoutController.Index), "Checkout")"
+            class="transition-colors hover:text-primary">تسویه حساب</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark" aria-current="page">پرداخت</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- endregion -->
+
+<!-- #region CHECKOUT PAYMENT -->
+<section class="py-10 sm:py-14">
+  <div class="container-whyland px-4">
+    <!-- Page Heading -->
+    <div class="mb-8 text-center sm:text-right">
+      <h1 class="text-xl font-bold text-dark sm:text-2xl">پرداخت</h1>
+      <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">
+        مرحله ۲ از ۳ — روش پرداخت خود را انتخاب کنید و سفارش را نهایی کنید.
+      </p>
+    </div>
+
+    <!-- ==================== CHECKOUT CONTENT ==================== -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px] lg:gap-10">
+
+      <!-- ==================== PAYMENT METHODS ==================== -->
+      <form id="checkout-payment-form" method="post" asp-controller="Checkout" asp-action="Pay" novalidate
+        class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6 self-start">
+        <h2 class="text-sm font-bold text-dark sm:text-base">انتخاب روش پرداخت</h2>
+        <p class="mt-1.5 text-xs leading-relaxed text-body">
+          یکی از روش‌های پرداخت زیر را انتخاب کنید.
+        </p>
+
+        <div class="mt-5 flex flex-col gap-3" role="radiogroup" aria-label="روش پرداخت">
+
+          @if (Model.Methods.Contains(PaymentMethod.BankGateway))
+          {
+            <!-- Bank Gateway -->
+            <label
+              class="payment-method-card group flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 transition-colors hover:border-primary has-checked:border-primary has-checked:bg-[#fff4ef]">
+              <span class="flex items-center gap-3">
+                <input type="radio" name="paymentMethod" value="@PaymentMethod.BankGateway" class="sr-only"
+                  checked="@(Model.DefaultMethod == PaymentMethod.BankGateway)" />
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#f8f9fa] text-dark">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5">
+                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                    <path d="M2 10h20" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="block text-xs font-bold text-dark sm:text-sm">
+                    درگاه بانکی
+                    <span class="mr-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">نمایشی</span>
+                  </span>
+                  <span class="mt-0.5 block text-xs text-body">پرداخت امن با کارت‌های عضو شتاب</span>
+                </span>
+              </span>
+              <span
+                class="flex size-5 shrink-0 items-center justify-center rounded-full border border-gray-300 group-has-checked:border-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                  class="size-3 text-primary opacity-0 transition-opacity group-has-checked:opacity-100">
+                  <path d="m5 13 4 4L19 7" />
+                </svg>
+              </span>
+            </label>
+          }
+
+          @if (Model.Methods.Contains(PaymentMethod.ZarinPal))
+          {
+            <!-- ZarinPal -->
+            <label
+              class="payment-method-card group flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 transition-colors hover:border-primary has-checked:border-primary has-checked:bg-[#fff4ef]">
+              <span class="flex items-center gap-3">
+                <input type="radio" name="paymentMethod" value="@PaymentMethod.ZarinPal" class="sr-only"
+                  checked="@(Model.DefaultMethod == PaymentMethod.ZarinPal)" />
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#f8f9fa] text-dark">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M8.5 9.5h7M8.5 12.5h7M10 9.5v7M14 9.5v7" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="block text-xs font-bold text-dark sm:text-sm">زرین‌پال</span>
+                  <span class="mt-0.5 block text-xs text-body">پرداخت با کیف پول زرین‌پال</span>
+                </span>
+              </span>
+              <span
+                class="flex size-5 shrink-0 items-center justify-center rounded-full border border-gray-300 group-has-checked:border-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                  class="size-3 text-primary opacity-0 transition-opacity group-has-checked:opacity-100">
+                  <path d="m5 13 4 4L19 7" />
+                </svg>
+              </span>
+            </label>
+          }
+
+          @if (Model.Methods.Contains(PaymentMethod.SnappPay))
+          {
+            <!-- SnappPay -->
+            <label
+              class="payment-method-card group flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 transition-colors hover:border-primary has-checked:border-primary has-checked:bg-[#fff4ef]">
+              <span class="flex items-center gap-3">
+                <input type="radio" name="paymentMethod" value="@PaymentMethod.SnappPay" class="sr-only"
+                  checked="@(Model.DefaultMethod == PaymentMethod.SnappPay)" />
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#f8f9fa] text-dark">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-5">
+                    <path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z" />
+                  </svg>
+                </span>
+                <span>
+                  <span class="block text-xs font-bold text-dark sm:text-sm">
+                    اسنپ‌پی
+                    <span class="mr-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">نمایشی</span>
+                  </span>
+                  <span class="mt-0.5 block text-xs text-body">پرداخت اعتباری، الان بخر بعداً بپرداز</span>
+                </span>
+              </span>
+              <span
+                class="flex size-5 shrink-0 items-center justify-center rounded-full border border-gray-300 group-has-checked:border-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                  class="size-3 text-primary opacity-0 transition-opacity group-has-checked:opacity-100">
+                  <path d="m5 13 4 4L19 7" />
+                </svg>
+              </span>
+            </label>
+          }
+        </div>
+
+        <p id="payment-error" class="mt-4 hidden text-xs text-red-500">
+          لطفاً یک روش پرداخت انتخاب کنید.
+        </p>
+      </form>
+      <!-- endregion -->
+
+      <!-- ==================== ORDER SUMMARY ==================== -->
+      <aside class="self-start">
+        <div id="order-summary"
+          class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
+          <h2 class="text-sm font-bold text-dark sm:text-base">خلاصه سفارش</h2>
+
+          <!-- Courses list -->
+          <ul id="summary-courses" class="mt-4 space-y-3 border-b border-border pb-4 text-xs sm:text-sm">
+            @foreach (var item in summary.Items)
+            {
+              <li class="flex items-center justify-between gap-3">
+                <span class="line-clamp-1 text-body">@item.Name</span>
+                <span class="shrink-0 font-medium text-dark">
+                  @(item.FinalPrice is null ? "رایگان" : DisplayFormat.Toman(item.FinalPrice))
+                </span>
+              </li>
+            }
+          </ul>
+
+          <dl class="mt-4 space-y-3 text-xs sm:text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-body">جمع کل (Subtotal)</dt>
+              <dd id="summary-subtotal" class="font-medium text-dark">@DisplayFormat.Toman(summary.Subtotal)</dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-body">تخفیف دوره‌ها</dt>
+              <dd id="summary-course-discount" class="font-medium text-red-500">
+                −@DisplayFormat.Toman(summary.Items.Sum(x => (x.Price ?? 0m) - (x.FinalPrice ?? 0m)))
+              </dd>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-body">
+                کد تخفیف اعمال شده
+                @if (summary.CouponCode is not null)
+                {
+                  <span class="mr-1 rounded-md bg-[#fff4ef] px-1.5 py-0.5 text-[0.65rem] font-bold text-primary"
+                    dir="ltr">@summary.CouponCode</span>
+                }
+              </dt>
+              <dd id="summary-coupon-discount" class="font-medium text-red-500">
+                −@DisplayFormat.Toman(summary.CouponDiscount)
+              </dd>
+            </div>
+            <div class="flex items-center justify-between gap-3 border-t border-border pt-3">
+              <dt class="text-sm font-bold text-dark sm:text-base">مبلغ قابل پرداخت</dt>
+              <dd id="summary-total" class="text-sm font-bold text-gray-900 sm:text-base">
+                @DisplayFormat.Toman(summary.TotalAmount)
+              </dd>
+            </div>
+          </dl>
+
+          <button type="submit" form="checkout-payment-form"
+            class="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full button-primary py-2.5 text-center text-xs font-semibold text-white transition-all active:scale-[0.98] hover:bg-primary/90 sm:text-sm">
+            پرداخت
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" class="size-4">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          <a href="@Url.Action(nameof(Whyland.Web.Controllers.CheckoutController.Index), "Checkout")"
+            class="mt-2.5 flex w-full items-center justify-center rounded-full border border-border py-2.5 text-center text-xs font-semibold text-dark transition-colors hover:border-primary hover:text-primary sm:text-sm">
+            بازگشت به مرحله قبل
+          </a>
+        </div>
+      </aside>
+      <!-- endregion -->
+    </div>
+  </div>
+</section>
+<!-- endregion -->

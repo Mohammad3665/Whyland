@@ -974,6 +974,9 @@
   .w-px {
     width: 1px;
   }
+  .max-w-2xl {
+    max-width: var(--container-2xl);
+  }
   .max-w-7xl {
     max-width: var(--container-7xl);
   }
@@ -1357,6 +1360,10 @@
     border-style: var(--tw-border-style);
     border-width: 5px;
   }
+  .border-y {
+    border-block-style: var(--tw-border-style);
+    border-block-width: 1px;
+  }
   .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
@@ -1397,6 +1404,9 @@
   .border-dark {
     border-color: var(--color-dark);
   }
+  .border-emerald-200 {
+    border-color: var(--color-emerald-200);
+  }
   .border-emerald-500 {
     border-color: var(--color-emerald-500);
   }
@@ -1429,6 +1439,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--color-primary) 20%, transparent);
     }
+  }
+  .border-red-200 {
+    border-color: var(--color-red-200);
   }
   .border-red-400 {
     border-color: var(--color-red-400);
@@ -2360,6 +2373,12 @@
       }
     }
   }
+  .group-has-checked\:border-primary:is(:where(.group):has(:checked) *) {
+    border-color: var(--color-primary);
+  }
+  .group-has-checked\:opacity-100:is(:where(.group):has(:checked) *) {
+    opacity: 100%;
+  }
   .peer-not-placeholder-shown\:top-0:is(:where(.peer):not(:placeholder-shown) ~ *) {
     top: 0px;
   }
@@ -2541,6 +2560,12 @@
   }
   .active\:text-primary:active {
     color: var(--color-primary);
+  }
+  .has-checked\:border-primary:has(:checked) {
+    border-color: var(--color-primary);
+  }
+  .has-checked\:bg-\[\#fff4ef\]:has(:checked) {
+    background-color: #fff4ef;
   }
   @media (width >= 40rem) {
     .sm\:mt-6 {
@@ -2733,6 +2758,9 @@
     .sm\:px-7 {
       padding-inline: calc(var(--spacing) * 7);
     }
+    .sm\:px-10 {
+      padding-inline: calc(var(--spacing) * 10);
+    }
     .sm\:px-12 {
       padding-inline: calc(var(--spacing) * 12);
     }
@@ -2894,6 +2922,9 @@
     }
     .lg\:grid-cols-\[1fr_300px\] {
       grid-template-columns: 1fr 300px;
+    }
+    .lg\:grid-cols-\[1fr_340px\] {
+      grid-template-columns: 1fr 340px;
     }
     .lg\:grid-cols-\[1fr_360px\] {
       grid-template-columns: 1fr 360px;
@@ -3063,6 +3094,109 @@
     color: inherit;
     padding: 0 0.2em;
     border-radius: 3px;
+  }
+  .rich-text {
+    color: var(--color-body);
+    line-height: 2;
+    overflow-wrap: anywhere;
+  }
+  .rich-text > :first-child {
+    margin-top: 0;
+  }
+  .rich-text > :last-child {
+    margin-bottom: 0;
+  }
+  .rich-text p {
+    margin: 0.75em 0;
+  }
+  .rich-text h1, .rich-text h2, .rich-text h3, .rich-text h4, .rich-text h5, .rich-text h6 {
+    margin: 1.4em 0 0.6em;
+    color: var(--color-dark);
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  .rich-text h1 {
+    font-size: 1.9em;
+  }
+  .rich-text h2 {
+    font-size: 1.6em;
+  }
+  .rich-text h3 {
+    font-size: 1.35em;
+  }
+  .rich-text h4 {
+    font-size: 1.2em;
+  }
+  .rich-text h5 {
+    font-size: 1.1em;
+  }
+  .rich-text h6 {
+    font-size: 1em;
+  }
+  .rich-text ul {
+    margin: 0.75em 0;
+    padding-inline-start: 1.6em;
+    list-style: disc;
+  }
+  .rich-text ol {
+    margin: 0.75em 0;
+    padding-inline-start: 1.6em;
+    list-style: decimal;
+  }
+  .rich-text li {
+    margin: 0.35em 0;
+  }
+  .rich-text li > ul, .rich-text li > ol {
+    margin: 0.25em 0;
+  }
+  .rich-text a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .rich-text img {
+    max-width: 100%;
+    height: auto;
+    margin: 1em auto;
+    border-radius: 0.75rem;
+  }
+  .rich-text table {
+    width: 100%;
+    margin: 1.25em 0;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+  .rich-text th, .rich-text td {
+    border: 1px solid var(--color-border);
+    padding: 0.5em 0.75em;
+    text-align: start;
+  }
+  .rich-text th {
+    background-color: var(--color-light);
+    color: var(--color-dark);
+    font-weight: 700;
+  }
+  .rich-text hr {
+    margin: 1.5em 0;
+    border-color: var(--color-border);
+  }
+  .rich-text code, .rich-text pre {
+    background-color: var(--color-light);
+    border-radius: 0.5rem;
+    font-family: var(--font-mono);
+  }
+  .rich-text code {
+    padding: 0.15em 0.4em;
+    font-size: 0.9em;
+  }
+  .rich-text pre {
+    padding: 0.9em 1em;
+    overflow-x: auto;
+    direction: ltr;
+    text-align: left;
+  }
+  .rich-text pre code {
+    padding: 0;
+    background: none;
   }
   .swiper-pagination-bullet-active {
     background-color: var(--color-primary) !important;

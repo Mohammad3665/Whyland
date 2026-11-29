@@ -1,4 +1,6 @@
-﻿namespace Whyland.Domain.Model.Commerce.InvoiceItem.Entities;
+﻿using Whyland.Domain.Model.Commerce.Invoice.ValueObjects;
+
+namespace Whyland.Domain.Model.Commerce.InvoiceItem.Entities;
 
 /// <summary>
 /// A single invoiced course line with its price snapshot, frozen at issue time (s5.8).
@@ -52,6 +54,33 @@ public class InvoiceItem : BaseEntity<InvoiceItemId>
     /// Line total after the discount.
     /// </summary>
     public decimal TotalPrice { get; private set; }
+
+    #endregion
+
+    #region Construction
+
+    /// <summary>
+    /// Parameterless constructor required by ORMs (e.g. EF Core).
+    /// </summary>
+    private InvoiceItem() { }
+
+    /// <summary>
+    /// Freezes one invoice line from the values that were true at issue time (s10.2).
+    /// </summary>
+    /// <param name="invoiceId">The invoice the line belongs to.</param>
+    /// <param name="line">The priced line.</param>
+    public static InvoiceItem Create(InvoiceId invoiceId, InvoiceLine line) =>
+        new()
+        {
+            Id = InvoiceItemId.From(Guid.NewGuid()),
+            InvoiceId = invoiceId,
+            CourseId = line.CourseId,
+            ProductName = line.ProductName.Trim(),
+            Quantity = line.Quantity,
+            UnitPrice = line.UnitPrice,
+            Discount = line.Discount,
+            TotalPrice = (line.UnitPrice * line.Quantity) - line.Discount,
+        };
 
     #endregion
 }

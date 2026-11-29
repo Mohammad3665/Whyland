@@ -1,0 +1,41 @@
+@model Whyland.Web.ViewModels.SimulatedGatewayViewModel
+@{
+  ViewData["Title"] = "درگاه پرداخت آزمایشی";
+}
+
+<section class="py-10 sm:py-14">
+  <div class="container-whyland px-4">
+    <div class="mx-auto max-w-xl rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8">
+      <div class="rounded-xl bg-[#fff4ef] px-4 py-3 text-[11px] leading-relaxed text-primary">
+        این صفحه نسخهٔ نمایشی درگاه بانکی و اسنپ‌پی است؛ هیچ مبلغی از حساب شما کسر نمی‌شود. برای پرداخت واقعیِ آزمایشی، زرین‌پال را انتخاب کنید تا به صفحهٔ سندباکس آن هدایت شوید.
+      </div>
+
+      <h1 class="mt-5 text-lg font-bold text-dark sm:text-xl">انتخاب نتیجهٔ پرداخت</h1>
+
+      <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">
+        شناسهٔ این تلاش پرداخت:
+        <span class="font-mono text-[11px] text-dark" dir="ltr">@Model.Authority</span>
+      </p>
+
+      <div class="mt-6 flex flex-col gap-3">
+        <form method="get" asp-controller="Checkout" asp-action="Callback">
+          <input type="hidden" name="authority" value="@Model.Authority" />
+          <input type="hidden" name="status" value="OK" />
+          <button type="submit"
+            class="w-full cursor-pointer rounded-full button-primary px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+            پرداخت موفق
+          </button>
+        </form>
+
+        <form method="get" asp-controller="Checkout" asp-action="Callback">
+          <input type="hidden" name="authority" value="@Model.Authority" />
+          <input type="hidden" name="status" value="NOK" />
+          <button type="submit"
+            class="w-full cursor-pointer rounded-full border border-border px-6 py-3 text-xs font-semibold text-dark transition-colors hover:border-red-500 hover:text-red-500 sm:text-sm">
+            انصراف / پرداخت ناموفق
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

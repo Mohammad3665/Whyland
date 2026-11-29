@@ -1,4 +1,7 @@
 ﻿
+using Whyland.Domain.Model.Commerce.Invoice.Errors;
+using Whyland.Domain.Model.Commerce.Invoice.ValueObjects;
+using Whyland.Shared.Results;
 using InvoiceItemEntity = Whyland.Domain.Model.Commerce.InvoiceItem.Entities.InvoiceItem;
 using OrderEntity = Whyland.Domain.Model.Commerce.Order.Entities.Order;
 
@@ -145,6 +148,103 @@ public class Invoice : BaseEntity<InvoiceId>, ISoftDeletable
     /// The invoiced customer.
     /// </summary>
     public User User { get; private set; } = null!;
+
+    #endregion
+
+    #region Construction
+
+    /// <summary>
+    /// Parameterless constructor required by ORMs (e.g. EF Core).
+    /// Not intended for direct use — issue invoices through <see cref="Issue"/>.
+    /// </summary>
+    private Invoice() { }
+
+    /// <summary>
+    /// Issues the invoice for a confirmed payment, freezing the customer, money and coupon values it
+    /// is given (s10.1, s10.2).
+    /// </summary>
+    /// <remarks>
+    /// Everything is a snapshot: the handler resolves the name, phone and e-mail once, and no later
+    /// change to the account, the course or the coupon can rewrite them (s10.3). The totals are derived
+    /// here from the lines so a caller cannot pass a final amount that disagrees with them.
+    /// </remarks>
+    /// <param name="orderId">The settled order.</param>
+    /// <param name="paymentId">The payment that confirmed it.</param>
+    /// <param name="userId">The invoiced customer.</param>
+    /// <param name="invoiceNumber">The unique, human-readable invoice number.</param>
+    /// <param name="customerName">Customer name at issue time.</param>
+    /// <param name="customerPhone">Customer phone at issue time.</param>
+    /// <param name="customerEmail">Customer e-mail at issue time.</param>
+    /// <param name="lines">The priced lines; at least one.</param>
+    /// <param name="couponCode">The coupon code that was used, when one was.</param>
+    /// <param name="couponDiscount">The coupon discount that was applied; 0 without a coupon.</param>
+    /// <param name="tax">Tax applied to the invoice; 0 in this version.</param>
+    /// <param name="issuedAtUtc">The UTC time of issue.</param>
+    /// <returns>A successful <see cref="Result{T}"/> containing the invoice, or the reason it was refused.</returns>
+    public static Result<Invoice> Issue(
+        OrderId orderId,
+        PaymentId paymentId,
+        UserId userId,
+        string invoiceNumber,
+        string customerName,
+        string customerPhone,
+        string customerEmail,
+        IReadOnlyList<InvoiceLine> lines,
+        string? couponCode,
+        decimal couponDiscount,
+        decimal tax,
+        DateTime issuedAtUtc)
+    {
+        if (lines is null || lines.Count == 0)
+            return InvoiceErrors.Empty();
+
+        var trimmedNumber = invoiceNumber?.Trim();
+        var trimmedName = customerName?.Trim();
+
+        if (string.IsNullOrWhiteSpace(trimmedNumber) || trimmedNumber.Length > MaxInvoiceNumberLength)
+            return InvoiceErrors.InvalidDefinition();
+
+        if (string.IsNullOrWhiteSpace(trimmedName) || trimmedName.Length > MaxCustomerNameLength)
+            return InvoiceErrors.InvalidDefinition();
+
+        if (couponDiscount < 0m || tax < 0m)
+            return InvoiceErrors.InvalidDefinition();
+
+        if (lines.Any(x => x.Quantity <= 0 || x.UnitPrice < 0m || x.Discount < 0m))
+            return InvoiceErrors.InvalidDefinition();
+
+        var subtotal = lines.Sum(x => x.UnitPrice * x.Quantity);
+        var lineDiscounts = lines.Sum(x => x.Discount);
+
+        if (lineDiscounts + couponDiscount > subtotal)
+            return InvoiceErrors.InvalidDefinition();
+
+        var invoice = new Invoice
+        {
+            Id = InvoiceId.From(Guid.NewGuid()),
+            InvoiceNumber = trimmedNumber,
+            InvoiceDate = issuedAtUtc,
+            OrderId = orderId,
+            PaymentId = paymentId,
+            UserId = userId,
+            CustomerName = trimmedName,
+            CustomerPhone = (customerPhone ?? string.Empty).Trim(),
+            CustomerEmail = (customerEmail ?? string.Empty).Trim(),
+            Subtotal = subtotal,
+            // The single discount total includes the coupon, so a reader never adds them twice (s10.1).
+            Discount = lineDiscounts + couponDiscount,
+            CouponCode = string.IsNullOrWhiteSpace(couponCode) ? null : couponCode.Trim(),
+            CouponDiscount = couponDiscount,
+            Tax = tax,
+            FinalAmount = subtotal - lineDiscounts - couponDiscount + tax,
+            PaymentStatus = PaymentStatus.Successful,
+        };
+
+        foreach (var line in lines)
+            invoice._items.Add(InvoiceItemEntity.Create(invoice.Id, line));
+
+        return invoice;
+    }
 
     #endregion
 }

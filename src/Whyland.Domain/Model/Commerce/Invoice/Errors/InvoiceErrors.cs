@@ -25,4 +25,12 @@ public static class InvoiceErrors
     /// <summary>The invoice could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ReadFailed() =>
         DomainError.For<InvoiceEntity>(nameof(ReadFailed), ErrorType.Unexpected);
+
+    /// <summary>An invoice without a single line has nothing to document (s10.2).</summary>
+    public static DomainError Empty() =>
+        DomainError.For<InvoiceEntity>(nameof(Empty), ErrorType.Validation);
+
+    /// <summary>The invoice number, the customer or one of the money amounts is not usable.</summary>
+    public static DomainError InvalidDefinition() =>
+        DomainError.For<InvoiceEntity>(nameof(InvalidDefinition), ErrorType.Validation);
 }

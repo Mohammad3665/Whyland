@@ -1,0 +1,190 @@
+@model Whyland.Web.ViewModels.PaymentResultViewModel
+@using Whyland.Web.Common.Formatting
+@{
+  ViewData["Title"] = "نتیجه پرداخت";
+
+  var order = Model.Order;
+  var subtotal = order.TotalAmount + order.CouponDiscountAmount;
+  var courseDiscount = order.Lines.Sum(x => (x.ListPrice ?? x.UnitPrice) - x.UnitPrice);
+  var orderNumber = order.Id.ToString("N")[..8].ToUpperInvariant();
+}
+
+<!-- #region BREADCRUMB -->
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li>
+          <a href="/" class="transition-colors hover:text-primary">صفحه اصلی</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li>
+          <a href="/Cart" class="transition-colors hover:text-primary">سبد خرید</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark" aria-current="page">نتیجه پرداخت</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- endregion -->
+
+<!-- #region CHECKOUT RESULT -->
+<section class="py-10 sm:py-14">
+  <div class="container-whyland px-4">
+    <div class="mx-auto max-w-2xl">
+
+      @if (Model.IsPaid)
+      {
+        <!-- ==================== SUCCESS STATE ==================== -->
+        <div id="result-success" class="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+          <div class="px-6 pb-6 pt-10 text-center sm:px-10">
+            <!-- Success icon -->
+            <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-500">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-9">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </div>
+
+            <h1 class="mt-5 text-xl font-bold text-dark sm:text-2xl">پرداخت با موفقیت انجام شد</h1>
+            <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">
+              دوره‌های انتخابی شما فعال شدند؛ می‌توانید از پنل کاربری به آن‌ها دسترسی داشته باشید.
+            </p>
+          </div>
+
+          <!-- Order + tracking numbers -->
+          <div class="grid grid-cols-1 gap-4 border-y border-border bg-[#f8f9fa] p-5 sm:grid-cols-2 sm:p-6">
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3">
+              <span class="text-xs text-body">شماره سفارش</span>
+              <span class="text-xs font-bold text-dark" dir="ltr">@orderNumber</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3">
+              <span class="text-xs text-body">شماره پیگیری</span>
+              <span class="text-xs font-bold text-dark" dir="ltr">@(order.TrackingNumber ?? DisplayFormat.Empty)</span>
+            </div>
+          </div>
+
+          <!-- Order summary -->
+          <div class="p-5 sm:p-6">
+            <h2 class="text-sm font-bold text-dark sm:text-base">خلاصه سفارش</h2>
+
+            <ul id="summary-courses" class="mt-4 space-y-3 border-b border-border pb-4 text-xs sm:text-sm">
+              @foreach (var line in order.Lines)
+              {
+                <li class="flex items-center justify-between gap-3">
+                  <span class="line-clamp-1 text-body">@line.Name</span>
+                  <span class="shrink-0 font-medium text-dark">@DisplayFormat.Toman(line.TotalPrice)</span>
+                </li>
+              }
+            </ul>
+
+            <dl class="mt-4 space-y-3 text-xs sm:text-sm">
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-body">جمع کل (Subtotal)</dt>
+                <dd class="font-medium text-dark">@DisplayFormat.Toman(subtotal)</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-body">تخفیف دوره‌ها</dt>
+                <dd class="font-medium text-red-500">−@DisplayFormat.Toman(courseDiscount)</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-body">
+                  کد تخفیف اعمال شده
+                  @if (order.CouponCode is not null)
+                  {
+                    <span class="mr-1 rounded-md bg-[#fff4ef] px-1.5 py-0.5 text-[0.65rem] font-bold text-primary"
+                      dir="ltr">@order.CouponCode</span>
+                  }
+                </dt>
+                <dd class="font-medium text-red-500">−@DisplayFormat.Toman(order.CouponDiscountAmount)</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-t border-border pt-3">
+                <dt class="text-sm font-bold text-dark sm:text-base">مبلغ پرداخت شده</dt>
+                <dd class="text-sm font-bold text-gray-900 sm:text-base">@DisplayFormat.Toman(order.TotalAmount)</dd>
+              </div>
+            </dl>
+
+            <!-- Actions -->
+            <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              <a href="/Profile/Courses"
+                class="flex w-full items-center justify-center gap-2 rounded-full button-primary py-2.5 text-center text-xs font-semibold text-white transition-all active:scale-[0.98] hover:bg-primary/90 sm:text-sm">
+                مشاهده دوره‌ها
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" class="size-4">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </a>
+              @if (order.InvoiceId is { } invoiceId)
+              {
+                <a href="@Url.Action("Invoice", "Profile", new { id = invoiceId })"
+                  class="flex w-full items-center justify-center gap-2 rounded-full border border-border py-2.5 text-center text-xs font-semibold text-dark transition-colors hover:border-primary hover:text-primary sm:text-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  مشاهده فاکتور
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      }
+      else
+      {
+        <!-- ==================== FAILED / PENDING STATE ==================== -->
+        <div id="result-failed" class="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+          <div class="px-6 pb-6 pt-10 text-center sm:px-10">
+            <!-- Error icon -->
+            <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-red-50 text-red-500">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-9">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M15 9l-6 6" />
+                <path d="M9 9l6 6" />
+              </svg>
+            </div>
+
+            <h1 class="mt-5 text-xl font-bold text-dark sm:text-2xl">
+              @(Model.IsPending ? "پرداخت تأیید نشده است" : "پرداخت ناموفق بود")
+            </h1>
+            <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">
+              @(Model.IsPending
+                ? "نتیجه پرداخت هنوز از درگاه دریافت نشده است؛ اگر مبلغی از حساب شما کسر شده باشد، به‌صورت خودکار بررسی و اعمال می‌شود."
+                : "متأسفانه پرداخت انجام نشد؛ دوره‌ای به حساب شما اضافه نشده است.")
+            </p>
+
+            <!-- Error reason -->
+            <div
+              class="mt-5 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-right">
+              <span class="text-xs font-medium text-red-500">دلیل</span>
+              <span class="text-xs font-bold text-dark" dir="rtl">
+                @(Model.IsPending ? "در انتظار تأیید درگاه" : "پرداخت انجام نشد یا لغو شد")
+              </span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-col gap-2.5 border-t border-border p-5 sm:flex-row sm:p-6">
+            <a href="@Url.Action(nameof(Whyland.Web.Controllers.CheckoutController.Payment), "Checkout")"
+              class="flex w-full items-center justify-center gap-2 rounded-full button-primary py-2.5 text-center text-xs font-semibold text-white transition-all active:scale-[0.98] hover:bg-primary/90 sm:text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+              تلاش مجدد
+            </a>
+            <a href="/Cart"
+              class="flex w-full items-center justify-center rounded-full border border-border py-2.5 text-center text-xs font-semibold text-dark transition-colors hover:border-primary hover:text-primary sm:text-sm">
+              بازگشت به سبد خرید
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+<!-- endregion -->

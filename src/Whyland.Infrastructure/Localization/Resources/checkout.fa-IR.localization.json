@@ -1,0 +1,12 @@
+{
+  "Checkout.PhoneRequired": "برای خرید، ابتدا شمارهٔ تلفن خود را در پروفایل ثبت کنید.",
+  "Checkout.NothingToCharge": "مبلغ قابل پرداختی برای این سبد وجود ندارد.",
+  "Checkout.PaymentRequestFailed": "ایجاد درخواست پرداخت با خطا مواجه شد؛ لطفاً مجدداً تلاش کنید.",
+  "Checkout.PaymentFailed": "پرداخت انجام نشد. سبد خرید شما حفظ شده است و می‌توانید دوباره تلاش کنید.",
+  "Checkout.OrderExpired": "مهلت پرداخت این سفارش به پایان رسیده است. اگر مبلغی از حساب شما کسر شده، با پشتیبانی تماس بگیرید.",
+  "Checkout.PaymentNotPending": "این پرداخت پیش‌تر نهایی شده است.",
+  "Checkout.OrderNotPending": "وضعیت سفارش اجازهٔ نهایی‌سازی پرداخت را نمی‌دهد.",
+  "Checkout.PersistenceFailed": "ثبت اطلاعات خرید انجام نشد. اگر مبلغی کسر شده، با پشتیبانی تماس بگیرید.",
+  "Checkout.AccountNotFound": "حساب کاربری موردنظر پیدا نشد.",
+  "Checkout.PaymentMethodUnavailable": "روش پرداخت انتخاب‌شده در دسترس نیست."
+}

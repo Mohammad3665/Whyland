@@ -5,6 +5,13 @@ using Whyland.Domain.Model.Catalog.Course.Repositories;
 using Whyland.Domain.Model.Catalog.Episode.Repositories;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
 using Whyland.Domain.Model.Commerce.Cart.Repositories;
+using Whyland.Domain.Model.Commerce.Checkout.Repositories;
+using Whyland.Domain.Model.Commerce.Coupon.Repositories;
+using Whyland.Domain.Model.Commerce.Invoice.Repositories;
+using Whyland.Domain.Model.Commerce.Order.Repositories;
+using Whyland.Domain.Model.Commerce.Payment.Repositories;
+using Whyland.Domain.Model.Learning.UserCourse.Repositories;
+using Whyland.Domain.Model.Learning.UserEpisodeProgress.Repositories;
 using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
@@ -16,6 +23,13 @@ using Whyland.Infrastructure.Persistence.Repositories.Catalog.CourseSection;
 using Whyland.Infrastructure.Persistence.Repositories.Catalog.Episode;
 using Whyland.Infrastructure.Persistence.Repositories.Catalog.EpisodeAttachment;
 using Whyland.Infrastructure.Persistence.Repositories.Commerce.Cart;
+using Whyland.Infrastructure.Persistence.Repositories.Commerce.Checkout;
+using Whyland.Infrastructure.Persistence.Repositories.Commerce.Coupon;
+using Whyland.Infrastructure.Persistence.Repositories.Commerce.Invoice;
+using Whyland.Infrastructure.Persistence.Repositories.Commerce.Order;
+using Whyland.Infrastructure.Persistence.Repositories.Commerce.Payment;
+using Whyland.Infrastructure.Persistence.Repositories.Learning.UserCourse;
+using Whyland.Infrastructure.Persistence.Repositories.Learning.UserEpisodeProgress;
 using Whyland.Infrastructure.Persistence.Repositories.Content.Faq;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.ExternalLogin;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.InstructorProfile;
@@ -267,6 +281,66 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     public IPublicCourseQueryRepository PublicCourseQueryRepository =>
         _publicCourseQueryRepository ??= new PublicCourseQueryRepository(dataSource);
 
+    private IOrderCommandRepository? _orderCommandRepository;
+
+    /// <summary>Lazily creates the command repository for orders and their lines.</summary>
+    public IOrderCommandRepository OrderCommandRepository =>
+        _orderCommandRepository ??= new OrderCommandRepository(context);
+
+    private IPaymentCommandRepository? _paymentCommandRepository;
+
+    /// <summary>Lazily creates the command repository for payment attempts.</summary>
+    public IPaymentCommandRepository PaymentCommandRepository =>
+        _paymentCommandRepository ??= new PaymentCommandRepository(context);
+
+    private IInvoiceCommandRepository? _invoiceCommandRepository;
+
+    /// <summary>Lazily creates the command repository for issued invoices.</summary>
+    public IInvoiceCommandRepository InvoiceCommandRepository =>
+        _invoiceCommandRepository ??= new InvoiceCommandRepository(context);
+
+    private ICouponCommandRepository? _couponCommandRepository;
+
+    /// <summary>Lazily creates the coupon repository, including its atomic usage reservation.</summary>
+    public ICouponCommandRepository CouponCommandRepository =>
+        _couponCommandRepository ??= new CouponCommandRepository(context);
+
+    private IUserCourseCommandRepository? _userCourseCommandRepository;
+
+    /// <summary>Lazily creates the command repository for the enrollment records (s9.1).</summary>
+    public IUserCourseCommandRepository UserCourseCommandRepository =>
+        _userCourseCommandRepository ??= new UserCourseCommandRepository(context);
+
+    private IUserEpisodeProgressCommandRepository? _userEpisodeProgressCommandRepository;
+
+    /// <summary>Lazily creates the command repository for the playback progress (s4.7).</summary>
+    public IUserEpisodeProgressCommandRepository UserEpisodeProgressCommandRepository =>
+        _userEpisodeProgressCommandRepository ??= new UserEpisodeProgressCommandRepository(context);
+
+    private ICheckoutQueryRepository? _checkoutQueryRepository;
+
+    /// <summary>Lazily creates the Dapper read repository behind the checkout pages.</summary>
+    public ICheckoutQueryRepository CheckoutQueryRepository =>
+        _checkoutQueryRepository ??= new CheckoutQueryRepository(dataSource);
+
+    private ICouponQueryRepository? _couponQueryRepository;
+
+    /// <summary>Lazily creates the Dapper read repository behind the admin coupon list.</summary>
+    public ICouponQueryRepository CouponQueryRepository =>
+        _couponQueryRepository ??= new CouponQueryRepository(dataSource);
+
+    private IOrderQueryRepository? _orderQueryRepository;
+
+    /// <summary>Lazily creates the Dapper read repository behind the admin order pages.</summary>
+    public IOrderQueryRepository OrderQueryRepository =>
+        _orderQueryRepository ??= new OrderQueryRepository(dataSource);
+
+    private IPaymentQueryRepository? _paymentQueryRepository;
+
+    /// <summary>Lazily creates the Dapper read repository behind the admin payment list.</summary>
+    public IPaymentQueryRepository PaymentQueryRepository =>
+        _paymentQueryRepository ??= new PaymentQueryRepository(dataSource);
+
     private IExternalLoginCommandRepository? _externalLoginCommandRepository;
 
     /// <summary>
@@ -298,6 +372,11 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     {
         return SaveAsync(cancellationToken);
     }
+    IExecutionStrategy IUnitOfWork.CreateExecutionStrategy()
+    {
+        return context.Database.CreateExecutionStrategy();
+    }
+
     Task<IDbContextTransaction> IUnitOfWork.BeginTransactionAsync(CancellationToken cancellationToken)
     {
         return BeginTransactionAsync(cancellationToken);

@@ -22,6 +22,9 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
             .IsRequired()
             .HasDefaultValue(PaymentStatus.Pending);
 
+        builder.Property(x => x.Authority)
+            .HasMaxLength(Payment.MaxAuthorityLength);
+
         builder.Property(x => x.TrackingNumber)
             .HasMaxLength(Payment.MaxTrackingNumberLength);
 
@@ -37,6 +40,11 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasIndex(x => x.TrackingNumber)
             .IsUnique()
             .HasFilter($"\"{nameof(Payment.TrackingNumber)}\" IS NOT NULL");
+
+        // The callback is resolved by the provider's handle, so it must be unique when present (s9.10)
+        builder.HasIndex(x => x.Authority)
+            .IsUnique()
+            .HasFilter($"\"{nameof(Payment.Authority)}\" IS NOT NULL");
 
         #endregion
 

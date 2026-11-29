@@ -9,6 +9,13 @@ using Whyland.Domain.Model.Catalog.CourseSection.Repositories;
 using Whyland.Domain.Model.Catalog.Episode.Repositories;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
 using Whyland.Domain.Model.Commerce.Cart.Repositories;
+using Whyland.Domain.Model.Commerce.Checkout.Repositories;
+using Whyland.Domain.Model.Commerce.Coupon.Repositories;
+using Whyland.Domain.Model.Commerce.Invoice.Repositories;
+using Whyland.Domain.Model.Commerce.Order.Repositories;
+using Whyland.Domain.Model.Commerce.Payment.Repositories;
+using Whyland.Domain.Model.Learning.UserCourse.Repositories;
+using Whyland.Domain.Model.Learning.UserEpisodeProgress.Repositories;
 using Whyland.Domain.Model.Identity.ExternalLogin.Repositories;
 using Whyland.Domain.Model.Identity.InstructorProfile.Repositories;
 using Whyland.Domain.Model.Identity.OtpRequest.Repositories;
@@ -192,6 +199,56 @@ public interface IUnitOfWork : IAsyncDisposable
     /// </summary>
     IPublicCourseQueryRepository PublicCourseQueryRepository { get; }
 
+    /// <summary>
+    /// Repository for write operations on orders and their lines (s9.5).
+    /// </summary>
+    IOrderCommandRepository OrderCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for write operations on payment attempts (s9.9).
+    /// </summary>
+    IPaymentCommandRepository PaymentCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for issuing invoices; an issued invoice is never updated (s10).
+    /// </summary>
+    IInvoiceCommandRepository InvoiceCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for coupons, including their atomic usage reservation (s9.4.12).
+    /// </summary>
+    ICouponCommandRepository CouponCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for the enrollment records that grant course access (s9.1).
+    /// </summary>
+    IUserCourseCommandRepository UserCourseCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for the per-user playback progress that «ادامه یادگیری» resumes from (s4.7).
+    /// </summary>
+    IUserEpisodeProgressCommandRepository UserEpisodeProgressCommandRepository { get; }
+
+    /// <summary>
+    /// Read side of the checkout pages: the customer snapshot and the order summary (s13.4).
+    /// </summary>
+    ICheckoutQueryRepository CheckoutQueryRepository { get; }
+
+    /// <summary>
+    /// Read side of the admin coupon list, including its derived status (s9.4.14).
+    /// </summary>
+    ICouponQueryRepository CouponQueryRepository { get; }
+
+    /// <summary>
+    /// Read side of the admin order pages: the paged list and one order's details (s7.1, s7.2).
+    /// </summary>
+    IOrderQueryRepository OrderQueryRepository { get; }
+
+    /// <summary>
+    /// Read side of the admin payment list (s8.1).
+    /// </summary>
+    IPaymentQueryRepository PaymentQueryRepository { get; }
+
     #endregion
 
     #region Transactions
@@ -202,6 +259,17 @@ public interface IUnitOfWork : IAsyncDisposable
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Success result or failure with error details.</returns>
     Task<Result> SaveAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns the execution strategy the context is configured with.
+    /// </summary>
+    /// <remarks>
+    /// A configured retrying strategy (for example <c>EnableRetryOnFailure</c>) refuses a user-initiated
+    /// transaction that was not started through it, so the caller must run the whole
+    /// begin/execute/commit sequence as one retriable unit returned by this method.
+    /// </remarks>
+    /// <returns>The execution strategy of the underlying persistence provider.</returns>
+    IExecutionStrategy CreateExecutionStrategy();
 
     /// <summary>
     /// Begins a new database transaction.
