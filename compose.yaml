@@ -81,6 +81,14 @@ services:
       # Redis
       Redis__ConnectionString: redis:6379,abortConnect=false
 
+      # Payments: with ZarinPal selected the checkout offers all three methods, the real gateway
+      # leaving for the ZarinPal sandbox and the bank/SnappPay tabs being settled by the local
+      # simulator. appsettings.Development.json keeps the simulator-only mode for a bare local run,
+      # so this deployment has to say which provider it wants.
+      Payment__Provider: ZarinPal
+      ZarinPal__MerchantId: ${WHYLAND_ZARINPAL_MERCHANT_ID:-00000000-0000-0000-0000-000000000000}
+      ZarinPal__UseSandbox: "true"
+
       # SMS
       Sms__Provider: WhylandSms
       SmsProvider__BaseUrl: http://whylandsms:8080
