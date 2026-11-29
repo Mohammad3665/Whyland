@@ -1,6 +1,6 @@
-﻿@page
+@page
 @using Whyland.Web.Areas.Admin.Models
-@model Whyland.Web.Areas.Admin.Pages.Commerce.Coupons.IndexModel
+@model Whyland.Web.Areas.Admin.Pages.Commerce.Coupons.CouponsModel
 @{
     ViewData["Title"] = "کدهای تخفیف";
     ViewData["Breadcrumbs"] = new List<BreadcrumbItem>
@@ -10,6 +10,9 @@
         new BreadcrumbItem { Title = "کدهای تخفیف", Url = null, IsActive = true }
     };
 }
+
+@* Antiforgery token required by the modal POST handlers (read by coupons.js). *@
+@Html.AntiForgeryToken()
 
 @section Styles {
     <link rel="stylesheet" href="~/admin/assets/plugins/custom/datatables/datatables.bundle.css" type="text/css" />
@@ -90,217 +93,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Demo rows — replace with real data when the data layer is wired up.
-                             data-* attributes carry the raw fields for the edit modal & JS. -->
-
-                        <!-- Active percentage coupon -->
-                        <tr data-status="Active"
-                            data-code="NOWROUZ1403" data-type="Percentage" data-value="10"
-                            data-min="500000" data-limit="100" data-used="37"
-                            data-start="1403/07/01" data-end="1403/09/29" data-active="true"
-                            data-id="31250000-0000-0000-0000-000000000201"
-                            data-deletable="false">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">NOWROUZ1403</span></td>
-                            <td><span class="badge badge-light-info">درصدی</span></td>
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">10%</span></td>
-                            <td><span class="text-gray-700 nowrap-cell">500,000 تومان</span></td>
-                            <td class="nowrap-cell">
-                                <span class="text-gray-800 fw-bold">۳۷</span>
-                                <span class="text-muted fs-8">/ ۱۰۰</span>
-                            </td>
-                            <td><span class="text-gray-600 fs-7">1403/07/01</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/09/29</span></td>
-                            <td data-active="true"><span class="badge badge-light-success">فعال</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1"
-                                        onclick="openEditModal('31250000-0000-0000-0000-000000000201')" title="ویرایش">
-                                    <i class="ki-duotone ki-pencil fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-warning me-1"
-                                        onclick="toggleActive('31250000-0000-0000-0000-000000000201')" title="غیرفعال‌سازی">
-                                    <i class="ki-duotone ki-toggle-off fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-danger"
-                                        onclick="openDeleteModal('31250000-0000-0000-0000-000000000201')" title="حذف (کد استفاده‌شده حذف نرم می‌شود)">
-                                    <i class="ki-duotone ki-trash fs-2">
-                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
-                                        <span class="path4"></span><span class="path5"></span>
-                                    </i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Active fixed-amount coupon, no min, unused -->
-                        <tr data-status="Active"
-                            data-code="WELCOME15" data-type="FixedAmount" data-value="150000"
-                            data-min="" data-limit="" data-used="0"
-                            data-start="1403/07/10" data-end="1404/01/15" data-active="true"
-                            data-id="31250000-0000-0000-0000-000000000202"
-                            data-deletable="true">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">WELCOME15</span></td>
-                            <td><span class="badge badge-light-secondary">مبلغ ثابت</span></td>
-                            <td><span class="text-gray-800 fw-bold">150,000 تومان</span></td>
-                            <td><span class="text-muted">—</span></td>
-                            <td><span class="text-gray-800 fw-bold">۰</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/10</span></td>
-                            <td><span class="text-gray-600 fs-7">1404/01/15</span></td>
-                            <td data-active="true"><span class="badge badge-light-success">فعال</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1"
-                                        onclick="openEditModal('31250000-0000-0000-0000-000000000202')" title="ویرایش">
-                                    <i class="ki-duotone ki-pencil fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-warning me-1"
-                                        onclick="toggleActive('31250000-0000-0000-0000-000000000202')" title="غیرفعال‌سازی">
-                                    <i class="ki-duotone ki-toggle-off fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-danger"
-                                        onclick="openDeleteModal('31250000-0000-0000-0000-000000000202')" title="حذف">
-                                    <i class="ki-duotone ki-trash fs-2">
-                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
-                                        <span class="path4"></span><span class="path5"></span>
-                                    </i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Scheduled coupon (starts later) -->
-                        <tr data-status="Scheduled"
-                            data-code="YALDA25" data-type="Percentage" data-value="25"
-                            data-min="1000000" data-limit="200" data-used="0"
-                            data-start="1403/09/25" data-end="1403/09/30" data-active="true"
-                            data-id="31250000-0000-0000-0000-000000000203"
-                            data-deletable="true">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">YALDA25</span></td>
-                            <td><span class="badge badge-light-info">درصدی</span></td>
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">25%</span></td>
-                            <td><span class="text-gray-700">1,000,000 تومان</span></td>
-                            <td><span class="text-gray-800 fw-bold">۰</span> <span class="text-muted fs-8">/ ۲۰۰</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/09/25</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/09/30</span></td>
-                            <td data-active="true"><span class="badge badge-light-primary">زمان‌بندی‌شده</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1"
-                                        onclick="openEditModal('31250000-0000-0000-0000-000000000203')" title="ویرایش">
-                                    <i class="ki-duotone ki-pencil fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-warning me-1"
-                                        onclick="toggleActive('31250000-0000-0000-0000-000000000203')" title="غیرفعال‌سازی">
-                                    <i class="ki-duotone ki-toggle-off fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-danger"
-                                        onclick="openDeleteModal('31250000-0000-0000-0000-000000000203')" title="حذف">
-                                    <i class="ki-duotone ki-trash fs-2">
-                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
-                                        <span class="path4"></span><span class="path5"></span>
-                                    </i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Exhausted coupon (limit reached) -->
-                        <tr data-status="Exhausted"
-                            data-code="SUMMER20" data-type="Percentage" data-value="20"
-                            data-min="" data-limit="50" data-used="50"
-                            data-start="1403/04/01" data-end="1403/06/31" data-active="true"
-                            data-id="31250000-0000-0000-0000-000000000204"
-                            data-deletable="false">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">SUMMER20</span></td>
-                            <td><span class="badge badge-light-info">درصدی</span></td>
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">20%</span></td>
-                            <td><span class="text-muted">—</span></td>
-                            <td><span class="text-gray-800 fw-bold">۵۰</span> <span class="text-muted fs-8">/ ۵۰</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/04/01</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/06/31</span></td>
-                            <td data-active="true"><span class="badge badge-light-warning">اتمام سهمیه</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1"
-                                        onclick="openEditModal('31250000-0000-0000-0000-000000000204')" title="ویرایش">
-                                    <i class="ki-duotone ki-pencil fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-warning me-1"
-                                        onclick="toggleActive('31250000-0000-0000-0000-000000000204')" title="غیرفعال‌سازی">
-                                    <i class="ki-duotone ki-toggle-off fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-danger"
-                                        onclick="openDeleteModal('31250000-0000-0000-0000-000000000204')" title="حذف (کد استفاده‌شده حذف نرم می‌شود)">
-                                    <i class="ki-duotone ki-trash fs-2">
-                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
-                                        <span class="path4"></span><span class="path5"></span>
-                                    </i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Expired coupon -->
-                        <tr data-status="Expired"
-                            data-code="RAMADAN10" data-type="FixedAmount" data-value="100000"
-                            data-min="300000" data-limit="" data-used="12"
-                            data-start="1403/02/01" data-end="1403/03/31" data-active="true"
-                            data-id="31250000-0000-0000-0000-000000000205"
-                            data-deletable="false">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">RAMADAN10</span></td>
-                            <td><span class="badge badge-light-secondary">مبلغ ثابت</span></td>
-                            <td><span class="text-gray-800 fw-bold">100,000 تومان</span></td>
-                            <td><span class="text-gray-700">300,000 تومان</span></td>
-                            <td><span class="text-gray-800 fw-bold">۱۲</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/02/01</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/03/31</span></td>
-                            <td data-active="true"><span class="badge badge-light-dark">منقضی</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1"
-                                        onclick="openEditModal('31250000-0000-0000-0000-000000000205')" title="ویرایش">
-                                    <i class="ki-duotone ki-pencil fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-warning me-1"
-                                        onclick="toggleActive('31250000-0000-0000-0000-000000000205')" title="غیرفعال‌سازی">
-                                    <i class="ki-duotone ki-toggle-off fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-danger"
-                                        onclick="openDeleteModal('31250000-0000-0000-0000-000000000205')" title="حذف (کد استفاده‌شده حذف نرم می‌شود)">
-                                    <i class="ki-duotone ki-trash fs-2">
-                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
-                                        <span class="path4"></span><span class="path5"></span>
-                                    </i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Manually deactivated coupon -->
-                        <tr data-status="Inactive"
-                            data-code="BLACKFRIDAY30" data-type="Percentage" data-value="30"
-                            data-min="" data-limit="80" data-used="21"
-                            data-start="1403/08/01" data-end="1403/08/10" data-active="false"
-                            data-id="31250000-0000-0000-0000-000000000206"
-                            data-deletable="false">
-                            <td>
-                                <span class="text-gray-800 fw-bold" dir="ltr">BLACKFRIDAY30</span>
-                            </td>
-                            <td><span class="badge badge-light-info">درصدی</span></td>
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">30%</span></td>
-                            <td><span class="text-muted">—</span></td>
-                            <td><span class="text-gray-800 fw-bold">۲۱</span> <span class="text-muted fs-8">/ ۸۰</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/08/01</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/08/10</span></td>
-                            <td data-active="false"><span class="badge badge-light-secondary">غیرفعال</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1"
-                                        onclick="openEditModal('31250000-0000-0000-0000-000000000206')" title="ویرایش">
-                                    <i class="ki-duotone ki-pencil fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-success me-1"
-                                        onclick="toggleActive('31250000-0000-0000-0000-000000000206')" title="فعال‌سازی">
-                                    <i class="ki-duotone ki-toggle-on fs-2"><span class="path1"></span><span class="path2"></span></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-danger"
-                                        onclick="openDeleteModal('31250000-0000-0000-0000-000000000206')" title="حذف (کد استفاده‌شده حذف نرم می‌شود)">
-                                    <i class="ki-duotone ki-trash fs-2">
-                                        <span class="path1"></span><span class="path2"></span><span class="path3"></span>
-                                        <span class="path4"></span><span class="path5"></span>
-                                    </i>
-                                </button>
-                            </td>
-                        </tr>
+                        <!-- Rows are loaded and rendered by coupons.js (?handler=Rows). -->
                     </tbody>
                 </table>
             </div>

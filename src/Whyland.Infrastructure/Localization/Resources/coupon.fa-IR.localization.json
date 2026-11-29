@@ -1,0 +1,12 @@
+{
+  "Coupon.NotApplicable": "کد تخفیف قابل اعمال نیست.",
+  "Coupon.MinimumNotReached": "برای استفاده از این کد، مبلغ سبد خرید باید حداقل {Minimum} تومان باشد.",
+  "Coupon.DiscountTooLarge": "این کد تخفیف کل مبلغ سفارش را پوشش می‌دهد و قابل اعمال نیست.",
+  "Coupon.InvalidDefinition": "تعریف کد تخفیف معتبر نیست.",
+  "Coupon.NotFound": "کد تخفیف موردنظر پیدا نشد.",
+  "Coupon.DuplicateCode": "کد تخفیف «{Code}» قبلاً استفاده شده است.",
+  "Coupon.CreateFailed": "ذخیرهٔ کد تخفیف انجام نشد؛ لطفاً دوباره تلاش کنید.",
+  "Coupon.UpdateFailed": "ذخیرهٔ تغییرات کد تخفیف انجام نشد؛ لطفاً دوباره تلاش کنید.",
+  "Coupon.SoftDeleteFailed": "حذف کد تخفیف انجام نشد؛ لطفاً دوباره تلاش کنید.",
+  "Coupon.ListFailed": "دریافت فهرست کدهای تخفیف ممکن نشد."
+}

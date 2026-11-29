@@ -1,0 +1,9 @@
+{
+  "Payment.InvalidAmount": "مبلغ پرداخت معتبر نیست.",
+  "Payment.InvalidGatewayReference": "پاسخ درگاه پرداخت معتبر نیست.",
+  "Payment.InvalidTransition": "وضعیت پرداخت اجازهٔ این تغییر را نمی‌دهد (وضعیت فعلی: {Status}).",
+  "Payment.NotFound": "تلاش پرداختی با این شناسهٔ درگاه پیدا نشد.",
+  "Payment.RequestFailed": "ارتباط با درگاه پرداخت برقرار نشد؛ لطفاً مجدداً تلاش کنید.",
+  "Payment.VerifyFailed": "تأیید پرداخت از سوی درگاه انجام نشد؛ لطفاً مجدداً تلاش کنید.",
+  "Payment.ListFailed": "دریافت فهرست پرداخت‌ها ممکن نشد."
+}

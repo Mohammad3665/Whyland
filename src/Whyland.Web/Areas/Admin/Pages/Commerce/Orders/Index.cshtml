@@ -1,6 +1,6 @@
-﻿@page
+@page
 @using Whyland.Web.Areas.Admin.Models
-@model Whyland.Web.Areas.Admin.Pages.Commerce.Orders.IndexModel
+@model Whyland.Web.Areas.Admin.Pages.Commerce.Orders.OrdersModel
 @{
     ViewData["Title"] = "سفارشات";
     ViewData["Breadcrumbs"] = new List<BreadcrumbItem>
@@ -34,32 +34,27 @@
 
         <!--begin::Card-->
         <div class="card card-flush">
-            <!--begin::Card header-->
-            <div class="card-header align-items-center py-5 gap-2 gap-md-5">
-                <!--begin::Search-->
-                <div class="d-flex align-items-center position-relative my-1">
-                    <i class="ki-duotone ki-magnifier fs-3 position-absolute ms-4">
-                        <span class="path1"></span><span class="path2"></span>
-                    </i>
-                    <input type="text" id="orderSearch"
-                           class="form-control form-control-solid w-250px ps-12"
-                           placeholder="جستجو در سفارشات..." />
+            <!--begin::Card header - generic filter picker-->
+            <div class="card-header align-items-center py-5 flex-wrap gap-2">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <label class="fs-7 fw-semibold text-muted" for="filterField">فیلتر روی:</label>
+                    <select id="filterField" class="form-select form-select-solid w-175px"></select>
+                    <select id="filterOperator" class="form-select form-select-solid w-150px" dir="ltr"></select>
+                    <div id="filterValueWrap" class="d-flex align-items-center"></div>
+                    <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary"
+                            title="افزودن فیلتر" onclick="addFilterCondition()">
+                        <i class="ki-duotone ki-plus fs-2"><span class="path1"></span><span class="path2"></span></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light" onclick="clearFilterConditions()">
+                        پاک کردن فیلترها
+                    </button>
                 </div>
-                <!--end::Search-->
-
-                <!--begin::Filter: status-->
-                <div class="d-flex align-items-center gap-2">
-                    <select id="orderStatusFilter" class="form-select form-select-solid w-180px">
-                        <option value="">همه وضعیت‌ها</option>
-                        <option value="Pending">در انتظار پرداخت</option>
-                        <option value="Paid">پرداخت شده</option>
-                        <option value="Cancelled">لغو شده</option>
-                        <option value="Failed">ناموفق</option>
-                    </select>
-                </div>
-                <!--end::Filter-->
             </div>
             <!--end::Card header-->
+
+            <!--begin::Active conditions-->
+            <div id="filterChips" class="d-flex flex-wrap gap-2 px-5 pb-3"></div>
+            <!--end::Active conditions-->
 
             <!--begin::Card body-->
             <div class="card-body pt-0">
@@ -78,122 +73,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Demo rows — replace with real data when the data layer is wired up. -->
-
-                        <!-- Paid order with coupon -->
-                        <tr data-status="Paid">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">ORD-1403-0001</span></td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <span class="text-gray-800 fw-bold nowrap-cell">علی محمدی</span>
-                                </div>
-                            </td>
-                            <td><span class="text-gray-800 fw-bold nowrap-cell" data-amount="1250000">1,250,000 تومان</span></td>
-                            <td><span class="badge badge-light-success" dir="ltr">NOWROUZ1403</span></td>
-                            <td><span class="text-gray-800 nowrap-cell" data-amount="125000">125,000 تومان</span></td>
-                            <td><span class="badge badge-light-success">پرداخت شده</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/12</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/12</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info"
-                                        onclick="openDetailsModal('ORD-1403-0001', 'علی محمدی', 'پرداخت شده', '1403/07/12', '1403/07/12', null, 'NOWROUZ1403', '125000', '1250000', 'درگاه بانکی', 'موفق', 'TRX-99873211', '1250000', 'دوره جامع ASP.NET Core|1|1200000|1200000^دوره Git و GitHub|1|175000|175000')"
-                                        title="مشاهده جزئیات">
-                                    <i class="ki-duotone ki-eye fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Pending order, no coupon -->
-                        <tr data-status="Pending">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">ORD-1403-0002</span></td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <span class="text-gray-800 fw-bold">شیرین جعفری</span>
-                                </div>
-                            </td>
-                            <td><span class="text-gray-800 fw-bold" data-amount="850000">850,000 تومان</span></td>
-                            <td><span class="text-muted">—</span></td>
-                            <td><span class="text-gray-600" data-amount="0">0 تومان</span></td>
-                            <td><span class="badge badge-light-warning">در انتظار پرداخت</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/14</span></td>
-                            <td><span class="text-muted fs-7">—</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info"
-                                        onclick="openDetailsModal('ORD-1403-0002', 'شیرین جعفری', 'در انتظار پرداخت', '1403/07/14', null, '1403/07/15', null, '0', '850000', null, null, null, '850000', 'دوره طراحی UI/UX با فیگما|1|850000|850000')"
-                                        title="مشاهده جزئیات">
-                                    <i class="ki-duotone ki-eye fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Cancelled order with coupon -->
-                        <tr data-status="Cancelled">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">ORD-1403-0003</span></td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <span class="text-gray-800 fw-bold">محمد رضایی</span>
-                                </div>
-                            </td>
-                            <td><span class="text-gray-800 fw-bold" data-amount="540000">540,000 تومان</span></td>
-                            <td><span class="badge badge-light-success" dir="ltr">SUMMER20</span></td>
-                            <td><span class="text-gray-800" data-amount="135000">135,000 تومان</span></td>
-                            <td><span class="badge badge-light-dark">لغو شده</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/09</span></td>
-                            <td><span class="text-muted fs-7">—</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info"
-                                        onclick="openDetailsModal('ORD-1403-0003', 'محمد رضایی', 'لغو شده', '1403/07/09', null, null, 'SUMMER20', '135000', '540000', null, null, null, '540000', 'دوره پایتون برای داده‌کاوی|1|675000|675000')"
-                                        title="مشاهده جزئیات">
-                                    <i class="ki-duotone ki-eye fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Failed order -->
-                        <tr data-status="Failed">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">ORD-1403-0004</span></td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <span class="text-gray-800 fw-bold">سارا احمدی</span>
-                                </div>
-                            </td>
-                            <td><span class="text-gray-800 fw-bold" data-amount="2200000">2,200,000 تومان</span></td>
-                            <td><span class="text-muted">—</span></td>
-                            <td><span class="text-gray-600" data-amount="0">0 تومان</span></td>
-                            <td><span class="badge badge-light-danger">ناموفق</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/08</span></td>
-                            <td><span class="text-muted fs-7">—</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info"
-                                        onclick="openDetailsModal('ORD-1403-0004', 'سارا احمدی', 'ناموفق', '1403/07/08', null, null, null, '0', '2200000', 'زرین‌پال', 'ناموفق', 'TRX-99871110', '2200000', 'دوره جامع React و Next.js|1|2100000|2100000^دوره TypeScript پیشرفته|1|100000|100000')"
-                                        title="مشاهده جزئیات">
-                                    <i class="ki-duotone ki-eye fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
-                                </button>
-                            </td>
-                        </tr>
-
-                        <!-- Paid order, multi-item -->
-                        <tr data-status="Paid">
-                            <td><span class="text-gray-800 fw-bold" dir="ltr">ORD-1403-0005</span></td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <span class="text-gray-800 fw-bold">رضا کاظمی</span>
-                                </div>
-                            </td>
-                            <td><span class="text-gray-800 fw-bold" data-amount="950000">950,000 تومان</span></td>
-                            <td><span class="text-muted">—</span></td>
-                            <td><span class="text-gray-600" data-amount="0">0 تومان</span></td>
-                            <td><span class="badge badge-light-success">پرداخت شده</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/05</span></td>
-                            <td><span class="text-gray-600 fs-7">1403/07/05</span></td>
-                            <td class="text-end nowrap-cell">
-                                <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info"
-                                        onclick="openDetailsModal('ORD-1403-0005', 'رضا کاظمی', 'پرداخت شده', '1403/07/05', '1403/07/05', null, null, '0', '950000', 'زرین‌پال', 'موفق', 'TRX-99870102', '950000', 'دوره Node.js تولیدی|1|950000|950000')"
-                                        title="مشاهده جزئیات">
-                                    <i class="ki-duotone ki-eye fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>
-                                </button>
-                            </td>
-                        </tr>
+                        <!-- Rows are loaded and rendered by orders.js (?handler=Rows). -->
                     </tbody>
                 </table>
             </div>
@@ -209,5 +89,6 @@
 @section Scripts {
     <script src="~/admin/assets/plugins/custom/datatables/datatables.bundle.js"></script>
     <script src="~/admin/js/common/admin-crud.js"></script>
+    <script src="~/admin/js/common/admin-table.js"></script>
     <script src="~/admin/js/orders.js"></script>
 }

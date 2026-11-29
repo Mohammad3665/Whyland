@@ -1,15 +1,90 @@
-namespace Whyland.Web.Areas.Admin.Pages.Commerce.Coupons
+using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Create;
+using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Delete;
+using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Toggle;
+using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Update;
+using Whyland.Application.Features.Admin.Commerce.Coupons.Queries.GetForDataTable;
+using Whyland.Domain.Model.Commerce.Coupon.Identifiers;
+using Whyland.Shared.Filters;
+
+namespace Whyland.Web.Areas.Admin.Pages.Commerce.Coupons;
+
+/// <summary>
+/// «کدهای تخفیف» admin page (sections 9.1–9.3 of the UI/UX doc): wired to the coupon feature
+/// commands/queries through <see cref="IDispatcher"/>.
+/// Rows are loaded through ?handler=Rows, every mutation runs through the corresponding command
+/// handler, and the derived status (Active / Scheduled / Expired / Exhausted / Inactive) is computed
+/// by the database, so the badge agrees with the checkout.
+/// </summary>
+/// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
+/// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
+[HasPermission(Permissions.Coupons.View)]
+public class CouponsModel(
+    IDispatcher dispatcher,
+    IAuthorizationService authorizationService) : AdminPageModel(authorizationService)
 {
-    /// <summary>
-    /// Coupons list page (sections 9.1–9.3 of the UI/UX doc): a DataTable
-    /// of Coupon entities with create/edit modal, deactivate toggle,
-    /// soft-delete confirmation and the derived coupon status
-    /// (Active / Scheduled / Expired / Exhausted / Inactive).
-    /// Demo-only until the data layer is wired up.
-    /// </summary>
-    public class IndexModel : PageModel
+    /// <summary>Renders the page scaffold; the table body is filled client-side through <see cref="OnGetRowsAsync"/>.</summary>
+    public void OnGet()
     {
-        /// <summary>Renders the demo coupons list; no data layer wired up yet.</summary>
-        public void OnGet() { }
     }
+
+    /// <summary>
+    /// Returns the coupons in a single page that the client-side DataTable and its status filter consume.
+    /// </summary>
+    /// <param name="filter">Paging, ordering and search parameters sent by the table.</param>
+    /// <param name="filters">Conditions built by an advanced picker, when one is used.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnGetRowsAsync(
+        DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
+    {
+        // One big page: the table paginates/searches/filters client-side, so only the row count matters.
+        if (string.IsNullOrWhiteSpace(filter.Length))
+        {
+            filter.Length = "10000";
+            filter.Start = "0";
+        }
+
+        var result = await dispatcher.Send(new GetCouponsForDataTableQuery(filter, filters), ct);
+
+        return result.IsSuccess
+            ? new JsonResult(result.Data)
+            : StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { isSuccess = false, message = MainMessage(result.Error) });
+    }
+
+    #region Mutations
+
+    // Each write demands its own key on top of the view key the class carries: opening the list must
+    // not be enough to change it.
+    /// <summary>Creates a coupon from the create modal (?handler=Create).</summary>
+    /// <param name="command">The values submitted in the modal form.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnPostCreateAsync(CreateCouponCommand command, CancellationToken ct)
+        => await DenyUnlessAsync(Permissions.Coupons.Create)
+            ?? ToJson(await dispatcher.Send(command, ct));
+
+    /// <summary>Updates an existing coupon from the edit modal (?handler=Update).</summary>
+    /// <param name="command">The values submitted in the modal form, including the coupon id.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnPostUpdateAsync(UpdateCouponCommand command, CancellationToken ct)
+        => await DenyUnlessAsync(Permissions.Coupons.Edit)
+            ?? ToJson(await dispatcher.Send(command, ct));
+
+    /// <summary>Enables or disables a coupon from the list's toggle button (?handler=Toggle).</summary>
+    /// <param name="id">The coupon to change.</param>
+    /// <param name="isActive">The state the operator asked for.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnPostToggleAsync(
+        [FromForm] CouponId id, [FromForm] bool isActive, CancellationToken ct)
+        => await DenyUnlessAsync(Permissions.Coupons.Edit)
+            ?? ToJson(await dispatcher.Send(new ToggleCouponCommand(id, isActive), ct));
+
+    /// <summary>Soft-deletes a coupon from the delete modal (?handler=Delete).</summary>
+    /// <param name="id">The coupon to remove from the panel.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnPostDeleteAsync([FromForm] CouponId id, CancellationToken ct)
+        => await DenyUnlessAsync(Permissions.Coupons.Delete)
+            ?? ToJson(await dispatcher.Send(new DeleteCouponCommand(id), ct));
+
+    #endregion
 }

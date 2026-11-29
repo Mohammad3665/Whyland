@@ -1,0 +1,10 @@
+{
+  "Order.Empty": "سفارش باید حداقل یک دوره داشته باشد.",
+  "Order.InvalidAmount": "مبلغ سفارش معتبر نیست.",
+  "Order.InvalidQuantity": "تعداد درخواست‌شده برای یکی از دوره‌ها معتبر نیست.",
+  "Order.InvalidExpiration": "بازهٔ پرداخت سفارش معتبر نیست.",
+  "Order.InvalidTransition": "وضعیت سفارش اجازهٔ این تغییر را نمی‌دهد (وضعیت فعلی: {Status}).",
+  "Order.AlreadyPaid": "این سفارش قبلاً پرداخت شده است.",
+  "Order.NotFound": "سفارش موردنظر پیدا نشد.",
+  "Order.ListFailed": "دریافت فهرست سفارش‌ها ممکن نشد."
+}
