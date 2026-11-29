@@ -55,4 +55,34 @@ public class UserCourse
     public Order Order { get; private set; } = null!;
 
     #endregion
+
+    #region Construction
+
+    /// <summary>
+    /// Parameterless constructor required by ORMs (e.g. EF Core).
+    /// </summary>
+    private UserCourse() { }
+
+    /// <summary>
+    /// Grants access to one course of a settled order (s9.1).
+    /// </summary>
+    /// <remarks>
+    /// The pair (user, course) is the key of the table, so a second grant for the same course cannot
+    /// exist; the settlement step still checks ownership first so a repeated callback does not reach
+    /// the database with a duplicate insert (s9.2, s9.10).
+    /// </remarks>
+    /// <param name="userId">The account receiving access.</param>
+    /// <param name="courseId">The purchased course.</param>
+    /// <param name="orderId">The order that was paid.</param>
+    /// <param name="purchasedAtUtc">The UTC time of the confirmed payment.</param>
+    public static UserCourse Grant(UserId userId, CourseId courseId, OrderId orderId, DateTime purchasedAtUtc) =>
+        new()
+        {
+            UserId = userId,
+            CourseId = courseId,
+            OrderId = orderId,
+            PurchasedAt = purchasedAtUtc,
+        };
+
+    #endregion
 }

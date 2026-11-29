@@ -71,6 +71,23 @@ public interface IPublicCourseQueryRepository
     /// <param name="userId">The signed-in account.</param>
     /// <param name="ct">Cancellation token.</param>
     Task<bool> IsInWishlistAsync(CourseId courseId, UserId userId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns the course and the free-preview flag of one episode, or null when the episode does not
+    /// belong to a live section. Used to decide whether a progress report may be stored.
+    /// </summary>
+    /// <param name="episodeId">The episode being checked.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<PublicEpisodeAccessDto?> GetEpisodeAccessAsync(long episodeId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns where the account stopped watching one episode, in whole seconds, or null when it never
+    /// reported a position. The player resumes from this point (s4.7.3).
+    /// </summary>
+    /// <param name="userId">The signed-in account.</param>
+    /// <param name="episodeId">The episode being opened.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<int?> GetWatchedPositionAsync(UserId userId, long episodeId, CancellationToken ct = default);
 }
 
 /// <summary>The sidebar entries and price counts of the published catalog.</summary>

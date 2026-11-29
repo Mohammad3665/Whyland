@@ -143,6 +143,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .SelectExpression(DapperFluentQueryBuilder<UserCourse>.RootColumn(nameof(UserCourse.PurchasedAt)), nameof(ProfileCourseItemDto.PurchasedAt))
             .SelectExpression(EpisodeCountColumn, nameof(ProfileCourseItemDto.EpisodeCount))
             .SelectExpression(CompletedEpisodesColumn, nameof(ProfileCourseItemDto.CompletedEpisodes))
+            .SelectExpression(LastWatchedEpisodeColumn, nameof(ProfileCourseItemDto.LastEpisodeId))
             // The page is read by the shared paged query, which also counts the rows; the sort is the
             // same newest-purchase-first order the whole list used to be read in.
             .Sortable(x => x.PurchasedAt)
@@ -317,6 +318,18 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
          JOIN {catalog}."Episodes" we ON we."Id" = up."EpisodeId" AND we."IsDeleted" = FALSE
          JOIN {catalog}."CourseSections" ws ON ws."Id" = we."SectionId"
          WHERE up."UserId" = t0."UserId" AND ws."CourseId" = c."Id" AND up."CompletedAt" IS NOT NULL)
+        """;
+
+    /// <summary>
+    /// The episode of the course under alias <c>c</c> that this account touched most recently, or null
+    /// when it has not opened one. «ادامه یادگیری» resumes here (s4.7.3).
+    /// </summary>
+    private const string LastWatchedEpisodeColumn = $"""
+        (SELECT up."EpisodeId" FROM {learning}."UserEpisodeProgresses" up
+         JOIN {catalog}."Episodes" le ON le."Id" = up."EpisodeId" AND le."IsDeleted" = FALSE
+         JOIN {catalog}."CourseSections" ls ON ls."Id" = le."SectionId"
+         WHERE up."UserId" = t0."UserId" AND ls."CourseId" = c."Id" AND up."LastWatchedAt" IS NOT NULL
+         ORDER BY up."LastWatchedAt" DESC LIMIT 1)
         """;
 
     /// <summary>Quotes one column of a table alias, so a select expression can name it.</summary>

@@ -234,6 +234,15 @@ public sealed record PublicCourseViewerStateDto(
     bool IsInWishlist,
     bool IsStaff);
 
+/// <summary>
+/// What is needed to decide whether an account may record playback progress for an episode: the
+/// course it belongs to and whether it is a free preview.
+/// </summary>
+/// <param name="EpisodeId">The episode being checked.</param>
+/// <param name="CourseId">The course the episode belongs to.</param>
+/// <param name="IsFree">Whether the episode is a free preview.</param>
+public sealed record PublicEpisodeAccessDto(long EpisodeId, long CourseId, bool IsFree);
+
 /// <summary>Everything the course page renders.</summary>
 /// <param name="Course">The header row.</param>
 /// <param name="Sections">The curriculum.</param>
@@ -241,12 +250,17 @@ public sealed record PublicCourseViewerStateDto(
 /// <param name="Faqs">The active course FAQs.</param>
 /// <param name="Viewer">What this visitor may do.</param>
 /// <param name="ActiveEpisodeId">The episode the player may open, or null when none may be played.</param>
+/// <param name="ResumePositionSeconds">
+/// Where the viewer stopped watching the active episode, in whole seconds; null when it never started.
+/// The player seeks here on load, so a closed tab or a navigation away does not cost the position.
+/// </param>
 public sealed record PublicCoursePageDto(
     PublicCourseHeaderDto Course,
     IReadOnlyList<PublicCourseSectionDto> Sections,
     IReadOnlyList<PublicCourseInstructorDetailsDto> Instructors,
     IReadOnlyList<PublicCourseFaqDto> Faqs,
     PublicCourseViewerStateDto Viewer,
-    long? ActiveEpisodeId);
+    long? ActiveEpisodeId,
+    int? ResumePositionSeconds = null);
 
 #endregion

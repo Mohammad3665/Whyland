@@ -16,6 +16,7 @@ using FavoriteCourseEntity = Whyland.Domain.Model.Interactions.FavoriteCourse.En
 using InstructorProfileEntity = Whyland.Domain.Model.Identity.InstructorProfile.Entities.InstructorProfile;
 using UserCourseEntity = Whyland.Domain.Model.Learning.UserCourse.Entities.UserCourse;
 using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
+using UserEpisodeProgressEntity = Whyland.Domain.Model.Learning.UserEpisodeProgress.Entities.UserEpisodeProgress;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Course;
 
@@ -471,6 +472,61 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
         return row is not null;
     }
 
+    /// <inheritdoc />
+    public async Task<PublicEpisodeAccessDto?> GetEpisodeAccessAsync(
+        long episodeId,
+        CancellationToken ct = default)
+    {
+        var episode = await DapperFluentQueryBuilder<EpisodeEntity>.Create(
+                $"{catalog}.Episodes",
+                x => x.Id)
+            .Where(x => x.Id, episodeId)
+            .ClearSelect()
+            .Select(x => x.Id)
+            .Select(x => x.SectionId)
+            .Select(x => x.IsFree)
+            .Limit(1)
+            .GetFirstOrDefaultAsync<EpisodeAccessRow>(dataSource, ct);
+
+        if (episode is null)
+            return null;
+
+        var section = await DapperFluentQueryBuilder<CourseSectionEntity>.Create(
+                $"{catalog}.CourseSections",
+                x => x.Id)
+            .Where(x => x.Id, episode.SectionId)
+            .ClearSelect()
+            .Select(x => x.CourseId)
+            .Limit(1)
+            .GetFirstOrDefaultAsync<CourseSectionRow>(dataSource, ct);
+
+        return section is null
+            ? null
+            : new PublicEpisodeAccessDto(episode.Id, section.CourseId, episode.IsFree);
+    }
+
+    /// <inheritdoc />
+    public async Task<int?> GetWatchedPositionAsync(
+        UserId userId,
+        long episodeId,
+        CancellationToken ct = default)
+    {
+        var row = await DapperFluentQueryBuilder<UserEpisodeProgressEntity>.Create(
+                $"{learning}.UserEpisodeProgresses",
+                x => x.EpisodeId)
+            .Where(x => x.UserId, userId.Value)
+            .Where(x => x.EpisodeId, episodeId)
+            .ClearSelect()
+            // The column is a PostgreSQL interval; EPOCH turns it back into the seconds the player sent.
+            .SelectExpression(
+                "(COALESCE(EXTRACT(EPOCH FROM t0.\"LastWatchedPosition\"), 0))::int",
+                nameof(PositionRow.PositionSeconds))
+            .Limit(1)
+            .GetFirstOrDefaultAsync<PositionRow>(dataSource, ct);
+
+        return row is null || row.PositionSeconds <= 0 ? null : row.PositionSeconds;
+    }
+
     #endregion
 
     /// <summary>Maps a sort token onto the registered column and direction it means.</summary>
@@ -518,6 +574,20 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
     /// <summary>A row that only proves its row exists; <c>CourseId</c> matches the membership selects.</summary>
     /// <param name="CourseId">The matched course.</param>
     private sealed record CourseRow(long CourseId);
+
+    /// <summary>The section and free-preview flag of one episode.</summary>
+    /// <param name="Id">Episode identifier.</param>
+    /// <param name="SectionId">Owning section.</param>
+    /// <param name="IsFree">Whether it is a free preview.</param>
+    private sealed record EpisodeAccessRow(long Id, long SectionId, bool IsFree);
+
+    /// <summary>The course of one section.</summary>
+    /// <param name="CourseId">Owning course.</param>
+    private sealed record CourseSectionRow(long CourseId);
+
+    /// <summary>Where an account stopped watching an episode.</summary>
+    /// <param name="PositionSeconds">The stored playback position in whole seconds.</param>
+    private sealed record PositionRow(int PositionSeconds);
 
     /// <summary>The published, free and paid totals of the catalog.</summary>
     /// <param name="Total">All published courses.</param>

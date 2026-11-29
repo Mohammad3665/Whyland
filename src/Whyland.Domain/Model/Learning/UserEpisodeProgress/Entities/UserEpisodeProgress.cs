@@ -54,6 +54,54 @@ public class UserEpisodeProgress
 
     #endregion
 
+    #region Construction
+
+    /// <summary>
+    /// Parameterless constructor required by ORMs (e.g. EF Core).
+    /// </summary>
+    private UserEpisodeProgress() { }
+
+    /// <summary>
+    /// Opens the progress record of an episode this account has just started (s4.7).
+    /// </summary>
+    /// <param name="userId">The account watching.</param>
+    /// <param name="episodeId">The episode being watched.</param>
+    /// <param name="utcNow">The UTC time the episode was opened.</param>
+    public static UserEpisodeProgress Start(UserId userId, EpisodeId episodeId, DateTime utcNow) =>
+        new()
+        {
+            UserId = userId,
+            EpisodeId = episodeId,
+            Status = EpisodeWatchStatus.InProgress,
+            FirstWatchedAt = utcNow,
+            LastWatchedAt = utcNow,
+            CreatedAt = utcNow,
+        };
+
+    #endregion
+
+    #region Behaviour
+
+    /// <summary>
+    /// Records another viewing of the episode, optionally at a reported playback position. The most
+    /// recently touched row of a course is the episode its «ادامه یادگیری» button resumes (s4.7.3).
+    /// </summary>
+    /// <param name="position">Last playback position, or null when the player reported none.</param>
+    /// <param name="utcNow">The current UTC time.</param>
+    public void Touch(TimeSpan? position, DateTime utcNow)
+    {
+        LastWatchedAt = utcNow;
+        UpdatedAt = utcNow;
+
+        if (position is { } point && point > TimeSpan.Zero)
+            LastWatchedPosition = point;
+
+        if (Status is EpisodeWatchStatus.NotWatched or EpisodeWatchStatus.Locked)
+            Status = EpisodeWatchStatus.InProgress;
+    }
+
+    #endregion
+
     #region Relations
 
     /// <summary>

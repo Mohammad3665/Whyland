@@ -229,10 +229,22 @@
           @if (playableEpisode is not null)
           {
             var mediaUrl = $"/media/episodes/{playableEpisode.Id}/video";
-            <video id="course-video" class="w-full aspect-video" preload="metadata" controls
-              poster="@Cover(course.ImageUrl, course.Id)">
+            var progressUrl = Url.Action(
+              nameof(Whyland.Web.Controllers.CoursesController.Progress),
+              "Courses",
+              new { courseId = course.Id });
+
+            @* data-resume-seconds is the last reported position: the player seeks there on load. *@
+            <video id="course-video" class="w-full aspect-video" preload="metadata" controls playsinline
+              poster="@Cover(course.ImageUrl, course.Id)"
+              data-episode-id="@playableEpisode.Id"
+              data-progress-url="@progressUrl"
+              data-resume-seconds="@(page.ResumePositionSeconds ?? 0)">
               <source id="course-video-source" src="@mediaUrl" type="video/mp4" />
             </video>
+
+            @* The progress beacon carries the antiforgery token from this hidden form. *@
+            <form id="episode-progress-antiforgery" hidden>@Html.AntiForgeryToken()</form>
           }
           else
           {
@@ -699,7 +711,15 @@
 </section>
 <!-- endregion -->
 
+@section Styles {
+  <link rel="stylesheet" href="~/public/src/css/plyr.min.css" asp-append-version="true" />
+  @* The template's player customisation: primary colour and the mobile control tweaks. *@
+  <link rel="stylesheet" href="~/public/src/css/video-player.css" asp-append-version="true" />
+}
+
 @section Scripts {
+  <script src="~/public/src/js/plyr.min.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/course-player.js" asp-append-version="true"></script>
   <script src="~/public/src/js/course-content.js" asp-append-version="true"></script>
   <script src="~/public/src/js/accordions.js" asp-append-version="true"></script>
   <script src="~/public/src/js/course-comments.js" asp-append-version="true"></script>

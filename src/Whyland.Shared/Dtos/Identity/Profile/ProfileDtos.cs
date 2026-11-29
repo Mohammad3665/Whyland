@@ -44,6 +44,7 @@ public sealed record ProfileAccountDto(
 /// <param name="PurchasedAt">UTC time the course was bought.</param>
 /// <param name="EpisodeCount">How many published episodes the course has.</param>
 /// <param name="CompletedEpisodes">How many of them this account has finished.</param>
+/// <param name="LastEpisodeId">The episode the account watched last, so «ادامه یادگیری» resumes there; null when it never started.</param>
 public sealed record ProfileCourseItemDto(
     long CourseId,
     string Name,
@@ -53,7 +54,8 @@ public sealed record ProfileCourseItemDto(
     string? CategoryName,
     DateTime PurchasedAt,
     int EpisodeCount,
-    int CompletedEpisodes);
+    int CompletedEpisodes,
+    long? LastEpisodeId);
 
 /// <summary>One favorited course as the «دوره‌های مورد علاقه» list renders it.</summary>
 /// <param name="CourseId">Identifier of the course.</param>

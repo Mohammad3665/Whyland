@@ -60,12 +60,34 @@ public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
         bool Playable(PublicCourseEpisodeDto episode) =>
             episode.HasVideo && (query.IsStaff || isEnrolled || episode.IsFree);
 
-        var activeEpisodeId = query.EpisodeId is { } requested
-            ? episodes.FirstOrDefault(x => x.Id == requested) is { } chosen && Playable(chosen)
-                ? chosen.Id
-                : null
-            : episodes.FirstOrDefault(Playable)?.Id;
+        long? activeEpisodeId;
+        var activeIsFree = false;
 
-        return new PublicCoursePageDto(header, sections, instructors, faqs, viewer, activeEpisodeId);
+        if (query.EpisodeId is { } requested)
+        {
+            var chosen = episodes.FirstOrDefault(x => x.Id == requested);
+            activeEpisodeId = chosen is not null && Playable(chosen) ? chosen.Id : null;
+            activeIsFree = chosen?.IsFree ?? false;
+        }
+        else
+        {
+            var first = episodes.FirstOrDefault(Playable);
+            activeEpisodeId = first?.Id;
+            activeIsFree = first?.IsFree ?? false;
+        }
+
+        // A saved position exists for every episode the caller may watch: the buyer, the staff preview
+        // or a free preview. It is what the player seeks to on load (s4.7.3).
+        int? resumePosition = null;
+
+        if (activeEpisodeId is { } activeId
+            && query.UserId is { } viewerId
+            && (isEnrolled || query.IsStaff || activeIsFree))
+        {
+            resumePosition = await repository.GetWatchedPositionAsync(viewerId, activeId, ct);
+        }
+
+        return new PublicCoursePageDto(
+            header, sections, instructors, faqs, viewer, activeEpisodeId, resumePosition);
     }
 }

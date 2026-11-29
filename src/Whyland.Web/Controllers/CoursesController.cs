@@ -1,4 +1,5 @@
 using Whyland.Application.Features.Profile.Commands.AddFavorite;
+using Whyland.Application.Features.Profile.Commands.RecordEpisodeProgress;
 using Whyland.Application.Features.Profile.Commands.RemoveFavorite;
 using Whyland.Application.Features.Public.Catalog;
 using Whyland.Application.Features.Public.Catalog.Queries.GetCourseCatalog;
@@ -141,6 +142,17 @@ public sealed class CoursesController(
         if (result.IsFailure)
             return NotFound();
 
+        // The buyer's last opened episode is what the purchased-course list resumes from (s4.7.3).
+        // Only an owner reaches this branch, and a failure to store it never breaks the page.
+        if (result.Data.Viewer.IsEnrolled
+            && result.Data.ActiveEpisodeId is { } watchedEpisodeId
+            && currentUser.UserId is { } ownerId)
+        {
+            await dispatcher.Send(
+                new RecordEpisodeProgressCommand(ownerId, CourseId.From(result.Data.Course.Id), watchedEpisodeId),
+                ct);
+        }
+
         var comments = await dispatcher.Send(
             new GetCourseCommentsQuery(result.Data.Course.Id, currentUser.UserId?.Value), ct);
 
@@ -149,6 +161,50 @@ public sealed class CoursesController(
             Page = result.Data,
             Comments = comments.IsSuccess ? comments.Data : [],
         });
+    }
+
+    /// <summary>
+    /// Stores where the buyer stopped watching an episode so the next visit resumes there (s4.7.3).
+    /// </summary>
+    /// <remarks>
+    /// The player reports while it plays and again when the page is hidden or closed, so a closed tab,
+    /// a closed browser or a navigation away keeps the position. The account always comes from the
+    /// cookie and the handler re-checks the purchase, so a crafted body cannot record anything else.
+    /// </remarks>
+    /// <param name="courseId">The course the episode belongs to.</param>
+    /// <param name="episodeId">The episode being watched.</param>
+    /// <param name="positionSeconds">Playback position the player reports, in whole seconds.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    [HttpPost("{courseId:long}/progress")]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Progress(
+        long courseId,
+        [FromForm] long episodeId,
+        [FromForm] int positionSeconds,
+        CancellationToken ct)
+    {
+        var userId = currentUser.UserId;
+        if (userId is null)
+            return Unauthorized();
+
+        // A player can report any number; the stored position stays inside one day of playback.
+        positionSeconds = Math.Clamp(positionSeconds, 0, 86_400);
+
+        // Staff preview the same episodes as buyers, so their position is recorded too.
+        var isStaff = (await authorizationService.AuthorizeAsync(User, null, Permissions.Courses.View)).Succeeded;
+
+        await dispatcher.Send(
+            new RecordEpisodeProgressCommand(
+                userId.Value,
+                CourseId.From(courseId),
+                episodeId,
+                positionSeconds,
+                isStaff),
+            ct);
+
+        // The player ignores the body; an empty acknowledgement keeps the beacon small.
+        return NoContent();
     }
 
     #endregion
