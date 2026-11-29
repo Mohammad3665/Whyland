@@ -1,4 +1,7 @@
 ﻿
+using Whyland.Domain.Common.Errors;
+using Whyland.Domain.Model.Commerce.Coupon.Errors;
+using Whyland.Shared.Results;
 using OrderEntity = Whyland.Domain.Model.Commerce.Order.Entities.Order;
 
 namespace Whyland.Domain.Model.Commerce.Coupon.Entities;
@@ -90,6 +93,257 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
     /// The historical orders that used this coupon.
     /// </summary>
     public ICollection<OrderEntity> Orders { get; } = [];
+
+    #endregion
+
+    #region Construction
+
+    /// <summary>
+    /// Parameterless constructor required by ORMs (e.g. EF Core).
+    /// Not intended for direct use — create coupons through <see cref="Create"/>.
+    /// </summary>
+    private Coupon() { }
+
+    /// <summary>
+    /// Creates a coupon after trimming and normalizing its code (s9.4.14).
+    /// </summary>
+    /// <param name="code">The code the customer types; trimmed and upper-cased.</param>
+    /// <param name="type">Percentage or fixed amount.</param>
+    /// <param name="value">Percentage (0..100) or fixed money amount.</param>
+    /// <param name="minOrderAmount">Minimum cart total, or null for none.</param>
+    /// <param name="usageLimit">Maximum uses, or null for unlimited.</param>
+    /// <param name="startDateUtc">Start of the validity window (inclusive).</param>
+    /// <param name="endDateUtc">End of the validity window (inclusive).</param>
+    /// <param name="isActive">Whether the coupon is enabled at all.</param>
+    /// <returns>A successful <see cref="Result{T}"/> containing the coupon, or the reason it was refused.</returns>
+    public static Result<Coupon> Create(
+        string code,
+        CouponType type,
+        decimal value,
+        decimal? minOrderAmount,
+        int? usageLimit,
+        DateTime startDateUtc,
+        DateTime endDateUtc,
+        bool isActive = true)
+    {
+        var normalized = NormalizeCode(code);
+
+        if (ValidateDefinition(normalized, type, value, minOrderAmount, usageLimit, startDateUtc, endDateUtc)
+            is { } invalid)
+            return invalid;
+
+        return new Coupon
+        {
+            Id = CouponId.From(Guid.NewGuid()),
+            Code = normalized,
+            Type = type,
+            Value = value,
+            MinOrderAmount = minOrderAmount,
+            UsageLimit = usageLimit,
+            StartDate = startDateUtc,
+            EndDate = endDateUtc,
+            IsActive = isActive,
+            UsedCount = 0,
+        };
+    }
+
+    /// <summary>
+    /// Checks a coupon definition against the rules the aggregate enforces, shared by <see cref="Create"/>
+    /// and <see cref="Update"/> so a definition can not be valid on one path and invalid on the other.
+    /// </summary>
+    /// <param name="normalized">The code after <see cref="NormalizeCode"/>.</param>
+    /// <param name="type">Percentage or fixed amount.</param>
+    /// <param name="value">Percentage (0..100) or fixed money amount.</param>
+    /// <param name="minOrderAmount">Minimum cart total, or null for none.</param>
+    /// <param name="usageLimit">Maximum uses, or null for unlimited.</param>
+    /// <param name="startDateUtc">Start of the validity window.</param>
+    /// <param name="endDateUtc">End of the validity window.</param>
+    /// <returns>Null when the definition is valid; otherwise the refusal to return.</returns>
+    private static DomainError? ValidateDefinition(
+        string normalized,
+        CouponType type,
+        decimal value,
+        decimal? minOrderAmount,
+        int? usageLimit,
+        DateTime startDateUtc,
+        DateTime endDateUtc)
+    {
+        if (normalized.Length == 0 || normalized.Length > MaxCodeLength)
+            return CouponErrors.InvalidDefinition();
+
+        if (!Enum.IsDefined(type))
+            return CouponErrors.InvalidDefinition();
+
+        if (type is CouponType.Percentage && (value <= 0m || value > 100m))
+            return CouponErrors.InvalidDefinition();
+
+        if (type is CouponType.FixedAmount && value <= 0m)
+            return CouponErrors.InvalidDefinition();
+
+        if (minOrderAmount is < 0m)
+            return CouponErrors.InvalidDefinition();
+
+        if (usageLimit is <= 0)
+            return CouponErrors.InvalidDefinition();
+
+        if (endDateUtc < startDateUtc)
+            return CouponErrors.InvalidDefinition();
+
+        return null;
+    }
+
+    #endregion
+
+    #region Behaviour
+
+    /// <summary>
+    /// Normalizes a typed code: trimmed and upper-cased, so matching ignores case and surrounding
+    /// spaces while the stored value stays unique under its case-sensitive index (s9.4.14).
+    /// </summary>
+    /// <param name="code">The code as the customer typed it.</param>
+    public static string NormalizeCode(string? code) =>
+        (code ?? string.Empty).Trim().ToUpperInvariant();
+
+    /// <summary>Whether the coupon still has room under its usage limit (s9.4.8).</summary>
+    public bool HasUsageLeft => UsageLimit is not { } limit || UsedCount < limit;
+
+    /// <summary>
+    /// Whether the coupon is applicable at the given moment for a cart of the given subtotal: it exists,
+    /// is enabled, sits inside its window, has usage left and the subtotal reaches its minimum (s9.4.8).
+    /// </summary>
+    /// <param name="utcNow">The current UTC time.</param>
+    /// <param name="subtotal">The cart subtotal, after course-level discounts.</param>
+    public bool IsApplicableAt(DateTime utcNow, decimal subtotal) =>
+        !IsDeleted
+        && IsActive
+        && StartDate <= utcNow
+        && utcNow <= EndDate
+        && HasUsageLeft
+        && (MinOrderAmount is not { } minimum || subtotal >= minimum);
+
+    /// <summary>
+    /// Computes the discount this coupon grants on the given subtotal, the one documented rule for the
+    /// whole application (s9.4.4, s9.4.9).
+    /// </summary>
+    /// <remarks>
+    /// The result is rounded once, to two decimals, away from zero, and is never larger than the
+    /// subtotal, so a discount can not produce a negative payable amount.
+    /// </remarks>
+    /// <param name="subtotal">The cart subtotal, after course-level discounts.</param>
+    public decimal CalculateDiscount(decimal subtotal)
+    {
+        if (subtotal <= 0m)
+            return 0m;
+
+        var discount = Type switch
+        {
+            CouponType.Percentage => decimal.Round(subtotal * Value / 100m, 2, MidpointRounding.AwayFromZero),
+            CouponType.FixedAmount => Value,
+            _ => 0m
+        };
+
+        return Math.Min(Math.Max(discount, 0m), subtotal);
+    }
+
+    /// <summary>
+    /// Records one use of the coupon (s9.4.12).
+    /// </summary>
+    /// <remarks>
+    /// The application reserves the use with a conditional update inside the order transaction, so two
+    /// simultaneous checkouts can not pass the limit; this method is the in-memory half of the same rule.
+    /// </remarks>
+    /// <returns>A successful <see cref="Result"/>, or the reason the coupon can not be reserved.</returns>
+    public Result Reserve()
+    {
+        if (!HasUsageLeft)
+            return CouponErrors.NotApplicable();
+
+        UsedCount++;
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Gives one reserved use back, exactly once per released order (s9.4.12); never below zero.
+    /// </summary>
+    public void ReleaseReservation()
+    {
+        if (UsedCount > 0)
+            UsedCount--;
+    }
+
+    /// <summary>
+    /// Replaces the coupon definition from the admin edit form (s9.4.14).
+    /// </summary>
+    /// <remarks>
+    /// The usage counter is not editable: it belongs to the orders that consumed the coupon, so an
+    /// updated limit can never sit below the uses that already happened.
+    /// </remarks>
+    /// <param name="code">The new code; trimmed and upper-cased.</param>
+    /// <param name="type">Percentage or fixed amount.</param>
+    /// <param name="value">Percentage (0..100) or fixed money amount.</param>
+    /// <param name="minOrderAmount">Minimum cart total, or null for none.</param>
+    /// <param name="usageLimit">Maximum uses, or null for unlimited.</param>
+    /// <param name="startDateUtc">Start of the validity window.</param>
+    /// <param name="endDateUtc">End of the validity window.</param>
+    /// <param name="isActive">Whether the coupon is enabled.</param>
+    /// <returns>A successful <see cref="Result"/>, or the reason the edit was refused.</returns>
+    public Result Update(
+        string code,
+        CouponType type,
+        decimal value,
+        decimal? minOrderAmount,
+        int? usageLimit,
+        DateTime startDateUtc,
+        DateTime endDateUtc,
+        bool isActive)
+    {
+        if (IsDeleted)
+            return CouponErrors.NotFound(Id);
+
+        var normalized = NormalizeCode(code);
+
+        if (ValidateDefinition(normalized, type, value, minOrderAmount, usageLimit, startDateUtc, endDateUtc)
+            is { } invalid)
+            return invalid;
+
+        if (usageLimit is { } limit && limit < UsedCount)
+            return CouponErrors.InvalidDefinition();
+
+        Code = normalized;
+        Type = type;
+        Value = value;
+        MinOrderAmount = minOrderAmount;
+        UsageLimit = usageLimit;
+        StartDate = startDateUtc;
+        EndDate = endDateUtc;
+        IsActive = isActive;
+
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Enables or disables the coupon from the admin list without touching its history (s9.4.14).
+    /// </summary>
+    /// <param name="isActive">The state the operator asked for.</param>
+    /// <returns>A successful <see cref="Result"/>, or the reason the change was refused.</returns>
+    public Result SetActive(bool isActive)
+    {
+        if (IsDeleted)
+            return CouponErrors.NotFound(Id);
+
+        IsActive = isActive;
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Soft-deletes the coupon so the orders that used it keep their history (s9.4.14); the deleted row
+    /// leaves the unique code index, so the code can be reused.
+    /// </summary>
+    public void MarkDeleted()
+    {
+        IsDeleted = true;
+        DeletedAt ??= DateTime.UtcNow;
+    }
 
     #endregion
 }

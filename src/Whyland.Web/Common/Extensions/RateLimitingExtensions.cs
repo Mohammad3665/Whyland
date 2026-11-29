@@ -21,6 +21,9 @@ public static class RateLimitingExtensions
     /// <summary>Policy name for playback and protected downloads.</summary>
     public const string MediaPolicy = "media";
 
+    /// <summary>Policy name for the coupon attempts at checkout (s9.4.14, s13.3).</summary>
+    public const string CouponPolicy = "coupon";
+
     /// <summary>
     /// Registers the limiter and its two named policies, reading the ceilings from configuration.
     /// </summary>
@@ -46,6 +49,10 @@ public static class RateLimitingExtensions
             limiter.AddPolicy(
                 MediaPolicy,
                 context => Partition(context, options.Media));
+
+            limiter.AddPolicy(
+                CouponPolicy,
+                context => Partition(context, options.Coupon));
 
             // The default rejection body is empty; the sign-in page's JavaScript reads a
             // {isSuccess, message} envelope, so an empty 429 would show the generic network error

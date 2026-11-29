@@ -18,6 +18,12 @@ public sealed class RateLimitingOptions
 
     /// <summary>Ceiling for playback and download requests, which are per-object but easy to loop.</summary>
     public RateLimitPolicyOptions Media { get; set; } = new() { PermitLimit = 120, WindowSeconds = 60 };
+
+    /// <summary>
+    /// Ceiling for coupon attempts at checkout, so a code cannot be discovered by guessing (s9.4.14,
+    /// s13.3).
+    /// </summary>
+    public RateLimitPolicyOptions Coupon { get; set; } = new() { PermitLimit = 20, WindowSeconds = 60 };
 }
 
 /// <summary>One fixed-window limit: how many requests, over how many seconds.</summary>

@@ -70,7 +70,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
 
                 // Nothing changed (a repeated add, or removing a line that was already gone): writing
                 // would only cost a round trip.
-                if (updated.HasSameItems(current))
+                if (updated.IsEquivalentTo(current))
                     return Result<Cart>.Success(updated);
 
                 var transaction = database.CreateTransaction();
@@ -137,6 +137,10 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
         foreach (var line in document.Items)
             cart = cart.Add(CourseId.From(line.CourseId));
 
+        // Only the code is stored; the discount it grants is recomputed on every read (s9.3.3).
+        if (!string.IsNullOrWhiteSpace(document.CouponCode))
+            cart = cart.WithCoupon(document.CouponCode);
+
         return cart;
     }
 
@@ -144,18 +148,19 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
     /// <param name="cart">The cart to store.</param>
     private static string Serialize(Cart cart) =>
         JsonSerializer.Serialize(
-            new CartDocument(cart.Items
-                .Select(x => new CartLine(x.CourseId.Value, x.Quantity))
-                .ToList()),
+            new CartDocument(
+                cart.Items.Select(x => new CartLine(x.CourseId.Value, x.Quantity)).ToList(),
+                cart.CouponCode),
             SerializerOptions);
 
     /// <summary>The physical key of one account's cart, prefixed like every other key of this instance.</summary>
     /// <param name="userId">The account the cart belongs to.</param>
     private string Key(UserId userId) => $"{prefix}cart:{userId.Value}";
 
-    /// <summary>The stored shape of a cart: the lines, and nothing the server has to recompute.</summary>
+    /// <summary>The stored shape of a cart: the lines and the optional coupon code (s9.3.3).</summary>
     /// <param name="Items">The stored lines.</param>
-    private sealed record CartDocument(List<CartLine> Items);
+    /// <param name="CouponCode">The applied coupon code, or null when none is applied.</param>
+    private sealed record CartDocument(List<CartLine> Items, string? CouponCode = null);
 
     /// <summary>One stored line, kept as primitives so the document never depends on the id wrappers.</summary>
     /// <param name="CourseId">The stored course identifier.</param>

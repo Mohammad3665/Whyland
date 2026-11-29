@@ -1,5 +1,7 @@
 using Whyland.Application.Features.Commerce.Cart.Commands.AddToCart;
+using Whyland.Application.Features.Commerce.Cart.Commands.ApplyCoupon;
 using Whyland.Application.Features.Commerce.Cart.Commands.ClearCart;
+using Whyland.Application.Features.Commerce.Cart.Commands.RemoveCoupon;
 using Whyland.Application.Features.Commerce.Cart.Commands.RemoveFromCart;
 using Whyland.Application.Features.Commerce.Cart.Queries.GetCart;
 using Whyland.Domain.Model.Catalog.Course.Identifiers;
@@ -40,7 +42,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
         return View(new CartViewModel
         {
-            Cart = result.IsSuccess ? result.Data : new CartDto([], 0m, 0),
+            Cart = result.IsSuccess ? result.Data : new CartDto([], 0m, 0, null, 0m, 0m),
         });
     }
 
@@ -92,6 +94,51 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
             TempData["CartError"] = result.Error.Description;
         else
             TempData["CartMessage"] = "دوره از سبد خرید حذف شد.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// Applies a discount code to the cart. The discount itself is never stored or accepted from the
+    /// browser: only the code is kept and the amount is recomputed by the server (s9.3.3).
+    /// </summary>
+    /// <param name="code">The code the customer typed.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimitingExtensions.CouponPolicy)]
+    public async Task<IActionResult> ApplyCoupon(string code, CancellationToken ct)
+    {
+        var userId = currentUser.UserId;
+        if (userId is null)
+            return SignInAgain();
+
+        var result = await dispatcher.Send(new ApplyCouponCommand(userId.Value, code ?? string.Empty), ct);
+
+        if (result.IsFailure)
+            TempData["CartError"] = result.Error.Description;
+        else
+            TempData["CartMessage"] = "کد تخفیف اعمال شد.";
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Removes the applied discount code; the totals go back to the undiscounted amount.</summary>
+    /// <param name="ct">A token to cancel the request.</param>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveCoupon(CancellationToken ct)
+    {
+        var userId = currentUser.UserId;
+        if (userId is null)
+            return SignInAgain();
+
+        var result = await dispatcher.Send(new RemoveCouponCommand(userId.Value), ct);
+
+        if (result.IsFailure)
+            TempData["CartError"] = result.Error.Description;
+        else
+            TempData["CartMessage"] = "کد تخفیف حذف شد.";
 
         return RedirectToAction(nameof(Index));
     }

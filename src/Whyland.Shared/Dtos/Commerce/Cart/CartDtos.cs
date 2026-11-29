@@ -9,10 +9,16 @@ namespace Whyland.Shared.Dtos.Commerce.Cart;
 /// <param name="Items">The purchasable lines of the cart.</param>
 /// <param name="Subtotal">Sum of the line totals after the course-level discounts (s9.4).</param>
 /// <param name="Count">How many courses the cart holds.</param>
+/// <param name="CouponCode">The applied coupon code, or null when none is applied.</param>
+/// <param name="CouponDiscount">The discount the coupon grants today; 0 without a valid coupon.</param>
+/// <param name="TotalAmount">The payable amount: subtotal minus the coupon discount.</param>
 public sealed record CartDto(
     IReadOnlyList<CartItemDto> Items,
     decimal Subtotal,
-    int Count);
+    int Count,
+    string? CouponCode = null,
+    decimal CouponDiscount = 0m,
+    decimal TotalAmount = 0m);
 
 /// <summary>One cart line with the course data and prices the server resolved.</summary>
 /// <param name="CourseId">Identifier of the course.</param>

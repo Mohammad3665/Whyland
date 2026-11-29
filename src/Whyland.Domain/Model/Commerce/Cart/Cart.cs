@@ -6,9 +6,15 @@ namespace Whyland.Domain.Model.Commerce.Cart;
 /// recomputed by the server each time the cart is read (s9.3.3).
 /// </summary>
 /// <remarks>
+/// <para>
 /// The cart is an immutable value: <see cref="Add"/> and <see cref="Remove"/> return a new cart and
 /// leave the instance they were called on alone. That is what lets the store apply a change to the
 /// stored copy with a compare-and-set, so two clicks in two tabs cannot overwrite each other.
+/// </para>
+/// <para>
+/// At most one coupon code is carried (s9.3.3), and only the code: the discount it grants is recomputed
+/// from the catalog on every read, so a stored amount can never go stale or be trusted from the browser.
+/// </para>
 /// </remarks>
 public sealed class Cart
 {
@@ -20,13 +26,20 @@ public sealed class Cart
 
     private readonly List<CartItem> _items;
 
-    private Cart(IEnumerable<CartItem> items) => _items = [.. items];
+    private Cart(IEnumerable<CartItem> items, string? couponCode)
+    {
+        _items = [.. items];
+        CouponCode = couponCode;
+    }
 
     /// <summary>An empty cart, the state of a user who has not added anything yet.</summary>
-    public static Cart Empty => new([]);
+    public static Cart Empty => new([], null);
 
     /// <summary>The lines of the cart in the order they were added.</summary>
     public IReadOnlyList<CartItem> Items => _items;
+
+    /// <summary>The code of the coupon applied to the cart, or null when none is applied (s9.3.3).</summary>
+    public string? CouponCode { get; }
 
     /// <summary>True when the cart holds no course.</summary>
     public bool IsEmpty => _items.Count == 0;
@@ -44,17 +57,30 @@ public sealed class Cart
     public Cart Add(CourseId courseId)
         => Contains(courseId)
             ? this
-            : new Cart([.. _items, new CartItem(courseId, QuantityPerCourse)]);
+            : new Cart([.. _items, new CartItem(courseId, QuantityPerCourse)], CouponCode);
 
     /// <summary>Removes the course; removing a course that is not there changes nothing.</summary>
     /// <param name="courseId">The course to remove.</param>
     /// <returns>The cart without the course.</returns>
     public Cart Remove(CourseId courseId)
         => Contains(courseId)
-            ? new Cart(_items.Where(x => x.CourseId != courseId))
+            ? new Cart(_items.Where(x => x.CourseId != courseId), CouponCode)
             : this;
 
-    /// <summary>Whether both carts hold the same lines in the same order, so no write is needed.</summary>
+    /// <summary>
+    /// Applies one coupon code, replacing any code that was applied before (s9.3.3).
+    /// </summary>
+    /// <param name="code">The code, already trimmed and upper-cased by the handler.</param>
+    public Cart WithCoupon(string code) => new(_items, code);
+
+    /// <summary>Removes the applied coupon, as the «حذف کد تخفیف» action asks.</summary>
+    public Cart WithoutCoupon() => CouponCode is null ? this : new(_items, null);
+
+    /// <summary>
+    /// Whether both carts hold the same lines in the same order and the same coupon, so no write is needed.
+    /// </summary>
     /// <param name="other">The cart to compare with.</param>
-    public bool HasSameItems(Cart other) => _items.SequenceEqual(other._items);
+    public bool IsEquivalentTo(Cart other) =>
+        string.Equals(CouponCode, other.CouponCode, StringComparison.Ordinal)
+        && _items.SequenceEqual(other._items);
 }

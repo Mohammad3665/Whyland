@@ -55,6 +55,10 @@ global using Whyland.Shared.Dtos.Catalog.CourseFaq; // course-scoped FAQ DTOs
 global using Whyland.Shared.Dtos.Catalog.CourseSection; // course section DTOs
 global using Whyland.Shared.Dtos.Catalog.Episode; // episode and attachment DTOs
 
+global using Whyland.Shared.Dtos.Commerce.Admin.Coupons; // coupon administration rows
+global using Whyland.Shared.Dtos.Commerce.Admin.Orders; // order administration rows and details
+global using Whyland.Shared.Dtos.Commerce.Admin.Payments; // payment administration rows
+
 global using Whyland.Shared.Dtos.Identity;          // identity DTOs
 
 global using Whyland.Shared.Dtos.Identity.User;     // user administration DTOs
@@ -153,6 +157,11 @@ global using Whyland.Domain.Model.Catalog.CourseFaq.Errors;
 global using Whyland.Domain.Model.Catalog.CourseSection.Errors;
 global using Whyland.Domain.Model.Catalog.Episode.Errors;
 global using Whyland.Domain.Model.Catalog.EpisodeAttachment.Errors;
+global using Whyland.Domain.Model.Commerce.Cart.Errors;                  
+global using Whyland.Domain.Model.Commerce.Coupon.Errors;                
+global using Whyland.Domain.Model.Commerce.Invoice.Errors;               
+global using Whyland.Domain.Model.Commerce.Order.Errors;                 
+global using Whyland.Domain.Model.Commerce.Payment.Errors;               
 global using Whyland.Domain.Model.Content.Faq.Errors;                     
 global using Whyland.Domain.Model.Identity.ExternalLogin.Errors;          
 global using Whyland.Domain.Model.Identity.InstructorProfile.Errors;

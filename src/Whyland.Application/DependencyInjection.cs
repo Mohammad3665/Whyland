@@ -1,5 +1,6 @@
 using Whyland.Application.Common.Behaviors;
 using Whyland.Application.Common.Abstractions.CQRS.Dispatchers;
+using Whyland.Application.Features.Commerce.Cart;
 
 namespace Whyland.Application;
 
@@ -42,6 +43,10 @@ public static class DependencyInjection
 
         // Facade over MediatR for the outer layers (e.g. Razor Pages).
         services.AddScoped<IDispatcher, MediatRDispatcher>();
+
+        // Prices a cart the one way the cart page and the checkout both use, so the two pages cannot
+        // disagree about a total, and so the order is built from the same numbers the customer saw.
+        services.AddScoped<CartPricing>();
 
         return services;
     }

@@ -31,4 +31,8 @@ public static class CartErrors
     /// <summary>The course totals behind the cart could not be read.</summary>
     public static DomainError ReadCoursesFailed() =>
         DomainError.For("Cart", nameof(ReadCoursesFailed), ErrorType.Unexpected);
+
+    /// <summary>The cart holds nothing, so there is nothing to check out or to discount.</summary>
+    public static DomainError Empty() =>
+        DomainError.For("Cart", nameof(Empty), ErrorType.Validation);
 }
