@@ -66,7 +66,7 @@ public sealed class QuestPdfInvoiceRenderer : IInvoiceRenderer
 
                 page.Header().Element(x => ComposeHeader(x, document));
                 page.Content().PaddingVertical(14).Element(x => ComposeBody(x, document));
-                page.Footer().Element(ComposeFooter);
+                page.Footer().Element(x => ComposeFooter(x, document));
             });
         }).GeneratePdf();
 
@@ -87,7 +87,7 @@ public sealed class QuestPdfInvoiceRenderer : IInvoiceRenderer
                 row.RelativeItem().Column(title =>
                 {
                     title.Item().Text("فاکتور فروش دوره").FontSize(17).SemiBold();
-                    title.Item().PaddingTop(3).Text("وایلند").FontSize(10).FontColor(Primary);
+                    title.Item().PaddingTop(3).Text(invoice.BrandName).FontSize(10).FontColor(Primary);
                 });
 
                 row.ConstantItem(190).Column(identity =>
@@ -254,11 +254,12 @@ public sealed class QuestPdfInvoiceRenderer : IInvoiceRenderer
 
     /// <summary>Paints the footer note and the page number.</summary>
     /// <param name="container">The footer slot.</param>
-    private static void ComposeFooter(IContainer container)
+    /// <param name="invoice">The invoice being rendered.</param>
+    private static void ComposeFooter(IContainer container, InvoiceDocument invoice)
     {
         container.BorderTop(1).BorderColor(Line).PaddingTop(6).Row(row =>
         {
-            row.RelativeItem().Text("این فاکتور به‌صورت خودکار توسط وایلند صادر شده است.")
+            row.RelativeItem().Text($"این فاکتور به‌صورت خودکار توسط {invoice.BrandName} صادر شده است.")
                 .FontSize(8).FontColor(Muted);
 
             row.ConstantItem(80).AlignLeft().Text(text =>

@@ -1,6 +1,9 @@
 @model Whyland.Web.ViewModels.ProfileInvoiceViewModel
 @using Whyland.Web.Common.Formatting
+@using Whyland.Web.Common.Settings
+@inject SiteContextService SiteContext
 @{
+  var site = await SiteContext.GetSettingsAsync();
   ViewData["Title"] = "جزئیات فاکتور";
   string? message = TempData["ProfileMessage"] as string;
   string? error = TempData["ProfileError"] as string ?? ViewData["Error"] as string;
@@ -84,7 +87,7 @@
                     <path d="M3 11h18" />
                   </svg>
                   <span>
-                    عضو وایلند از
+                    عضو @site.SiteTitle از
                     <span>@Model.JoinedAt</span>
                   </span>
                 </div>
@@ -259,7 +262,7 @@
                 class="flex flex-col items-center gap-4 border-b border-border p-5 text-center sm:flex-row sm:items-center sm:justify-between sm:p-6 sm:text-right">
                 <!-- Invoice Identity -->
                 <div class="flex min-w-0 items-center gap-3">
-                  <img src="~/public/assets/images/logo.png" alt="لوگوی وایلند" class="h-8 w-auto shrink-0 object-contain" />
+                  <img src="@site.LogoDarkUrl" alt="لوگوی @site.SiteTitle" class="h-8 w-auto shrink-0 object-contain" />
                   <div class="h-8 w-px shrink-0 bg-border"></div>
                   <div class="min-w-0">
                     <h2 class="text-sm font-bold text-dark sm:text-base">

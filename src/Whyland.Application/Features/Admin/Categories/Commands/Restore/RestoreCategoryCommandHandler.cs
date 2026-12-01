@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Whyland.Application.Common.Abstractions.Caching;
 
 namespace Whyland.Application.Features.Admin.Categories.Commands.Restore;
 
@@ -8,7 +9,10 @@ namespace Whyland.Application.Features.Admin.Categories.Commands.Restore;
 /// afterwards, because the row returns to the tree with its old display order.
 /// </summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
-public sealed class RestoreCategoryCommandHandler(IUnitOfWork unitOfWork)
+/// <param name="cache">Invalidates cached category views after commit.</param>
+public sealed class RestoreCategoryCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICacheService cache)
     : ICommandHandler<RestoreCategoryCommand>
 {
     /// <summary>
@@ -41,6 +45,7 @@ public sealed class RestoreCategoryCommandHandler(IUnitOfWork unitOfWork)
 
             await repository.RenumberAsync(ct);
             await unitOfWork.SaveAsync(ct);
+            await cache.InvalidateAsync<Category>(ct);
             return Result.Success();
         }
         catch (DbUpdateException)

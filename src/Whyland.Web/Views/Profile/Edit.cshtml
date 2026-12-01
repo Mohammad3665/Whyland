@@ -1,7 +1,10 @@
 @model Whyland.Web.ViewModels.ProfileEditViewModel
 @using Whyland.Web.Common.Formatting
 @using Whyland.Domain.Model.Identity.UserProfile.Enums
+@using Whyland.Web.Common.Settings
+@inject SiteContextService SiteContext
 @{
+  var site = await SiteContext.GetSettingsAsync();
   ViewData["Title"] = "ویرایش اطلاعات";
   string? message = TempData["ProfileMessage"] as string;
   string? error = TempData["ProfileError"] as string ?? ViewData["Error"] as string;
@@ -81,7 +84,7 @@
                     <path d="M3 11h18" />
                   </svg>
                   <span>
-                    عضو وایلند از
+                    عضو @site.SiteTitle از
                     <span id="profile-joined-date">@Model.JoinedAt</span>
                   </span>
                 </div>

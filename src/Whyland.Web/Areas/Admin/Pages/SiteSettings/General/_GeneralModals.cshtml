@@ -17,18 +17,27 @@
                     <div class="mb-13 text-center">
                         <h1 class="mb-3">ویرایش تنظیمات عمومی</h1>
                         <div class="text-muted fw-semibold fs-5">
-                            مقادیر زیر در وب‌سایت عمومی نمایش داده می‌شوند
+                            مقادیر زیر در سراسر سایت، پنل مدیریت و فاکتورهای PDF نمایش داده می‌شوند
                         </div>
                     </div>
                     <!--end::Heading-->
 
-                    <!--begin::Input group - Site title-->
-                    <div class="fv-row mb-8">
-                        <label class="required fs-6 fw-semibold mb-2">عنوان سایت</label>
-                        <input type="text" id="Form_SiteTitle" name="Form_SiteTitle"
-                               class="form-control form-control-solid"
-                               maxlength="200"
-                               placeholder="مثال: آکادمی وایلند" />
+                    <!--begin::Input group - Site title & copyright-->
+                    <div class="row g-8 mb-8">
+                        <div class="col-md-6 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">عنوان سایت</label>
+                            <input type="text" id="Form_SiteTitle" name="Form_SiteTitle"
+                                   class="form-control form-control-solid"
+                                   maxlength="200"
+                                   placeholder="مثال: وایلند" />
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">متن کپی‌رایت فوتر</label>
+                            <input type="text" id="Form_CopyrightText" name="Form_CopyrightText"
+                                   class="form-control form-control-solid"
+                                   maxlength="500"
+                                   placeholder="توسعه یافته توسط..." />
+                        </div>
                     </div>
                     <!--end::Input group-->
 
@@ -36,12 +45,12 @@
                     <div class="row g-9 mb-2">
                         <!--begin::Logo (light theme)-->
                         <div class="col-md-6">
-                            <label class="fs-6 fw-semibold mb-2">لوگو (تم روشن)</label>
+                            <label class="fs-6 fw-semibold mb-2">لوگو (تم روشن / سایت)</label>
                             <div class="d-flex align-items-center justify-content-center bg-white border border-gray-300 border-dashed rounded p-2 mb-3"
                                  style="height: 70px;">
-                                <img id="Form_LogoDark_preview" src="/assets/media/logos/logo-dark.png" alt=""
+                                <img id="Form_LogoDark_preview" src="/public/assets/images/logo.png" alt=""
                                      class="mw-100 mh-100 object-fit-contain"
-                                     onerror="this.onerror=null;this.src='/assets/media/svg/files/blank-image.svg';" />
+                                     onerror="this.onerror=null;this.src='/admin/assets/media/svg/files/blank-image.svg';" />
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <label class="btn btn-sm btn-light-primary" for="Form_LogoDarkFile">
@@ -49,7 +58,7 @@
                                     انتخاب تصویر
                                 </label>
                                 <input type="file" id="Form_LogoDarkFile" class="d-none"
-                                       accept=".png,.jpg,.jpeg,.webp,.svg"
+                                       accept=".png,.jpg,.jpeg,.webp"
                                        onchange="previewSettingsImage(this, 'LogoDark')" />
                                 <button type="button" class="btn btn-sm btn-light-danger"
                                         onclick="clearSettingsImage('LogoDark')">
@@ -61,12 +70,12 @@
 
                         <!--begin::Logo (dark theme)-->
                         <div class="col-md-6">
-                            <label class="fs-6 fw-semibold mb-2">لوگو (تم تیره)</label>
+                            <label class="fs-6 fw-semibold mb-2">لوگو (تم تیره / ادمین)</label>
                             <div class="d-flex align-items-center justify-content-center border border-gray-300 border-dashed rounded p-2 mb-3"
                                  style="height: 70px; background-color: #1e1e2d;">
-                                <img id="Form_LogoLight_preview" src="/assets/media/logos/logo-light.png" alt=""
+                                <img id="Form_LogoLight_preview" src="/admin/assets/media/logos/logo-light.png" alt=""
                                      class="mw-100 mh-100 object-fit-contain"
-                                     onerror="this.onerror=null;this.src='/assets/media/svg/files/blank-image.svg';" />
+                                     onerror="this.onerror=null;this.src='/admin/assets/media/svg/files/blank-image.svg';" />
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <label class="btn btn-sm btn-light-primary" for="Form_LogoLightFile">
@@ -74,7 +83,7 @@
                                     انتخاب تصویر
                                 </label>
                                 <input type="file" id="Form_LogoLightFile" class="d-none"
-                                       accept=".png,.jpg,.jpeg,.webp,.svg"
+                                       accept=".png,.jpg,.jpeg,.webp"
                                        onchange="previewSettingsImage(this, 'LogoLight')" />
                                 <button type="button" class="btn btn-sm btn-light-danger"
                                         onclick="clearSettingsImage('LogoLight')">
@@ -85,7 +94,7 @@
                         <!--end::Logo-->
                     </div>
                     <div class="text-muted fs-7 mb-8">
-                        فرمت‌های مجاز: PNG، JPG، WebP یا SVG — حداکثر ۲ مگابایت
+                        فرمت‌های مجاز: PNG، JPG یا WebP — حداکثر ۱۰ مگابایت (با حذف، مقدار پیش‌فرض قالب اعمال می‌شود)
                     </div>
                     <!--end::Input group-->
 
@@ -95,9 +104,9 @@
                         <div class="d-flex align-items-center gap-5">
                             <div class="d-flex align-items-center justify-content-center bg-white border border-gray-300 border-dashed rounded p-2"
                                  style="width: 64px; height: 64px;">
-                                <img id="Form_Favicon_preview" src="/fav-icon.png" alt=""
+                                <img id="Form_Favicon_preview" src="/public/assets/images/fav-icon.png" alt=""
                                      class="mw-100 mh-100 object-fit-contain"
-                                     onerror="this.onerror=null;this.src='/assets/media/svg/files/blank-image.svg';" />
+                                     onerror="this.onerror=null;this.src='/admin/assets/media/svg/files/blank-image.svg';" />
                             </div>
                             <div class="d-flex flex-wrap gap-2">
                                 <label class="btn btn-sm btn-light-primary" for="Form_FaviconFile">
@@ -105,7 +114,7 @@
                                     انتخاب تصویر
                                 </label>
                                 <input type="file" id="Form_FaviconFile" class="d-none"
-                                       accept=".ico,.png,.svg"
+                                       accept=".png,.jpg,.jpeg,.webp"
                                        onchange="previewSettingsImage(this, 'Favicon')" />
                                 <button type="button" class="btn btn-sm btn-light-danger"
                                         onclick="clearSettingsImage('Favicon')">
@@ -114,7 +123,7 @@
                             </div>
                         </div>
                         <div class="text-muted fs-7 mt-2">
-                            فرمت‌های مجاز: ICO، PNG یا SVG — حداکثر ۲ مگابایت
+                            فرمت‌های مجاز: PNG، JPG یا WebP — حداکثر ۱۰ مگابایت
                         </div>
                     </div>
                     <!--end::Input group-->
@@ -124,7 +133,7 @@
                         <label class="fs-6 fw-semibold mb-2">توضیحات سایت</label>
                         <textarea id="Form_SiteDescription" name="Form_SiteDescription"
                                   class="form-control form-control-solid" rows="3"
-                                  maxlength="1000"
+                                  maxlength="2000"
                                   placeholder="توضیح کوتاه درباره وب‌سایت..."></textarea>
                     </div>
                     <!--end::Input group-->

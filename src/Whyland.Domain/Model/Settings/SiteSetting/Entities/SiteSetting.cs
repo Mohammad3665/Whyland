@@ -1,4 +1,8 @@
-﻿namespace Whyland.Domain.Model.Settings.SiteSetting.Entities;
+﻿using Whyland.Domain.Model.Settings.SiteSetting.Enums;
+using Whyland.Domain.Model.Settings.SiteSetting.Errors;
+using Whyland.Shared.Results;
+
+namespace Whyland.Domain.Model.Settings.SiteSetting.Entities;
 
 /// <summary>
 /// An editable site configuration entry stored as a key/value pair with metadata (s4.11).
@@ -68,6 +72,88 @@ public class SiteSetting : BaseEntity<SiteSettingId>, ISoftDeletable
     /// The UTC time at which the entity was soft-deleted.
     /// </summary>
     public DateTime? DeletedAt { get; private set; }
+
+    #endregion
+
+    #region Construction & Mutations
+
+    /// <summary>
+    /// Parameterless constructor required by ORMs (e.g. EF Core).
+    /// </summary>
+    private SiteSetting() { }
+
+    /// <summary>
+    /// Creates a new <see cref="SiteSetting"/> entry after normalizing, validating and assigning all inputs.
+    /// </summary>
+    /// <remarks>
+    /// Key and description lengths are bounded by <see cref="MaxKeyLength"/> and
+    /// <see cref="MaxDescriptionLength"/>, and <paramref name="value"/> passes through the same
+    /// validation path used by <see cref="UpdateValue"/>.
+    /// </remarks>
+    /// <param name="key">Unique dot-delimited lookup key of the setting. Will be trimmed.</param>
+    /// <param name="value">Optional initial value stored for the setting.</param>
+    /// <param name="group">The admin-panel section that manages this setting.</param>
+    /// <param name="dataType">The logical type describing how <paramref name="value"/> is parsed.</param>
+    /// <param name="isPublic">Whether the setting can be read anonymously on public pages.</param>
+    /// <param name="description">Optional human-readable description shown to administrators.</param>
+    /// <returns>
+    /// A successful <see cref="Result{T}"/> carrying the new entity, or a validation failure
+    /// describing the first violated domain invariant.
+    /// </returns>
+    public static Result<SiteSetting> Create(
+        string key,
+        string? value,
+        SettingGroup group,
+        SettingDataType dataType,
+        bool isPublic = true,
+        string? description = null)
+    {
+        var trimmedKey = key?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedKey))
+            return SiteSettingErrors.FieldRequired(nameof(Key));
+
+        if (trimmedKey.Length > MaxKeyLength)
+            return SiteSettingErrors.FieldTooLong(nameof(Key), MaxKeyLength);
+
+        var trimmedDescription = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        if (trimmedDescription is { Length: > MaxDescriptionLength })
+            return SiteSettingErrors.FieldTooLong(nameof(Description), MaxDescriptionLength);
+
+        var setting = new SiteSetting
+        {
+            Key = trimmedKey,
+            Group = group,
+            DataType = dataType,
+            IsPublic = isPublic,
+            Description = trimmedDescription,
+        };
+
+        var valueApplied = setting.UpdateValue(value);
+        return valueApplied.IsFailure ? valueApplied.Error : setting;
+    }
+
+    /// <summary>
+    /// Normalizes, validates maximum length and updates the stored value of this setting.
+    /// </summary>
+    /// <remarks>
+    /// Empty or whitespace-only inputs normalize to <c>null</c> so callers can safely clear
+    /// optional settings and fall back to shipped defaults. On failure, <see cref="Value"/> is
+    /// left untouched.
+    /// </remarks>
+    /// <param name="value">The new setting value to validate and persist.</param>
+    /// <returns>
+    /// <see cref="Result.Success"/> when the value fits within <see cref="MaxValueLength"/>;
+    /// otherwise a <see cref="SiteSettingErrors.FieldTooLong"/> validation error.
+    /// </returns>
+    public Result UpdateValue(string? value)
+    {
+        var normalized = value?.Trim();
+        if (normalized is { Length: > MaxValueLength })
+            return SiteSettingErrors.FieldTooLong(nameof(Value), MaxValueLength);
+
+        Value = string.IsNullOrEmpty(normalized) ? null : normalized;
+        return Result.Success();
+    }
 
     #endregion
 }

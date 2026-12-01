@@ -1,4 +1,6 @@
-﻿namespace Whyland.Application.Features.Admin.Categories.Commands.Create;
+﻿using Whyland.Application.Common.Abstractions.Caching;
+
+namespace Whyland.Application.Features.Admin.Categories.Commands.Create;
 
 /// <summary>
 /// Handles <see cref="CreateCategoryCommand"/> by checking the rules that span more than the row
@@ -6,7 +8,10 @@
 /// creating the category through the domain factory and persisting it via the unit of work.
 /// </summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
-public sealed class CreateCategoryCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<CreateCategoryCommand, CategoryId>
+/// <param name="cache">Invalidates cached category views after commit.</param>
+public sealed class CreateCategoryCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICacheService cache) : ICommandHandler<CreateCategoryCommand, CategoryId>
 {
     /// <summary>
     /// Creates a new category, or returns an error when the parent is missing, the branch would grow
@@ -70,8 +75,10 @@ public sealed class CreateCategoryCommandHandler(IUnitOfWork unitOfWork) : IComm
         await repository.RenumberAsync(ct);
 
         saveResult = await unitOfWork.SaveAsync(ct);
-        return saveResult.IsFailure ?
-            CategoryErrors.CreateFailed() :
-            category.Id;
+        if (saveResult.IsFailure)
+            return CategoryErrors.CreateFailed();
+
+        await cache.InvalidateAsync<Category>(ct);
+        return category.Id;
     }
 }

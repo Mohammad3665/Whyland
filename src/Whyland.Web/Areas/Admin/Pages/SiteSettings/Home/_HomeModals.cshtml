@@ -1,0 +1,134 @@
+<!--begin::Edit Settings Modal (تنظیمات صفحه اصلی - section 12.2)-->
+<div class="modal fade" id="kt_modal_settings_edit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-900px">
+        <div class="modal-content rounded">
+            <!--begin::Modal header-->
+            <div class="modal-header pb-0 border-0 justify-content-end">
+                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                    <i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i>
+                </div>
+            </div>
+            <!--end::Modal header-->
+
+            <!--begin::Modal body-->
+            <div class="modal-body scroll-y px-10 px-lg-15 pt-0 pb-15">
+                <form id="kt_modal_settings_form" class="form" onsubmit="return false;">
+                    <!--begin::Heading-->
+                    <div class="mb-13 text-center">
+                        <h1 class="mb-3">ویرایش تنظیمات صفحه اصلی</h1>
+                        <div class="text-muted fw-semibold fs-5">
+                            متون بخش Hero، معرفی LMS، بنر آکادمی و عناوین بخش‌های صفحه خانه
+                        </div>
+                    </div>
+                    <!--end::Heading-->
+
+                    <!--begin::Input group - Hero section-->
+                    <h4 class="fs-5 fw-bold text-primary mb-5">بخش معرفی اول (Hero)</h4>
+                    <div class="row g-6 mb-8">
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">عبارت بالای تیتر (Eyebrow)</label>
+                            <input type="text" id="Form_HeroEyebrow" name="Form_HeroEyebrow" class="form-control form-control-solid" maxlength="200" />
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">متن دکمه فراخوان</label>
+                            <input type="text" id="Form_HeroCtaText" name="Form_HeroCtaText" class="form-control form-control-solid" maxlength="100" />
+                        </div>
+                        <div class="col-12 fv-row">
+                            <label class="required fs-6 fw-semibold mb-2">تیتر اصلی</label>
+                            <input type="text" id="Form_HeroTitle" name="Form_HeroTitle" class="form-control form-control-solid" maxlength="300" />
+                        </div>
+                        <div class="col-12 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">توضیحات زیر تیتر</label>
+                            <textarea id="Form_HeroSubtitle" name="Form_HeroSubtitle" class="form-control form-control-solid" rows="2" maxlength="1000"></textarea>
+                        </div>
+                    </div>
+                    <!--end::Input group-->
+
+                    <div class="separator my-6"></div>
+
+                    <!--begin::Input group - LMS section-->
+                    <h4 class="fs-5 fw-bold text-primary mb-5">بخش معرفی LMS و ویژگی‌ها</h4>
+                    <div class="row g-6 mb-8">
+                        <div class="col-md-8 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">عنوان بخش LMS</label>
+                            <input type="text" id="Form_LmsTitle" name="Form_LmsTitle" class="form-control form-control-solid" maxlength="300" />
+                        </div>
+                        <div class="col-md-4 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">متن دکمه LMS</label>
+                            <input type="text" id="Form_LmsCtaText" name="Form_LmsCtaText" class="form-control form-control-solid" maxlength="100" />
+                        </div>
+                        <div class="col-12 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">توضیحات بخش LMS</label>
+                            <textarea id="Form_LmsDescription" name="Form_LmsDescription" class="form-control form-control-solid" rows="2" maxlength="1000"></textarea>
+                        </div>
+                        <div class="col-md-4 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">ویژگی اول</label>
+                            <input type="text" id="Form_LmsFeature1" name="Form_LmsFeature1" class="form-control form-control-solid" maxlength="250" />
+                        </div>
+                        <div class="col-md-4 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">ویژگی دوم</label>
+                            <input type="text" id="Form_LmsFeature2" name="Form_LmsFeature2" class="form-control form-control-solid" maxlength="250" />
+                        </div>
+                        <div class="col-md-4 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">ویژگی سوم</label>
+                            <input type="text" id="Form_LmsFeature3" name="Form_LmsFeature3" class="form-control form-control-solid" maxlength="250" />
+                        </div>
+                    </div>
+                    <!--end::Input group-->
+
+                    <div class="separator my-6"></div>
+
+                    <!--begin::Input group - Academy & headings-->
+                    <h4 class="fs-5 fw-bold text-primary mb-5">بنر آکادمی و عناوین بخش‌ها</h4>
+                    <div class="row g-6 mb-8">
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">عنوان بنر آکادمی</label>
+                            <input type="text" id="Form_AcademyTitle" name="Form_AcademyTitle" class="form-control form-control-solid" maxlength="300" />
+                        </div>
+                        <div class="col-md-3 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">متن دکمه دانشجو</label>
+                            <input type="text" id="Form_AcademyStudentCta" name="Form_AcademyStudentCta" class="form-control form-control-solid" maxlength="100" />
+                        </div>
+                        <div class="col-md-3 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">متن دکمه مدرس</label>
+                            <input type="text" id="Form_AcademyInstructorCta" name="Form_AcademyInstructorCta" class="form-control form-control-solid" maxlength="100" />
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">عنوان دوره‌های ویژه</label>
+                            <input type="text" id="Form_FeaturedCoursesTitle" name="Form_FeaturedCoursesTitle" class="form-control form-control-solid" maxlength="200" />
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">زیرعنوان دوره‌های ویژه</label>
+                            <input type="text" id="Form_FeaturedCoursesSubtitle" name="Form_FeaturedCoursesSubtitle" class="form-control form-control-solid" maxlength="300" />
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">عنوان آخرین مقالات</label>
+                            <input type="text" id="Form_BlogTitle" name="Form_BlogTitle" class="form-control form-control-solid" maxlength="200" />
+                        </div>
+                        <div class="col-md-6 fv-row">
+                            <label class="fs-6 fw-semibold mb-2">زیرعنوان آخرین مقالات</label>
+                            <input type="text" id="Form_BlogSubtitle" name="Form_BlogSubtitle" class="form-control form-control-solid" maxlength="300" />
+                        </div>
+                    </div>
+                    <!--end::Input group-->
+
+                    <!--begin::Actions-->
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-light me-3" data-bs-dismiss="modal">انصراف</button>
+                        <button type="button" class="btn btn-primary" id="kt_settings_submit"
+                                onclick="saveSettings()">
+                            <span class="indicator-label">ذخیره</span>
+                            <span class="indicator-progress">
+                                لطفاً صبر کنید...
+                                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                            </span>
+                        </button>
+                    </div>
+                    <!--end::Actions-->
+                </form>
+            </div>
+            <!--end::Modal body-->
+        </div>
+    </div>
+</div>
+<!--end::Edit Settings Modal-->

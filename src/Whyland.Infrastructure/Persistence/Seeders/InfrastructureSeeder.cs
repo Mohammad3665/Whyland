@@ -2,6 +2,8 @@
 using Whyland.Application.Common.Options;
 using Whyland.Application.Common.Validation;
 using Whyland.Infrastructure.Services;
+using Whyland.Shared.Constants;
+using Whyland.Shared.Dtos.Settings;
 
 namespace Whyland.Infrastructure.Persistence.Seeders;
 
@@ -79,6 +81,7 @@ public static class InfrastructureSeeder
         await SeedSuperAdminAsync(context, admin, logger);
         await SeedRolePermissionsAsync(context);
         await BackfillDefaultRoleAsync(context);
+        await SeedSiteSettingsAsync(context);
     }
 
     /// <summary>
@@ -420,4 +423,90 @@ public static class InfrastructureSeeder
             ? throw new InvalidOperationException(
                 $"The seeded {typeof(TEntity).Name} is refused by its own invariants ({result.Error?.Code}).")
             : result.Data!;
+
+    /// <summary>
+    /// Seeds every default <see cref="SiteSetting"/> entry (General, SEO, Contact, Home) if absent.
+    /// </summary>
+    /// <remarks>
+    /// Uses <see cref="EntityFrameworkQueryableExtensions.IgnoreQueryFilters{TEntity}"/> when reading
+    /// existing keys so already seeded, edited or soft-deleted entries are never overwritten or
+    /// duplicated across restarts; only missing keys from the catalog are inserted.
+    /// </remarks>
+    /// <param name="context">The scoped <see cref="WhylandDbContext"/> to insert missing settings into.</param>
+    /// <returns>A task representing the idempotent site-settings seeding pass.</returns>
+    private static async Task SeedSiteSettingsAsync(WhylandDbContext context)
+    {
+        var existingKeys = await context.SiteSettings
+            .IgnoreQueryFilters()
+            .Select(x => x.Key)
+            .ToHashSetAsync(StringComparer.Ordinal);
+
+        var catalog = CreateSeedSiteSettings();
+        var missing = catalog
+            .Where(x => !existingKeys.Contains(x.Key))
+            .ToList();
+
+        if (missing.Count == 0)
+            return;
+
+        await context.SiteSettings.AddRangeAsync(missing);
+        await context.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Builds the shipped default catalog of <see cref="SiteSetting"/> entities across all four groups.
+    /// </summary>
+    /// <remarks>
+    /// Initial values mirror <see cref="SiteSettingsSnapshotDto"/> defaults so first-run rendering matches
+    /// the original template copy identically before any administrator edits a setting.
+    /// </remarks>
+    /// <returns>Read-only list of validated default <see cref="SiteSetting"/> instances.</returns>
+    private static IReadOnlyList<SiteSetting> CreateSeedSiteSettings() =>
+    [
+        // General
+        Created(SiteSetting.Create(SiteSettingKeys.SiteTitle, SiteSettingsSnapshotDto.DefaultSiteTitle, SettingGroup.General, SettingDataType.String, true, "نام یا عنوان اصلی وب‌سایت و برند")),
+        Created(SiteSetting.Create(SiteSettingKeys.SiteDescription, SiteSettingsSnapshotDto.DefaultSiteDescription, SettingGroup.General, SettingDataType.String, true, "توضیحات کوتاه سایت در فوتر و صفحات عمومی")),
+        Created(SiteSetting.Create(SiteSettingKeys.CopyrightText, SiteSettingsSnapshotDto.DefaultCopyrightText, SettingGroup.General, SettingDataType.String, true, "متن کپی‌رایت نمایش‌داده‌شده در فوتر سایت")),
+        Created(SiteSetting.Create(SiteSettingKeys.LogoDark, SiteSettingsSnapshotDto.DefaultLogoDarkUrl, SettingGroup.General, SettingDataType.String, true, "آدرس فایل لوگوی اصلی (مناسب پس‌زمینه روشن و فاکتورها)")),
+        Created(SiteSetting.Create(SiteSettingKeys.LogoLight, SiteSettingsSnapshotDto.DefaultLogoLightUrl, SettingGroup.General, SettingDataType.String, true, "آدرس فایل لوگوی روشن (مناسب تم تیره پنل مدیریت)")),
+        Created(SiteSetting.Create(SiteSettingKeys.Favicon, SiteSettingsSnapshotDto.DefaultFaviconUrl, SettingGroup.General, SettingDataType.String, true, "آدرس فایل آیکون تب مرورگر (Favicon)")),
+
+        // SEO
+        Created(SiteSetting.Create(SiteSettingKeys.MetaTitle, SiteSettingsSnapshotDto.DefaultMetaTitle, SettingGroup.SEO, SettingDataType.String, true, "عنوان پیش‌فرض متای سئو (Title Tag)")),
+        Created(SiteSetting.Create(SiteSettingKeys.MetaDescription, SiteSettingsSnapshotDto.DefaultMetaDescription, SettingGroup.SEO, SettingDataType.String, true, "توضیحات متای پیش‌فرض سئو برای موتورهای جستجو")),
+        Created(SiteSetting.Create(SiteSettingKeys.MetaKeywords, SiteSettingsSnapshotDto.DefaultMetaKeywords, SettingGroup.SEO, SettingDataType.String, true, "کلمات کلیدی متای سئو (جداشده با ویرگول)")),
+        Created(SiteSetting.Create(SiteSettingKeys.OgImage, SiteSettingsSnapshotDto.DefaultOgImageUrl, SettingGroup.SEO, SettingDataType.String, true, "تصویر پیش‌فرض اشتراک‌گذاری در شبکه‌های اجتماعی (Open Graph)")),
+
+        // Contact
+        Created(SiteSetting.Create(SiteSettingKeys.ContactIntro, SiteSettingsSnapshotDto.DefaultContactIntro, SettingGroup.Contact, SettingDataType.String, true, "متن معرفی بالای صفحه تماس با ما")),
+        Created(SiteSetting.Create(SiteSettingKeys.Phone, SiteSettingsSnapshotDto.DefaultPhone, SettingGroup.Contact, SettingDataType.String, true, "شماره تلفن تماس و پشتیبانی")),
+        Created(SiteSetting.Create(SiteSettingKeys.SupportHours, SiteSettingsSnapshotDto.DefaultSupportHours, SettingGroup.Contact, SettingDataType.String, true, "ساعات کاری و پاسخگویی تلفنی")),
+        Created(SiteSetting.Create(SiteSettingKeys.Email, SiteSettingsSnapshotDto.DefaultEmail, SettingGroup.Contact, SettingDataType.String, true, "نشانی ایمیل پشتیبانی و ارتباط")),
+        Created(SiteSetting.Create(SiteSettingKeys.EmailResponseTime, SiteSettingsSnapshotDto.DefaultEmailResponseTime, SettingGroup.Contact, SettingDataType.String, true, "زمان معمول پاسخگویی به ایمیل‌ها")),
+        Created(SiteSetting.Create(SiteSettingKeys.Address, SiteSettingsSnapshotDto.DefaultAddress, SettingGroup.Contact, SettingDataType.String, true, "نشانی دفتر یا آموزشگاه")),
+        Created(SiteSetting.Create(SiteSettingKeys.MapEmbedUrl, SiteSettingsSnapshotDto.DefaultMapEmbedUrl, SettingGroup.Contact, SettingDataType.String, true, "لینک Embed نقشه برای نمایش در صفحه تماس")),
+        Created(SiteSetting.Create(SiteSettingKeys.SocialTelegram, SiteSettingsSnapshotDto.DefaultSocialTelegram, SettingGroup.Contact, SettingDataType.String, true, "لینک کانال یا پشتیبانی تلگرام")),
+        Created(SiteSetting.Create(SiteSettingKeys.SocialInstagram, SiteSettingsSnapshotDto.DefaultSocialInstagram, SettingGroup.Contact, SettingDataType.String, true, "لینک صفحه اینستاگرام")),
+        Created(SiteSetting.Create(SiteSettingKeys.SocialLinkedIn, SiteSettingsSnapshotDto.DefaultSocialLinkedIn, SettingGroup.Contact, SettingDataType.String, true, "لینک صفحه لینکدین")),
+        Created(SiteSetting.Create(SiteSettingKeys.SocialYouTube, SiteSettingsSnapshotDto.DefaultSocialYouTube, SettingGroup.Contact, SettingDataType.String, true, "لینک کانال یوتیوب یا آپارات")),
+
+        // Home
+        Created(SiteSetting.Create(SiteSettingKeys.HeroEyebrow, SiteSettingsSnapshotDto.DefaultHeroEyebrow, SettingGroup.Home, SettingDataType.String, true, "متن کوتاه بالای تیتر اصلی صفحه خانه")),
+        Created(SiteSetting.Create(SiteSettingKeys.HeroTitle, SiteSettingsSnapshotDto.DefaultHeroTitle, SettingGroup.Home, SettingDataType.String, true, "تیتر اصلی بخش اول صفحه خانه (Hero)")),
+        Created(SiteSetting.Create(SiteSettingKeys.HeroSubtitle, SiteSettingsSnapshotDto.DefaultHeroSubtitle, SettingGroup.Home, SettingDataType.String, true, "توضیحات زیر تیتر اصلی صفحه خانه")),
+        Created(SiteSetting.Create(SiteSettingKeys.HeroCtaText, SiteSettingsSnapshotDto.DefaultHeroCtaText, SettingGroup.Home, SettingDataType.String, true, "متن دکمه فراخوان بخش اصلی صفحه خانه")),
+        Created(SiteSetting.Create(SiteSettingKeys.FeaturedCoursesTitle, SiteSettingsSnapshotDto.DefaultFeaturedCoursesTitle, SettingGroup.Home, SettingDataType.String, true, "عنوان بخش دوره‌های ویژه")),
+        Created(SiteSetting.Create(SiteSettingKeys.FeaturedCoursesSubtitle, SiteSettingsSnapshotDto.DefaultFeaturedCoursesSubtitle, SettingGroup.Home, SettingDataType.String, true, "زیرعنوان بخش دوره‌های ویژه")),
+        Created(SiteSetting.Create(SiteSettingKeys.LmsTitle, SiteSettingsSnapshotDto.DefaultLmsTitle, SettingGroup.Home, SettingDataType.String, true, "عنوان بخش معرفی ویژگی‌های سامانه یادگیری (LMS)")),
+        Created(SiteSetting.Create(SiteSettingKeys.LmsDescription, SiteSettingsSnapshotDto.DefaultLmsDescription, SettingGroup.Home, SettingDataType.String, true, "توضیحات بخش معرفی ویژگی‌های سامانه یادگیری (LMS)")),
+        Created(SiteSetting.Create(SiteSettingKeys.LmsFeature1, SiteSettingsSnapshotDto.DefaultLmsFeature1, SettingGroup.Home, SettingDataType.String, true, "ویژگی اول سامانه یادگیری")),
+        Created(SiteSetting.Create(SiteSettingKeys.LmsFeature2, SiteSettingsSnapshotDto.DefaultLmsFeature2, SettingGroup.Home, SettingDataType.String, true, "ویژگی دوم سامانه یادگیری")),
+        Created(SiteSetting.Create(SiteSettingKeys.LmsFeature3, SiteSettingsSnapshotDto.DefaultLmsFeature3, SettingGroup.Home, SettingDataType.String, true, "ویژگی سوم سامانه یادگیری")),
+        Created(SiteSetting.Create(SiteSettingKeys.LmsCtaText, SiteSettingsSnapshotDto.DefaultLmsCtaText, SettingGroup.Home, SettingDataType.String, true, "متن دکمه بخش معرفی سامانه یادگیری")),
+        Created(SiteSetting.Create(SiteSettingKeys.AcademyTitle, SiteSettingsSnapshotDto.DefaultAcademyTitle, SettingGroup.Home, SettingDataType.String, true, "عنوان بنر دعوت به ثبت‌نام آکادمی")),
+        Created(SiteSetting.Create(SiteSettingKeys.AcademyStudentCta, SiteSettingsSnapshotDto.DefaultAcademyStudentCta, SettingGroup.Home, SettingDataType.String, true, "متن دکمه اول بنر آکادمی (دانشجو)")),
+        Created(SiteSetting.Create(SiteSettingKeys.AcademyInstructorCta, SiteSettingsSnapshotDto.DefaultAcademyInstructorCta, SettingGroup.Home, SettingDataType.String, true, "متن دکمه دوم بنر آکادمی (مدرس)")),
+        Created(SiteSetting.Create(SiteSettingKeys.BlogTitle, SiteSettingsSnapshotDto.DefaultBlogTitle, SettingGroup.Home, SettingDataType.String, true, "عنوان بخش آخرین مقالات")),
+        Created(SiteSetting.Create(SiteSettingKeys.BlogSubtitle, SiteSettingsSnapshotDto.DefaultBlogSubtitle, SettingGroup.Home, SettingDataType.String, true, "زیرعنوان بخش آخرین مقالات")),
+    ];
 }

@@ -1,25 +1,27 @@
-namespace Whyland.Web.Areas.Admin.Pages.SiteSettings.Seo
+using Whyland.Domain.Model.Settings.SiteSetting.Enums;
+
+namespace Whyland.Web.Areas.Admin.Pages.SiteSettings.Seo;
+
+/// <summary>
+/// «تنظیمات سئو» page (sections 12.1 / 12.2 of the UI/UX doc):
+/// manages default meta title, meta description, meta keywords and Open Graph sharing image.
+/// </summary>
+/// <remarks>
+/// Protected by <see cref="Permissions.Settings.View"/> on GET and delegates reads and modal
+/// mutations to <see cref="SiteSettingsPageModel"/>.
+/// </remarks>
+/// <param name="dispatcher">CQRS dispatcher forwarded to <see cref="SiteSettingsPageModel"/>.</param>
+/// <param name="authorizationService">Authorization service verifying write permissions on save.</param>
+[HasPermission(Permissions.Settings.View)]
+public class IndexModel(
+    IDispatcher dispatcher,
+    IAuthorizationService authorizationService) : SiteSettingsPageModel(dispatcher, authorizationService)
 {
-    /// <summary>
-    /// «تنظیمات سئو» page (sections 12.1 / 12.2 of the UI/UX doc):
-    /// the SEO SiteSetting group (default meta title, description, keywords
-    /// and Open Graph image) is rendered read-only first and edited through
-    /// a modal. Demo-only until the data layer is wired up.
-    /// </summary>
-    public class IndexModel : PageModel
-    {
-        /// <summary>Demo last-update stamp shown in the card footer.</summary>
-        public string LastUpdatedText { get; private set; } = string.Empty;
+    /// <summary>Identifies the SEO settings group owned by this page.</summary>
+    protected override SettingGroup Group => SettingGroup.SEO;
 
-        /// <summary>Demo last-update author shown in the card footer.</summary>
-        public string LastUpdatedBy { get; private set; } = string.Empty;
-
-        /// <summary>Populates the demo last-update footer values while the data layer is not wired up.</summary>
-        public void OnGet()
-        {
-            // TODO: replace with the real SiteSetting rows (Group = "SEO").
-            LastUpdatedText = "۱۴۰۵/۰۷/۱۸ - ۱۴:۰۵";
-            LastUpdatedBy = "مدیر سیستم";
-        }
-    }
+    /// <summary>Loads persisted SEO settings and audit metadata for initial render.</summary>
+    /// <param name="ct">A token to cancel the asynchronous query.</param>
+    /// <returns>A task representing completion of page initialization.</returns>
+    public async Task OnGetAsync(CancellationToken ct) => await LoadGroupAsync(ct);
 }

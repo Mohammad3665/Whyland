@@ -4,8 +4,11 @@
 @using Whyland.Shared.Enums
 @using Whyland.Shared.Filters
 @using Whyland.Web.Common.Formatting
+@using Whyland.Web.Common.Settings
+@inject SiteContextService SiteContext
 @{
-  ViewData["Title"] = "وایلند | همه دوره‌ها";
+  var site = await SiteContext.GetSettingsAsync();
+  ViewData["Title"] = "همه دوره‌ها";
   var catalog = Model.Catalog;
 }
 
@@ -377,7 +380,7 @@
                   <div class="pb-7">
                     <p class="mb-1.5 text-xs text-gray-400 sm:text-sm">
                       توسط
-                      <span class="font-bold text-gray-700">@(string.IsNullOrWhiteSpace(course.InstructorNames) ? "وایلند" : course.InstructorNames)</span>
+                      <span class="font-bold text-gray-700">@(string.IsNullOrWhiteSpace(course.InstructorNames) ? site.SiteTitle : course.InstructorNames)</span>
                     </p>
                     <h3 class="line-clamp-1 text-base font-semibold leading-6 text-dark sm:text-lg">
                       <a href="@url" class="transition-colors hover:text-primary">@course.Name</a>

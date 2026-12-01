@@ -156,7 +156,8 @@ global using Whyland.Domain.Model.Content.Faq.Repositories;
 global using Whyland.Domain.Model.Identity.ExternalLogin.Repositories;    
 global using Whyland.Domain.Model.Identity.InstructorProfile.Repositories;
 global using Whyland.Domain.Model.Identity.OtpRequest.Repositories;       
-global using Whyland.Domain.Model.Identity.User.Repositories;             
+global using Whyland.Domain.Model.Identity.User.Repositories;
+global using Whyland.Domain.Model.Settings.SiteSetting.Repositories;             
 global using Whyland.Domain.Model.Authorization.Common.Constants;
 
 global using Whyland.Domain.Common.Stores;          // StaticDataStore

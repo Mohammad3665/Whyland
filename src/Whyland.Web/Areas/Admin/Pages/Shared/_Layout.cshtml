@@ -1,11 +1,15 @@
-﻿<!DOCTYPE html>
+﻿@inject Whyland.Web.Common.Settings.SiteContextService SiteContext
+@{
+    var site = await SiteContext.GetSettingsAsync();
+}
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
-	<title>@ViewData["Title"] | پنل مدیریت وایلند</title>
+	<title>@ViewData["Title"] | پنل مدیریت @site.SiteTitle</title>
     <!--begin::FavIcon-->
-    <link rel="icon" type="image/png" href="/fav-icon.png">
+    <link rel="icon" type="image/png" href="@site.FaviconUrl">
     <!--end::FavIcon-->
 	<!--begin::Fonts(mandatory for all pages)-->
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" />
@@ -122,7 +126,7 @@
 							<!--begin::Copyright-->
 							<div class="text-gray-900 order-2 order-md-1">
 								<span class="text-muted fw-semibold me-1">۲۰۲۶&copy;</span>
-								<a asp-page="/Index" class="text-gray-800 text-hover-primary">پنل مدیریت وایلند</a>
+								<a asp-page="/Index" class="text-gray-800 text-hover-primary">پنل مدیریت @site.SiteTitle</a>
 							</div>
 							<!--end::Copyright-->
 							<!--begin::Menu-->

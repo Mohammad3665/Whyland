@@ -1,5 +1,7 @@
+using Whyland.Application.Common.Abstractions.Caching;
 using Whyland.Application.Common.Abstractions.Reporting;
 using Whyland.Application.Common.Reporting;
+using Whyland.Application.Features.Settings.Queries.GetPublicSnapshot;
 
 namespace Whyland.Application.Features.Profile.Queries.GetInvoicePdf;
 
@@ -13,9 +15,11 @@ namespace Whyland.Application.Features.Profile.Queries.GetInvoicePdf;
 /// </remarks>
 /// <param name="unitOfWork">The unit of work providing access to profile query data.</param>
 /// <param name="renderer">Turns the invoice snapshot into a PDF.</param>
+/// <param name="cache">Resolves the cached site branding snapshot.</param>
 public sealed class GetInvoicePdfQueryHandler(
     IUnitOfWork unitOfWork,
-    IInvoiceRenderer renderer)
+    IInvoiceRenderer renderer,
+    ICacheService cache)
     : IQueryHandler<GetInvoicePdfQuery, InvoicePdfFile>
 {
     /// <summary>
@@ -32,7 +36,9 @@ public sealed class GetInvoicePdfQueryHandler(
         if (invoice is null)
             return InvoiceErrors.NotFound(query.InvoiceId);
 
-        var content = await renderer.RenderPdfAsync(InvoiceDocument.From(invoice), ct);
+        var settings = await SiteSettingsSnapshotReader.GetAsync(unitOfWork, cache, ct);
+
+        var content = await renderer.RenderPdfAsync(InvoiceDocument.From(invoice, settings.SiteTitle), ct);
 
         return new InvoicePdfFile(content, $"invoice-{invoice.InvoiceNumber}.pdf");
     }

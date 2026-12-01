@@ -4,7 +4,12 @@
 @{
   var page = Model.Page;
   var post = page.Post;
-  ViewData["Title"] = $"وایلند | {post.Title}";
+  ViewData["Title"] = post.Title;
+  ViewData["MetaDescription"] = post.ShortDescription;
+  if (!string.IsNullOrWhiteSpace(post.ImageUrl))
+  {
+    ViewData["OgImage"] = post.ImageUrl;
+  }
 
   var shareUrl = Uri.EscapeDataString($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}");
   var shareTitle = Uri.EscapeDataString(post.Title);

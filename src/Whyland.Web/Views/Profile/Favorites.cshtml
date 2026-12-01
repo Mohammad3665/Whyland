@@ -1,6 +1,9 @@
 @model Whyland.Web.ViewModels.ProfileFavoritesViewModel
 @using Whyland.Web.Common.Formatting
+@using Whyland.Web.Common.Settings
+@inject SiteContextService SiteContext
 @{
+  var site = await SiteContext.GetSettingsAsync();
   ViewData["Title"] = "دوره‌های مورد علاقه";
   string? message = TempData["ProfileMessage"] as string;
   string? error = TempData["ProfileError"] as string ?? ViewData["Error"] as string;
@@ -80,7 +83,7 @@
                     <path d="M3 11h18" />
                   </svg>
                   <span>
-                    عضو وایلند از
+                    عضو @site.SiteTitle از
                     <span>@Model.JoinedAt</span>
                   </span>
                 </div>

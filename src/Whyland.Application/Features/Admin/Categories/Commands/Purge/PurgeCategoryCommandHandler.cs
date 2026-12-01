@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Whyland.Application.Common.Abstractions.Caching;
 
 namespace Whyland.Application.Features.Admin.Categories.Commands.Purge;
 
@@ -8,7 +9,10 @@ namespace Whyland.Application.Features.Admin.Categories.Commands.Purge;
 /// reported as <see cref="CategoryErrors.PurgeFailed"/> instead of an exception.
 /// </summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
-public sealed class PurgeCategoryCommandHandler(IUnitOfWork unitOfWork)
+/// <param name="cache">Invalidates cached category views after commit.</param>
+public sealed class PurgeCategoryCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICacheService cache)
     : ICommandHandler<PurgeCategoryCommand>
 {
     /// <summary>
@@ -31,6 +35,7 @@ public sealed class PurgeCategoryCommandHandler(IUnitOfWork unitOfWork)
         try
         {
             await unitOfWork.SaveAsync(ct);
+            await cache.InvalidateAsync<Category>(ct);
             return Result.Success();
         }
         catch (DbUpdateException)

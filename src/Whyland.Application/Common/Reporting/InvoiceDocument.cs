@@ -25,6 +25,7 @@ namespace Whyland.Application.Common.Reporting;
 /// <param name="FinalAmount">Amount payable on the invoice.</param>
 /// <param name="PaymentStatus">Stored payment state the invoice reflects.</param>
 /// <param name="Items">The lines the invoice was issued for.</param>
+/// <param name="BrandName">Configured site/brand display name shown in the invoice header and footer.</param>
 public sealed record InvoiceDocument(
     string InvoiceNumber,
     DateTime InvoiceDate,
@@ -41,14 +42,18 @@ public sealed record InvoiceDocument(
     decimal Tax,
     decimal FinalAmount,
     int PaymentStatus,
-    IReadOnlyList<InvoiceDocumentLine> Items)
+    IReadOnlyList<InvoiceDocumentLine> Items,
+    string BrandName = Whyland.Shared.Dtos.Settings.SiteSettingsSnapshotDto.DefaultSiteTitle)
 {
     /// <summary>
     /// Builds the document from the invoice row the profile query returned. Nothing is recalculated:
     /// the totals are the stored snapshot, so the PDF and the page cannot disagree.
     /// </summary>
     /// <param name="invoice">The invoice with its lines.</param>
-    public static InvoiceDocument From(ProfileInvoiceDetailsDto invoice) => new(
+    /// <param name="brandName">Configured brand title from <c>SiteSettings</c>.</param>
+    public static InvoiceDocument From(
+        ProfileInvoiceDetailsDto invoice,
+        string? brandName = null) => new(
         invoice.InvoiceNumber,
         invoice.InvoiceDate,
         invoice.CustomerName,
@@ -71,7 +76,10 @@ public sealed record InvoiceDocument(
                 x.UnitPrice,
                 x.Discount,
                 x.TotalPrice))
-            .ToList());
+            .ToList(),
+        string.IsNullOrWhiteSpace(brandName)
+            ? Whyland.Shared.Dtos.Settings.SiteSettingsSnapshotDto.DefaultSiteTitle
+            : brandName.Trim());
 
     /// <summary>
     /// Builds the document from the invoice row the admin query returned, for the panel's download
@@ -79,7 +87,10 @@ public sealed record InvoiceDocument(
     /// an old invoice never shows today's prices (s10.3).
     /// </summary>
     /// <param name="invoice">The invoice with its lines.</param>
-    public static InvoiceDocument From(AdminInvoiceDetailsDto invoice) => new(
+    /// <param name="brandName">Configured brand title from <c>SiteSettings</c>.</param>
+    public static InvoiceDocument From(
+        AdminInvoiceDetailsDto invoice,
+        string? brandName = null) => new(
         invoice.InvoiceNumber,
         invoice.InvoiceDate,
         invoice.CustomerName,
@@ -102,7 +113,10 @@ public sealed record InvoiceDocument(
                 x.UnitPrice,
                 x.Discount,
                 x.TotalPrice))
-            .ToList());
+            .ToList(),
+        string.IsNullOrWhiteSpace(brandName)
+            ? Whyland.Shared.Dtos.Settings.SiteSettingsSnapshotDto.DefaultSiteTitle
+            : brandName.Trim());
 }
 
 /// <summary>One priced line of the invoice document (s10.2).</summary>

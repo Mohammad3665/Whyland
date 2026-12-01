@@ -11,7 +11,12 @@
   var canBuy = course.IsSaleActive && !viewer.IsEnrolled;
   var category = course.CategoryNames;
 
-  ViewData["Title"] = $"وایلند | {course.Name}";
+  ViewData["Title"] = course.Name;
+  ViewData["MetaDescription"] = course.ShortDescription;
+  if (!string.IsNullOrWhiteSpace(course.ImageUrl))
+  {
+    ViewData["OgImage"] = course.ImageUrl;
+  }
 
   string? message = TempData["CourseMessage"] as string;
   string? error = TempData["CourseError"] as string;

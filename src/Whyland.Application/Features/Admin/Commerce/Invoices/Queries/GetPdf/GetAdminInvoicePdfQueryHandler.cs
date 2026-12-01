@@ -1,5 +1,7 @@
+using Whyland.Application.Common.Abstractions.Caching;
 using Whyland.Application.Common.Abstractions.Reporting;
 using Whyland.Application.Common.Reporting;
+using Whyland.Application.Features.Settings.Queries.GetPublicSnapshot;
 
 namespace Whyland.Application.Features.Admin.Commerce.Invoices.Queries.GetPdf;
 
@@ -9,9 +11,11 @@ namespace Whyland.Application.Features.Admin.Commerce.Invoices.Queries.GetPdf;
 /// </summary>
 /// <param name="unitOfWork">The unit of work providing access to invoice query data.</param>
 /// <param name="renderer">Turns the invoice snapshot into a PDF.</param>
+/// <param name="cache">Resolves the cached site branding snapshot.</param>
 public sealed class GetAdminInvoicePdfQueryHandler(
     IUnitOfWork unitOfWork,
-    IInvoiceRenderer renderer)
+    IInvoiceRenderer renderer,
+    ICacheService cache)
     : IQueryHandler<GetAdminInvoicePdfQuery, AdminInvoicePdfFile>
 {
     /// <summary>Renders the invoice, or reports not-found when it does not exist.</summary>
@@ -25,7 +29,9 @@ public sealed class GetAdminInvoicePdfQueryHandler(
         if (invoice is null)
             return InvoiceErrors.NotFound(query.InvoiceId);
 
-        var content = await renderer.RenderPdfAsync(InvoiceDocument.From(invoice), ct);
+        var settings = await SiteSettingsSnapshotReader.GetAsync(unitOfWork, cache, ct);
+
+        var content = await renderer.RenderPdfAsync(InvoiceDocument.From(invoice, settings.SiteTitle), ct);
 
         return new AdminInvoicePdfFile(content, $"invoice-{invoice.InvoiceNumber}.pdf");
     }

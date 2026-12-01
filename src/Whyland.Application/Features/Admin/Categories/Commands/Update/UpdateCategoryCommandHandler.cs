@@ -1,4 +1,6 @@
-﻿namespace Whyland.Application.Features.Admin.Categories.Commands.Update;
+﻿using Whyland.Application.Common.Abstractions.Caching;
+
+namespace Whyland.Application.Features.Admin.Categories.Commands.Update;
 
 /// <summary>
 /// Handles <see cref="UpdateCategoryCommand"/> by loading the category, checking the hierarchy rules
@@ -6,7 +8,10 @@
 /// applying the domain updates, and persisting the change via the unit of work.
 /// </summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
-public sealed class UpdateCategoryCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<UpdateCategoryCommand>
+/// <param name="cache">Invalidates cached category views after commit.</param>
+public sealed class UpdateCategoryCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICacheService cache) : ICommandHandler<UpdateCategoryCommand>
 {
     /// <summary>
     /// Updates the requested category. Switching a category off also switches off its whole branch,
@@ -86,6 +91,10 @@ public sealed class UpdateCategoryCommandHandler(IUnitOfWork unitOfWork) : IComm
         await repository.RenumberAsync(ct);
 
         saveResult = await unitOfWork.SaveAsync(ct);
-        return saveResult.IsFailure ? CategoryErrors.UpdateFailed() : Result.Success();
+        if (saveResult.IsFailure)
+            return CategoryErrors.UpdateFailed();
+
+        await cache.InvalidateAsync<Category>(ct);
+        return Result.Success();
     }
 }

@@ -1,4 +1,6 @@
-﻿@{
+﻿@inject Whyland.Web.Common.Settings.SiteContextService SiteContext
+@{
+    var site = await SiteContext.GetSettingsAsync();
     #region Active menu helpers
     string? current = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
 
@@ -31,11 +33,11 @@
   <div class="app-sidebar-logo px-6" id="kt_app_sidebar_logo">
     <!--begin::Logo image-->
     <a asp-page="/Home/Index">
-        <img alt="Logo" src="~/admin/assets/media/logos/logo-light.png"
+        <img alt="@site.SiteTitle" src="@site.LogoLightUrl"
             class="h-40px app-sidebar-logo-default theme-light-hide" />
-        <img alt="Logo" src="~/admin/assets/media/logos/logo-dark.png"
+        <img alt="@site.SiteTitle" src="@site.LogoDarkUrl"
             class="h-40px app-sidebar-logo-default theme-dark-hide" />
-        <img alt="Logo" src="~/admin/assets/media/logos/logo-small.png"
+        <img alt="@site.SiteTitle" src="@site.FaviconUrl"
             class="h-20px app-sidebar-logo-minimize" />
     </a>
     <!--end::Logo image-->
@@ -392,7 +394,7 @@
           <!--begin:Menu item-->
           <div
             data-kt-menu-trigger="click"
-            class="menu-item menu-accordion @Open("/SiteSettings/General/Index", "/SiteSettings/Seo/Index", "/SiteSettings/Contact/Index")"
+            class="menu-item menu-accordion @Open("/SiteSettings/General/Index", "/SiteSettings/Home/Index", "/SiteSettings/Seo/Index", "/SiteSettings/Contact/Index")"
           >
             <!--begin:Menu link-->
             <span class="menu-link">
@@ -416,6 +418,18 @@
                     <span class="bullet bullet-dot"></span>
                   </span>
                   <span class="menu-title">تنظیمات عمومی</span>
+                </a>
+                <!--end:Menu link-->
+              </div>
+              <!--end:Menu item-->
+              <!--begin:Menu item-->
+              <div class="menu-item">
+                <!--begin:Menu link-->
+                <a class="menu-link @Active("/SiteSettings/Home/Index")" asp-page="/SiteSettings/Home/Index">
+                  <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                  </span>
+                  <span class="menu-title">تنظیمات صفحه اصلی</span>
                 </a>
                 <!--end:Menu link-->
               </div>

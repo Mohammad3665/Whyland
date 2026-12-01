@@ -14,6 +14,7 @@ using Whyland.Domain.Model.Learning.UserCourse.Repositories;
 using Whyland.Domain.Model.Learning.UserEpisodeProgress.Repositories;
 using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
+using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
 using Whyland.Infrastructure.Persistence.Repositories.Catalog.Category;
@@ -38,6 +39,7 @@ using Whyland.Infrastructure.Persistence.Repositories.Identity.Roles;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.User;
 using Whyland.Infrastructure.Persistence.Repositories.Interactions.Comment;
 using Whyland.Infrastructure.Persistence.Repositories.Interactions.FavoriteCourse;
+using Whyland.Infrastructure.Persistence.Repositories.Settings.SiteSetting;
 
 namespace Whyland.Infrastructure.Persistence.UnitOfWork;
 
@@ -361,6 +363,22 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public IExternalLoginCommandRepository ExternalLoginCommandRepository =>
         _externalLoginCommandRepository ??= new ExternalLoginCommandRepository(context);
+
+    private ISiteSettingCommandRepository? _siteSettingCommandRepository;
+
+    /// <summary>
+    /// Lazily-initialized EF Core repository for <c>SiteSetting</c> writes.
+    /// </summary>
+    public ISiteSettingCommandRepository SiteSettingCommandRepository =>
+        _siteSettingCommandRepository ??= new SiteSettingCommandRepository(context);
+
+    private ISiteSettingQueryRepository? _siteSettingQueryRepository;
+
+    /// <summary>
+    /// Lazily-initialized Dapper repository for <c>SiteSetting</c> reads and public footer categories.
+    /// </summary>
+    public ISiteSettingQueryRepository SiteSettingQueryRepository =>
+        _siteSettingQueryRepository ??= new SiteSettingQueryRepository(dataSource);
     #endregion
 
 

@@ -19,4 +19,9 @@ public enum SettingGroup
     /// Public contact information settings.
     /// </summary>
     Contact = 2,
+
+    /// <summary>
+    /// Landing / home page editable sections (Hero, LMS features, Academy CTA, headings).
+    /// </summary>
+    Home = 3,
 }

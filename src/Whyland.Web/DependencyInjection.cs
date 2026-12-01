@@ -1,6 +1,7 @@
 using Whyland.Infrastructure.Identity.Handlers;
 using Whyland.Web.Common.Identity.Providers;
 using Whyland.Web.Common.Identity.Services;
+using Whyland.Web.Common.Settings;
 
 namespace Whyland.Web;
 
@@ -22,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<CurrentUserMenuService>();
+        services.AddScoped<SiteContextService>();
 
         return services;
     }

@@ -23,6 +23,7 @@ using Whyland.Domain.Model.Identity.User.Repositories;
 using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Domain.Model.Content.Faq.Repositories;
+using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 
 namespace Whyland.Application.Common.Abstractions.UnitOfWork;
 
@@ -259,6 +260,16 @@ public interface IUnitOfWork : IAsyncDisposable
     /// Read side of the admin invoice page: the paged list and one invoice's snapshot (s8.3, s8.4).
     /// </summary>
     IInvoiceQueryRepository InvoiceQueryRepository { get; }
+
+    /// <summary>
+    /// Repository for write (command) operations on <c>SiteSetting</c> entries.
+    /// </summary>
+    ISiteSettingCommandRepository SiteSettingCommandRepository { get; }
+
+    /// <summary>
+    /// Repository for read (query) operations on <c>SiteSetting</c> and public layout navigation.
+    /// </summary>
+    ISiteSettingQueryRepository SiteSettingQueryRepository { get; }
 
     #endregion
 

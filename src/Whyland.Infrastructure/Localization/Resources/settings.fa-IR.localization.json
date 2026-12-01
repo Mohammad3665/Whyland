@@ -1,0 +1,8 @@
+{
+  "SiteSetting.FieldRequired": "فیلد {Field} نمی‌تواند خالی باشد.",
+  "SiteSetting.FieldTooLong": "فیلد {Field} نمی‌تواند بیشتر از {Max} کاراکتر باشد.",
+  "SiteSetting.NotFoundByKey": "تنظیمی با کلید {Key} یافت نشد.",
+  "SiteSetting.InvalidGroup": "گروه تنظیمات انتخاب‌شده معتبر نیست.",
+  "SiteSetting.ListFailed": "خطا در دریافت تنظیمات سایت، لطفاً مجدداً تلاش کنید.",
+  "SiteSetting.UpdateFailed": "خطا در ذخیره تنظیمات سایت، لطفاً مجدداً تلاش کنید."
+}

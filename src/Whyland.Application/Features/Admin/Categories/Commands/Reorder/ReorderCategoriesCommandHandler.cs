@@ -1,3 +1,5 @@
+using Whyland.Application.Common.Abstractions.Caching;
+
 namespace Whyland.Application.Features.Admin.Categories.Commands.Reorder;
 
 /// <summary>
@@ -5,7 +7,10 @@ namespace Whyland.Application.Features.Admin.Categories.Commands.Reorder;
 /// sequence and persisting the change via the unit of work.
 /// </summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
-public sealed class ReorderCategoriesCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<ReorderCategoriesCommand>
+/// <param name="cache">Invalidates cached category views after commit.</param>
+public sealed class ReorderCategoriesCommandHandler(
+    IUnitOfWork unitOfWork,
+    ICacheService cache) : ICommandHandler<ReorderCategoriesCommand>
 {
     /// <summary>
     /// Persists the new display order, or returns an error when persistence fails.
@@ -18,6 +23,10 @@ public sealed class ReorderCategoriesCommandHandler(IUnitOfWork unitOfWork) : IC
         await unitOfWork.CategoryCommandRepository.ReorderAsync(command.OrderedIds, ct);
 
         var saveResult = await unitOfWork.SaveAsync(ct);
-        return saveResult.IsFailure ? CategoryErrors.ReorderFailed() : Result.Success();
+        if (saveResult.IsFailure)
+            return CategoryErrors.ReorderFailed();
+
+        await cache.InvalidateAsync<Category>(ct);
+        return Result.Success();
     }
 }
