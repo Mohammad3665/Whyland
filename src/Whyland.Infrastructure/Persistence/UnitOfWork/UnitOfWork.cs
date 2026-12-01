@@ -14,6 +14,8 @@ using Whyland.Domain.Model.Learning.UserCourse.Repositories;
 using Whyland.Domain.Model.Learning.UserEpisodeProgress.Repositories;
 using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
+using Whyland.Domain.Model.Content.Faq.Repositories;
+using Whyland.Domain.Model.Dashboard.Repositories;
 using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
@@ -29,6 +31,7 @@ using Whyland.Infrastructure.Persistence.Repositories.Commerce.Coupon;
 using Whyland.Infrastructure.Persistence.Repositories.Commerce.Invoice;
 using Whyland.Infrastructure.Persistence.Repositories.Commerce.Order;
 using Whyland.Infrastructure.Persistence.Repositories.Commerce.Payment;
+using Whyland.Infrastructure.Persistence.Repositories.Dashboard;
 using Whyland.Infrastructure.Persistence.Repositories.Learning.UserCourse;
 using Whyland.Infrastructure.Persistence.Repositories.Learning.UserEpisodeProgress;
 using Whyland.Infrastructure.Persistence.Repositories.Content.Faq;
@@ -379,6 +382,14 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public ISiteSettingQueryRepository SiteSettingQueryRepository =>
         _siteSettingQueryRepository ??= new SiteSettingQueryRepository(dataSource);
+
+    private IAdminDashboardQueryRepository? _adminDashboardQueryRepository;
+
+    /// <summary>
+    /// Lazily-initialized Dapper repository aggregating overview stats, monthly revenue, and recent items for the admin dashboard.
+    /// </summary>
+    public IAdminDashboardQueryRepository AdminDashboardQueryRepository =>
+        _adminDashboardQueryRepository ??= new AdminDashboardQueryRepository(dataSource);
     #endregion
 
 

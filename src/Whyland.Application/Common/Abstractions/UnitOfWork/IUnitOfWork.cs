@@ -23,6 +23,7 @@ using Whyland.Domain.Model.Identity.User.Repositories;
 using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Domain.Model.Content.Faq.Repositories;
+using Whyland.Domain.Model.Dashboard.Repositories;
 using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 
 namespace Whyland.Application.Common.Abstractions.UnitOfWork;
@@ -270,6 +271,11 @@ public interface IUnitOfWork : IAsyncDisposable
     /// Repository for read (query) operations on <c>SiteSetting</c> and public layout navigation.
     /// </summary>
     ISiteSettingQueryRepository SiteSettingQueryRepository { get; }
+
+    /// <summary>
+    /// Read-side repository powering the admin dashboard overview metrics, charts, and recent activity.
+    /// </summary>
+    IAdminDashboardQueryRepository AdminDashboardQueryRepository { get; }
 
     #endregion
 
