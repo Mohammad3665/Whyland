@@ -100,6 +100,24 @@ public class UserEpisodeProgress
             Status = EpisodeWatchStatus.InProgress;
     }
 
+    /// <summary>
+    /// Marks the episode as watched once the viewer passed the completion threshold (s7.7.4.1). The
+    /// first completion time is kept, so watching the episode again never rewrites when it was
+    /// finished, and the status never falls back while playback continues.
+    /// </summary>
+    /// <param name="position">Last playback position, already capped to the episode's duration.</param>
+    /// <param name="utcNow">The current UTC time.</param>
+    public void Complete(TimeSpan? position, DateTime utcNow)
+    {
+        LastWatchedAt = utcNow;
+        UpdatedAt = utcNow;
+        Status = EpisodeWatchStatus.Watched;
+        CompletedAt ??= utcNow;
+
+        if (position is { } point && point > TimeSpan.Zero)
+            LastWatchedPosition = point;
+    }
+
     #endregion
 
     #region Relations

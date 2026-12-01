@@ -221,17 +221,33 @@
                 </p>
               </div>
 
-              <button type="button" id="print-invoice"
-                class="inline-flex cursor-pointer items-center gap-2 rounded-full button-primary px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm print:hidden">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
-                  <polyline points="6 9 6 2 18 2 18 9" />
-                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                  <rect x="6" y="14" width="12" height="8" />
-                </svg>
+              <div class="flex flex-wrap items-center justify-center gap-2 print:hidden">
+                <a href="/Profile/InvoicePdf/@Model.Invoice.Id"
+                  class="inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white sm:text-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
 
-                چاپ فاکتور
-              </button>
+                  دانلود PDF
+                </a>
+
+                @* Printing uses the same generated PDF as the download button, so the browser's print
+                   dialog only ever sees the invoice itself, never the header, sidebar or footer. *@
+                <button type="button" id="print-invoice" data-pdf-url="/Profile/InvoicePdf/@Model.Invoice.Id"
+                  class="inline-flex cursor-pointer items-center gap-2 rounded-full button-primary px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 disabled:cursor-progress disabled:opacity-70 sm:text-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+
+                  چاپ فاکتور
+                </button>
+              </div>
             </div>
 
             <!-- ==================== INVOICE DOCUMENT ==================== -->

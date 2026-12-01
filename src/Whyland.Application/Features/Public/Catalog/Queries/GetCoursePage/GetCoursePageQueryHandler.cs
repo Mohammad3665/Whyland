@@ -1,3 +1,4 @@
+using Whyland.Domain.Model.Catalog.Course.Repositories;
 using Whyland.Shared.Dtos.Catalog.PublicCourse;
 
 namespace Whyland.Application.Features.Public.Catalog.Queries.GetCoursePage;
@@ -53,6 +54,44 @@ public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
         var viewer = new PublicCourseViewerStateDto(
             query.UserId is not null, isEnrolled, isInWishlist, query.IsStaff);
 
+        // The account's own playback rows decide the three marks of the curriculum and the episode
+        // «ادامه یادگیری» opens (s7.7.4, s4.7.3). An anonymous visitor has none, so every row draws
+        // as unseen.
+        IReadOnlyDictionary<long, PublicEpisodeProgressDto> progress = query.UserId is { } viewerId
+            ? await repository.GetEpisodeProgressAsync(viewerId, courseId, ct)
+            : new Dictionary<long, PublicEpisodeProgressDto>();
+
+        if (progress.Count > 0)
+        {
+            sections =
+            [
+                .. sections.Select(section => section with
+                {
+                    Episodes =
+                    [
+                        .. section.Episodes.Select(episode => episode with
+                        {
+                            WatchState = progress.TryGetValue(episode.Id, out var row)
+                                ? row.IsCompleted
+                                    ? EpisodeWatchState.Watched
+                                    : row.PositionSeconds > 0
+                                        ? EpisodeWatchState.InProgress
+                                        : EpisodeWatchState.NotWatched
+                                : EpisodeWatchState.NotWatched,
+                        }),
+                    ],
+                }),
+            ];
+        }
+
+        // The most recently touched episode is where «ادامه یادگیری» resumes, so a closed browser
+        // does not send the viewer back to the first lesson.
+        var lastWatchedEpisodeId = progress.Values
+            .Where(x => x.LastWatchedAt is not null)
+            .OrderByDescending(x => x.LastWatchedAt)
+            .Select(x => (long?)x.EpisodeId)
+            .FirstOrDefault();
+
         var episodes = sections.SelectMany(x => x.Episodes).ToList();
 
         // An episode is playable when it has a video and the caller is allowed to watch it: staff,
@@ -81,13 +120,13 @@ public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
         int? resumePosition = null;
 
         if (activeEpisodeId is { } activeId
-            && query.UserId is { } viewerId
+            && query.UserId is { } resumeViewerId
             && (isEnrolled || query.IsStaff || activeIsFree))
         {
-            resumePosition = await repository.GetWatchedPositionAsync(viewerId, activeId, ct);
+            resumePosition = await repository.GetWatchedPositionAsync(resumeViewerId, activeId, ct);
         }
 
         return new PublicCoursePageDto(
-            header, sections, instructors, faqs, viewer, activeEpisodeId, resumePosition);
+            header, sections, instructors, faqs, viewer, activeEpisodeId, resumePosition, lastWatchedEpisodeId);
     }
 }

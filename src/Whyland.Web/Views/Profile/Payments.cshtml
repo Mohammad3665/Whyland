@@ -312,3 +312,18 @@
 <form id="profile-logout" method="post" asp-controller="Account" asp-action="Logout" hidden>
   @Html.AntiForgeryToken()
 </form>
+
+@* The template's DataTables styling, exactly the four files the payment-history page loads. *@
+@section Styles {
+  <link rel="stylesheet" href="~/public/src/css/datatables.min.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/public/src/css/responsive.datatables.min.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/public/src/css/payment-history-datatable.css" asp-append-version="true" />
+}
+
+@* DataTables itself, its responsive plugin and the page's paging/filter script, in the template's
+   order: the page script builds the table, so the two libraries must be there first. *@
+@section Scripts {
+  <script src="~/public/src/js/datatables.min.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/responsive.datatables.min.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/payment-history.js" asp-append-version="true"></script>
+}

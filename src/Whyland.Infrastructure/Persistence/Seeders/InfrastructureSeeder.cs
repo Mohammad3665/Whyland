@@ -43,6 +43,7 @@ public static class InfrastructureSeeder
             Permissions.Users.View, Permissions.Users.Create, Permissions.Users.Edit, Permissions.Users.Delete,
             Permissions.Orders.View,
             Permissions.Payments.View,
+            Permissions.Invoices.View,
             Permissions.Coupons.View, Permissions.Coupons.Create, Permissions.Coupons.Edit, Permissions.Coupons.Delete,
             Permissions.Blogs.View, Permissions.Blogs.Create, Permissions.Blogs.Edit, Permissions.Blogs.Delete,
             Permissions.BlogCategories.View, Permissions.BlogCategories.Create, Permissions.BlogCategories.Edit, Permissions.BlogCategories.Delete,
@@ -374,6 +375,8 @@ public static class InfrastructureSeeder
             Created(Permission.Create("مشاهده سفارش‌ها", Permissions.Orders.View)),
             // Payment
             Created(Permission.Create("مشاهده پرداخت‌ها", Permissions.Payments.View)),
+            // Invoice
+            Created(Permission.Create("مشاهده فاکتورها", Permissions.Invoices.View)),
             // Coupon
             Created(Permission.Create("مشاهده کدهای تخفیف", Permissions.Coupons.View)),
             Created(Permission.Create("ایجاد کدهای تخفیف", Permissions.Coupons.Create)),

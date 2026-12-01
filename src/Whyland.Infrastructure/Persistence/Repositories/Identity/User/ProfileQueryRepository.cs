@@ -313,11 +313,21 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
     private const string InvoiceStatusColumn = nameof(ProfileInvoiceDetailsDto.PaymentStatus);
 
     /// <summary>Episodes of the course under alias <c>c</c> that this account has finished.</summary>
+    /// <remarks>
+    /// A row is finished when it carries a completion stamp, or when its last position sits within
+    /// three seconds of the episode's end: a viewing recorded before the completion threshold existed
+    /// still counts, so the course percentage never stays empty on an episode the account watched to
+    /// the end (s7.7.4.1).
+    /// </remarks>
     private const string CompletedEpisodesColumn = $"""
         (SELECT count(*)::int FROM {learning}."UserEpisodeProgresses" up
          JOIN {catalog}."Episodes" we ON we."Id" = up."EpisodeId" AND we."IsDeleted" = FALSE
          JOIN {catalog}."CourseSections" ws ON ws."Id" = we."SectionId"
-         WHERE up."UserId" = t0."UserId" AND ws."CourseId" = c."Id" AND up."CompletedAt" IS NOT NULL)
+         WHERE up."UserId" = t0."UserId" AND ws."CourseId" = c."Id"
+           AND (up."CompletedAt" IS NOT NULL
+                OR (COALESCE(EXTRACT(EPOCH FROM we."Duration"), 0) > 0
+                    AND COALESCE(EXTRACT(EPOCH FROM up."LastWatchedPosition"), 0)
+                        >= COALESCE(EXTRACT(EPOCH FROM we."Duration"), 0) - 3)))
         """;
 
     /// <summary>

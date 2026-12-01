@@ -51,6 +51,12 @@ function toman(amount) {
   return Number(amount).toLocaleString("en-US") + " تومان";
 }
 
+/** A money amount without the currency name, for a column whose header already says it. */
+function money(amount) {
+  if (amount === null || amount === undefined) return "—";
+  return Number(amount).toLocaleString("en-US");
+}
+
 /** A soft badge for one of the enumerations above; a dash when the value is missing. */
 function enumBadge(table, value) {
   var entry = table[value];
@@ -93,7 +99,7 @@ function fillOrderRow(row, order) {
     .append($("<span class='text-gray-800 fw-bold nowrap-cell'>").text(order.customerName || "—"));
   $cells
     .eq(2)
-    .append($("<span class='text-gray-800 fw-bold nowrap-cell'>").text(toman(order.totalAmount)));
+    .append($("<span class='text-gray-800 fw-bold nowrap-cell'>").text(money(order.totalAmount)));
 
   if (order.couponCode) {
     $cells
@@ -105,7 +111,7 @@ function fillOrderRow(row, order) {
 
   $cells
     .eq(4)
-    .append($("<span class='text-gray-800 nowrap-cell'>").text(toman(order.couponDiscountAmount)));
+    .append($("<span class='text-gray-800 nowrap-cell'>").text(money(order.couponDiscountAmount)));
 
   $cells.eq(5).append(enumBadge(ORDER_STATUS, order.status));
   $cells

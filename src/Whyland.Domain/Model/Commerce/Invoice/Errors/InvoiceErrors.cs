@@ -26,6 +26,10 @@ public static class InvoiceErrors
     public static DomainError ReadFailed() =>
         DomainError.For<InvoiceEntity>(nameof(ReadFailed), ErrorType.Unexpected);
 
+    /// <summary>The invoice list could not be read (persistence failure); masked behind a generic message.</summary>
+    public static DomainError ListFailed() =>
+        DomainError.For<InvoiceEntity>(nameof(ListFailed), ErrorType.Unexpected);
+
     /// <summary>An invoice without a single line has nothing to document (s10.2).</summary>
     public static DomainError Empty() =>
         DomainError.For<InvoiceEntity>(nameof(Empty), ErrorType.Validation);

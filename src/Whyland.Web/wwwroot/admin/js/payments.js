@@ -50,6 +50,12 @@ function toman(amount) {
   return Number(amount).toLocaleString("en-US") + " تومان";
 }
 
+/** A money amount without the currency name, for a column whose header already says it. */
+function money(amount) {
+  if (amount === null || amount === undefined) return "—";
+  return Number(amount).toLocaleString("en-US");
+}
+
 /** A soft badge for one of the enumerations above; a dash when the value is missing. */
 function enumBadge(table, value) {
   var entry = table[value];
@@ -75,7 +81,7 @@ function reloadTable() {
 //#endregion
 
 //#region Row Rendering
-/** Fills one row of the nine-column server-side table. */
+/** Fills one row of the eight-column server-side table. */
 function fillPaymentRow(row, payment) {
   var $cells = $("td", row);
 
@@ -90,23 +96,14 @@ function fillPaymentRow(row, payment) {
     .append($("<span class='badge badge-light-info'>").text(PAYMENT_METHOD[payment.paymentMethod] || "—"));
   $cells
     .eq(3)
-    .append($("<span class='text-gray-800 fw-bold'>").text(toman(payment.amount)));
+    .append($("<span class='text-gray-800 fw-bold'>").text(money(payment.amount)));
   $cells.eq(4).append(enumBadge(PAYMENT_STATUS, payment.status));
-
-  if (payment.trackingNumber) {
-    $cells
-      .eq(5)
-      .append($("<span class='text-gray-700 fs-7' dir='ltr'>").text(payment.trackingNumber));
-  } else {
-    $cells.eq(5).append($("<span class='text-muted fs-7'>").text("—"));
-  }
-
-  $cells.eq(6).append($("<span class='text-gray-600 fs-7'>").text(faDate(payment.createdAt)));
+  $cells.eq(5).append($("<span class='text-gray-600 fs-7'>").text(faDate(payment.createdAt)));
 
   if (payment.paidAt) {
-    $cells.eq(7).append($("<span class='text-gray-600 fs-7'>").text(faDate(payment.paidAt)));
+    $cells.eq(6).append($("<span class='text-gray-600 fs-7'>").text(faDate(payment.paidAt)));
   } else {
-    $cells.eq(7).append($("<span class='text-muted fs-7'>").text("—"));
+    $cells.eq(6).append($("<span class='text-muted fs-7'>").text("—"));
   }
 
   var $details = $(
@@ -117,7 +114,7 @@ function fillPaymentRow(row, payment) {
   $details.on("click", function () {
     openDetailsModal(payment);
   });
-  $cells.eq(8).addClass("text-end nowrap-cell").append($details);
+  $cells.eq(7).addClass("text-end nowrap-cell").append($details);
 }
 //#endregion
 
@@ -183,17 +180,18 @@ function initPage() {
           errorMessage: "خطا در دریافت لیست پرداخت‌ها.",
         }),
         columns: [
-          { data: null, defaultContent: "", name: "orderId" },
-          { data: null, defaultContent: "", name: "customerName" },
+          // The order number and the customer share the room the tracking column used to take;
+          // the tracking number still shows in the details modal.
+          { data: null, defaultContent: "", name: "orderId", width: "22%" },
+          { data: null, defaultContent: "", name: "customerName", width: "22%" },
           { data: null, defaultContent: "", name: "paymentMethod" },
           { data: null, defaultContent: "", name: "amount" },
           { data: null, defaultContent: "", name: "status" },
-          { data: null, defaultContent: "", name: "trackingNumber" },
           { data: null, defaultContent: "", name: "createdAt" },
           { data: null, defaultContent: "", name: "paidAt" },
           { data: null, defaultContent: "", name: "", orderable: false },
         ],
-        columnDefs: [{ orderable: false, targets: [8] }],
+        columnDefs: [{ orderable: false, targets: [7] }],
         createdRow: fillPaymentRow,
       },
     },

@@ -2,6 +2,7 @@ using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Create;
 using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Delete;
 using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Toggle;
 using Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Update;
+using Whyland.Application.Features.Admin.Commerce.Coupons.Queries.GetFilterFields;
 using Whyland.Application.Features.Admin.Commerce.Coupons.Queries.GetForDataTable;
 using Whyland.Domain.Model.Commerce.Coupon.Identifiers;
 using Whyland.Shared.Filters;
@@ -22,31 +23,39 @@ public class CouponsModel(
     IDispatcher dispatcher,
     IAuthorizationService authorizationService) : AdminPageModel(authorizationService)
 {
-    /// <summary>Renders the page scaffold; the table body is filled client-side through <see cref="OnGetRowsAsync"/>.</summary>
+    /// <summary>Renders the page scaffold; the table body is filled through <see cref="OnGetRowsAsync"/>.</summary>
     public void OnGet()
     {
     }
 
     /// <summary>
-    /// Returns the coupons in a single page that the client-side DataTable and its status filter consume.
+    /// Returns one page of coupons for the server-side DataTable. The table sends its paging and
+    /// ordering parameters, and the generic picker sends its conditions; the query repository
+    /// resolves them against its whitelist, including the status column it derives in SQL.
     /// </summary>
     /// <param name="filter">Paging, ordering and search parameters sent by the table.</param>
-    /// <param name="filters">Conditions built by an advanced picker, when one is used.</param>
+    /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
     {
-        // One big page: the table paginates/searches/filters client-side, so only the row count matters.
-        if (string.IsNullOrWhiteSpace(filter.Length))
-        {
-            filter.Length = "10000";
-            filter.Start = "0";
-        }
-
         var result = await dispatcher.Send(new GetCouponsForDataTableQuery(filter, filters), ct);
 
         return result.IsSuccess
             ? new JsonResult(result.Data)
+            : StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { isSuccess = false, message = MainMessage(result.Error) });
+    }
+
+    /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
+    {
+        var result = await dispatcher.Send(new GetCouponFilterFieldsQuery(), ct);
+
+        return result.IsSuccess
+            ? new JsonResult(new { isSuccess = true, data = result.Data })
             : StatusCode(
                 StatusCodes.Status500InternalServerError,
                 new { isSuccess = false, message = MainMessage(result.Error) });

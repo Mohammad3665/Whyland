@@ -2,17 +2,23 @@
 /**
  * Admin «کدهای تخفیف» page (sections 9.1–9.3 of the UI/UX doc): the coupon table with create/edit
  * modal, enable/disable toggle and soft-delete confirmation.
- * Wired to the Razor Page handlers:
- *   GET  ?handler=Rows   → JSON rows (draw / recordsTotal / data) with the derived status
- *   POST ?handler=Create → form-encoded create
- *   POST ?handler=Update → form-encoded update (id)
- *   POST ?handler=Toggle → form-encoded { id, isActive }
- *   POST ?handler=Delete → form-encoded delete (id, soft delete)
- * POSTs carry the antiforgery token rendered by @Html.AntiForgeryToken().
+ *
+ *   GET  ?handler=Rows   one page of rows (paging, sorting and the generic picker's conditions are
+ *                        resolved by the server, together with the derived status)
+ *   GET  ?handler=Fields the generic filterable fields and their operators
+ *   POST ?handler=Create form-encoded create
+ *   POST ?handler=Update form-encoded update (id)
+ *   POST ?handler=Toggle form-encoded { id, isActive }
+ *   POST ?handler=Delete form-encoded delete (id, soft delete)
+ *
+ * The table, the filter picker and the server round-trip come from common/admin-table.js and
+ * common/admin-crud.js; this file keeps only what belongs to a coupon: its columns, the two
+ * coupon-specific picker kinds, its modals and the toggle.
  */
 
-var page;          // shared CRUD page controller (created after the first row load)
-var rowsById = {}; // the rows of the last load, so edit/delete open without a lookup
+var page;          // shared CRUD page controller
+var rowsById = {}; // the rows of the last page load, so edit/delete open without a lookup
+var picker;        // the generic filter picker
 
 //#region Derived Status (9.1: Active / Scheduled / Expired / Exhausted / Inactive)
 /**
@@ -27,10 +33,25 @@ var STATUS_BADGE = {
   Inactive: '<span class="badge badge-light-secondary">غیرفعال</span>',
 };
 
+/** The same five states as plain labels, for the filter picker's chips. */
+var STATUS_LABELS = {
+  Active: "فعال",
+  Scheduled: "زمان‌بندی‌شده",
+  Expired: "منقضی",
+  Exhausted: "اتمام سهمیه",
+  Inactive: "غیرفعال",
+};
+
 /** CouponType as the server stores it → the label and the name the form select uses. */
 var COUPON_TYPE = {
   0: { label: "درصدی", name: "Percentage" },
   1: { label: "مبلغ ثابت", name: "FixedAmount" },
+};
+
+/** The same two kinds by the name the filter options carry. */
+var TYPE_LABELS = {
+  Percentage: "درصدی",
+  FixedAmount: "مبلغ ثابت",
 };
 //#endregion
 
@@ -45,91 +66,76 @@ function faCouponDate(value) {
   return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).toLocaleDateString("fa-IR");
 }
 
-/** The value of a date input (yyyy-MM-dd) for the given coupon date. */
+/** The value of a date field (yyyy-MM-dd) for the given coupon date. */
 function dateInputValue(value) {
   return value ? String(value).slice(0, 10) : "";
 }
 
-/** A money amount with thousands separators and the currency name. */
-function toman(amount) {
+/** A money amount without the currency name, for a column whose header already says it. */
+function money(amount) {
   if (amount === null || amount === undefined) return "—";
-  return Number(amount).toLocaleString("en-US") + " تومان";
+  return Number(amount).toLocaleString("en-US");
 }
 //#endregion
 
 //#region Server Connectivity (Razor Page handlers)
-/** Reads the antiforgery token rendered by @Html.AntiForgeryToken(). */
-function csrfToken() {
-  return $('input[name="__RequestVerificationToken"]').val();
+/** The picker's committed and typed conditions, sent with every table request. */
+function couponConditions() {
+  return picker ? picker.conditions() : [];
 }
 
-/**
- * Sends a form-encoded POST to one page handler and adapts the flat {isSuccess, message} envelope to
- * the AdminCrud contract: resolves only when isSuccess is true, otherwise rejects with {responseJSON}
- * so the shared module can surface the server message.
- */
-function postHandler(handler, data) {
-  var dfd = $.Deferred();
-  $.post({
-    url: location.pathname + "?handler=" + handler,
-    data: data,
-    headers: { RequestVerificationToken: csrfToken() },
-  })
-    .done(function (res) {
-      if (res && res.isSuccess) dfd.resolve(res);
-      else dfd.reject({ responseJSON: res });
-    })
-    .fail(function (xhr) {
-      dfd.reject(xhr);
-    });
-  return dfd.promise();
+/** Re-queries the current page after a filter change, a save or a toggle. */
+function reloadTable() {
+  if (page) page.table.ajax.reload(null, false);
 }
 
 /** Saves the create/edit modal through ?handler=Create / ?handler=Update. */
 function saveCoupon(data, mode) {
-  return postHandler(mode === "create" ? "Create" : "Update", data).done(refreshRows);
+  return AdminTable.postHandler(mode === "create" ? "Create" : "Update", data).done(reloadTable);
 }
 
 /** Soft-deletes a coupon by id through ?handler=Delete. */
 function deleteCoupon(id) {
-  return postHandler("Delete", { id: id }).done(refreshRows);
+  return AdminTable.postHandler("Delete", { id: id }).done(reloadTable);
 }
 //#endregion
 
 //#region Row Rendering
-/** Builds one <tr> in the shape the table's header declares. */
-function buildCouponRow(coupon) {
+/** Fills one row of the nine-column server-side table and keeps it for the modals. */
+function fillCouponRow(row, coupon) {
+  var $cells = $("td", row);
   var type = COUPON_TYPE[coupon.type] || { label: "—" };
-  var $row = $("<tr></tr>")
-    .attr("data-id", coupon.id)
-    .attr("data-status", coupon.status)
-    .attr("data-active", coupon.isActive ? "true" : "false");
 
-  $row.append($("<td>").append($('<span class="text-gray-800 fw-bold" dir="ltr">').text(coupon.code)));
-  $row.append($("<td>").append($('<span class="badge badge-light-info">').text(type.label)));
-  $row.append(
-    $("<td>").append(
+  rowsById[coupon.id] = coupon;
+
+  $cells.eq(0).append($('<span class="text-gray-800 fw-bold" dir="ltr">').text(coupon.code));
+  $cells.eq(1).append($('<span class="badge badge-light-info">').text(type.label));
+  $cells
+    .eq(2)
+    .append(
       $('<span class="text-gray-800 fw-bold" dir="ltr">').text(
-        coupon.type === 0 ? coupon.value + "%" : toman(coupon.value),
+        coupon.type === 0 ? coupon.value + "%" : money(coupon.value),
       ),
-    ),
-  );
-  $row.append(
-    $("<td>").append(
+    );
+  $cells
+    .eq(3)
+    .append(
       coupon.minOrderAmount
-        ? $('<span class="text-gray-700 nowrap-cell">').text(toman(coupon.minOrderAmount))
+        ? $('<span class="text-gray-700 nowrap-cell">').text(money(coupon.minOrderAmount))
         : $('<span class="text-muted">').text("—"),
-    ),
-  );
-  $row.append(
-    $("<td>").append(
-      $('<span class="text-gray-800 fw-bold">').text(coupon.usedCount),
+    );
+  $cells
+    .eq(4)
+    .append(
+      $('<span class="text-gray-800 fw-bold nowrap-cell">').text(coupon.usedCount),
       $('<span class="text-muted fs-8">').text(coupon.usageLimit ? " / " + coupon.usageLimit : " / نامحدود"),
-    ),
-  );
-  $row.append($("<td>").append($('<span class="text-gray-600 fs-7">').text(faCouponDate(coupon.startDate))));
-  $row.append($("<td>").append($('<span class="text-gray-600 fs-7">').text(faCouponDate(coupon.endDate))));
-  $row.append($("<td>").html(STATUS_BADGE[coupon.status] || '<span class="text-muted">—</span>'));
+    );
+  $cells.eq(5).append($('<span class="text-gray-600 fs-7 nowrap-cell">').text(faCouponDate(coupon.startDate)));
+  $cells.eq(6).append($('<span class="text-gray-600 fs-7 nowrap-cell">').text(faCouponDate(coupon.endDate)));
+  $cells
+    .eq(7)
+    .addClass("text-center")
+    .html(STATUS_BADGE[coupon.status] || '<span class="text-muted">—</span>');
 
   var $edit = $(
     '<button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1" title="ویرایش">',
@@ -162,42 +168,7 @@ function buildCouponRow(coupon) {
     openDeleteModal(coupon.id);
   });
 
-  $row.append($('<td class="text-end nowrap-cell">').append($edit, $toggle, $delete));
-
-  return $row[0];
-}
-//#endregion
-
-//#region Loading
-/** Fetches every row and rebuilds the cache the modals read. */
-function loadRows() {
-  return $.getJSON(location.pathname + "?handler=Rows").then(function (res) {
-    var data = (res && res.data) || [];
-    var nodes = [];
-
-    rowsById = {};
-    for (var i = 0; i < data.length; i++) {
-      rowsById[data[i].id] = data[i];
-      nodes.push(buildCouponRow(data[i]));
-    }
-
-    return nodes;
-  });
-}
-
-/** Reloads from the server and reinjects every row into the initialised DataTable. */
-function refreshRows() {
-  return loadRows()
-    .done(function (rows) {
-      $("#kt_coupons_table tbody").empty().append(rows);
-      if (page) {
-        page.table.clear();
-        page.table.rows.add(rows).draw();
-      }
-    })
-    .fail(function () {
-      toastr.error("دریافت فهرست کدهای تخفیف ممکن نشد.", "خطا");
-    });
+  $cells.eq(8).addClass("text-end nowrap-cell").append($edit, $toggle, $delete);
 }
 //#endregion
 
@@ -225,8 +196,9 @@ function fillCouponForm(coupon) {
   $("#Form_UsedCount").val(coupon.id ? coupon.usedCount : "");
   $("#CouponUsedCountGroup").toggleClass("d-none", !coupon.id);
 
-  $("#Form_StartDate").val(dateInputValue(coupon.startDate));
-  $("#Form_EndDate").val(dateInputValue(coupon.endDate));
+  // Written through the picker, so its calendar shows the same day as the field.
+  AdminTable.setDateValue("#Form_StartDate", dateInputValue(coupon.startDate));
+  AdminTable.setDateValue("#Form_EndDate", dateInputValue(coupon.endDate));
   $("#Form_IsActive").prop("checked", coupon.isActive !== false);
 
   updateValueUnit();
@@ -266,9 +238,10 @@ function validateCouponForm() {
     $value.removeClass("is-invalid");
   }
 
-  // Dates: both required, the end not before the start.
-  var start = $start.val().trim();
-  var end = $end.val().trim();
+  // Dates: both required, the end not before the start. The field shows a Jalali label, so the
+  // comparison uses the Gregorian day the picker keeps behind it.
+  var start = AdminTable.getDateValue("#Form_StartDate");
+  var end = AdminTable.getDateValue("#Form_EndDate");
   if (!start) {
     errors.push("تاریخ شروع الزامی است.");
     $start.addClass("is-invalid");
@@ -298,17 +271,79 @@ function validateCouponForm() {
 }
 //#endregion
 
+//#region Filter Kinds (coupon-specific value boxes of the generic picker)
+/**
+ * The two coupon fields whose stored value is not something an operator should read: the type and
+ * the derived status. Their boxes list the names the server filters on, with the Persian wording
+ * the table shows, and the chip repeats the same wording.
+ */
+var couponFilterKinds = {
+  couponType: {
+    fill: function ($select) {
+      $select.append($("<option>").val("").text("انتخاب نوع..."));
+      Object.keys(TYPE_LABELS).forEach(function (name) {
+        $select.append($("<option>").val(name).text(TYPE_LABELS[name]));
+      });
+    },
+    label: function (field, value) {
+      return value
+        .split(",")
+        .map(function (part) {
+          return TYPE_LABELS[part] || part;
+        })
+        .join("، ");
+    },
+  },
+  couponStatus: {
+    fill: function ($select) {
+      $select.append($("<option>").val("").text("انتخاب وضعیت..."));
+      Object.keys(STATUS_LABELS).forEach(function (name) {
+        $select.append($("<option>").val(name).text(STATUS_LABELS[name]));
+      });
+    },
+    label: function (field, value) {
+      return value
+        .split(",")
+        .map(function (part) {
+          return STATUS_LABELS[part] || part;
+        })
+        .join("، ");
+    },
+  },
+};
+//#endregion
+
 //#region CRUD Page Configuration
 function initPage() {
   page = AdminCrud.createPage({
     table: {
       selector: "#kt_coupons_table",
       options: {
-        columnDefs: [{ orderable: false, targets: [-1] }],
+        serverSide: true,
+        processing: true,
+        searching: false, // the generic picker is the search and filter UI
+        order: [],
+        pageLength: 10,
+        lengthMenu: [10, 25, 50, 100],
+        ajax: AdminTable.serverSideAjax({
+          conditions: couponConditions,
+          errorMessage: "خطا در دریافت لیست کدهای تخفیف.",
+        }),
+        columns: [
+          { data: null, defaultContent: "", name: "code" },
+          { data: null, defaultContent: "", name: "type" },
+          { data: null, defaultContent: "", name: "value" },
+          { data: null, defaultContent: "", name: "minOrderAmount" },
+          { data: null, defaultContent: "", name: "usedCount" },
+          { data: null, defaultContent: "", name: "startDate" },
+          { data: null, defaultContent: "", name: "endDate" },
+          { data: null, defaultContent: "", name: "status" },
+          { data: null, defaultContent: "", name: "", orderable: false },
+        ],
+        columnDefs: [{ orderable: false, targets: [8] }],
+        createdRow: fillCouponRow,
       },
     },
-    search: "#couponSearch",
-    filters: [{ el: "#couponStatusFilter", test: AdminCrud.Filters.dataEquals("status") }],
     modal: {
       id: "kt_modal_coupon",
       titleEl: "#modal-coupon-title",
@@ -341,8 +376,8 @@ function initPage() {
         value: $("#Form_Value").val().trim().replace(/[^\d.]/g, ""),
         minOrderAmount: $("#Form_MinOrderAmount").val().replace(/[^\d]/g, ""),
         usageLimit: $("#Form_UsageLimit").val().replace(/[^\d]/g, ""),
-        startDate: $("#Form_StartDate").val().trim(),
-        endDate: $("#Form_EndDate").val().trim(),
+        startDate: AdminTable.getDateValue("#Form_StartDate"),
+        endDate: AdminTable.getDateValue("#Form_EndDate"),
         isActive: $("#Form_IsActive").prop("checked"),
       };
     },
@@ -370,10 +405,10 @@ function openEditModal(id) {
 
 /** Enables or disables a coupon through ?handler=Toggle. */
 function toggleActive(id, isActive) {
-  postHandler("Toggle", { id: id, isActive: isActive })
+  AdminTable.postHandler("Toggle", { id: id, isActive: isActive })
     .done(function () {
       toastr.success(isActive ? "کد تخفیف فعال شد." : "کد تخفیف غیرفعال شد.", "موفق");
-      refreshRows();
+      reloadTable();
     })
     .fail(function (xhr) {
       var msg = (xhr && xhr.responseJSON && xhr.responseJSON.message) || "خطا در تغییر وضعیت کد تخفیف.";
@@ -392,21 +427,37 @@ function openDeleteModal(id) {
 function confirmDelete() {
   if (page) page.confirmDelete();
 }
+
+function addFilterCondition() {
+  if (picker) picker.add();
+}
+
+function clearFilterConditions() {
+  if (picker) picker.clear();
+}
 //#endregion
 
 //#region Boot
-// Rows must be in the DOM before the DataTable initialises: at init the table registers its existing
-// tbody rows, so they are appended once and never re-added with rows.add().
+// The table is created once the picker knows its fields, so its first request can already carry
+// the selected conditions. Paging, sorting and filtering all happen on the server.
 $(function () {
-  loadRows()
-    .done(function (rows) {
-      $("#kt_coupons_table tbody").append(rows);
-      initPage();
-    })
-    .fail(function () {
-      initPage(); // still initialise so the page stays usable
-      toastr.error("دریافت فهرست کدهای تخفیف ممکن نشد.", "خطا");
-    });
+  picker = AdminTable.filterPicker({
+    fieldEl: "#filterField",
+    operatorEl: "#filterOperator",
+    valueWrapEl: "#filterValueWrap",
+    chipsEl: "#filterChips",
+    kinds: couponFilterKinds,
+    onChange: reloadTable,
+    datePicker: true, // the theme's calendar for the date fields
+  });
+
+  picker.load().always(initPage).fail(function () {
+    toastr.error("خطا در دریافت اطلاعات پایهٔ صفحه.", "خطا");
+  });
+
+  // The modal's two dates use the same calendar as the filter.
+  AdminTable.initDatePicker($("#Form_StartDate"));
+  AdminTable.initDatePicker($("#Form_EndDate"));
 
   $(document).on("change", "#Form_Type", updateValueUnit);
 });

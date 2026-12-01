@@ -58,6 +58,7 @@ global using Whyland.Shared.Dtos.Catalog.Episode; // episode and attachment DTOs
 global using Whyland.Shared.Dtos.Commerce.Admin.Coupons; // coupon administration rows
 global using Whyland.Shared.Dtos.Commerce.Admin.Orders; // order administration rows and details
 global using Whyland.Shared.Dtos.Commerce.Admin.Payments; // payment administration rows
+global using Whyland.Shared.Dtos.Commerce.Admin.Invoices; // invoice administration rows and details
 
 global using Whyland.Shared.Dtos.Identity;          // identity DTOs
 

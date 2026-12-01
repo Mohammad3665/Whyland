@@ -249,6 +249,11 @@ public interface IUnitOfWork : IAsyncDisposable
     /// </summary>
     IPaymentQueryRepository PaymentQueryRepository { get; }
 
+    /// <summary>
+    /// Read side of the admin invoice page: the paged list and one invoice's snapshot (s8.3, s8.4).
+    /// </summary>
+    IInvoiceQueryRepository InvoiceQueryRepository { get; }
+
     #endregion
 
     #region Transactions

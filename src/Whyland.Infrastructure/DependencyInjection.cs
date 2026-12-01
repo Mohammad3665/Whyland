@@ -1,11 +1,13 @@
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
 using Whyland.Application.Common.Abstractions.Caching;
+using Whyland.Application.Common.Abstractions.Reporting;
 using Whyland.Application.Common.Abstractions.Storage;
 using Whyland.Application.Common.Abstractions.Video;
 using Whyland.Application.Common.Interfaces.Localization;
 using Whyland.Infrastructure.Localization;
 using Whyland.Infrastructure.Payments;
+using Whyland.Infrastructure.Reporting;
 using Whyland.Infrastructure.Storage;
 using Whyland.Infrastructure.Video;
 using Whyland.Infrastructure.Persistence.Conventions;
@@ -88,6 +90,10 @@ public static class DependencyInjection
             configuration.GetSection(EpisodeVideoOptions.SectionName));
         services.Configure<EpisodeAttachmentOptions>(
             configuration.GetSection(EpisodeAttachmentOptions.SectionName));
+
+        // The share of a video that counts as a finished episode is configuration driven (s7.7.4.1).
+        services.Configure<LearningOptions>(
+            configuration.GetSection(LearningOptions.SectionName));
         services.AddSingleton<IVideoStorageService, LocalVideoStorageService>();
         services.AddSingleton<IAttachmentStorageService, LocalAttachmentStorageService>();
 
@@ -130,6 +136,10 @@ public static class DependencyInjection
         // Checkout: the pending window and the gateway selected by configuration (s9.6.1, s9.8).
         services.Configure<PaymentOptions>(configuration.GetSection(PaymentOptions.SectionName));
         AddPaymentGateway(services, configuration);
+
+        // Invoice PDFs: one code-first renderer behind the Application port, so the Domain model stays
+        // free of any reporting library (s10.4.4).
+        services.AddSingleton<IInvoiceRenderer, QuestPdfInvoiceRenderer>();
 
         // System clock abstraction (used by the audit interceptor for UTC stamps).
         services.AddSingleton(TimeProvider.System);

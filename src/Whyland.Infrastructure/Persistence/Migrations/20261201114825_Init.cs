@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace Whyland.Infrastructure.Migrations
+namespace Whyland.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class Init : Migration
@@ -807,6 +807,7 @@ namespace Whyland.Infrastructure.Migrations
                     PaymentMethod = table.Column<int>(type: "integer", nullable: false),
                     Amount = table.Column<decimal>(type: "numeric(18,2)", precision: 18, scale: 2, nullable: false),
                     Status = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
+                    Authority = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     TrackingNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     PaidAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -1295,6 +1296,14 @@ namespace Whyland.Infrastructure.Migrations
                 schema: "identity",
                 table: "OtpRequests",
                 columns: new[] { "PhoneNumber", "Purpose", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Payments_Authority",
+                schema: "commerce",
+                table: "Payments",
+                column: "Authority",
+                unique: true,
+                filter: "\"Authority\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Payments_OrderId",

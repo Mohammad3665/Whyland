@@ -95,6 +95,16 @@ public static class Permissions
         public const string View = "payment.view";
     }
 
+    /// <summary>
+    ///     Invoice permissions. An issued invoice is immutable (s10), so the panel only reads it:
+    ///     browse, filter, inspect and download the PDF, never rewrite a snapshot.
+    /// </summary>
+    public static class Invoices
+    {
+        /// <summary>Permission to view invoices.</summary>
+        public const string View = "invoice.view";
+    }
+
     /// <summary>Coupon management permissions.</summary>
     public static class Coupons
     {

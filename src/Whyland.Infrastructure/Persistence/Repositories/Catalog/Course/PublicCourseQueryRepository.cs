@@ -12,6 +12,7 @@ using CourseFaqEntity = Whyland.Domain.Model.Catalog.CourseFaq.Entities.CourseFa
 using CourseInstructorEntity = Whyland.Domain.Model.Catalog.CourseInstructor.Entities.CourseInstructor;
 using CourseSectionEntity = Whyland.Domain.Model.Catalog.CourseSection.Entities.CourseSection;
 using EpisodeEntity = Whyland.Domain.Model.Catalog.Episode.Entities.Episode;
+using EpisodeAttachmentEntity = Whyland.Domain.Model.Catalog.EpisodeAttachment.Entities.EpisodeAttachment;
 using FavoriteCourseEntity = Whyland.Domain.Model.Interactions.FavoriteCourse.Entities.FavoriteCourse;
 using InstructorProfileEntity = Whyland.Domain.Model.Identity.InstructorProfile.Entities.InstructorProfile;
 using UserCourseEntity = Whyland.Domain.Model.Learning.UserCourse.Entities.UserCourse;
@@ -49,6 +50,12 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
 
     /// <summary>Filter key of the free/paid flag.</summary>
     private const string FreeFilter = "IsFree";
+
+    /// <summary>Alias the curriculum's episodes are joined under while reading progress.</summary>
+    private const string EpisodeAlias = "ep";
+
+    /// <summary>Alias the curriculum's sections are joined under while reading progress.</summary>
+    private const string SectionAlias = "sec";
 
     #region SQL fragments
 
@@ -353,7 +360,28 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
             .TieBreakBy(x => x.Id)
             .GetAllAsync<EpisodeRow>(dataSource, ct);
 
+        // The attachments of the whole course are read in one statement and grouped, so the
+        // curriculum lists every file under its own episode without a query per row (s7.8).
+        var episodeIds = episodes.Select(x => (object?)x.Id).ToList();
+
+        var attachments = episodeIds.Count == 0
+            ? []
+            : await DapperFluentQueryBuilder<EpisodeAttachmentEntity>.Create(
+                    $"{catalog}.EpisodeAttachments",
+                    x => x.EpisodeId)
+                .WhereIn(x => x.EpisodeId, episodeIds)
+                .Where(x => x.IsDeleted, false)
+                .ClearSelect()
+                .Select(x => x.Id)
+                .Select(x => x.EpisodeId)
+                .Select(x => x.FileName)
+                .Select(x => x.Size)
+                .Sortable(x => x.CreatedAt)
+                .OrderBy("CreatedAt")
+                .GetAllAsync<AttachmentRow>(dataSource, ct);
+
         var bySection = episodes.ToLookup(x => x.SectionId);
+        var attachmentsByEpisode = attachments.ToLookup(x => x.EpisodeId);
 
         return
         [
@@ -366,7 +394,12 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
                     episode.Description,
                     episode.IsFree,
                     episode.DurationSeconds,
-                    episode.HasVideo))])),
+                    episode.HasVideo,
+                    Attachments:
+                    [
+                        .. attachmentsByEpisode[episode.Id].Select(attachment =>
+                            new PublicCourseAttachmentDto(attachment.Id, attachment.FileName, attachment.Size)),
+                    ]))])),
         ];
     }
 
@@ -485,6 +518,9 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
             .Select(x => x.Id)
             .Select(x => x.SectionId)
             .Select(x => x.IsFree)
+            .SelectExpression(
+                "(COALESCE(EXTRACT(EPOCH FROM t0.\"Duration\"), 0))::int",
+                nameof(EpisodeAccessRow.DurationSeconds))
             .Limit(1)
             .GetFirstOrDefaultAsync<EpisodeAccessRow>(dataSource, ct);
 
@@ -502,7 +538,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
 
         return section is null
             ? null
-            : new PublicEpisodeAccessDto(episode.Id, section.CourseId, episode.IsFree);
+            : new PublicEpisodeAccessDto(episode.Id, section.CourseId, episode.IsFree, episode.DurationSeconds);
     }
 
     /// <inheritdoc />
@@ -525,6 +561,56 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
             .GetFirstOrDefaultAsync<PositionRow>(dataSource, ct);
 
         return row is null || row.PositionSeconds <= 0 ? null : row.PositionSeconds;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<long, PublicEpisodeProgressDto>> GetEpisodeProgressAsync(
+        UserId userId,
+        CourseId courseId,
+        CancellationToken ct = default)
+    {
+        var rows = await DapperFluentQueryBuilder<UserEpisodeProgressEntity>.Create(
+                $"{learning}.UserEpisodeProgresses",
+                x => x.UserId)
+            .Join<EpisodeEntity>(
+                $"{catalog}.Episodes",
+                progress => progress.EpisodeId,
+                episode => episode.Id,
+                EpisodeAlias)
+            .Builder
+            .Join<EpisodeEntity, CourseSectionEntity>(
+                $"{catalog}.CourseSections",
+                episode => episode.SectionId,
+                section => section.Id,
+                SectionAlias)
+            .Builder
+            .Where(x => x.UserId, userId.Value)
+            .WhereFrom<CourseSectionEntity>(section => section.CourseId, courseId.Value)
+            .WhereFrom<EpisodeEntity>(episode => episode.IsDeleted, false)
+            .ClearSelect()
+            .Select(x => x.EpisodeId)
+            // A finished row carries a completion stamp; a position within three seconds of the end
+            // also counts, which is how a viewing recorded before the threshold existed still draws
+            // as watched in the curriculum (s7.7.4.1).
+            .SelectExpression(
+                "(t0.\"CompletedAt\" IS NOT NULL OR (COALESCE(EXTRACT(EPOCH FROM ep.\"Duration\"), 0) > 0 " +
+                "AND COALESCE(EXTRACT(EPOCH FROM t0.\"LastWatchedPosition\"), 0) " +
+                ">= COALESCE(EXTRACT(EPOCH FROM ep.\"Duration\"), 0) - 3))",
+                nameof(ProgressRow.IsCompleted))
+            // The column is a PostgreSQL interval; EPOCH turns it back into the seconds the player sent.
+            .SelectExpression(
+                "(COALESCE(EXTRACT(EPOCH FROM t0.\"LastWatchedPosition\"), 0))::int",
+                nameof(ProgressRow.PositionSeconds))
+            .Select(x => x.LastWatchedAt)
+            .GetAllAsync<ProgressRow>(dataSource, ct);
+
+        return rows.ToDictionary(
+            row => row.EpisodeId,
+            row => new PublicEpisodeProgressDto(
+                row.EpisodeId,
+                row.IsCompleted,
+                row.PositionSeconds,
+                row.LastWatchedAt));
     }
 
     #endregion
@@ -579,7 +665,25 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
     /// <param name="Id">Episode identifier.</param>
     /// <param name="SectionId">Owning section.</param>
     /// <param name="IsFree">Whether it is a free preview.</param>
-    private sealed record EpisodeAccessRow(long Id, long SectionId, bool IsFree);
+    private sealed record EpisodeAccessRow(long Id, long SectionId, bool IsFree, int DurationSeconds);
+
+    /// <summary>One live attachment of an episode, as the curriculum lists it.</summary>
+    /// <param name="Id">Attachment identifier.</param>
+    /// <param name="EpisodeId">The episode it belongs to.</param>
+    /// <param name="FileName">The stored display name.</param>
+    /// <param name="Size">The file size in bytes.</param>
+    private sealed record AttachmentRow(long Id, long EpisodeId, string FileName, long Size);
+
+    /// <summary>One playback row of an account on an episode of the course.</summary>
+    /// <param name="EpisodeId">The watched episode.</param>
+    /// <param name="IsCompleted">Whether the completion threshold was passed.</param>
+    /// <param name="PositionSeconds">The last stored position in whole seconds.</param>
+    /// <param name="LastWatchedAt">The last reported playback time.</param>
+    private sealed record ProgressRow(
+        long EpisodeId,
+        bool IsCompleted,
+        int PositionSeconds,
+        DateTime? LastWatchedAt);
 
     /// <summary>The course of one section.</summary>
     /// <param name="CourseId">Owning course.</param>

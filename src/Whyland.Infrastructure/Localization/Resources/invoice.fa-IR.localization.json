@@ -2,5 +2,6 @@
   "Invoice.NotFound": "فاکتور موردنظر پیدا نشد.",
   "Invoice.ReadFailed": "خطا در خواندن فاکتور، لطفاً مجدداً تلاش کنید.",
   "Invoice.Empty": "فاکتور باید حداقل یک ردیف داشته باشد.",
-  "Invoice.InvalidDefinition": "اطلاعات فاکتور معتبر نیست."
+  "Invoice.InvalidDefinition": "اطلاعات فاکتور معتبر نیست.",
+  "Invoice.ListFailed": "دریافت فهرست فاکتورها ممکن نشد."
 }

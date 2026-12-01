@@ -341,6 +341,12 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     public IPaymentQueryRepository PaymentQueryRepository =>
         _paymentQueryRepository ??= new PaymentQueryRepository(dataSource);
 
+    private IInvoiceQueryRepository? _invoiceQueryRepository;
+
+    /// <summary>Lazily creates the Dapper read repository behind the admin invoice page.</summary>
+    public IInvoiceQueryRepository InvoiceQueryRepository =>
+        _invoiceQueryRepository ??= new InvoiceQueryRepository(dataSource);
+
     private IExternalLoginCommandRepository? _externalLoginCommandRepository;
 
     /// <summary>

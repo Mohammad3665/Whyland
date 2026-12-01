@@ -5,6 +5,7 @@ using Whyland.Application.Features.Profile.Queries.GetAccount;
 using Whyland.Application.Features.Profile.Queries.GetCourses;
 using Whyland.Application.Features.Profile.Queries.GetFavorites;
 using Whyland.Application.Features.Profile.Queries.GetInvoice;
+using Whyland.Application.Features.Profile.Queries.GetInvoicePdf;
 using Whyland.Application.Features.Profile.Queries.GetInvoices;
 using Whyland.Application.Features.Profile.Queries.GetPayments;
 using Whyland.Domain.Model.Catalog.Course.Identifiers;
@@ -161,6 +162,28 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
             Account = account,
             Invoice = result.Data,
         });
+    }
+
+    /// <summary>
+    /// Downloads one invoice as a PDF rendered from its stored snapshot. Like the page, the account
+    /// id is part of the query, so somebody else's invoice answers 404.
+    /// </summary>
+    /// <param name="id">The invoice identifier from the route.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    [HttpGet]
+    public async Task<IActionResult> InvoicePdf(Guid id, CancellationToken ct)
+    {
+        var account = await ReadAccountAsync(ct);
+        if (account is null)
+            return SignInAgain();
+
+        var result = await dispatcher.Send(
+            new GetInvoicePdfQuery(UserIdOf(account), InvoiceId.From(id)), ct);
+
+        if (result.IsFailure || result.Data is null)
+            return NotFound();
+
+        return File(result.Data.Content, "application/pdf", result.Data.FileName);
     }
 
     #endregion

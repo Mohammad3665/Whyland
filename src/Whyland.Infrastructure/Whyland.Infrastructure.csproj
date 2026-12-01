@@ -16,6 +16,8 @@
   <ItemGroup>
     <!-- Error wording ships inside the assembly, so a deployed build cannot serve a message the code has no key for. -->
     <EmbeddedResource Include="Localization\Resources\*.localization.json" />
+    <!-- The invoice PDF embeds its Persian font, because the Linux image has none (s10.4). -->
+    <EmbeddedResource Include="Reporting\Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>
@@ -38,6 +40,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
     <PackageReference Include="Npgsql" Version="10.0.3" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
     <PackageReference Include="SkiaSharp" Version="4.156.0" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.156.0" />
     <PackageReference Include="StackExchange.Redis" Version="3.4.35" />

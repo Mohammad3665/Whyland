@@ -88,7 +88,31 @@ public interface IPublicCourseQueryRepository
     /// <param name="episodeId">The episode being opened.</param>
     /// <param name="ct">Cancellation token.</param>
     Task<int?> GetWatchedPositionAsync(UserId userId, long episodeId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns the account's playback row for every episode of a course it has touched, keyed by the
+    /// episode id. The curriculum draws its watched, half-watched and unseen marks from this, and
+    /// «ادامه یادگیری» resumes at the most recently touched of them (s7.7.4, s4.7.3).
+    /// </summary>
+    /// <param name="userId">The signed-in account.</param>
+    /// <param name="courseId">The course whose episodes are read.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyDictionary<long, PublicEpisodeProgressDto>> GetEpisodeProgressAsync(
+        UserId userId,
+        CourseId courseId,
+        CancellationToken ct = default);
 }
+
+/// <summary>What an account has done with one episode of a course.</summary>
+/// <param name="EpisodeId">The episode the row belongs to.</param>
+/// <param name="IsCompleted">Whether the completion threshold was passed.</param>
+/// <param name="PositionSeconds">The last stored playback position, in whole seconds.</param>
+/// <param name="LastWatchedAt">The UTC time of the last reported playback, or null when none was.</param>
+public sealed record PublicEpisodeProgressDto(
+    long EpisodeId,
+    bool IsCompleted,
+    int PositionSeconds,
+    DateTime? LastWatchedAt);
 
 /// <summary>The sidebar entries and price counts of the published catalog.</summary>
 /// <param name="Categories">Categories that hold at least one published course.</param>

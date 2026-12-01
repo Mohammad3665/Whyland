@@ -241,8 +241,18 @@
                         <td>
                           <span class="invoice-actions">
                             <a asp-controller="Profile" asp-action="Invoice" asp-route-id="@invoice.Id" class="invoice-view-btn">مشاهده فاکتور</a>
-                            @* No PDF is generated yet, so the template's download button is not drawn: an
-                               icon that does nothing is worse than a shorter row. *@
+                            @* The same PDF the invoice page offers, straight from the list (s10.4.4). *@
+                            <a href="/Profile/InvoicePdf/@invoice.Id" class="invoice-pdf-btn"
+                              aria-label="دانلود PDF فاکتور @invoice.InvoiceNumber" download>
+                              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                                class="size-4">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                              </svg>
+                              <span class="sr-only">دانلود PDF</span>
+                            </a>
                           </span>
                         </td>
                       </tr>
@@ -287,3 +297,18 @@
 <form id="profile-logout" method="post" asp-controller="Account" asp-action="Logout" hidden>
   @Html.AntiForgeryToken()
 </form>
+
+@* The template's DataTables styling, exactly the files the invoices page loads. *@
+@section Styles {
+  <link rel="stylesheet" href="~/public/src/css/datatables.min.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/public/src/css/responsive.datatables.min.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/public/src/css/invoices-datatable.css" asp-append-version="true" />
+}
+
+@* DataTables itself, its responsive plugin and the page script, in the template's order: the page
+   script builds the table, so the two libraries must be loaded first. *@
+@section Scripts {
+  <script src="~/public/src/js/datatables.min.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/responsive.datatables.min.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/invoices.js" asp-append-version="true"></script>
+}

@@ -1,3 +1,4 @@
+using Whyland.Shared.Enums;
 using Whyland.Shared.Filters;
 
 namespace Whyland.Shared.Dtos.Catalog.PublicCourse;
@@ -173,6 +174,12 @@ public sealed record PublicCourseHeaderDto(
     int DurationMinutes,
     int FreeEpisodeCount);
 
+/// <summary>One downloadable attachment of an episode, as the curriculum lists it (s7.8).</summary>
+/// <param name="Id">Attachment identifier; the download endpoint takes it.</param>
+/// <param name="FileName">The stored display name of the file.</param>
+/// <param name="Size">The file size in bytes.</param>
+public sealed record PublicCourseAttachmentDto(long Id, string FileName, long Size);
+
 /// <summary>One episode of the curriculum as the course page shows it.</summary>
 /// <param name="Id">Episode identifier.</param>
 /// <param name="Title">Episode title.</param>
@@ -180,13 +187,20 @@ public sealed record PublicCourseHeaderDto(
 /// <param name="IsFree">Whether the episode is a free preview.</param>
 /// <param name="DurationSeconds">Duration in whole seconds.</param>
 /// <param name="HasVideo">Whether a video is attached; the key itself never leaves the server.</param>
+/// <param name="WatchState">
+/// How far the signed-in account got with this episode, so the curriculum can draw its watched,
+/// half-watched and unseen marks (s7.7.4).
+/// </param>
+/// <param name="Attachments">The live attachments of the episode, in upload order (s7.8).</param>
 public sealed record PublicCourseEpisodeDto(
     long Id,
     string Title,
     string? Description,
     bool IsFree,
     int DurationSeconds,
-    bool HasVideo);
+    bool HasVideo,
+    EpisodeWatchState WatchState = EpisodeWatchState.NotWatched,
+    IReadOnlyList<PublicCourseAttachmentDto>? Attachments = null);
 
 /// <summary>One section of the curriculum with its live episodes, ordered.</summary>
 /// <param name="Id">Section identifier.</param>
@@ -241,7 +255,8 @@ public sealed record PublicCourseViewerStateDto(
 /// <param name="EpisodeId">The episode being checked.</param>
 /// <param name="CourseId">The course the episode belongs to.</param>
 /// <param name="IsFree">Whether the episode is a free preview.</param>
-public sealed record PublicEpisodeAccessDto(long EpisodeId, long CourseId, bool IsFree);
+/// <param name="DurationSeconds">The stored length, used to cap the position and judge completion.</param>
+public sealed record PublicEpisodeAccessDto(long EpisodeId, long CourseId, bool IsFree, int DurationSeconds);
 
 /// <summary>Everything the course page renders.</summary>
 /// <param name="Course">The header row.</param>
@@ -254,6 +269,10 @@ public sealed record PublicEpisodeAccessDto(long EpisodeId, long CourseId, bool 
 /// Where the viewer stopped watching the active episode, in whole seconds; null when it never started.
 /// The player seeks here on load, so a closed tab or a navigation away does not cost the position.
 /// </param>
+/// <param name="LastWatchedEpisodeId">
+/// The episode this account touched most recently, which «ادامه یادگیری» opens (s4.7.3); null when
+/// the account has not started the course.
+/// </param>
 public sealed record PublicCoursePageDto(
     PublicCourseHeaderDto Course,
     IReadOnlyList<PublicCourseSectionDto> Sections,
@@ -261,6 +280,7 @@ public sealed record PublicCoursePageDto(
     IReadOnlyList<PublicCourseFaqDto> Faqs,
     PublicCourseViewerStateDto Viewer,
     long? ActiveEpisodeId,
-    int? ResumePositionSeconds = null);
+    int? ResumePositionSeconds = null,
+    long? LastWatchedEpisodeId = null);
 
 #endregion

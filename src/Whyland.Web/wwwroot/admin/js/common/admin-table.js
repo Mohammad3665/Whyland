@@ -510,6 +510,47 @@
   }
   //#endregion
 
+  //#region Jalali date picker
+  /**
+   * Attaches the panel's Jalali calendar to a field. The operator picks a Persian date, while the
+   * Gregorian `yyyy-MM-dd` the server reads is kept on `input._jalali.iso`; getDateValue() is how a
+   * page reads it. Nothing about the field's id or handlers changes.
+   *
+   * @param {jQuery} $input the field to dress; it must already be in the page.
+   */
+  function initDatePicker($input) {
+    if (!$input || !$input.length || !window.JalaliDatePicker) return;
+
+    $input.each(function () {
+      window.JalaliDatePicker.attach(this);
+    });
+  }
+
+  /**
+   * Writes a day (Gregorian `yyyy-MM-dd`, as the server returns it) into a field already dressed by
+   * initDatePicker(); the field itself shows the same day in the Persian calendar.
+   */
+  function setDateValue(selector, value) {
+    var el = document.querySelector(selector);
+    if (!el) return;
+
+    if (window.JalaliDatePicker) window.JalaliDatePicker.setValue(el, value || "");
+    else el.value = value || "";
+  }
+
+  /**
+   * The day a dressed field stands for, in the `yyyy-MM-dd` shape the handlers bind. A field that
+   * was never dressed (or an empty one) answers with its own text, so callers stay simple.
+   */
+  function getDateValue(selector) {
+    var el = document.querySelector(selector);
+    if (!el) return "";
+
+    if (window.JalaliDatePicker && el._jalali) return window.JalaliDatePicker.getValue(el);
+    return String(el.value || "").trim();
+  }
+  //#endregion
+
   //#region Generic filter picker
   /**
    * Field kinds this module renders itself: the two whose value is a row of another table rather
@@ -702,6 +743,7 @@
    *  fieldEl / operatorEl / valueWrapEl / chipsEl : selectors of the markup in the page.
    *  fieldsUrl : the GET endpoint (default "?handler=Fields").
    *  onChange  : called to re-query the table after any picker change.
+   *  datePicker: use the panel's Jalali calendar instead of the browser's date input for date fields.
    *  kinds     : extra or overriding field kinds, e.g.
    *              { role: { fill($select, field), label(field, value) } }.
    * @returns object with load(), conditions(), add(), clear(), fields().
@@ -790,7 +832,11 @@
         var $input = $(
           '<input type="text" id="filterValue" class="form-control form-control-solid w-200px">',
         );
-        if (field.kind === "date") $input.attr("type", "date").attr("dir", "ltr");
+        // A page that asks for the theme's picker needs a plain field it can own; the native date
+        // input stays the default everywhere else.
+        var metronicDate = field.kind === "date" && cfg.datePicker === true;
+        if (field.kind === "date" && !metronicDate) $input.attr("type", "date").attr("dir", "ltr");
+        else if (metronicDate) $input.attr("dir", "ltr");
         else if (field.kind === "number")
           // A text box with a numeric keyboard, not <input type="number">: the latter throws away
           // anything typed in Persian digits, and every numeric input of this admin accepts ۰-۹.
@@ -811,11 +857,17 @@
           "placeholder",
           operator === "In"
             ? "چند مقدار با ویرگول"
-            : field.kind === "string"
-              ? "جستجو..."
-              : hint || "مقدار",
+            : metronicDate
+              ? "انتخاب تاریخ شمسی"
+              : field.kind === "string"
+                ? "جستجو..."
+                : hint || "مقدار",
         );
         $wrap.append($input);
+
+        // The calendar is attached after the field is in the page: the panel measures the room
+        // around its input to decide whether it opens below or above it.
+        if (metronicDate) initDatePicker($input);
       }
 
       bindValueInput();
@@ -843,6 +895,13 @@
       if (raw === null || raw === undefined) return "";
 
       var field = currentField();
+
+      // A Jalali date field shows a Persian label; the server is sent the Gregorian day behind it.
+      if (field && field.kind === "date") {
+        var dateEl = document.getElementById("filterValue");
+        if (dateEl && dateEl._jalali) return window.JalaliDatePicker.getValue(dateEl);
+      }
+
       return (Array.isArray(raw) ? raw : [raw])
         .map(function (x) {
           var text = String(x).trim();
@@ -1016,6 +1075,9 @@
     serverMessage: serverMessage,
     postHandler: postHandler,
     filterPicker: filterPicker,
+    initDatePicker: initDatePicker,
+    setDateValue: setDateValue,
+    getDateValue: getDateValue,
     filterSelect2: filterSelect2,
     modalSelect2: modalSelect2,
     clientFilter: clientFilter,

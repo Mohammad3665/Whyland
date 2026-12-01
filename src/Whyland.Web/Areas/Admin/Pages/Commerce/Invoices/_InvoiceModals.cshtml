@@ -1,0 +1,149 @@
+<!--begin::Invoice Details Modal (read-only; «مشاهده جزئیات» from the invoice list)-->
+<div class="modal fade" id="kt_modal_invoice_details" tabindex="-1" aria-hidden="true">
+    <!--begin::Modal dialog-->
+    <div class="modal-dialog modal-dialog-centered mw-750px">
+        <!--begin::Modal content-->
+        <div class="modal-content rounded">
+            <!--begin::Modal header-->
+            <div class="modal-header pb-0 border-0 justify-content-between align-items-center">
+                <!--begin::Title-->
+                <h2 class="fw-bolder mb-0">
+                    جزئیات فاکتور
+                    <span id="invoice-details-number" dir="ltr" class="text-primary fs-5"></span>
+                </h2>
+                <!--begin::Close-->
+                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                    <i class="ki-duotone ki-cross fs-1">
+                        <span class="path1"></span><span class="path2"></span>
+                    </i>
+                </div>
+                <!--end::Close-->
+            </div>
+            <!--end::Modal header-->
+
+            <!--begin::Modal body-->
+            <div class="modal-body scroll-y px-10 px-lg-15 pt-5 pb-10">
+
+                <!--begin::Invoice info-->
+                <div class="rounded border border-gray-300 p-6 mb-6">
+                    <div class="fs-7 fw-bold text-gray-900 mb-4">اطلاعات فاکتور</div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">شماره سفارش</div>
+                            <div class="fs-6 text-gray-800 fw-bold" id="invoice-details-order-no">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">وضعیت</div>
+                            <div id="invoice-details-status">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">تاریخ صدور</div>
+                            <div class="fs-6 text-gray-800" id="invoice-details-date">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">روش پرداخت</div>
+                            <div class="fs-6 text-gray-800" id="invoice-details-method">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">شماره پیگیری</div>
+                            <div class="fs-6 text-gray-800" dir="ltr" id="invoice-details-tracking">—</div>
+                        </div>
+                    </div>
+                </div>
+                <!--end::Invoice info-->
+
+                <!--begin::Customer info-->
+                <div class="rounded border border-gray-300 p-6 mb-6">
+                    <div class="fs-7 fw-bold text-gray-900 mb-4">اطلاعات مشتری (در زمان صدور)</div>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="fs-7 fw-semibold text-muted mb-1">نام و نام خانوادگی</div>
+                            <div class="fs-6 text-gray-800 fw-bold" id="invoice-details-customer-name">—</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="fs-7 fw-semibold text-muted mb-1">شماره تماس</div>
+                            <div class="fs-6 text-gray-800" dir="ltr" id="invoice-details-customer-phone">—</div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="fs-7 fw-semibold text-muted mb-1">ایمیل</div>
+                            <div class="fs-6 text-gray-800" dir="ltr" id="invoice-details-customer-email">—</div>
+                        </div>
+                    </div>
+                </div>
+                <!--end::Customer info-->
+
+                <!--begin::Invoice items-->
+                <div class="rounded border border-gray-300 p-6 mb-6">
+                    <div class="fs-7 fw-bold text-gray-900 mb-4">آیتم‌های فاکتور</div>
+                    <table class="table table-row-bordered gy-3 gs-3 mb-0 align-middle">
+                        <thead>
+                            <tr class="fs-7 fw-semibold text-muted text-start border-0">
+                                <th class="text-start ps-0">نام دوره</th>
+                                <th class="text-center">تعداد</th>
+                                <th class="text-end">قیمت واحد</th>
+                                <th class="text-end">تخفیف</th>
+                                <th class="text-end pe-0">قیمت کل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-details-items-body">
+                            <!-- filled by invoices.js -->
+                        </tbody>
+                    </table>
+                </div>
+                <!--end::Invoice items-->
+
+                <!--begin::Totals-->
+                <div class="rounded border border-gray-300 p-6">
+                    <div class="fs-7 fw-bold text-gray-900 mb-4">جمع‌بندی مبالغ</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">جمع کل</div>
+                            <div class="fs-6 text-gray-800" id="invoice-details-subtotal">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">تخفیف</div>
+                            <div class="fs-6 text-danger fw-bold" id="invoice-details-discount">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">کد تخفیف</div>
+                            <div class="fs-6 text-gray-800" id="invoice-details-coupon-code">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">تخفیف کد</div>
+                            <div class="fs-6 text-danger fw-bold" id="invoice-details-coupon-amount">—</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fs-7 fw-semibold text-muted mb-1">مالیات</div>
+                            <div class="fs-6 text-gray-800" id="invoice-details-tax">—</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-5 rounded bg-light p-5">
+                        <span class="fs-6 fw-bold text-gray-700">مبلغ نهایی:</span>
+                        <span class="fs-4 fw-bolder text-gray-900" id="invoice-details-total">—</span>
+                    </div>
+                </div>
+                <!--end::Totals-->
+            </div>
+            <!--end::Modal body-->
+
+            <!--begin::Modal footer-->
+            <div class="modal-footer border-0 pt-0 justify-content-between">
+                <a href="#" id="invoice-details-pdf" class="btn btn-sm btn-light-primary" target="_blank" rel="noopener">
+                    <i class="ki-duotone ki-file-down fs-4 me-1">
+                        <span class="path1"></span><span class="path2"></span>
+                    </i>
+                    دانلود PDF فاکتور
+                </a>
+
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal" id="invoice_details_back_btn">
+                    بستن
+                </button>
+            </div>
+            <!--end::Modal footer-->
+        </div>
+        <!--end::Modal content-->
+    </div>
+    <!--end::Modal dialog-->
+</div>
+<!--end::Invoice Details Modal-->
