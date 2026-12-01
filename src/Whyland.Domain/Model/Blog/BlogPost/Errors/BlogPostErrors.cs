@@ -30,6 +30,11 @@ public static class BlogPostErrors
     public static DomainError GreaterThanOrEqualToZero(string field) =>
         DomainError.For<BlogPostEntity>(nameof(GreaterThanOrEqualToZero), ErrorType.Validation, field: field);
 
+    /// <summary>No published, non-deleted post carries the requested slug (s13.1.5).</summary>
+    /// <param name="slug">The URL segment that was looked up.</param>
+    public static DomainError NotFoundBySlug(string slug) =>
+        DomainError.For<BlogPostEntity>(nameof(NotFoundBySlug), ErrorType.NotFound, field: null, ("Slug", slug));
+
     /// <summary>The slug is not a URL segment: it carries characters other than lower-case letters, digits and single hyphens.</summary>
     public static DomainError InvalidSlug() =>
         DomainError.For<BlogPostEntity>(nameof(InvalidSlug), ErrorType.Validation, nameof(BlogPostEntity.Slug));

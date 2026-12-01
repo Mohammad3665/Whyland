@@ -112,6 +112,13 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     public IBlogPostQueryRepository BlogPostQueryRepository =>
         _blogPostQueryRepository ??= new BlogPostQueryRepository(dataSource);
 
+    private IPublicBlogQueryRepository? _publicBlogQueryRepository;
+    /// <summary>
+    /// Lazily creates the Dapper read repository behind the public blog listing and post page.
+    /// </summary>
+    public IPublicBlogQueryRepository PublicBlogQueryRepository =>
+        _publicBlogQueryRepository ??= new PublicBlogQueryRepository(dataSource);
+
     private ICourseCommandRepository? _courseCommandRepository;
 
     /// <summary>

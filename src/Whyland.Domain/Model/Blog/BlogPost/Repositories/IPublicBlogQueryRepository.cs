@@ -1,0 +1,51 @@
+using Whyland.Shared.Dtos.Blog.PublicBlog;
+using Whyland.Shared.Filters;
+
+namespace Whyland.Domain.Model.Blog.BlogPost.Repositories;
+
+/// <summary>
+/// Read side of the public blog (s13.1.5): published posts only, their categories and the posts
+/// written around one article.
+/// </summary>
+/// <remarks>
+/// Every statement is limited to published, non-deleted rows, so a draft or a hidden post can never
+/// be reached from a hand-written URL.
+/// </remarks>
+public interface IPublicBlogQueryRepository
+{
+    /// <summary>Returns one page of published posts under the requested criteria.</summary>
+    /// <param name="page">One-based page number, already normalized.</param>
+    /// <param name="pageSize">Rows per page, already normalized.</param>
+    /// <param name="search">Free text matched against the title, the excerpt and the body.</param>
+    /// <param name="categoryId">Optional category the post must belong to.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<PagedResult<PublicBlogCardDto>> GetListAsync(
+        int page,
+        int pageSize,
+        string? search,
+        long? categoryId,
+        CancellationToken ct = default);
+
+    /// <summary>Returns the active categories that hold at least one published post.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<PublicBlogCategoryDto>> GetCategoriesAsync(CancellationToken ct = default);
+
+    /// <summary>Returns the newest published posts, for the sidebar.</summary>
+    /// <param name="count">How many posts to return.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<PublicBlogCardDto>> GetRecentAsync(int count, CancellationToken ct = default);
+
+    /// <summary>Returns one published post by its slug, or null when it is not public.</summary>
+    /// <param name="slug">The URL segment of the post.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<PublicBlogPostDto?> GetBySlugAsync(string slug, CancellationToken ct = default);
+
+    /// <summary>Returns the published posts written just before and just after one post.</summary>
+    /// <param name="createdAt">Creation time of the post being read.</param>
+    /// <param name="id">Identifier of the post being read, used to break a tie on the same instant.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<PublicBlogNeighboursDto> GetNeighboursAsync(
+        DateTime createdAt,
+        long id,
+        CancellationToken ct = default);
+}

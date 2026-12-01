@@ -61,8 +61,9 @@ public sealed record PublicCourseCardDto(
 /// <summary>One entry of the category sidebar, with how many published courses it holds.</summary>
 /// <param name="Id">Category identifier.</param>
 /// <param name="Name">Category name.</param>
+/// <param name="LatinName">Latin equivalent of the name, used to pick the card icon.</param>
 /// <param name="CourseCount">Number of published courses in the category.</param>
-public sealed record PublicCourseCategoryDto(long Id, string Name, int CourseCount);
+public sealed record PublicCourseCategoryDto(long Id, string Name, string LatinName, int CourseCount);
 
 /// <summary>One entry of the instructor sidebar, with how many published courses they teach.</summary>
 /// <param name="Id">Instructor profile identifier.</param>

@@ -73,6 +73,12 @@ public interface IUnitOfWork : IAsyncDisposable
     IBlogPostCommandRepository BlogPostCommandRepository { get; }
 
     /// <summary>
+    /// Repository behind the public blog (s13.1.5): published posts only, with their categories and
+    /// the posts written around one article.
+    /// </summary>
+    IPublicBlogQueryRepository PublicBlogQueryRepository { get; }
+
+    /// <summary>
     /// Repository for read (query) operations on blog post entities.
     /// </summary>
     IBlogPostQueryRepository BlogPostQueryRepository { get; }

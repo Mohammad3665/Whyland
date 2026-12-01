@@ -1,33 +1,17 @@
 // ============================================
-// Categories Section Swiper
+// Swiper bootstrap
 // ============================================
-new Swiper(".categories-swiper", {
-    slidesPerView: 1,
-    spaceBetween: 16,
-    loop: true,
-    speed: 500,
-    observer: true,
-    observeParents: true,
-    pagination: {
-        el: ".categories-pagination",
-        clickable: true,
-    },
-    autoplay: {
-        delay: 3000,
-        disableOnInteraction: false,
-        pauseOnMouseEnter: true,
-    },
-    breakpoints: {
-        450: { slidesPerView: 2, spaceBetween: 16 },
-        640: { slidesPerView: 3, spaceBetween: 20 },
-        1024: { slidesPerView: 5, spaceBetween: 24 },
-    },
-});
+// A strip is only rendered when it has rows, so each slider is created only when its
+// markup exists; otherwise Swiper throws and the later sliders never start.
+const initSwiper = (selector, config) => {
+    if (!document.querySelector(selector)) return;
+    new Swiper(selector, config);
+};
 
 // ============================================
 // Courses Section Swiper
 // ============================================
-new Swiper(".courses-swiper", {
+initSwiper(".courses-swiper", {
     slidesPerView: 1,
     spaceBetween: 16,
     loop: true,
@@ -50,34 +34,9 @@ new Swiper(".courses-swiper", {
 });
 
 // ============================================
-// Testimonials Section Swiper
-// ============================================
-new Swiper(".testimonials-swiper", {
-    slidesPerView: 1,
-    spaceBetween: 16,
-    loop: true,
-    speed: 500,
-    observer: true,
-    observeParents: true,
-    pagination: {
-        el: ".testimonials-pagination",
-        clickable: true,
-    },
-    autoplay: {
-        delay: 3000,
-        disableOnInteraction: false,
-        pauseOnMouseEnter: true,
-    },
-    breakpoints: {
-        640: { slidesPerView: 2, spaceBetween: 20 },
-        1024: { slidesPerView: 4, spaceBetween: 24 },
-    },
-});
-
-// ============================================
 // Articles Section Swiper
 // ============================================
-new Swiper(".articles-swiper", {
+initSwiper(".articles-swiper", {
     dir: "rtl",
     slidesPerView: 1,
     spaceBetween: 16,

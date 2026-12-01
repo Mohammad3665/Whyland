@@ -1,3 +1,7 @@
+using Whyland.Application.Features.Public.Content.Queries.GetHomePage;
+using Whyland.Shared.Dtos.Content.PublicHome;
+using Whyland.Web.ViewModels;
+
 namespace Whyland.Web.Controllers;
 
 /// <summary>
@@ -6,8 +10,25 @@ namespace Whyland.Web.Controllers;
 public class HomeController : Controller
 {
     /// <summary>Renders the public home page.</summary>
+    /// <remarks>
+    /// The category strip, the featured courses and the latest articles come from the database.
+    /// A failed read leaves those three strips empty instead of failing the whole landing page,
+    /// because the rest of it is static content a visitor can still use.
+    /// </remarks>
+    /// <param name="dispatcher">Sends the home page query.</param>
+    /// <param name="ct">A token to cancel the request.</param>
     [HttpGet]
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index([FromServices] IDispatcher dispatcher, CancellationToken ct)
+    {
+        var result = await dispatcher.Send(new GetHomePageQuery(), ct);
+
+        return View(new HomePageViewModel
+        {
+            Page = result.IsSuccess
+                ? result.Data
+                : new PublicHomePageDto([], [], []),
+        });
+    }
 
     /// <summary>
     /// The 500 page an unhandled exception is re-executed into outside development.

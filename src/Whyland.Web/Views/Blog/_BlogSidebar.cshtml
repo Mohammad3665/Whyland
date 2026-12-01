@@ -1,0 +1,79 @@
+@model Whyland.Web.ViewModels.BlogSidebarViewModel
+@using System.Globalization
+@using Whyland.Shared.Dtos.Blog.PublicBlog
+@using Whyland.Web.Common.Formatting
+
+@functions {
+  /// <summary>A template cover for a post whose own image is missing, chosen from its id.</summary>
+  private static string FallbackCover(long id) =>
+    $"/public/assets/images/article-{((id % 6) + 1).ToString("00", CultureInfo.InvariantCulture)}.png";
+
+  /// <summary>The image a sidebar entry shows, falling back to a template cover when none is stored.</summary>
+  private static string Cover(PublicBlogCardDto post) =>
+    string.IsNullOrWhiteSpace(post.ImageUrl) ? FallbackCover(post.Id) : post.ImageUrl!;
+}
+
+<!-- #region SIDEBAR -->
+<aside class="order-2 lg:order-2">
+  <div class="space-y-8 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto pl-4 scrollbar-thin">
+    <!-- Category -->
+    <div class="border-b border-border pb-6">
+      <h3 class="mb-4 text-base font-bold text-dark">دسته‌بندی</h3>
+
+      @if (Model.Categories.Count == 0)
+      {
+        <p class="text-xs text-body">هنوز دسته‌بندی‌ای برای مقالات ثبت نشده است.</p>
+      }
+      else
+      {
+        <ul class="space-y-1">
+          @if (Model.ActiveCategoryId is not null)
+          {
+            <li>
+              <a href="/blog"
+                class="flex items-center justify-between rounded-lg p-1.5 text-xs font-medium text-primary transition-colors hover:text-primary sm:text-sm">
+                <span>همه دسته‌بندی‌ها</span>
+              </a>
+            </li>
+          }
+          @foreach (var category in Model.Categories)
+          {
+            var selected = Model.ActiveCategoryId == category.Id;
+            <li>
+              <a href="/blog?category=@category.Id" aria-current="@(selected ? "true" : null)"
+                class="flex items-center justify-between rounded-lg p-1.5 text-xs font-medium transition-colors hover:text-primary sm:text-sm @(selected ? "text-primary" : "text-dark")">
+                <span>@category.Name</span>
+                <span class="text-xs text-gray-400">@DisplayFormat.Count(category.PostCount)</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- Recent Posts -->
+    @if (Model.Recent.Count > 0)
+    {
+      <div class="border-b border-border pb-6">
+        <h3 class="mb-4 text-base font-bold text-dark">
+          آخرین مقالات
+        </h3>
+        <ul class="space-y-4">
+          @foreach (var post in Model.Recent)
+          {
+            <li class="transition-all active:scale-95">
+              <a href="/blog/@post.Slug" class="flex items-start gap-3 border-border">
+                <img src="@Cover(post)" alt="@post.Title"
+                  onerror="this.onerror=null;this.src='@FallbackCover(post.Id)'"
+                  class="size-16 shrink-0 rounded-lg object-cover" />
+                <span
+                  class="line-clamp-3 text-sm font-semibold leading-6 text-dark duration-300 hover:text-primary">@post.Title</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+</aside>
+<!-- endregion -->

@@ -7,6 +7,24 @@
       ? await CurrentUserMenuService.GetAsync(User)
       : null;
 }
+@functions {
+  /// <summary>Whether the page being rendered belongs to this controller.</summary>
+  private bool IsCurrent(string controller) =>
+      string.Equals(ViewContext.RouteData.Values["controller"] as string, controller, StringComparison.OrdinalIgnoreCase);
+
+  /// <summary>
+  /// The desktop menu link. The open page takes the template's `selected-header-item`, which paints
+  /// the light band behind it (the class carries the padding and the light background).
+  /// </summary>
+  private string DesktopNavClass(string controller) => IsCurrent(controller)
+      ? "selected-header-item text-xs font-semibold text-primary lg:text-sm"
+      : "px-4 py-1.5 text-xs font-medium text-dark transition-colors hover:text-primary lg:text-sm";
+
+  /// <summary>The drawer menu link, highlighted when its page is open.</summary>
+  private string MobileNavClass(string controller) => IsCurrent(controller)
+      ? "border-b border-border py-3 text-sm font-semibold text-primary"
+      : "border-b border-border py-3 text-sm font-medium text-dark hover:text-primary";
+}
 <!doctype html>
 <html lang="fa" dir="rtl">
 
@@ -45,21 +63,19 @@
 
         <!-- #region Desktop Navigation -->
         <nav class="hidden items-center gap-4 md:flex lg:gap-8" aria-label="منوی اصلی">
-          <a asp-controller="Home" asp-action="Index"
-             class="text-xs font-medium text-dark transition-colors hover:text-primary lg:text-sm">
+          <a asp-controller="Home" asp-action="Index" class="@DesktopNavClass("Home")">
             صفحه اصلی
           </a>
-          <a asp-controller="Courses" asp-action="Index"
-             class="text-xs font-medium text-dark transition-colors hover:text-primary lg:text-sm">
+          <a asp-controller="Courses" asp-action="Index" class="@DesktopNavClass("Courses")">
             دوره‌ها
           </a>
-          <a href="#" class="text-xs font-medium text-dark transition-colors hover:text-primary lg:text-sm">
+          <a asp-controller="Blog" asp-action="Index" class="@DesktopNavClass("Blog")">
             بلاگ
           </a>
-          <a href="#" class="text-xs font-medium text-dark transition-colors hover:text-primary lg:text-sm">
+          <a asp-controller="Faq" asp-action="Index" class="@DesktopNavClass("Faq")">
             سوالات متداول
           </a>
-          <a href="#" class="text-xs font-medium text-dark transition-colors hover:text-primary lg:text-sm">
+          <a asp-controller="Contact" asp-action="Index" class="@DesktopNavClass("Contact")">
             تماس با ما
           </a>
         </nav>
@@ -148,20 +164,19 @@
       </div>
 
       <nav class="flex flex-col pt-4 dir-rtl" aria-label="منوی موبایل">
-        <a asp-controller="Home" asp-action="Index" class="border-b border-border py-3 text-sm font-medium text-dark">
+        <a asp-controller="Home" asp-action="Index" class="@MobileNavClass("Home")">
           صفحه اصلی
         </a>
-        <a asp-controller="Courses" asp-action="Index"
-           class="border-b border-border py-3 text-sm font-medium text-dark hover:text-primary">
+        <a asp-controller="Courses" asp-action="Index" class="@MobileNavClass("Courses")">
           دوره‌ها
         </a>
-        <a href="#" class="border-b border-border py-3 text-sm font-medium text-dark hover:text-primary">
+        <a asp-controller="Blog" asp-action="Index" class="@MobileNavClass("Blog")">
           بلاگ
         </a>
-        <a href="#" class="border-b border-border py-3 text-sm font-medium text-dark hover:text-primary">
+        <a asp-controller="Faq" asp-action="Index" class="@MobileNavClass("Faq")">
           سوالات متداول
         </a>
-        <a href="#" class="border-b border-border py-3 text-sm font-medium text-dark hover:text-primary">
+        <a asp-controller="Contact" asp-action="Index" class="@MobileNavClass("Contact")">
           تماس با ما
         </a>
       </nav>
@@ -196,13 +211,14 @@
       <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12">
         <!-- Column 1: Brand Info -->
         <div class="lg:col-span-4">
-          <a href="#" class="inline-block">
+          <a asp-controller="Home" asp-action="Index" class="inline-block" aria-label="صفحه اصلی وایلند">
             <img src="~/public/assets/images/logo.png" alt="لوگوی وایلند" class="h-8 w-auto object-contain"
                  asp-append-version="true" />
           </a>
           <p class="mt-4 max-w-sm text-xs leading-relaxed text-body sm:text-sm">
-            لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با
-            استفاده از طراحان گرافیک است.
+            وایلند یک سامانهٔ یادگیری آنلاین است که دوره‌های ویدیویی، مسیر یادگیری و
+            پشتیبانی مدرس را در یک جا جمع می‌کند تا از هر جا که هستید مهارت تازه
+            بسازید.
           </p>
         </div>
 
@@ -210,9 +226,12 @@
         <div class="lg:col-span-2">
           <h4 class="text-sm font-bold uppercase tracking-wider text-dark">راهنما</h4>
           <ul class="mt-4 space-y-2.5 text-xs sm:text-sm">
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">تماس با ما</a></li>
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">آخرین مقالات</a></li>
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">سوالات متداول</a></li>
+            <li><a asp-controller="Contact" asp-action="Index"
+                   class="transition-colors duration-300 hover:text-primary">تماس با ما</a></li>
+            <li><a asp-controller="Blog" asp-action="Index"
+                   class="transition-colors duration-300 hover:text-primary">آخرین مقالات</a></li>
+            <li><a asp-controller="Faq" asp-action="Index"
+                   class="transition-colors duration-300 hover:text-primary">سوالات متداول</a></li>
           </ul>
         </div>
 
@@ -220,12 +239,17 @@
         <div class="lg:col-span-3">
           <h4 class="text-sm font-bold uppercase tracking-wider text-dark">برنامه‌های آموزشی</h4>
           <ul class="mt-4 space-y-2.5 text-xs sm:text-sm">
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">هنر و طراحی</a></li>
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">کسب و کار</a></li>
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">فناوری اطلاعات و نرم‌افزار</a>
+            <li><a href="/courses?search=%D9%87%D9%86%D8%B1"
+                   class="transition-colors duration-300 hover:text-primary">هنر و طراحی</a></li>
+            <li><a href="/courses?search=%DA%A9%D8%B3%D8%A8"
+                   class="transition-colors duration-300 hover:text-primary">کسب و کار</a></li>
+            <li><a href="/courses?search=%D9%81%D9%86%D8%A7%D9%88%D8%B1%DB%8C"
+                   class="transition-colors duration-300 hover:text-primary">فناوری اطلاعات و نرم‌افزار</a>
             </li>
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">زبان‌های خارجی</a></li>
-            <li><a href="#" class="transition-colors duration-300 hover:text-primary">برنامه‌نویسی</a></li>
+            <li><a href="/courses?search=%D8%B2%D8%A8%D8%A7%D9%86"
+                   class="transition-colors duration-300 hover:text-primary">زبان‌های خارجی</a></li>
+            <li><a href="/courses?search=%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D9%87"
+                   class="transition-colors duration-300 hover:text-primary">برنامه‌نویسی</a></li>
           </ul>
         </div>
 

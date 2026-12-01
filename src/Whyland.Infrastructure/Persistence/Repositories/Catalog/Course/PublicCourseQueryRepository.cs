@@ -248,6 +248,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
             .ClearSelect()
             .Select(x => x.Id)
             .Select(x => x.Name)
+            .Select(x => x.LatinName)
             .SelectExpression(CategoryCourseCountColumn, nameof(PublicCourseCategoryDto.CourseCount))
             .Sortable(x => x.DisplayOrder)
             .Sortable(x => x.Id)

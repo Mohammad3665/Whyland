@@ -1,0 +1,176 @@
+@model Whyland.Web.ViewModels.BlogPostViewModel
+@using System.Globalization
+@using Whyland.Web.Common.Formatting
+@{
+  var page = Model.Page;
+  var post = page.Post;
+  ViewData["Title"] = $"وایلند | {post.Title}";
+
+  var shareUrl = Uri.EscapeDataString($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}");
+  var shareTitle = Uri.EscapeDataString(post.Title);
+  var category = page.Categories.FirstOrDefault(x => x.Slug == post.CategorySlug);
+
+  // A post without a stored cover still shows artwork: the shipped article image that its
+  // identifier maps to, the same rotation the listing cards use.
+  var cover = string.IsNullOrWhiteSpace(post.ImageUrl)
+      ? $"/public/assets/images/article-{((post.Id % 6) + 1):00}.png"
+      : post.ImageUrl;
+}
+
+<!-- #region BREADCRUMB -->
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li>
+          <a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-primary">صفحه اصلی</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li>
+          <a asp-controller="Blog" asp-action="Index" class="transition-colors hover:text-primary">بلاگ</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark truncate" aria-current="page">
+          @post.Title
+        </li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- endregion -->
+
+<!-- #region BLOG SINGLE SECTION -->
+<section id="blog-single" class="py-10 lg:py-14">
+  <div class="container-whyland px-4">
+    <!-- Main Grid: Sidebar (right) + Article (left) -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px]">
+      <partial name="_BlogSidebar"
+        model="new Whyland.Web.ViewModels.BlogSidebarViewModel(page.Categories, page.Recent, null)" />
+
+      <!-- #region ARTICLE -->
+      <article class="order-1 lg:order-1">
+        <!-- Article Header -->
+        <h1 class="text-2xl font-bold leading-tight text-dark sm:text-3xl">
+          @post.Title
+        </h1>
+
+        <!-- Meta: Author / Date / Comments Count -->
+        <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-body sm:text-sm">
+          <div class="flex items-center gap-1.5">
+            <img src="~/public/assets/icons/user.svg" alt="" aria-hidden="true" />
+            <span>@post.AuthorName</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <img src="~/public/assets/icons/calendar.svg" alt="" aria-hidden="true" />
+            <span>@DisplayFormat.Jalali(post.CreatedAt)</span>
+          </div>
+          @if (post.CommentCount > 0)
+          {
+            <div class="flex items-center gap-1.5">
+              <img src="~/public/assets/icons/comment.svg" alt="" aria-hidden="true" />
+              <span>@DisplayFormat.Count(post.CommentCount) دیدگاه</span>
+            </div>
+          }
+        </div>
+
+        <!-- Featured Image -->
+        <div class="mt-6 overflow-hidden rounded-2xl bg-gray-100 sm:mt-8">
+          <img src="@cover" alt="@post.Title" class="h-full w-full object-cover" />
+        </div>
+
+        <!-- Body Copy: the rich text exactly as the editor stored it. -->
+        <div class="mt-6 space-y-6 text-sm leading-relaxed text-body sm:mt-8 sm:text-base">
+          @Html.Raw(post.Content)
+        </div>
+
+        <!-- Category -->
+        @if (!string.IsNullOrWhiteSpace(post.CategoryName))
+        {
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <span class="text-sm font-semibold text-dark">دسته‌بندی:</span>
+            @if (category is not null)
+            {
+              <a href="/blog?category=@category.Id"
+                class="rounded-full border border-border px-4 py-1.5 text-xs font-medium text-dark transition-colors hover:border-primary hover:text-primary sm:text-sm">@post.CategoryName</a>
+            }
+            else
+            {
+              <span
+                class="rounded-full border border-border px-4 py-1.5 text-xs font-medium text-dark sm:text-sm">@post.CategoryName</span>
+            }
+          </div>
+        }
+
+        <!-- Share Row -->
+        <div class="mt-5 flex items-center gap-3">
+          <span class="text-sm font-semibold text-dark">اشتراک‌گذاری:</span>
+          <div class="flex items-center gap-2">
+            <a href="https://www.facebook.com/sharer/sharer.php?u=@shareUrl" target="_blank" rel="noopener noreferrer"
+              aria-label="اشتراک‌گذاری در فیس‌بوک"
+              class="flex size-8 items-center justify-center rounded-full border border-border text-dark transition-colors hover:border-primary hover:text-primary">
+              <img src="~/public/assets/icons/facebook.svg" alt="" class="size-3.5" aria-hidden="true" />
+            </a>
+            <a href="https://twitter.com/intent/tweet?url=@shareUrl&text=@shareTitle" target="_blank"
+              rel="noopener noreferrer" aria-label="اشتراک‌گذاری در ایکس"
+              class="flex size-8 items-center justify-center rounded-full border border-border text-dark transition-colors hover:border-primary hover:text-primary">
+              <img src="~/public/assets/icons/x.svg" alt="" class="size-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <!-- #region Prev / Next Article Navigation -->
+        @if (page.Neighbours.Previous is not null || page.Neighbours.Next is not null)
+        {
+          <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <!-- Previous Article (right side in RTL) -->
+            @if (page.Neighbours.Previous is { } previous)
+            {
+              <a href="/blog/@previous.Slug"
+                class="group flex items-center justify-between gap-4 rounded-2xl border border-border p-4 text-left transition-all duration-300 hover:border-primary hover:shadow-md active:scale-95 sm:order-1">
+                <span
+                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-dark transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+                  <svg class="translate-x-px" width="7" height="10" viewBox="0 0 7 10" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1.175 0L0 1.175L3.81667 5L0 8.825L1.175 10L6.175 5L1.175 0Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="min-w-0">
+                  <span class="block text-xs text-body">مقاله قبلی</span>
+                  <span
+                    class="mt-1 block truncate text-sm font-semibold text-dark transition-colors duration-300 group-hover:text-primary">
+                    @previous.Title
+                  </span>
+                </span>
+              </a>
+            }
+
+            <!-- Next Article (left side in RTL) -->
+            @if (page.Neighbours.Next is { } next)
+            {
+              <a href="/blog/@next.Slug"
+                class="group flex items-center justify-between gap-4 rounded-2xl border border-border p-4 text-right transition-all duration-300 hover:border-primary hover:shadow-md active:scale-95 sm:order-2">
+                <span class="min-w-0">
+                  <span class="block text-xs text-body">مقاله بعدی</span>
+                  <span
+                    class="mt-1 block truncate text-sm font-semibold text-dark transition-colors duration-300 group-hover:text-primary">
+                    @next.Title
+                  </span>
+                </span>
+                <span
+                  class="flex size-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-dark transition-colors duration-300 group-hover:bg-primary group-hover:text-white">
+                  <svg class="-translate-x-px" width="7" height="10" viewBox="0 0 7 10" fill="none"
+                    xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6.175 1.175L5 0L0 5L5 10L6.175 8.825L2.35833 5L6.175 1.175Z" fill="currentColor" />
+                  </svg>
+                </span>
+              </a>
+            }
+          </div>
+        }
+        <!-- endregion -->
+      </article>
+      <!-- endregion -->
+    </div>
+  </div>
+</section>
+<!-- endregion -->

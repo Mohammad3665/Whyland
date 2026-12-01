@@ -1,0 +1,181 @@
+@model Whyland.Web.ViewModels.BlogListViewModel
+@using System.Globalization
+@using Whyland.Shared.Dtos.Blog.PublicBlog
+@using Whyland.Web.Common.Formatting
+@{
+  ViewData["Title"] = "وایلند | بلاگ";
+  var listing = Model.Listing;
+}
+
+@functions {
+  /// <summary>A template cover for a post whose own image is missing, chosen from its id.</summary>
+  private static string FallbackCover(long id) =>
+    $"/public/assets/images/article-{((id % 6) + 1).ToString("00", CultureInfo.InvariantCulture)}.png";
+
+  /// <summary>The image a post card shows, falling back to a template cover when none is stored.</summary>
+  private static string Cover(PublicBlogCardDto post) =>
+    string.IsNullOrWhiteSpace(post.ImageUrl) ? FallbackCover(post.Id) : post.ImageUrl!;
+}
+
+<!-- #region BREADCRUMB -->
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li>
+          <a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-primary">صفحه اصلی</a>
+        </li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark" aria-current="page">بلاگ</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+<!-- endregion -->
+
+<!-- #region BLOG LISTING SECTION -->
+<section id="blog-listing" class="py-10 lg:py-14">
+  <div class="container-whyland px-4">
+    <!-- Main Grid: Sidebar (right) + Articles (left) -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px]">
+      <partial name="_BlogSidebar"
+        model="new Whyland.Web.ViewModels.BlogSidebarViewModel(listing.Categories, listing.Recent, Model.CategoryId)" />
+
+      <!-- #region ARTICLE LIST -->
+      <div class="order-1 lg:order-1">
+        <!-- Page Header: Title + Search -->
+        <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 class="text-2xl font-bold leading-tight text-dark sm:text-3xl">
+              همه مقالات
+            </h1>
+            <p class="mt-1 text-xs text-body sm:text-sm">
+              @DisplayFormat.Count((int)listing.Posts.TotalCount) مقاله یافت شد
+            </p>
+          </div>
+
+          <form method="get" action="/blog" class="flex items-center gap-3">
+            <input type="hidden" name="category" value="@Model.CategoryId" />
+            <div class="relative w-full sm:w-64">
+              <input type="text" name="search" value="@Model.Search" maxlength="200" placeholder="جستجو..."
+                class="w-full rounded-full border border-border bg-white py-2.5 pr-4 pl-11 text-sm text-dark placeholder:text-gray-400 focus:border-primary focus:outline-none" />
+              <button type="submit" aria-label="جستجو"
+                class="absolute left-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" class="size-3.5">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-4-4" />
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        @if (listing.Posts.Items.Count == 0)
+        {
+          <div class="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
+            <h2 class="text-base font-bold text-dark sm:text-lg">مقاله‌ای با این فیلترها پیدا نشد</h2>
+            <p class="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-body sm:text-sm">
+              جستجو را تغییر دهید یا همه مقالات را ببینید.
+            </p>
+            <a href="@Model.AllUrl()" class="mt-5 inline-flex rounded-full button-primary px-6 py-2.5 text-xs">
+              نمایش همه مقالات
+            </a>
+          </div>
+        }
+        else
+        {
+          <div id="blog-list" class="flex flex-col space-y-6">
+            @foreach (var post in listing.Posts.Items)
+            {
+              var url = $"/blog/{post.Slug}";
+              <article
+                class="blog-item group relative flex flex-col sm:gap-5 sm:flex-row border border-border overflow-hidden rounded-2xl transition-colors">
+                <div
+                  class="relative block h-48 w-full shrink-0 overflow-hidden bg-gray-100 sm:h-auto sm:self-stretch sm:w-70">
+                  <img src="@Cover(post)" alt="@post.Title"
+                    onerror="this.onerror=null;this.src='@FallbackCover(post.Id)'"
+                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                </div>
+                <div class="flex flex-1 flex-col justify-center px-4 pb-4 pt-4 sm:px-0 sm:pb-5 sm:pt-5">
+                  <h3 class="text-base font-semibold leading-6 text-dark sm:text-lg lg:text-xl">
+                    <a href="@url"
+                      class="static outline-none transition-colors before:absolute before:inset-0 group-hover:text-primary focus-visible:before:rounded-2xl focus-visible:before:ring-2 focus-visible:before:ring-primary">@post.Title</a>
+                  </h3>
+                  <div class="mt-2.5 flex items-center gap-1.5 text-xs text-body sm:text-sm">
+                    <img src="~/public/assets/icons/user.svg" alt="" aria-hidden="true" />
+                    <span>@post.AuthorName</span>
+                  </div>
+                  <div class="mt-2.5 flex items-center gap-1.5 text-xs text-body sm:text-sm">
+                    <img src="~/public/assets/icons/calendar.svg" alt="" />
+                    <span>@DisplayFormat.Jalali(post.CreatedAt)</span>
+                  </div>
+                  <p class="mt-3 line-clamp-2 text-xs leading-relaxed text-body sm:text-sm">
+                    @post.ShortDescription
+                  </p>
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Pagination -->
+          <nav class="mt-10 flex items-center justify-center gap-2" aria-label="صفحه‌بندی">
+            @if (listing.Posts.HasPrevious)
+            {
+              <a href="@Model.PageUrl(listing.Posts.Page - 1)" aria-label="صفحه بعد"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
+                <img src="~/public/assets/icons/arrow-right.svg" alt="" aria-hidden="true"
+                  class="size-3 object-contain translate-x-px" />
+              </a>
+            }
+            else
+            {
+              <span aria-hidden="true"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-300 opacity-60">
+                <img src="~/public/assets/icons/arrow-right.svg" alt="" class="size-3 object-contain translate-x-px" />
+              </span>
+            }
+
+            @{
+              var lastPage = listing.Posts.TotalPages;
+              var start = Math.Max(1, listing.Posts.Page - 2);
+              var end = Math.Min(lastPage, start + 4);
+              start = Math.Max(1, end - 4);
+            }
+            @for (var number = start; number <= end; number++)
+            {
+              if (number == listing.Posts.Page)
+              {
+                <span aria-current="page"
+                  class="flex size-9 items-center justify-center rounded-full bg-dark text-sm font-semibold text-white">@DisplayFormat.Count(number)</span>
+              }
+              else
+              {
+                <a href="@Model.PageUrl(number)"
+                  class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">@DisplayFormat.Count(number)</a>
+              }
+            }
+
+            @if (listing.Posts.HasNext)
+            {
+              <a href="@Model.PageUrl(listing.Posts.Page + 1)" aria-label="صفحه قبل"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-400 transition-colors hover:border-primary hover:text-primary">
+                <img src="~/public/assets/icons/arrow-left.svg" alt="" aria-hidden="true"
+                  class="size-3 object-contain -translate-x-px" />
+              </a>
+            }
+            else
+            {
+              <span aria-hidden="true"
+                class="flex size-9 items-center justify-center rounded-full border border-border text-gray-300 opacity-60">
+                <img src="~/public/assets/icons/arrow-left.svg" alt="" class="size-3 object-contain -translate-x-px" />
+              </span>
+            }
+          </nav>
+        }
+      </div>
+      <!-- endregion -->
+    </div>
+  </div>
+</section>
+<!-- endregion -->
