@@ -79,9 +79,10 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
          WHERE cc."CourseId" = t0."Id")
         """;
 
-    /// <summary>The public image URL derived from the one stored relative path.</summary>
+    /// <summary>The public image URL derived from the stored path (or passed through when rooted/absolute).</summary>
     private static readonly string ImageUrlColumn = $"""
         CASE WHEN t0."MainImage" IS NULL OR t0."MainImage" = '' THEN NULL
+             WHEN t0."MainImage" LIKE '/%' OR t0."MainImage" LIKE 'http://%' OR t0."MainImage" LIKE 'https://%' THEN t0."MainImage"
              ELSE '{UploadsRoot}' || t0."MainImage" END
         """;
 
@@ -355,6 +356,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
             .SelectExpression(
                 "(t0.\"Video\" IS NOT NULL AND t0.\"Video\" <> '')",
                 nameof(EpisodeRow.HasVideo))
+            .Select(x => x.Video, nameof(EpisodeRow.ExternalVideoUrl))
             .Sortable(x => x.DisplayOrder)
             .Sortable(x => x.Id)
             .OrderBy("DisplayOrder")
@@ -400,7 +402,8 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
                     [
                         .. attachmentsByEpisode[episode.Id].Select(attachment =>
                             new PublicCourseAttachmentDto(attachment.Id, attachment.FileName, attachment.Size)),
-                    ]))])),
+                    ],
+                    ExternalVideoUrl: episode.ExternalVideoUrl))])),
         ];
     }
 
@@ -424,6 +427,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
                 nameof(PublicCourseInstructorDetailsDto.Name))
             .SelectExpression(
                 $"CASE WHEN t0.\"ProfileImage\" IS NULL OR t0.\"ProfileImage\" = '' THEN NULL " +
+                $"WHEN t0.\"ProfileImage\" LIKE '/%' OR t0.\"ProfileImage\" LIKE 'http://%' OR t0.\"ProfileImage\" LIKE 'https://%' THEN t0.\"ProfileImage\" " +
                 $"ELSE '{UploadsRoot}' || t0.\"ProfileImage\" END",
                 nameof(PublicCourseInstructorDetailsDto.ImageUrl))
             .Select(x => x.Specialization)
@@ -645,6 +649,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
     /// <param name="IsFree">Whether it is a free preview.</param>
     /// <param name="DurationSeconds">Duration in whole seconds.</param>
     /// <param name="HasVideo">Whether a video is attached.</param>
+    /// <param name="ExternalVideoUrl">Raw stored video path/link used internally before authorization filtering.</param>
     private sealed record EpisodeRow(
         long Id,
         long SectionId,
@@ -652,7 +657,8 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
         string? Description,
         bool IsFree,
         int DurationSeconds,
-        bool HasVideo);
+        bool HasVideo,
+        string? ExternalVideoUrl);
 
     /// <summary>A row that only proves its row exists; <c>Id</c> matches <c>Select(x =&gt; x.Id)</c>.</summary>
     /// <param name="Id">The matched key.</param>
@@ -662,10 +668,11 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
     /// <param name="CourseId">The matched course.</param>
     private sealed record CourseRow(long CourseId);
 
-    /// <summary>The section and free-preview flag of one episode.</summary>
+    /// <summary>The section, access flag, and duration of one episode.</summary>
     /// <param name="Id">Episode identifier.</param>
     /// <param name="SectionId">Owning section.</param>
     /// <param name="IsFree">Whether it is a free preview.</param>
+    /// <param name="DurationSeconds">The episode length in whole seconds, or zero when unset.</param>
     private sealed record EpisodeAccessRow(long Id, long SectionId, bool IsFree, int DurationSeconds);
 
     /// <summary>One live attachment of an episode, as the curriculum lists it.</summary>

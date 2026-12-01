@@ -46,7 +46,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
     /// </summary>
     private static readonly string ProfileAvatarColumn = $$"""
         CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
-             WHEN TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
+             WHEN TRIM(p."Avatar") LIKE '/%' OR TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
              ELSE '{{UploadsRoot}}' || TRIM(p."Avatar") END
         """;
 
@@ -59,6 +59,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
     private static readonly string AvatarColumn = $$"""
         COALESCE(
             CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL
+                 WHEN TRIM(ip."ProfileImage") LIKE '/%' OR TRIM(ip."ProfileImage") LIKE 'http://%' OR TRIM(ip."ProfileImage") LIKE 'https://%' THEN TRIM(ip."ProfileImage")
                  ELSE '{{UploadsRoot}}' || TRIM(ip."ProfileImage") END,
             {{ProfileAvatarColumn}})
         """;

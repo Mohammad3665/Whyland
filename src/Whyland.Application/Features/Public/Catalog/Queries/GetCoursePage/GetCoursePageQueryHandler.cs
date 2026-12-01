@@ -99,6 +99,25 @@ public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
         bool Playable(PublicCourseEpisodeDto episode) =>
             episode.HasVideo && (query.IsStaff || isEnrolled || episode.IsFree);
 
+        // Strip any external video link (e.g. Aparat URL) from episodes the viewer is not authorized
+        // to watch, while preserving it on playable episodes so the course page can embed providers
+        // such as Aparat directly.
+        sections =
+        [
+            .. sections.Select(section => section with
+            {
+                Episodes =
+                [
+                    .. section.Episodes.Select(episode => episode with
+                    {
+                        ExternalVideoUrl = Playable(episode) && Episode.IsExternalVideo(episode.ExternalVideoUrl)
+                            ? episode.ExternalVideoUrl
+                            : null,
+                    }),
+                ],
+            }),
+        ];
+
         long? activeEpisodeId;
         var activeIsFree = false;
 

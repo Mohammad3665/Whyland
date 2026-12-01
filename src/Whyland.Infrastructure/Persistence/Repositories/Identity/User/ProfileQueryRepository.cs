@@ -61,9 +61,10 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
          WHERE cc."CourseId" = c."Id")
         """;
 
-    /// <summary>The public image URL derived from the one stored relative path.</summary>
+    /// <summary>The public image URL derived from the stored path (or passed through when rooted/absolute).</summary>
     private const string ImageUrlColumn = $"""
         CASE WHEN c."MainImage" IS NULL OR c."MainImage" = '' THEN NULL
+             WHEN c."MainImage" LIKE '/%' OR c."MainImage" LIKE 'http://%' OR c."MainImage" LIKE 'https://%' THEN c."MainImage"
              ELSE '{UploadsRoot}' || c."MainImage" END
         """;
 

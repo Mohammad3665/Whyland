@@ -26,7 +26,7 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
     /// </summary>
     private const string ProfileAvatarExpression = """
         CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
-             WHEN TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
+             WHEN TRIM(p."Avatar") LIKE '/%' OR TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
              ELSE '/uploads/images/' || TRIM(p."Avatar") END
         """;
 
@@ -37,6 +37,7 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
     private static readonly string ProfileImageExpression = $$"""
         COALESCE(
             CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL
+                 WHEN TRIM(ip."ProfileImage") LIKE '/%' OR TRIM(ip."ProfileImage") LIKE 'http://%' OR TRIM(ip."ProfileImage") LIKE 'https://%' THEN TRIM(ip."ProfileImage")
                  ELSE '{{UploadsRoot}}' || TRIM(ip."ProfileImage") END,
             {{ProfileAvatarExpression}})
         """;
@@ -96,10 +97,10 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
         const string profileImageExpr = """
             COALESCE(
                 CASE WHEN NULLIF({0}, '') IS NULL THEN NULL
-                     WHEN {0} LIKE 'http://%' OR {0} LIKE 'https://%' THEN {0}
+                     WHEN {0} LIKE '/%' OR {0} LIKE 'http://%' OR {0} LIKE 'https://%' THEN {0}
                      ELSE '/uploads/images/' || {0} END,
                 CASE WHEN NULLIF({1}, '') IS NULL THEN NULL
-                     WHEN {1} LIKE 'http://%' OR {1} LIKE 'https://%' THEN {1}
+                     WHEN {1} LIKE '/%' OR {1} LIKE 'http://%' OR {1} LIKE 'https://%' THEN {1}
                      ELSE '/uploads/images/' || {1} END)
             """;
 

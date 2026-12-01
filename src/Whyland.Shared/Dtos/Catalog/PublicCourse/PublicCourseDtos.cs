@@ -193,6 +193,10 @@ public sealed record PublicCourseAttachmentDto(long Id, string FileName, long Si
 /// half-watched and unseen marks (s7.7.4).
 /// </param>
 /// <param name="Attachments">The live attachments of the episode, in upload order (s7.8).</param>
+/// <param name="ExternalVideoUrl">
+/// Authorized external video link (e.g. an Aparat video URL) populated only when the viewer is permitted
+/// to watch the episode so locked lessons never leak video links to unauthorized callers.
+/// </param>
 public sealed record PublicCourseEpisodeDto(
     long Id,
     string Title,
@@ -201,7 +205,8 @@ public sealed record PublicCourseEpisodeDto(
     int DurationSeconds,
     bool HasVideo,
     EpisodeWatchState WatchState = EpisodeWatchState.NotWatched,
-    IReadOnlyList<PublicCourseAttachmentDto>? Attachments = null);
+    IReadOnlyList<PublicCourseAttachmentDto>? Attachments = null,
+    string? ExternalVideoUrl = null);
 
 /// <summary>One section of the curriculum with its live episodes, ordered.</summary>
 /// <param name="Id">Section identifier.</param>

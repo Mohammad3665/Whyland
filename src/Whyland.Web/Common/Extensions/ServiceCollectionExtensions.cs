@@ -133,6 +133,7 @@ public static class ServiceCollectionExtensions
         // "slow request" and "slow query" are configured in the same place (s14.4.3).
         services.Configure<PerformanceOptions>(configuration.GetSection(PerformanceOptions.SectionName));
         services.Configure<AdminAccountOptions>(configuration.GetSection(AdminAccountOptions.SectionName));
+        services.Configure<DataSeedingOptions>(configuration.GetSection(DataSeedingOptions.SectionName));
 
         services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

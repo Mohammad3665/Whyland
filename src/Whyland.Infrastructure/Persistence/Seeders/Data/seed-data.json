@@ -1,0 +1,4914 @@
+{
+  "DefaultPassword": "Whyland@1234",
+  "Users": [
+    {
+      "Key": "user-01",
+      "FirstName": "امیرحسین",
+      "LastName": "کاظمی",
+      "PhoneNumber": "09121104501",
+      "Email": "amir.kazemi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1991-04-18",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/1.jpg"
+    },
+    {
+      "Key": "user-02",
+      "FirstName": "سارا",
+      "LastName": "محمدی",
+      "PhoneNumber": "09121104502",
+      "Email": "sara.mohammadi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1994-09-12",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/2.jpg"
+    },
+    {
+      "Key": "user-03",
+      "FirstName": "مهدی",
+      "LastName": "رحیمی",
+      "PhoneNumber": "09131104503",
+      "Email": "mehdi.rahimi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1989-11-25",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/3.jpg"
+    },
+    {
+      "Key": "user-04",
+      "FirstName": "نگار",
+      "LastName": "احمدی",
+      "PhoneNumber": "09121104504",
+      "Email": "negar.ahmadi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1996-02-07",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/4.jpg"
+    },
+    {
+      "Key": "user-05",
+      "FirstName": "رضا",
+      "LastName": "کریمی",
+      "PhoneNumber": "09151104505",
+      "Email": "reza.karimi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1988-06-14",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/5.jpg"
+    },
+    {
+      "Key": "user-06",
+      "FirstName": "زهرا",
+      "LastName": "موسوی",
+      "PhoneNumber": "09121104506",
+      "Email": "zahra.mousavi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1995-08-29",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/6.jpg"
+    },
+    {
+      "Key": "user-07",
+      "FirstName": "علیرضا",
+      "LastName": "حسینی",
+      "PhoneNumber": "09351104507",
+      "Email": "alireza.hosseini@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1990-01-19",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/7.jpg"
+    },
+    {
+      "Key": "user-08",
+      "FirstName": "مریم",
+      "LastName": "صادقی",
+      "PhoneNumber": "09121104508",
+      "Email": "maryam.sadeghi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1993-05-03",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/8.jpg"
+    },
+    {
+      "Key": "user-09",
+      "FirstName": "پوریا",
+      "LastName": "نادری",
+      "PhoneNumber": "09171104509",
+      "Email": "pouria.naderi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1992-12-11",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/9.jpg"
+    },
+    {
+      "Key": "user-10",
+      "FirstName": "فاطمه",
+      "LastName": "جعفری",
+      "PhoneNumber": "09121104510",
+      "Email": "fatemeh.jafari@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1997-03-22",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/10.jpg"
+    },
+    {
+      "Key": "user-11",
+      "FirstName": "کیارش",
+      "LastName": "شریفی",
+      "PhoneNumber": "09361104511",
+      "Email": "kiarash.sharifi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1990-07-08",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/11.jpg"
+    },
+    {
+      "Key": "user-12",
+      "FirstName": "نرگس",
+      "LastName": "قاسمی",
+      "PhoneNumber": "09121104512",
+      "Email": "narges.ghasemi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1996-10-16",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/12.jpg"
+    },
+    {
+      "Key": "user-13",
+      "FirstName": "سینا",
+      "LastName": "فرهادی",
+      "PhoneNumber": "09131104513",
+      "Email": "sina.farhadi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1991-01-30",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/13.jpg"
+    },
+    {
+      "Key": "user-14",
+      "FirstName": "هدیه",
+      "LastName": "طاهری",
+      "PhoneNumber": "09121104514",
+      "Email": "hedieh.taheri@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1998-04-05",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/14.jpg"
+    },
+    {
+      "Key": "user-15",
+      "FirstName": "آرش",
+      "LastName": "اکبری",
+      "PhoneNumber": "09381104515",
+      "Email": "arash.akbari@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1987-09-21",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/15.jpg"
+    },
+    {
+      "Key": "user-16",
+      "FirstName": "یلدا",
+      "LastName": "اسدی",
+      "PhoneNumber": "09121104516",
+      "Email": "yalda.asadi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1995-12-09",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/16.jpg"
+    },
+    {
+      "Key": "user-17",
+      "FirstName": "محمدامین",
+      "LastName": "نصیری",
+      "PhoneNumber": "09151104517",
+      "Email": "amin.nasiri@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1993-06-27",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/17.jpg"
+    },
+    {
+      "Key": "user-18",
+      "FirstName": "شقایق",
+      "LastName": "حیدری",
+      "PhoneNumber": "09121104518",
+      "Email": "shaghayegh.heidari@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1997-08-14",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/18.jpg"
+    },
+    {
+      "Key": "user-19",
+      "FirstName": "بهراد",
+      "LastName": "عباسی",
+      "PhoneNumber": "09901104519",
+      "Email": "behrad.abbasi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1992-03-10",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/19.jpg"
+    },
+    {
+      "Key": "user-20",
+      "FirstName": "مهسا",
+      "LastName": "بهرامی",
+      "PhoneNumber": "09121104520",
+      "Email": "mahsa.bahrami@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1996-07-19",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/20.jpg"
+    },
+    {
+      "Key": "user-21",
+      "FirstName": "سپهر",
+      "LastName": "دهقان",
+      "PhoneNumber": "09351104521",
+      "Email": "sepehr.dehghan@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1994-11-02",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/21.jpg"
+    },
+    {
+      "Key": "user-22",
+      "FirstName": "آتنا",
+      "LastName": "نوروزی",
+      "PhoneNumber": "09121104522",
+      "Email": "atena.norouzi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1999-01-24",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/22.jpg"
+    },
+    {
+      "Key": "user-23",
+      "FirstName": "فرهاد",
+      "LastName": "مرادی",
+      "PhoneNumber": "09171104523",
+      "Email": "farhad.moradi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1986-05-15",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/23.jpg"
+    },
+    {
+      "Key": "user-24",
+      "FirstName": "پریناز",
+      "LastName": "یوسفی",
+      "PhoneNumber": "09121104524",
+      "Email": "parinaz.yousefi@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1998-10-08",
+      "Gender": "Female",
+      "Avatar": "/seeding/users/24.jpg"
+    },
+    {
+      "Key": "user-25",
+      "FirstName": "دانیال",
+      "LastName": "سلیمانی",
+      "PhoneNumber": "09371104525",
+      "Email": "danial.soleimani@whyland.ir",
+      "IsActive": true,
+      "BirthDate": "1991-09-01",
+      "Gender": "Male",
+      "Avatar": "/seeding/users/25.jpg"
+    }
+  ],
+  "InstructorProfiles": [
+    {
+      "Key": "inst-01",
+      "UserKey": "user-01",
+      "ProfileImage": "/seeding/instructors/1.jpg",
+      "Bio": "توسعه‌دهنده ارشد دات‌نت با ۱۰ سال سابقه طراحی سامانه‌های مالی و آموزشی مقیاس‌پذیر.",
+      "Biography": "امیرحسین کاظمی بیش از چند سال است که به صورت حرفه‌ای در حوزه «معماری نرم‌افزار و ASP.NET Core» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "معماری نرم‌افزار و ASP.NET Core",
+      "Website": "https://amir-kazemi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/amir-kazemi",
+      "Instagram": "amir_kazemi",
+      "ShebaNumber": "120560000000100234561001",
+      "BankAccountNumber": "0104567891001"
+    },
+    {
+      "Key": "inst-02",
+      "UserKey": "user-02",
+      "ProfileImage": "/seeding/instructors/2.jpg",
+      "Bio": "مهندس رابط کاربری و متخصص بهینه‌سازی عملکرد در اپلیکیشن‌های وب با React و TypeScript.",
+      "Biography": "سارا محمدی بیش از چند سال است که به صورت حرفه‌ای در حوزه «فرانت‌اند مدرن، React و Next.js» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "فرانت‌اند مدرن، React و Next.js",
+      "Website": "https://sara-mohammadi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/sara-mohammadi",
+      "Instagram": "sara_mohammadi",
+      "ShebaNumber": "120560000000100234561002",
+      "BankAccountNumber": "0104567891002"
+    },
+    {
+      "Key": "inst-03",
+      "UserKey": "user-03",
+      "ProfileImage": "/seeding/instructors/3.jpg",
+      "Bio": "پژوهشگر داده و مدرس پایتون با تمرکز بر پردازش داده، مدل‌های پیش‌بینی و اتوماسیون.",
+      "Biography": "مهدی رحیمی بیش از چند سال است که به صورت حرفه‌ای در حوزه «پایتون، علوم داده و یادگیری ماشین» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "پایتون، علوم داده و یادگیری ماشین",
+      "Website": "https://mehdi-rahimi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/mehdi-rahimi",
+      "Instagram": "mehdi_rahimi",
+      "ShebaNumber": "120560000000100234561003",
+      "BankAccountNumber": "0104567891003"
+    },
+    {
+      "Key": "inst-04",
+      "UserKey": "user-04",
+      "ProfileImage": "/seeding/instructors/4.jpg",
+      "Bio": "طراح ارشد محصول و دیزاین سیستم در تیم‌های استارتاپی با تسلط کامل بر Figma و پروتوتایپ.",
+      "Biography": "نگار احمدی بیش از چند سال است که به صورت حرفه‌ای در حوزه «طراحی رابط و تجربه کاربری (UI/UX)» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "طراحی رابط و تجربه کاربری (UI/UX)",
+      "Website": "https://negar-ahmadi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/negar-ahmadi",
+      "Instagram": "negar_ahmadi",
+      "ShebaNumber": "120560000000100234561004",
+      "BankAccountNumber": "0104567891004"
+    },
+    {
+      "Key": "inst-05",
+      "UserKey": "user-05",
+      "ProfileImage": "/seeding/instructors/5.jpg",
+      "Bio": "متخصص زیرساخت ابری، CI/CD و استقرار بدون قطعی سرویس‌ها در بستر لینوکس.",
+      "Biography": "رضا کریمی بیش از چند سال است که به صورت حرفه‌ای در حوزه «مهندسی دوآپس، داکر و کوبرنتیز» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "مهندسی دوآپس، داکر و کوبرنتیز",
+      "Website": "https://reza-karimi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/reza-karimi",
+      "Instagram": "reza_karimi",
+      "ShebaNumber": "120560000000100234561005",
+      "BankAccountNumber": "0104567891005"
+    },
+    {
+      "Key": "inst-06",
+      "UserKey": "user-06",
+      "ProfileImage": "/seeding/instructors/6.jpg",
+      "Bio": "نویسنده و مدرس مفاهیم عمیق جاوااسکریپت، الگوهای طراحی و ساختارهای تست‌پذیر کلاینت.",
+      "Biography": "زهرا موسوی بیش از چند سال است که به صورت حرفه‌ای در حوزه «تایپ‌اسکریپت و معماری جاوااسکریپت» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "تایپ‌اسکریپت و معماری جاوااسکریپت",
+      "Website": "https://zahra-mousavi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/zahra-mousavi",
+      "Instagram": "zahra_mousavi",
+      "ShebaNumber": "120560000000100234561006",
+      "BankAccountNumber": "0104567891006"
+    },
+    {
+      "Key": "inst-07",
+      "UserKey": "user-07",
+      "ProfileImage": "/seeding/instructors/7.jpg",
+      "Bio": "مشاور کارایی پایگاه‌داده، ایندکس‌گذاری پیشرفته، بهینه‌سازی کوئری و طراحی اسکیما.",
+      "Biography": "علیرضا حسینی بیش از چند سال است که به صورت حرفه‌ای در حوزه «پایگاه‌داده PostgreSQL و SQL Server» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "پایگاه‌داده PostgreSQL و SQL Server",
+      "Website": "https://alireza-hosseini.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/alireza-hosseini",
+      "Instagram": "alireza_hosseini",
+      "ShebaNumber": "120560000000100234561007",
+      "BankAccountNumber": "0104567891007"
+    },
+    {
+      "Key": "inst-08",
+      "UserKey": "user-08",
+      "ProfileImage": "/seeding/instructors/8.jpg",
+      "Bio": "تحلیل‌گر امنیت نرم‌افزار و ممیز آسیب‌پذیری‌های OWASP در سرویس‌های تحت وب و API.",
+      "Biography": "مریم صادقی بیش از چند سال است که به صورت حرفه‌ای در حوزه «امنیت برنامه‌های وب و تست نفوذ» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "امنیت برنامه‌های وب و تست نفوذ",
+      "Website": "https://maryam-sadeghi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/maryam-sadeghi",
+      "Instagram": "maryam_sadeghi",
+      "ShebaNumber": "120560000000100234561008",
+      "BankAccountNumber": "0104567891008"
+    },
+    {
+      "Key": "inst-09",
+      "UserKey": "user-09",
+      "ProfileImage": "/seeding/instructors/9.jpg",
+      "Bio": "معمار سیستم‌های توزیع‌شده با تجربه پیاده‌سازی RabbitMQ، Kafka و سرویس‌های مستقل.",
+      "Biography": "پوریا نادری بیش از چند سال است که به صورت حرفه‌ای در حوزه «معماری میکروسرویس و رویدادمحور» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "معماری میکروسرویس و رویدادمحور",
+      "Website": "https://pouria-naderi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/pouria-naderi",
+      "Instagram": "pouria_naderi",
+      "ShebaNumber": "120560000000100234561009",
+      "BankAccountNumber": "0104567891009"
+    },
+    {
+      "Key": "inst-10",
+      "UserKey": "user-10",
+      "ProfileImage": "/seeding/instructors/10.jpg",
+      "Bio": "برنامه‌نویس کراس‌پلتفرم موبایل و طراح انیمیشن‌های روان در اکوسیستم فلاتر و دارت.",
+      "Biography": "فاطمه جعفری بیش از چند سال است که به صورت حرفه‌ای در حوزه «توسعه اپلیکیشن موبایل با Flutter» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "توسعه اپلیکیشن موبایل با Flutter",
+      "Website": "https://fatemeh-jafari.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/fatemeh-jafari",
+      "Instagram": "fatemeh_jafari",
+      "ShebaNumber": "120560000000100234561010",
+      "BankAccountNumber": "0104567891010"
+    },
+    {
+      "Key": "inst-11",
+      "UserKey": "user-11",
+      "ProfileImage": "/seeding/instructors/11.jpg",
+      "Bio": "مهندس بک‌اند جاوااسکریپت با تمرکز بر ساخت APIهای امن، مقیاس‌پذیر و مستندسازی‌شده.",
+      "Biography": "کیارش شریفی بیش از چند سال است که به صورت حرفه‌ای در حوزه «اکوسیستم Node.js و NestJS» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "اکوسیستم Node.js و NestJS",
+      "Website": "https://kiarash-sharifi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/kiarash-sharifi",
+      "Instagram": "kiarash_sharifi",
+      "ShebaNumber": "120560000000100234561011",
+      "BankAccountNumber": "0104567891011"
+    },
+    {
+      "Key": "inst-12",
+      "UserKey": "user-12",
+      "ProfileImage": "/seeding/instructors/12.jpg",
+      "Bio": "متخصص یکپارچه‌سازی مدل‌های زبانی بزرگ (LLM) و ساخت دستیارهای هوشمند سازمانی.",
+      "Biography": "نرگس قاسمی بیش از چند سال است که به صورت حرفه‌ای در حوزه «هوش مصنوعی مولد و مهندسی پرامپت» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "هوش مصنوعی مولد و مهندسی پرامپت",
+      "Website": "https://narges-ghasemi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/narges-ghasemi",
+      "Instagram": "narges_ghasemi",
+      "ShebaNumber": "120560000000100234561012",
+      "BankAccountNumber": "0104567891012"
+    },
+    {
+      "Key": "inst-13",
+      "UserKey": "user-13",
+      "ProfileImage": "/seeding/instructors/13.jpg",
+      "Bio": "مدیر سیستم‌های لینوکسی، تنظیم فایروال، Nginx، مانیتورینگ و نگهداری سرورهای پرترافیک.",
+      "Biography": "سینا فرهادی بیش از چند سال است که به صورت حرفه‌ای در حوزه «لینوکس، شبکه و مدیریت سرور» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "لینوکس، شبکه و مدیریت سرور",
+      "Website": "https://sina-farhadi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/sina-farhadi",
+      "Instagram": "sina_farhadi",
+      "ShebaNumber": "120560000000100234561013",
+      "BankAccountNumber": "0104567891013"
+    },
+    {
+      "Key": "inst-14",
+      "UserKey": "user-14",
+      "ProfileImage": "/seeding/instructors/14.jpg",
+      "Bio": "متخصص HTML، CSS، Tailwind و معماری صفحات سریع منطبق با استانداردهای Core Web Vitals.",
+      "Biography": "هدیه طاهری بیش از چند سال است که به صورت حرفه‌ای در حوزه «بهینه‌سازی سئو و طراحی وب‌سایت واکنش‌گرا» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "بهینه‌سازی سئو و طراحی وب‌سایت واکنش‌گرا",
+      "Website": "https://hedieh-taheri.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/hedieh-taheri",
+      "Instagram": "hedieh_taheri",
+      "ShebaNumber": "120560000000100234561014",
+      "BankAccountNumber": "0104567891014"
+    },
+    {
+      "Key": "inst-15",
+      "UserKey": "user-15",
+      "ProfileImage": "/seeding/instructors/15.jpg",
+      "Bio": "مهندس تست خودکار با تجربه در xUnit، Playwright و استراتژی‌های TDD در پروژه‌های واقعی.",
+      "Biography": "آرش اکبری بیش از چند سال است که به صورت حرفه‌ای در حوزه «تست‌نویسی و تضمین کیفیت نرم‌افزار» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "تست‌نویسی و تضمین کیفیت نرم‌افزار",
+      "Website": "https://arash-akbari.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/arash-akbari",
+      "Instagram": "arash_akbari",
+      "ShebaNumber": "120560000000100234561015",
+      "BankAccountNumber": "0104567891015"
+    },
+    {
+      "Key": "inst-16",
+      "UserKey": "user-16",
+      "ProfileImage": "/seeding/instructors/16.jpg",
+      "Bio": "متخصص طراحی لایه‌های کشینگ توزیع‌شده و کاهش تأخیر پاسخ در سرویس‌های پربازدید.",
+      "Biography": "یلدا اسدی بیش از چند سال است که به صورت حرفه‌ای در حوزه «مدیریت کشینگ با Redis و کارایی سیستم» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "مدیریت کشینگ با Redis و کارایی سیستم",
+      "Website": "https://yalda-asadi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/yalda-asadi",
+      "Instagram": "yalda_asadi",
+      "ShebaNumber": "120560000000100234561016",
+      "BankAccountNumber": "0104567891016"
+    },
+    {
+      "Key": "inst-17",
+      "UserKey": "user-17",
+      "ProfileImage": "/seeding/instructors/17.jpg",
+      "Bio": "مدرس مبانی تا پیشرفته C# و کار با ORM در پروژه‌های تجاری سازمانی.",
+      "Biography": "محمدامین نصیری بیش از چند سال است که به صورت حرفه‌ای در حوزه «برنامه‌نویسی سی‌شارپ و Entity Framework Core» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "برنامه‌نویسی سی‌شارپ و Entity Framework Core",
+      "Website": "https://amin-nasiri.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/amin-nasiri",
+      "Instagram": "amin_nasiri",
+      "ShebaNumber": "120560000000100234561017",
+      "BankAccountNumber": "0104567891017"
+    },
+    {
+      "Key": "inst-18",
+      "UserKey": "user-18",
+      "ProfileImage": "/seeding/instructors/18.jpg",
+      "Bio": "مربی مهندسی نرم‌افزار و پیاده‌سازی استانداردهای کدریویو و شاخه‌بندی حرفه‌ای در تیم‌ها.",
+      "Biography": "شقایق حیدری بیش از چند سال است که به صورت حرفه‌ای در حوزه «گیت، گیت‌هاب و جریان کار تیمی» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "گیت، گیت‌هاب و جریان کار تیمی",
+      "Website": "https://shaghayegh-heidari.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/shaghayegh-heidari",
+      "Instagram": "shaghayegh_heidari",
+      "ShebaNumber": "120560000000100234561018",
+      "BankAccountNumber": "0104567891018"
+    },
+    {
+      "Key": "inst-19",
+      "UserKey": "user-19",
+      "ProfileImage": "/seeding/instructors/19.jpg",
+      "Bio": "متخصص طراحی رابط کاربری راست‌به‌چپ، دسترس‌پذیری و سیستم‌های طراحی ماژولار.",
+      "Biography": "بهراد عباسی بیش از چند سال است که به صورت حرفه‌ای در حوزه «طراحی دیزاین سیستم و تایپوگرافی وب فارسی» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "طراحی دیزاین سیستم و تایپوگرافی وب فارسی",
+      "Website": "https://behrad-abbasi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/behrad-abbasi",
+      "Instagram": "behrad_abbasi",
+      "ShebaNumber": "120560000000100234561019",
+      "BankAccountNumber": "0104567891019"
+    },
+    {
+      "Key": "inst-20",
+      "UserKey": "user-20",
+      "ProfileImage": "/seeding/instructors/20.jpg",
+      "Bio": "معمار رابط‌های برنامه‌نویسی و استانداردسازی قراردادهای ارتباطی بین سرویس‌ها.",
+      "Biography": "مهسا بهرامی بیش از چند سال است که به صورت حرفه‌ای در حوزه «طراحی RESTful API و GraphQL» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "طراحی RESTful API و GraphQL",
+      "Website": "https://mahsa-bahrami.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/mahsa-bahrami",
+      "Instagram": "mahsa_bahrami",
+      "ShebaNumber": "120560000000100234561020",
+      "BankAccountNumber": "0104567891020"
+    },
+    {
+      "Key": "inst-21",
+      "UserKey": "user-21",
+      "ProfileImage": "/seeding/instructors/21.jpg",
+      "Bio": "پژوهشگر بینایی ماشین و پیاده‌سازی شبکه‌های عصبی کاربردی در پروژه‌های صنعتی.",
+      "Biography": "سپهر دهقان بیش از چند سال است که به صورت حرفه‌ای در حوزه «پردازش تصویر و یادگیری عمیق با PyTorch» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "پردازش تصویر و یادگیری عمیق با PyTorch",
+      "Website": "https://sepehr-dehghan.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/sepehr-dehghan",
+      "Instagram": "sepehr_dehghan",
+      "ShebaNumber": "120560000000100234561021",
+      "BankAccountNumber": "0104567891021"
+    },
+    {
+      "Key": "inst-22",
+      "UserKey": "user-22",
+      "ProfileImage": "/seeding/instructors/22.jpg",
+      "Bio": "مشاور بازآرایی کد و پیاده‌سازی DDD و CQRS در پروژه‌های متوسط و بزرگ.",
+      "Biography": "آتنا نوروزی بیش از چند سال است که به صورت حرفه‌ای در حوزه «آشنایی با معماری تمیز (Clean Architecture)» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "آشنایی با معماری تمیز (Clean Architecture)",
+      "Website": "https://atena-norouzi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/atena-norouzi",
+      "Instagram": "atena_norouzi",
+      "ShebaNumber": "120560000000100234561022",
+      "BankAccountNumber": "0104567891022"
+    },
+    {
+      "Key": "inst-23",
+      "UserKey": "user-23",
+      "ProfileImage": "/seeding/instructors/23.jpg",
+      "Bio": "منتور کسب‌وکار توسعه‌دهندگان و راهنمای ورود حرفه‌ای به بازار کار داخلی و بین‌المللی.",
+      "Biography": "فرهاد مرادی بیش از چند سال است که به صورت حرفه‌ای در حوزه «فریلنسینگ، برآورد پروژه و مذاکره فنی» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "فریلنسینگ، برآورد پروژه و مذاکره فنی",
+      "Website": "https://farhad-moradi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/farhad-moradi",
+      "Instagram": "farhad_moradi",
+      "ShebaNumber": "120560000000100234561023",
+      "BankAccountNumber": "0104567891023"
+    },
+    {
+      "Key": "inst-24",
+      "UserKey": "user-24",
+      "ProfileImage": "/seeding/instructors/24.jpg",
+      "Bio": "برنامه‌نویس تمام‌فنی دات‌نت با تمرکز بر تجربه کاربری تعاملی در اکوسیستم مایکروسافت.",
+      "Biography": "پریناز یوسفی بیش از چند سال است که به صورت حرفه‌ای در حوزه «توسعه فول‌استک با Blazor و دات‌نت» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "توسعه فول‌استک با Blazor و دات‌نت",
+      "Website": "https://parinaz-yousefi.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/parinaz-yousefi",
+      "Instagram": "parinaz_yousefi",
+      "ShebaNumber": "120560000000100234561024",
+      "BankAccountNumber": "0104567891024"
+    },
+    {
+      "Key": "inst-25",
+      "UserKey": "user-25",
+      "ProfileImage": "/seeding/instructors/25.jpg",
+      "Bio": "مربی المپیاد و مصاحبه‌های فنی شرکت‌های بزرگ با تمرکز بر تفکر الگوریتمی.",
+      "Biography": "دانیال سلیمانی بیش از چند سال است که به صورت حرفه‌ای در حوزه «ساختار داده، الگوریتم و حل مسئله» فعالیت می‌کند و تاکنون در طراحی و اجرای ده‌ها پروژه تجاری و آموزشی نقش کلیدی داشته است. رویکرد آموزشی ایشان بر یادگیری پروژه‌محور، بررسی چالش‌های واقعی محیط تولید و انتقال تجربه عملی به دانشجویان استوار است.",
+      "Specialization": "ساختار داده، الگوریتم و حل مسئله",
+      "Website": "https://danial-soleimani.whyland.ir",
+      "LinkedIn": "https://www.linkedin.com/in/danial-soleimani",
+      "Instagram": "danial_soleimani",
+      "ShebaNumber": "120560000000100234561025",
+      "BankAccountNumber": "0104567891025"
+    }
+  ],
+  "Categories": [
+    {
+      "Key": "cat-01",
+      "Name": "برنامه‌نویسی وب",
+      "LatinName": "Web Development",
+      "DisplayOrder": 1,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "cat-02",
+      "Name": "بک‌اند و معماری API",
+      "LatinName": "Backend & API",
+      "DisplayOrder": 2,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "cat-03",
+      "Name": "پایتون و هوش مصنوعی",
+      "LatinName": "Python & AI",
+      "DisplayOrder": 3,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "cat-04",
+      "Name": "دوآپس و زیرساخت",
+      "LatinName": "DevOps & Infrastructure",
+      "DisplayOrder": 4,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "cat-05",
+      "Name": "طراحی محصول و موبایل",
+      "LatinName": "Design & Mobile",
+      "DisplayOrder": 5,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "cat-06",
+      "Name": "توسعه فرانت‌اند",
+      "LatinName": "Frontend Engineering",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-01",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-07",
+      "Name": "جاوااسکریپت مدرن",
+      "LatinName": "Modern JavaScript",
+      "DisplayOrder": 2,
+      "ParentKey": "cat-01",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-08",
+      "Name": "طراحی واکنش‌گرا و سئو",
+      "LatinName": "Responsive & Technical SEO",
+      "DisplayOrder": 3,
+      "ParentKey": "cat-01",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-09",
+      "Name": "اکوسیستم دات‌نت",
+      "LatinName": "DotNet Ecosystem",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-02",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-10",
+      "Name": "نود جی‌اس و بک‌اند JS",
+      "LatinName": "NodeJS Backend",
+      "DisplayOrder": 2,
+      "ParentKey": "cat-02",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-11",
+      "Name": "پایگاه‌داده و کشینگ",
+      "LatinName": "Databases & Caching",
+      "DisplayOrder": 3,
+      "ParentKey": "cat-02",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-12",
+      "Name": "پایتون و مهندسی داده",
+      "LatinName": "Python & Data Science",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-03",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-13",
+      "Name": "هوش مصنوعی و یادگیری ماشین",
+      "LatinName": "AI & Machine Learning",
+      "DisplayOrder": 2,
+      "ParentKey": "cat-03",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-14",
+      "Name": "کانتینر و لینوکس",
+      "LatinName": "Containers & Linux",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-04",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-15",
+      "Name": "امنیت و تست نرم‌افزار",
+      "LatinName": "Security & QA",
+      "DisplayOrder": 2,
+      "ParentKey": "cat-04",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-16",
+      "Name": "طراحی رابط و تجربه کاربری",
+      "LatinName": "UI UX Design",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-05",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-17",
+      "Name": "برنامه‌نویسی موبایل",
+      "LatinName": "Mobile Development",
+      "DisplayOrder": 2,
+      "ParentKey": "cat-05",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-18",
+      "Name": "ری‌اکت و نکست جی‌اس",
+      "LatinName": "React & NextJS",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-06",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-19",
+      "Name": "تایپ‌اسکریپت و Tailwind",
+      "LatinName": "TypeScript & TailwindCSS",
+      "DisplayOrder": 2,
+      "ParentKey": "cat-06",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-20",
+      "Name": "ASP.NET Core پیشرفته",
+      "LatinName": "Advanced ASP.NET Core",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-09",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-21",
+      "Name": "EF Core و بهینه‌سازی SQL",
+      "LatinName": "EF Core & SQL Tuning",
+      "DisplayOrder": 2,
+      "ParentKey": "cat-09",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-22",
+      "Name": "تحلیل داده با پایتون",
+      "LatinName": "Python Data Analysis",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-12",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-23",
+      "Name": "مهندسی پرامپت و LLM",
+      "LatinName": "Prompt Engineering & LLM",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-13",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-24",
+      "Name": "داکر و کوبرنتیز",
+      "LatinName": "Docker & Kubernetes",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-14",
+      "IsActive": true
+    },
+    {
+      "Key": "cat-25",
+      "Name": "فیگما و دیزاین سیستم",
+      "LatinName": "Figma & Design Systems",
+      "DisplayOrder": 1,
+      "ParentKey": "cat-16",
+      "IsActive": true
+    }
+  ],
+  "Courses": [
+    {
+      "Key": "course-01",
+      "Name": "معماری تمیز و پیشرفته ASP.NET Core 9",
+      "LatinName": "Clean Architecture in ASP.NET Core 9",
+      "ShortDescription": "طراحی و پیاده‌سازی پروژه‌های سازمانی با Clean Architecture، CQRS، Dapper و تست‌های یکپارچه.",
+      "Description": "<p>در دوره <strong>معماری تمیز و پیشرفته ASP.NET Core 9</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Clean Architecture in ASP.NET Core 9</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "clean-architecture-aspnet-core",
+      "Price": 4800000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 20,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": true,
+      "MainImage": "/seeding/courses/1.jpg",
+      "CategoryKeys": [
+        "cat-09",
+        "cat-20"
+      ],
+      "InstructorKeys": [
+        "inst-01",
+        "inst-22"
+      ]
+    },
+    {
+      "Key": "course-02",
+      "Name": "متخصص React و Next.js پروژه‌محور",
+      "LatinName": "Complete React & Next.js Mastery",
+      "ShortDescription": "آموزش جامع اکوسیستم React 19 و Next.js App Router همراه با احراز هویت و مدیریت وضعیت.",
+      "Description": "<p>در دوره <strong>متخصص React و Next.js پروژه‌محور</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Complete React & Next.js Mastery</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "react-nextjs-project-mastery",
+      "Price": 4200000,
+      "DiscountType": "FixedAmount",
+      "DiscountValue": 500000,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": true,
+      "MainImage": "/seeding/courses/2.jpg",
+      "CategoryKeys": [
+        "cat-06",
+        "cat-18"
+      ],
+      "InstructorKeys": [
+        "inst-02"
+      ]
+    },
+    {
+      "Key": "course-03",
+      "Name": "آموزش جامع سی‌شارپ (#C) از صفر تا بازار کار",
+      "LatinName": "C# Programming Zero to Pro",
+      "ShortDescription": "تسلط کامل بر مبانی برنامه‌نویسی شیءگرا، LINQ، برنامه‌نویسی ناهمگام و اصول SOLID در سی‌شارپ.",
+      "Description": "<p>در دوره <strong>آموزش جامع سی‌شارپ (#C) از صفر تا بازار کار</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به C# Programming Zero to Pro</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "csharp-zero-to-hero",
+      "Price": 2900000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 15,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/3.jpg",
+      "CategoryKeys": [
+        "cat-09"
+      ],
+      "InstructorKeys": [
+        "inst-17",
+        "inst-01"
+      ]
+    },
+    {
+      "Key": "course-04",
+      "Name": "دوره جامع پایتون کاربردی و اتوماسیون",
+      "LatinName": "Practical Python Programming Bootcamp",
+      "ShortDescription": "شروع اصولی برنامه‌نویسی با پایتون همراه با ده‌ها تمرین عملی، وب‌اسکرپینگ و اتوماسیون فایل‌ها.",
+      "Description": "<p>در دوره <strong>دوره جامع پایتون کاربردی و اتوماسیون</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Practical Python Programming Bootcamp</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "python-practical-bootcamp",
+      "Price": 2400000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/4.jpg",
+      "CategoryKeys": [
+        "cat-12"
+      ],
+      "InstructorKeys": [
+        "inst-03"
+      ]
+    },
+    {
+      "Key": "course-05",
+      "Name": "تایپ‌اسکریپت حرفه‌ای برای توسعه‌دهندگان وب",
+      "LatinName": "TypeScript Pro for Web Engineers",
+      "ShortDescription": "تایپ‌سیفتی کامل پروژه‌های بزرگ جاوااسکریپت با Generics، Utility Types و الگوهای پیشرفته.",
+      "Description": "<p>در دوره <strong>تایپ‌اسکریپت حرفه‌ای برای توسعه‌دهندگان وب</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به TypeScript Pro for Web Engineers</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "typescript-pro-engineers",
+      "Price": 1950000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 25,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": true,
+      "MainImage": "/seeding/courses/5.jpg",
+      "CategoryKeys": [
+        "cat-07",
+        "cat-19"
+      ],
+      "InstructorKeys": [
+        "inst-06",
+        "inst-02"
+      ]
+    },
+    {
+      "Key": "course-06",
+      "Name": "کارایی و بهینه‌سازی PostgreSQL و Dapper",
+      "LatinName": "PostgreSQL Performance & Dapper Tuning",
+      "ShortDescription": "آموزش تخصصی ایندکس‌گذاری، تحلیل Execution Plan، کوئری‌بیلدینگ و معماری داده پرترافیک.",
+      "Description": "<p>در دوره <strong>کارایی و بهینه‌سازی PostgreSQL و Dapper</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به PostgreSQL Performance & Dapper Tuning</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "postgresql-performance-dapper",
+      "Price": 3600000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/6.jpg",
+      "CategoryKeys": [
+        "cat-11",
+        "cat-21"
+      ],
+      "InstructorKeys": [
+        "inst-07"
+      ]
+    },
+    {
+      "Key": "course-07",
+      "Name": "مهندسی دوآپس با Docker و Kubernetes",
+      "LatinName": "DevOps Mastery with Docker & Kubernetes",
+      "ShortDescription": "کانتینرسازی سرویس‌ها، نوشتن Compose و Pipelineهای استقرار خودکار روی سرورهای ابری.",
+      "Description": "<p>در دوره <strong>مهندسی دوآپس با Docker و Kubernetes</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به DevOps Mastery with Docker & Kubernetes</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "devops-docker-kubernetes",
+      "Price": 4500000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 10,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/7.jpg",
+      "CategoryKeys": [
+        "cat-14",
+        "cat-24"
+      ],
+      "InstructorKeys": [
+        "inst-05",
+        "inst-13"
+      ]
+    },
+    {
+      "Key": "course-08",
+      "Name": "طراحی رابط کاربری مدرن با Figma",
+      "LatinName": "Modern UI/UX Design with Figma",
+      "ShortDescription": "از ایده‌پردازی و وایرفریم تا ساخت دیزاین سیستم استاندارد و تحویل طراحی به تیم فنی.",
+      "Description": "<p>در دوره <strong>طراحی رابط کاربری مدرن با Figma</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Modern UI/UX Design with Figma</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "ui-ux-design-figma",
+      "Price": 3100000,
+      "DiscountType": "FixedAmount",
+      "DiscountValue": 300000,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": true,
+      "MainImage": "/seeding/courses/8.jpg",
+      "CategoryKeys": [
+        "cat-16",
+        "cat-25"
+      ],
+      "InstructorKeys": [
+        "inst-04",
+        "inst-19"
+      ]
+    },
+    {
+      "Key": "course-09",
+      "Name": "طراحی سریع و حرفه‌ای رابط وب با Tailwind CSS",
+      "LatinName": "Tailwind CSS v4 Rapid UI Engineering",
+      "ShortDescription": "پیاده‌سازی صفحات مدرن، راست‌به‌چپ و کاملاً واکنش‌گرا با تمرکز بر جزئیات ظاهری.",
+      "Description": "<p>در دوره <strong>طراحی سریع و حرفه‌ای رابط وب با Tailwind CSS</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Tailwind CSS v4 Rapid UI Engineering</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "tailwind-css-rapid-ui",
+      "Price": 1600000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/9.jpg",
+      "CategoryKeys": [
+        "cat-08",
+        "cat-19"
+      ],
+      "InstructorKeys": [
+        "inst-14"
+      ]
+    },
+    {
+      "Key": "course-10",
+      "Name": "ساخت APIهای مقیاس‌پذیر با Node.js و NestJS",
+      "LatinName": "Scalable APIs with Node.js & NestJS",
+      "ShortDescription": "معماری ماژولار بک‌اند جاوااسکریپت با TypeORM، کنترل دسترسی مبتنی بر نقش و Swagger.",
+      "Description": "<p>در دوره <strong>ساخت APIهای مقیاس‌پذیر با Node.js و NestJS</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Scalable APIs with Node.js & NestJS</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "nodejs-nestjs-scalable-api",
+      "Price": 3800000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 15,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/10.jpg",
+      "CategoryKeys": [
+        "cat-10"
+      ],
+      "InstructorKeys": [
+        "inst-11"
+      ]
+    },
+    {
+      "Key": "course-11",
+      "Name": "امنیت برنامه‌های وب و مقابله با OWASP Top 10",
+      "LatinName": "Web Application Security & OWASP",
+      "ShortDescription": "شناسایی و رفع آسیب‌پذیری‌های XSS، SQLi، CSRF و پیاده‌سازی امن احراز هویت و مجوزدهی.",
+      "Description": "<p>در دوره <strong>امنیت برنامه‌های وب و مقابله با OWASP Top 10</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Web Application Security & OWASP</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "web-security-owasp-mastery",
+      "Price": 3400000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/11.jpg",
+      "CategoryKeys": [
+        "cat-15"
+      ],
+      "InstructorKeys": [
+        "inst-08"
+      ]
+    },
+    {
+      "Key": "course-12",
+      "Name": "یادگیری ماشین کاربردی و تحلیل داده با پایتون",
+      "LatinName": "Applied Machine Learning with Python",
+      "ShortDescription": "کار با NumPy، Pandas و Scikit-Learn برای ساخت مدل‌های طبقه‌بندی، رگرسیون و خوشه‌بندی.",
+      "Description": "<p>در دوره <strong>یادگیری ماشین کاربردی و تحلیل داده با پایتون</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Applied Machine Learning with Python</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "machine-learning-python-applied",
+      "Price": 4900000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 20,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": true,
+      "MainImage": "/seeding/courses/12.jpg",
+      "CategoryKeys": [
+        "cat-13",
+        "cat-22"
+      ],
+      "InstructorKeys": [
+        "inst-03",
+        "inst-21"
+      ]
+    },
+    {
+      "Key": "course-13",
+      "Name": "ساخت دستیارهای هوشمند با LLM و مهندسی پرامپت",
+      "LatinName": "Building AI Assistants & Prompt Engineering",
+      "ShortDescription": "پیاده‌سازی RAG، کار با API مدل‌های زبانی و طراحی جریان‌های هوشمند در اپلیکیشن‌های وب.",
+      "Description": "<p>در دوره <strong>ساخت دستیارهای هوشمند با LLM و مهندسی پرامپت</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Building AI Assistants & Prompt Engineering</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "ai-assistants-prompt-engineering",
+      "Price": 3200000,
+      "DiscountType": "FixedAmount",
+      "DiscountValue": 400000,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": true,
+      "MainImage": "/seeding/courses/13.jpg",
+      "CategoryKeys": [
+        "cat-13",
+        "cat-23"
+      ],
+      "InstructorKeys": [
+        "inst-12"
+      ]
+    },
+    {
+      "Key": "course-14",
+      "Name": "توسعه اپلیکیشن موبایل کراس‌پلتفرم با Flutter",
+      "LatinName": "Flutter Cross-Platform Mobile Development",
+      "ShortDescription": "ساخت اپلیکیشن‌های اندروید و iOS با معماری تمیز، مدیریت state و اتصال به سرویس‌های واقعی.",
+      "Description": "<p>در دوره <strong>توسعه اپلیکیشن موبایل کراس‌پلتفرم با Flutter</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Flutter Cross-Platform Mobile Development</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "flutter-mobile-development",
+      "Price": 3900000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/14.jpg",
+      "CategoryKeys": [
+        "cat-17"
+      ],
+      "InstructorKeys": [
+        "inst-10"
+      ]
+    },
+    {
+      "Key": "course-15",
+      "Name": "آموزش عمیق Entity Framework Core 9",
+      "LatinName": "Deep Dive into Entity Framework Core 9",
+      "ShortDescription": "شناخت عمیق Change Tracker، مایگریشن‌ها، اینترسپتورها، کوئری‌فیلترها و کاهش N+1.",
+      "Description": "<p>در دوره <strong>آموزش عمیق Entity Framework Core 9</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Deep Dive into Entity Framework Core 9</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "ef-core-deep-dive",
+      "Price": 2700000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 15,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/15.jpg",
+      "CategoryKeys": [
+        "cat-09",
+        "cat-21"
+      ],
+      "InstructorKeys": [
+        "inst-17"
+      ]
+    },
+    {
+      "Key": "course-16",
+      "Name": "مدیریت کشینگ و صف پیام با Redis و RabbitMQ",
+      "LatinName": "Distributed Caching & Messaging",
+      "ShortDescription": "افزایش سرعت پاسخ‌گویی سیستم‌ها با استراتژی‌های کشینگ Redis و پردازش ناهمگام صف‌ها.",
+      "Description": "<p>در دوره <strong>مدیریت کشینگ و صف پیام با Redis و RabbitMQ</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Distributed Caching & Messaging</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "redis-rabbitmq-distributed",
+      "Price": 3500000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/16.jpg",
+      "CategoryKeys": [
+        "cat-11",
+        "cat-02"
+      ],
+      "InstructorKeys": [
+        "inst-16",
+        "inst-09"
+      ]
+    },
+    {
+      "Key": "course-17",
+      "Name": "تست خودکار در دات‌نت و وب با xUnit و Playwright",
+      "LatinName": "Automated Testing with xUnit & Playwright",
+      "ShortDescription": "نوشتن تست‌های واحد، یکپارچگی با Testcontainers و تست‌های End-to-End مرورگر.",
+      "Description": "<p>در دوره <strong>تست خودکار در دات‌نت و وب با xUnit و Playwright</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Automated Testing with xUnit & Playwright</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "automated-testing-xunit-playwright",
+      "Price": 2500000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 10,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/17.jpg",
+      "CategoryKeys": [
+        "cat-15",
+        "cat-20"
+      ],
+      "InstructorKeys": [
+        "inst-15"
+      ]
+    },
+    {
+      "Key": "course-18",
+      "Name": "مدیریت سرورهای لینوکس و وب‌سرور Nginx",
+      "LatinName": "Linux Server Administration & Nginx",
+      "ShortDescription": "تنظیم سرور اوبونتو، گواهی SSL، Reverse Proxy، امن‌سازی SSH و مانیتورینگ منابع.",
+      "Description": "<p>در دوره <strong>مدیریت سرورهای لینوکس و وب‌سرور Nginx</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Linux Server Administration & Nginx</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "linux-server-nginx-admin",
+      "Price": 2200000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/18.jpg",
+      "CategoryKeys": [
+        "cat-14"
+      ],
+      "InstructorKeys": [
+        "inst-13"
+      ]
+    },
+    {
+      "Key": "course-19",
+      "Name": "معماری میکروسرویس عملی در دات‌نت",
+      "LatinName": "Practical Microservices Architecture",
+      "ShortDescription": "شکستن مونولیت به سرویس‌های مستقل، الگوی Outbox، Api Gateway و ارتباطات تاب‌آور.",
+      "Description": "<p>در دوره <strong>معماری میکروسرویس عملی در دات‌نت</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Practical Microservices Architecture</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "microservices-dotnet-practical",
+      "Price": 5600000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 25,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": true,
+      "MainImage": "/seeding/courses/19.jpg",
+      "CategoryKeys": [
+        "cat-02",
+        "cat-20"
+      ],
+      "InstructorKeys": [
+        "inst-09",
+        "inst-01"
+      ]
+    },
+    {
+      "Key": "course-20",
+      "Name": "جاوااسکریپت عمیق: از Event Loop تا Async/Await",
+      "LatinName": "JavaScript Under the Hood",
+      "ShortDescription": "درک عمیق موتور اجرا، Closure، Prototype، Promiseها و نوشتن کد تمیز سمت کلاینت.",
+      "Description": "<p>در دوره <strong>جاوااسکریپت عمیق: از Event Loop تا Async/Await</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به JavaScript Under the Hood</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "javascript-under-the-hood",
+      "Price": 2100000,
+      "DiscountType": "FixedAmount",
+      "DiscountValue": 250000,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/20.jpg",
+      "CategoryKeys": [
+        "cat-07"
+      ],
+      "InstructorKeys": [
+        "inst-06"
+      ]
+    },
+    {
+      "Key": "course-21",
+      "Name": "آموزش رایگان Git، GitHub و جریان کار تیمی",
+      "LatinName": "Git & GitHub Team Workflow",
+      "ShortDescription": "مفاهیم پایه تا پیشرفته گیت، حل کانفلیکت، Rebase، Pull Request و استانداردسازی کامیت‌ها.",
+      "Description": "<p>در دوره <strong>آموزش رایگان Git، GitHub و جریان کار تیمی</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Git & GitHub Team Workflow</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "git-github-team-workflow",
+      "Price": null,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": true,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/21.jpg",
+      "CategoryKeys": [
+        "cat-04"
+      ],
+      "InstructorKeys": [
+        "inst-18"
+      ]
+    },
+    {
+      "Key": "course-22",
+      "Name": "مقدمه رایگان HTML5 و CSS3 برای شروع طراحی وب",
+      "LatinName": "HTML5 & CSS3 Kickstart",
+      "ShortDescription": "نخستین قدم برای ورود به دنیای طراحی وب با یادگیری ساختار معنایی صفحات و Flexbox و Grid.",
+      "Description": "<p>در دوره <strong>مقدمه رایگان HTML5 و CSS3 برای شروع طراحی وب</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به HTML5 & CSS3 Kickstart</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "html-css-kickstart-free",
+      "Price": null,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/22.jpg",
+      "CategoryKeys": [
+        "cat-01",
+        "cat-08"
+      ],
+      "InstructorKeys": [
+        "inst-14"
+      ]
+    },
+    {
+      "Key": "course-23",
+      "Name": "ساختار داده و الگوریتم برای مصاحبه‌های فنی",
+      "LatinName": "Data Structures & Algorithms Interview Prep",
+      "ShortDescription": "تحلیل پیچیدگی زمانی، درخت‌ها، گراف‌ها، برنامه‌نویسی پویا و حل مسئله به صورت گام‌به‌گام.",
+      "Description": "<p>در دوره <strong>ساختار داده و الگوریتم برای مصاحبه‌های فنی</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Data Structures & Algorithms Interview Prep</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "algorithms-technical-interview",
+      "Price": 2800000,
+      "DiscountType": "Percentage",
+      "DiscountValue": 10,
+      "IsSaleActive": true,
+      "DisplayStatus": "Published",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/23.jpg",
+      "CategoryKeys": [
+        "cat-03"
+      ],
+      "InstructorKeys": [
+        "inst-25"
+      ]
+    },
+    {
+      "Key": "course-24",
+      "Name": "توسعه فول‌استک وب با Blazor و دات‌نت",
+      "LatinName": "Full-Stack Web with Blazor & DotNet",
+      "ShortDescription": "ساخت رابط‌های کاربری تعاملی سمت سرور و WebAssembly بدون نیاز به نوشتن جاوااسکریپت اضافه.",
+      "Description": "<p>در دوره <strong>توسعه فول‌استک وب با Blazor و دات‌نت</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Full-Stack Web with Blazor & DotNet</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "blazor-fullstack-dotnet",
+      "Price": 3300000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": true,
+      "DisplayStatus": "Draft",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/24.jpg",
+      "CategoryKeys": [
+        "cat-09",
+        "cat-06"
+      ],
+      "InstructorKeys": [
+        "inst-24"
+      ]
+    },
+    {
+      "Key": "course-25",
+      "Name": "مسیر فریلنسینگ و مدیریت پروژه‌های نرم‌افزاری",
+      "LatinName": "Software Freelancing & Project Estimation",
+      "ShortDescription": "قیمت‌گذاری اصولی، نوشتن پروپوزال، قراردادنویسی فنی و مدیریت کارفرمایان داخلی و خارجی.",
+      "Description": "<p>در دوره <strong>مسیر فریلنسینگ و مدیریت پروژه‌های نرم‌افزاری</strong>، تمام مفاهیم کلیدی به صورت پروژه‌محور و مطابق با آخرین استانداردهای صنعت نرم‌افزار آموزش داده می‌شود.</p><ul><li>مناسب برای علاقه‌مندان به Software Freelancing & Project Estimation</li><li>همراه با تمرین‌های عملی و کدهای ساختاریافته</li><li>پاسخ‌گویی به پرسش‌های دانشجویان در بخش نظرات دوره</li></ul>",
+      "Slug": "software-freelancing-masterclass",
+      "Price": 1450000,
+      "DiscountType": "None",
+      "DiscountValue": null,
+      "IsSaleActive": false,
+      "DisplayStatus": "Hidden",
+      "IsFeatured": false,
+      "IsAmazing": false,
+      "MainImage": "/seeding/courses/25.jpg",
+      "CategoryKeys": [
+        "cat-05"
+      ],
+      "InstructorKeys": [
+        "inst-23"
+      ]
+    }
+  ],
+  "CourseSections": [
+    {
+      "Key": "sec-01",
+      "CourseKey": "course-01",
+      "Title": "فصل اول: مبانی معماری تمیز و دامین‌محور",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-02",
+      "CourseKey": "course-01",
+      "Title": "فصل دوم: لایه اپلیکیشن، CQRS و اعتبارسنجی",
+      "DisplayOrder": 2
+    },
+    {
+      "Key": "sec-03",
+      "CourseKey": "course-01",
+      "Title": "فصل سوم: لایه زیرساخت، Dapper و بهینه‌سازی",
+      "DisplayOrder": 3
+    },
+    {
+      "Key": "sec-04",
+      "CourseKey": "course-02",
+      "Title": "فصل اول: مفاهیم کلیدی React 19 و هوک‌ها",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-05",
+      "CourseKey": "course-02",
+      "Title": "فصل دوم: مسیریابی و Server Components در Next.js",
+      "DisplayOrder": 2
+    },
+    {
+      "Key": "sec-06",
+      "CourseKey": "course-03",
+      "Title": "فصل اول: مبانی زبان سی‌شارپ و انواع داده",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-07",
+      "CourseKey": "course-03",
+      "Title": "فصل دوم: شیءگرایی و الگوهای کلیدی دات‌نت",
+      "DisplayOrder": 2
+    },
+    {
+      "Key": "sec-08",
+      "CourseKey": "course-04",
+      "Title": "فصل اول: راه‌اندازی محیط پایتون و ساختارهای پایه",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-09",
+      "CourseKey": "course-04",
+      "Title": "فصل دوم: حلقه‌ها، توابع و کار با فایل‌ها",
+      "DisplayOrder": 2
+    },
+    {
+      "Key": "sec-10",
+      "CourseKey": "course-05",
+      "Title": "فصل اول: سیستم تایپ و اینترفیس‌ها در تایپ‌اسکریپت",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-11",
+      "CourseKey": "course-06",
+      "Title": "فصل اول: معماری ذخیره‌سازی و ایندکس در PostgreSQL",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-12",
+      "CourseKey": "course-07",
+      "Title": "فصل اول: کانتینرها، ایمیج‌ها و Docker Compose",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-13",
+      "CourseKey": "course-08",
+      "Title": "فصل اول: اصول طراحی رابط کاربری و Auto Layout در Figma",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-14",
+      "CourseKey": "course-09",
+      "Title": "فصل اول: طراحی سریع و واکنش‌گرا با Tailwind",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-15",
+      "CourseKey": "course-10",
+      "Title": "فصل اول: طراحی ماژولار کنترلرها و سرویس‌ها در NestJS",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-16",
+      "CourseKey": "course-11",
+      "Title": "فصل اول: تحلیل آسیب‌پذیری‌های رایج وب و کنترل دسترسی",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-17",
+      "CourseKey": "course-12",
+      "Title": "فصل اول: پاک‌سازی داده و تحلیل اکتشافی در پایتون",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-18",
+      "CourseKey": "course-13",
+      "Title": "فصل اول: مهندسی پرامپت و معماری RAG",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-19",
+      "CourseKey": "course-14",
+      "Title": "فصل اول: ویجت‌ها و ناوبری حرفه‌ای در Flutter",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-20",
+      "CourseKey": "course-15",
+      "Title": "فصل اول: پیکربندی مدل و کارایی کوئری‌ها در EF Core",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-21",
+      "CourseKey": "course-16",
+      "Title": "فصل اول: پیاده‌سازی الگوی Cache-Aside با Redis",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-22",
+      "CourseKey": "course-17",
+      "Title": "فصل اول: نوشتن تست‌های واحد و یکپارچه در دات‌نت",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-23",
+      "CourseKey": "course-20",
+      "Title": "فصل اول: DOM، رویدادها و برنامه‌نویسی ناهمگام در JS",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-24",
+      "CourseKey": "course-21",
+      "Title": "فصل اول: شروع کار با Git و مدیریت تاریخچه کد",
+      "DisplayOrder": 1
+    },
+    {
+      "Key": "sec-25",
+      "CourseKey": "course-22",
+      "Title": "فصل اول: ساختار HTML5 و چیدمان با CSS مدرن",
+      "DisplayOrder": 1
+    }
+  ],
+  "Episodes": [
+    {
+      "Key": "ep-01",
+      "SectionKey": "sec-01",
+      "Title": "معرفی دوره و شناخت لایه‌های Clean Architecture",
+      "Description": "بررسی وابستگی لایه‌ها و تفاوت دامین با زیرساخت در پروژه‌های ASP.NET Core.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/c449h56",
+      "DurationSeconds": 1820
+    },
+    {
+      "Key": "ep-02",
+      "SectionKey": "sec-02",
+      "Title": "طراحی هندلرها و مدیریت خطا با Result Pattern",
+      "Description": "پیاده‌سازی چرخه درخواست بدون وابستگی مستقیم به کنترلرها.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/appeq2w",
+      "DurationSeconds": 3147
+    },
+    {
+      "Key": "ep-03",
+      "SectionKey": "sec-03",
+      "Title": "اتصال امن Dapper به PostgreSQL و Query Builder",
+      "Description": "نحوه ساخت کوئری‌های خواندنی امن و سریع بدون هاردکد کردن SQL.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/v00t4d3",
+      "DurationSeconds": 1551
+    },
+    {
+      "Key": "ep-04",
+      "SectionKey": "sec-04",
+      "Title": "پروژه‌محور: شروع معماری کامپوننت‌ها در React",
+      "Description": "آشنایی با کامپوننت‌های کاربردی، State و انتقال داده‌ها در رابط کاربری.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/q3705j5",
+      "DurationSeconds": 624
+    },
+    {
+      "Key": "ep-05",
+      "SectionKey": "sec-05",
+      "Title": "مفاهیم پیشرفته و اجرای کامل پروژه React در عمل",
+      "Description": "بررسی رندر سمت سرور، مدیریت فرم‌ها و بهینه‌سازی بارگذاری صفحات.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/w63n30q",
+      "DurationSeconds": 27038
+    },
+    {
+      "Key": "ep-06",
+      "SectionKey": "sec-06",
+      "Title": "متغیرها، انواع داده و کلمات کلیدی در سی‌شارپ",
+      "Description": "شناخت دقیق تایپ‌های ارزشی و ارجاعی و مدیریت حافظه در دات‌نت.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/kLUKN",
+      "DurationSeconds": 1889
+    },
+    {
+      "Key": "ep-07",
+      "SectionKey": "sec-07",
+      "Title": "دوره جامع مبانی تا پیشرفته زبان برنامه‌نویسی #C",
+      "Description": "مرور کامل الگوهای شیءگرایی و کاربرد کلاس‌ها در توسعه نرم‌افزار.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/T1m49",
+      "DurationSeconds": 5474
+    },
+    {
+      "Key": "ep-08",
+      "SectionKey": "sec-08",
+      "Title": "نصب و کار با محیط تعاملی IDLE در پایتون",
+      "Description": "آشنایی با مفسر پایتون، ساختار شل و اجرای نخستین دستورات.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/r681234",
+      "DurationSeconds": 318
+    },
+    {
+      "Key": "ep-09",
+      "SectionKey": "sec-09",
+      "Title": "مبانی پایتون: متغیرها، حلقه‌ها و منطق شرطی",
+      "Description": "حل مثال‌های کاربردی با شرط‌ها و ساختارهای تکرار در پایتون.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/ffslm76",
+      "DurationSeconds": 15076
+    },
+    {
+      "Key": "ep-10",
+      "SectionKey": "sec-10",
+      "Title": "نقشه راه برنامه‌نویسی وب از صفر تا تایپ‌اسکریپت",
+      "Description": "شناخت مفاهیم مشترک توسعه وب و گذار ایمن از JS به تایپ‌اسکریپت.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/n02l04g",
+      "DurationSeconds": 630
+    },
+    {
+      "Key": "ep-11",
+      "SectionKey": "sec-11",
+      "Title": "مقدمه‌ای بر پایگاه‌داده و ساختار بهینه جداول SQL",
+      "Description": "اصول نرمال‌سازی، کلیدهای اصلی و طراحی روابط استاندارد در دیتابیس.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/n440y13",
+      "DurationSeconds": 2421
+    },
+    {
+      "Key": "ep-12",
+      "SectionKey": "sec-12",
+      "Title": "آشنایی عملی با کانتینرها و مفاهیم پایه Docker",
+      "Description": "ساخت نخستین Dockerfile و مدیریت کانتینرهای سرویس وب.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/tnykw1f",
+      "DurationSeconds": 843
+    },
+    {
+      "Key": "ep-13",
+      "SectionKey": "sec-13",
+      "Title": "طراحی رابط کاربری پروژه‌محور در Figma",
+      "Description": "کار با Frame، کامپوننت‌ها و چیدمان استاندارد صفحات مدرن.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/o012111",
+      "DurationSeconds": 898
+    },
+    {
+      "Key": "ep-14",
+      "SectionKey": "sec-14",
+      "Title": "طراحی رابط وب حرفه‌ای و اصول استایل‌دهی سریع",
+      "Description": "تکنیک‌های تمیزنویسی استایل و هماهنگی رنگ‌ها در صفحات وب.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/y73t5ao",
+      "DurationSeconds": 3312
+    },
+    {
+      "Key": "ep-15",
+      "SectionKey": "sec-15",
+      "Title": "شروع برنامه‌نویسی حرفه‌ای و ساختار لایه‌ای API",
+      "Description": "الگوی لایه‌بندی سرویس‌ها و جداسازی مسئولیت‌ها در بک‌اند.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/x3sYi",
+      "DurationSeconds": 773
+    },
+    {
+      "Key": "ep-16",
+      "SectionKey": "sec-16",
+      "Title": "مفاهیم پایه کدنویسی امن و جلوگیری از خطاهای رایج",
+      "Description": "نگاهی دقیق به اعتبارسنجی ورودی‌ها و محافظت از داده‌های حساس.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/jc26d",
+      "DurationSeconds": 644
+    },
+    {
+      "Key": "ep-17",
+      "SectionKey": "sec-17",
+      "Title": "نخستین گام در کدنویسی تحلیلی و پایتون",
+      "Description": "کار با داده‌های متنی و عددی برای تحلیل اولیه در پایتون.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/y683fh7",
+      "DurationSeconds": 409
+    },
+    {
+      "Key": "ep-18",
+      "SectionKey": "sec-18",
+      "Title": "جلسه اول یادگیری پایتون برای ورود به دنیای هوش مصنوعی",
+      "Description": "آشنایی با نحوه آماده‌سازی داده‌ها و محیط توسعه علمی.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/r31m0vk",
+      "DurationSeconds": 691
+    },
+    {
+      "Key": "ep-19",
+      "SectionKey": "sec-19",
+      "Title": "نصب و راه‌اندازی ابزارهای توسعه اپلیکیشن موبایل",
+      "Description": "آماده‌سازی محیط توسعه، شبیه‌سازها و اجرای نخستین پروژه موبایل.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/g10ees0",
+      "DurationSeconds": 724
+    },
+    {
+      "Key": "ep-20",
+      "SectionKey": "sec-20",
+      "Title": "شروع عملی طراحی وب استاندارد و مدرن",
+      "Description": "مرور ابزارهای توسعه‌دهندگان و نحوه دیباگ ساختاری صفحات.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/x30cko6",
+      "DurationSeconds": 613
+    },
+    {
+      "Key": "ep-21",
+      "SectionKey": "sec-21",
+      "Title": "اصول طراحی صفحات پرسرعت و بهینه‌سازی ساختار",
+      "Description": "نکات کلیدی در کاهش زمان بارگذاری و مدیریت منابع استاتیک.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/d37fn6p",
+      "DurationSeconds": 2670
+    },
+    {
+      "Key": "ep-22",
+      "SectionKey": "sec-22",
+      "Title": "ساختار معنایی HTML و اتصال صحیح اجزای صفحه",
+      "Description": "مرور استانداردهای وب در تگ‌گذاری صحیح و دسترس‌پذیری.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/Z1sYM",
+      "DurationSeconds": 2538
+    },
+    {
+      "Key": "ep-23",
+      "SectionKey": "sec-23",
+      "Title": "آموزش جامع جاوااسکریپت و کار با DOM در مرورگر",
+      "Description": "مدیریت رویدادهای صفحه و تغییر پویا در درخت عناصر HTML.",
+      "DisplayOrder": 1,
+      "IsFree": false,
+      "VideoUrl": "https://www.aparat.com/v/h28f182",
+      "DurationSeconds": 2008
+    },
+    {
+      "Key": "ep-24",
+      "SectionKey": "sec-24",
+      "Title": "مدیریت کد با Git، GitHub و GitLab در پروژه‌های تیمی",
+      "Description": "نحوه کامیت زدن اصولی، ساخت برنچ و همگام‌سازی مخازن.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/7IVZ1",
+      "DurationSeconds": 1249
+    },
+    {
+      "Key": "ep-25",
+      "SectionKey": "sec-25",
+      "Title": "دوره کامل جاوااسکریپت از مقدماتی تا پیشرفته",
+      "Description": "جمع‌بندی مفاهیم کلیدی جاوااسکریپت برای ساخت صفحات تعاملی.",
+      "DisplayOrder": 1,
+      "IsFree": true,
+      "VideoUrl": "https://www.aparat.com/v/x45gnkr",
+      "DurationSeconds": 2777
+    }
+  ],
+  "EpisodeAttachments": [
+    {
+      "EpisodeKey": "ep-01",
+      "FileName": "جزوه-معماری-تمیز.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0001.pdf",
+      "ContentType": "application/pdf",
+      "Size": 1842310
+    },
+    {
+      "EpisodeKey": "ep-02",
+      "FileName": "سورس-کد-result-pattern.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0002.zip",
+      "ContentType": "application/zip",
+      "Size": 942100
+    },
+    {
+      "EpisodeKey": "ep-03",
+      "FileName": "اسکریپت-دیتابیس-پستگرس.sql",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0003.sql",
+      "ContentType": "application/sql",
+      "Size": 48200
+    },
+    {
+      "EpisodeKey": "ep-04",
+      "FileName": "سورس-کامپوننت-ریکت.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0004.zip",
+      "ContentType": "application/zip",
+      "Size": 1235400
+    },
+    {
+      "EpisodeKey": "ep-05",
+      "FileName": "نمونه-پروژه-نکست.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0005.zip",
+      "ContentType": "application/zip",
+      "Size": 3150200
+    },
+    {
+      "EpisodeKey": "ep-06",
+      "FileName": "چک‌لیست-انواع-داده-سی‌شارپ.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0006.pdf",
+      "ContentType": "application/pdf",
+      "Size": 654300
+    },
+    {
+      "EpisodeKey": "ep-07",
+      "FileName": "تمرین-شیءگرایی-دات‌نت.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0007.zip",
+      "ContentType": "application/zip",
+      "Size": 872000
+    },
+    {
+      "EpisodeKey": "ep-08",
+      "FileName": "راهنمای-نصب-پایتون.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0008.pdf",
+      "ContentType": "application/pdf",
+      "Size": 512000
+    },
+    {
+      "EpisodeKey": "ep-09",
+      "FileName": "فایل-تمرین-حلقه‌ها.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0009.zip",
+      "ContentType": "application/zip",
+      "Size": 384900
+    },
+    {
+      "EpisodeKey": "ep-10",
+      "FileName": "خلاصه-مفاهیم-تایپ‌اسکریپت.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e000a.pdf",
+      "ContentType": "application/pdf",
+      "Size": 920450
+    },
+    {
+      "EpisodeKey": "ep-11",
+      "FileName": "فایل-نرمال‌سازی-جداول.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e000b.pdf",
+      "ContentType": "application/pdf",
+      "Size": 730110
+    },
+    {
+      "EpisodeKey": "ep-12",
+      "FileName": "فایل‌های-داکر-نمونه.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e000c.zip",
+      "ContentType": "application/zip",
+      "Size": 245000
+    },
+    {
+      "EpisodeKey": "ep-13",
+      "FileName": "فایل-تمرینی-فیگما-فصل-اول.fig",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e000d.fig",
+      "ContentType": "application/octet-stream",
+      "Size": 4120300
+    },
+    {
+      "EpisodeKey": "ep-14",
+      "FileName": "کیت-ابزار-استایل‌دهی.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e000e.zip",
+      "ContentType": "application/zip",
+      "Size": 615200
+    },
+    {
+      "EpisodeKey": "ep-15",
+      "FileName": "پروژه-پایه-نست-جی‌اس.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e000f.zip",
+      "ContentType": "application/zip",
+      "Size": 1045000
+    },
+    {
+      "EpisodeKey": "ep-16",
+      "FileName": "فهرست-کنترل-امنیتی-owasp.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0010.pdf",
+      "ContentType": "application/pdf",
+      "Size": 1420000
+    },
+    {
+      "EpisodeKey": "ep-17",
+      "FileName": "نوت‌بوک-شروع-تحلیل-داده.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0011.zip",
+      "ContentType": "application/zip",
+      "Size": 542000
+    },
+    {
+      "EpisodeKey": "ep-18",
+      "FileName": "مجموعه-پرامپت‌های-کاربردی.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0012.pdf",
+      "ContentType": "application/pdf",
+      "Size": 830200
+    },
+    {
+      "EpisodeKey": "ep-19",
+      "FileName": "کد-اولیه-اپلیکیشن-فلاتر.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0013.zip",
+      "ContentType": "application/zip",
+      "Size": 1980400
+    },
+    {
+      "EpisodeKey": "ep-20",
+      "FileName": "راهنمای-کوئری-بهینه-efcore.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0014.pdf",
+      "ContentType": "application/pdf",
+      "Size": 1120000
+    },
+    {
+      "EpisodeKey": "ep-21",
+      "FileName": "کانفیگ-ردیس-و-کش.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0015.zip",
+      "ContentType": "application/zip",
+      "Size": 320100
+    },
+    {
+      "EpisodeKey": "ep-22",
+      "FileName": "پروژه-تست-xunit-نمونه.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0016.zip",
+      "ContentType": "application/zip",
+      "Size": 1150800
+    },
+    {
+      "EpisodeKey": "ep-23",
+      "FileName": "تمرین‌های-عملی-dom.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0017.zip",
+      "ContentType": "application/zip",
+      "Size": 435000
+    },
+    {
+      "EpisodeKey": "ep-24",
+      "FileName": "تقلب‌نامه-دستورات-گیت.pdf",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0018.pdf",
+      "ContentType": "application/pdf",
+      "Size": 480000
+    },
+    {
+      "EpisodeKey": "ep-25",
+      "FileName": "سورس-صفحات-html-css.zip",
+      "StoragePath": "files/a1b2c3d4e5f60718293a4b5c6d7e0019.zip",
+      "ContentType": "application/zip",
+      "Size": 790300
+    }
+  ],
+  "CourseFaqs": [
+    {
+      "CourseKey": "course-01",
+      "Title": "آیا این دوره برای ورود به بازار کار کافی است؟",
+      "Description": "بله؛ تمام سرفصل‌ها بر اساس نیاز پروژه‌های واقعی طراحی شده‌اند و پس از انجام تمرین‌ها آمادگی کامل برای پروژه‌های تجاری را خواهید داشت.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-02",
+      "Title": "آیا سورس کد تمام جلسات در اختیار دانشجویان قرار می‌گیرد؟",
+      "Description": "بله، فایل سورس کد، جزوه‌ها و فایل‌های تمرینی هر جلسه در بخش پیوست‌های همان درس قابل دانلود است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-03",
+      "Title": "پیش‌نیاز اصلی شرکت در این دوره چیست؟",
+      "Description": "آشنایی پایه با مفاهیم اولیه برنامه‌نویسی کافی است و تمامی مفاهیم تخصصی از سطح مقدماتی تا پیشرفته قدم‌به‌قدم توضیح داده می‌شوند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-04",
+      "Title": "نحوه پشتیبانی و پاسخ‌گویی به سوالات چگونه است؟",
+      "Description": "سوالات فنی خود را می‌توانید در بخش دیدگاه‌های صفحه دوره مطرح کنید تا مدرس دوره و تیم پشتیبانی در کوتاه‌ترین زمان پاسخ دهند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-05",
+      "Title": "آیا پس از خرید، دسترسی به دوره محدودیت زمانی دارد؟",
+      "Description": "خیر، دسترسی شما به ویدیوهای دوره و آپدیت‌های بعدی آن کاملاً دائمی و همیشگی است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-06",
+      "Title": "آیا این دوره برای ورود به بازار کار کافی است؟",
+      "Description": "بله؛ تمام سرفصل‌ها بر اساس نیاز پروژه‌های واقعی طراحی شده‌اند و پس از انجام تمرین‌ها آمادگی کامل برای پروژه‌های تجاری را خواهید داشت.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-07",
+      "Title": "آیا سورس کد تمام جلسات در اختیار دانشجویان قرار می‌گیرد؟",
+      "Description": "بله، فایل سورس کد، جزوه‌ها و فایل‌های تمرینی هر جلسه در بخش پیوست‌های همان درس قابل دانلود است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-08",
+      "Title": "پیش‌نیاز اصلی شرکت در این دوره چیست؟",
+      "Description": "آشنایی پایه با مفاهیم اولیه برنامه‌نویسی کافی است و تمامی مفاهیم تخصصی از سطح مقدماتی تا پیشرفته قدم‌به‌قدم توضیح داده می‌شوند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-09",
+      "Title": "نحوه پشتیبانی و پاسخ‌گویی به سوالات چگونه است؟",
+      "Description": "سوالات فنی خود را می‌توانید در بخش دیدگاه‌های صفحه دوره مطرح کنید تا مدرس دوره و تیم پشتیبانی در کوتاه‌ترین زمان پاسخ دهند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-10",
+      "Title": "آیا پس از خرید، دسترسی به دوره محدودیت زمانی دارد؟",
+      "Description": "خیر، دسترسی شما به ویدیوهای دوره و آپدیت‌های بعدی آن کاملاً دائمی و همیشگی است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-11",
+      "Title": "آیا این دوره برای ورود به بازار کار کافی است؟",
+      "Description": "بله؛ تمام سرفصل‌ها بر اساس نیاز پروژه‌های واقعی طراحی شده‌اند و پس از انجام تمرین‌ها آمادگی کامل برای پروژه‌های تجاری را خواهید داشت.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-12",
+      "Title": "آیا سورس کد تمام جلسات در اختیار دانشجویان قرار می‌گیرد؟",
+      "Description": "بله، فایل سورس کد، جزوه‌ها و فایل‌های تمرینی هر جلسه در بخش پیوست‌های همان درس قابل دانلود است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-13",
+      "Title": "پیش‌نیاز اصلی شرکت در این دوره چیست؟",
+      "Description": "آشنایی پایه با مفاهیم اولیه برنامه‌نویسی کافی است و تمامی مفاهیم تخصصی از سطح مقدماتی تا پیشرفته قدم‌به‌قدم توضیح داده می‌شوند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-14",
+      "Title": "نحوه پشتیبانی و پاسخ‌گویی به سوالات چگونه است؟",
+      "Description": "سوالات فنی خود را می‌توانید در بخش دیدگاه‌های صفحه دوره مطرح کنید تا مدرس دوره و تیم پشتیبانی در کوتاه‌ترین زمان پاسخ دهند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-15",
+      "Title": "آیا پس از خرید، دسترسی به دوره محدودیت زمانی دارد؟",
+      "Description": "خیر، دسترسی شما به ویدیوهای دوره و آپدیت‌های بعدی آن کاملاً دائمی و همیشگی است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-16",
+      "Title": "آیا این دوره برای ورود به بازار کار کافی است؟",
+      "Description": "بله؛ تمام سرفصل‌ها بر اساس نیاز پروژه‌های واقعی طراحی شده‌اند و پس از انجام تمرین‌ها آمادگی کامل برای پروژه‌های تجاری را خواهید داشت.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-17",
+      "Title": "آیا سورس کد تمام جلسات در اختیار دانشجویان قرار می‌گیرد؟",
+      "Description": "بله، فایل سورس کد، جزوه‌ها و فایل‌های تمرینی هر جلسه در بخش پیوست‌های همان درس قابل دانلود است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-18",
+      "Title": "پیش‌نیاز اصلی شرکت در این دوره چیست؟",
+      "Description": "آشنایی پایه با مفاهیم اولیه برنامه‌نویسی کافی است و تمامی مفاهیم تخصصی از سطح مقدماتی تا پیشرفته قدم‌به‌قدم توضیح داده می‌شوند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-19",
+      "Title": "نحوه پشتیبانی و پاسخ‌گویی به سوالات چگونه است؟",
+      "Description": "سوالات فنی خود را می‌توانید در بخش دیدگاه‌های صفحه دوره مطرح کنید تا مدرس دوره و تیم پشتیبانی در کوتاه‌ترین زمان پاسخ دهند.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-20",
+      "Title": "آیا پس از خرید، دسترسی به دوره محدودیت زمانی دارد؟",
+      "Description": "خیر، دسترسی شما به ویدیوهای دوره و آپدیت‌های بعدی آن کاملاً دائمی و همیشگی است.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-01",
+      "Title": "آیا این دوره برای ورود به بازار کار کافی است؟ (معماری تمیز و پیشرفته ASP.NET Core 9)",
+      "Description": "بله؛ تمام سرفصل‌ها بر اساس نیاز پروژه‌های واقعی طراحی شده‌اند و پس از انجام تمرین‌ها آمادگی کامل برای پروژه‌های تجاری را خواهید داشت.",
+      "DisplayOrder": 2,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-02",
+      "Title": "آیا سورس کد تمام جلسات در اختیار دانشجویان قرار می‌گیرد؟ (متخصص React و Next.js پروژه‌محور)",
+      "Description": "بله، فایل سورس کد، جزوه‌ها و فایل‌های تمرینی هر جلسه در بخش پیوست‌های همان درس قابل دانلود است.",
+      "DisplayOrder": 2,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-03",
+      "Title": "پیش‌نیاز اصلی شرکت در این دوره چیست؟ (آموزش جامع سی‌شارپ (#C) از صفر تا بازار کار)",
+      "Description": "آشنایی پایه با مفاهیم اولیه برنامه‌نویسی کافی است و تمامی مفاهیم تخصصی از سطح مقدماتی تا پیشرفته قدم‌به‌قدم توضیح داده می‌شوند.",
+      "DisplayOrder": 2,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-04",
+      "Title": "نحوه پشتیبانی و پاسخ‌گویی به سوالات چگونه است؟ (دوره جامع پایتون کاربردی و اتوماسیون)",
+      "Description": "سوالات فنی خود را می‌توانید در بخش دیدگاه‌های صفحه دوره مطرح کنید تا مدرس دوره و تیم پشتیبانی در کوتاه‌ترین زمان پاسخ دهند.",
+      "DisplayOrder": 2,
+      "IsActive": true
+    },
+    {
+      "CourseKey": "course-05",
+      "Title": "آیا پس از خرید، دسترسی به دوره محدودیت زمانی دارد؟ (تایپ‌اسکریپت حرفه‌ای برای توسعه‌دهندگان وب)",
+      "Description": "خیر، دسترسی شما به ویدیوهای دوره و آپدیت‌های بعدی آن کاملاً دائمی و همیشگی است.",
+      "DisplayOrder": 2,
+      "IsActive": true
+    }
+  ],
+  "BlogCategories": [
+    {
+      "Key": "bcat-01",
+      "Name": "مهندسی نرم‌افزار",
+      "LatinName": "Software Engineering",
+      "Slug": "software-engineering",
+      "DisplayOrder": 1,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-02",
+      "Name": "توسعه وب",
+      "LatinName": "Web Engineering",
+      "Slug": "web-engineering",
+      "DisplayOrder": 2,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-03",
+      "Name": "هوش مصنوعی و داده",
+      "LatinName": "AI & Data",
+      "Slug": "ai-and-data",
+      "DisplayOrder": 3,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-04",
+      "Name": "دوآپس و امنیت",
+      "LatinName": "DevOps & Security",
+      "Slug": "devops-security",
+      "DisplayOrder": 4,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-05",
+      "Name": "طراحی و مسیر شغلی",
+      "LatinName": "Design & Career",
+      "Slug": "design-career",
+      "DisplayOrder": 5,
+      "ParentKey": null,
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-06",
+      "Name": "معماری و الگوهای طراحی",
+      "LatinName": "Architecture & Patterns",
+      "Slug": "architecture-patterns",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-01",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-07",
+      "Name": "کدنویسی تمیز و تست",
+      "LatinName": "Clean Code & Testing",
+      "Slug": "clean-code-testing",
+      "DisplayOrder": 2,
+      "ParentKey": "bcat-01",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-08",
+      "Name": "فرانت‌اند و UI وب",
+      "LatinName": "Frontend Web",
+      "Slug": "frontend-web",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-02",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-09",
+      "Name": "بک‌اند دات‌نت و API",
+      "LatinName": "DotNet & APIs",
+      "Slug": "dotnet-and-apis",
+      "DisplayOrder": 2,
+      "ParentKey": "bcat-02",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-10",
+      "Name": "پایگاه‌داده و کارایی",
+      "LatinName": "Database Tuning",
+      "Slug": "database-tuning",
+      "DisplayOrder": 3,
+      "ParentKey": "bcat-02",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-11",
+      "Name": "پایتون و ابزارهای علمی",
+      "LatinName": "Python Science",
+      "Slug": "python-science",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-03",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-12",
+      "Name": "مدل‌های زبانی و LLM",
+      "LatinName": "Large Language Models",
+      "Slug": "large-language-models",
+      "DisplayOrder": 2,
+      "ParentKey": "bcat-03",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-13",
+      "Name": "زیرساخت و کانتینر",
+      "LatinName": "Containers & Cloud",
+      "Slug": "containers-cloud",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-04",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-14",
+      "Name": "امنیت سرویس‌های وب",
+      "LatinName": "Web Security",
+      "Slug": "web-security",
+      "DisplayOrder": 2,
+      "ParentKey": "bcat-04",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-15",
+      "Name": "لینوکس و ابزار خط فرمان",
+      "LatinName": "Linux & CLI",
+      "Slug": "linux-cli",
+      "DisplayOrder": 3,
+      "ParentKey": "bcat-04",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-16",
+      "Name": "تجربه کاربری و فیگما",
+      "LatinName": "UX & Figma",
+      "Slug": "ux-and-figma",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-05",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-17",
+      "Name": "مهارت نرم و فریلنسینگ",
+      "LatinName": "Career & Freelance",
+      "Slug": "career-freelance",
+      "DisplayOrder": 2,
+      "ParentKey": "bcat-05",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-18",
+      "Name": "DDD و CQRS",
+      "LatinName": "DDD & CQRS",
+      "Slug": "ddd-and-cqrs",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-06",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-19",
+      "Name": "تست یکپارچه در دات‌نت",
+      "LatinName": "DotNet Integration Tests",
+      "Slug": "dotnet-integration-tests",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-07",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-20",
+      "Name": "نکات حرفه‌ای React و Next.js",
+      "LatinName": "React & NextJS Tips",
+      "Slug": "react-nextjs-tips",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-08",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-21",
+      "Name": "بهینه‌سازی ASP.NET Core",
+      "LatinName": "ASP.NET Core Optimization",
+      "Slug": "aspnet-core-optimization",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-09",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-22",
+      "Name": "تکنیک‌های PostgreSQL و Dapper",
+      "LatinName": "PostgreSQL & Dapper",
+      "Slug": "postgresql-dapper-tips",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-10",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-23",
+      "Name": "مهندسی پرامپت کاربردی",
+      "LatinName": "Applied Prompting",
+      "Slug": "applied-prompting",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-12",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-24",
+      "Name": "بهترین روش‌های داکر",
+      "LatinName": "Docker Best Practices",
+      "Slug": "docker-best-practices",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-13",
+      "IsActive": true
+    },
+    {
+      "Key": "bcat-25",
+      "Name": "ساخت دیزاین سیستم",
+      "LatinName": "Building Design Systems",
+      "Slug": "building-design-systems",
+      "DisplayOrder": 1,
+      "ParentKey": "bcat-16",
+      "IsActive": true
+    }
+  ],
+  "BlogPosts": [
+    {
+      "Key": "post-01",
+      "Title": "راهنمای عملی Clean Architecture و تفکیک لایه‌ها در .NET 9",
+      "ShortDescription": "چگونه دامین خود را از زیرساخت جدا نگه داریم تا کدها سال‌ها قابل نگهداری بمانند.",
+      "Content": "<p>چگونه دامین خود را از زیرساخت جدا نگه داریم تا کدها سال‌ها قابل نگهداری بمانند.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «راهنمای عملی Clean Architecture و تفکیک لایه‌ها در .NET 9» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-01",
+      "CategoryKey": "bcat-18",
+      "Slug": "clean-architecture-layers-dotnet9",
+      "Image": "/seeding/blogs/1.jpg",
+      "DisplayOrder": 1,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-02",
+      "Title": "مقایسه عمیق Dapper و EF Core در سرویس‌های پرترافیک",
+      "ShortDescription": "بررسی دقیق سرعت اجرا، مصرف حافظه و سناریوهای ترکیبی برای گرفتن بهترین بازدهی از دیتابیس.",
+      "Content": "<p>بررسی دقیق سرعت اجرا، مصرف حافظه و سناریوهای ترکیبی برای گرفتن بهترین بازدهی از دیتابیس.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «مقایسه عمیق Dapper و EF Core در سرویس‌های پرترافیک» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-07",
+      "CategoryKey": "bcat-22",
+      "Slug": "dapper-vs-ef-core-performance",
+      "Image": "/seeding/blogs/2.jpg",
+      "DisplayOrder": 2,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-03",
+      "Title": "الگوی Result Pattern به جای Exception برای کنترل جریان برنامه",
+      "ShortDescription": "چرا نباید از Exception برای خطاهای اعتبارسنجی منطقی استفاده کنیم و چگونه آن را تمیز پیاده کنیم.",
+      "Content": "<p>چرا نباید از Exception برای خطاهای اعتبارسنجی منطقی استفاده کنیم و چگونه آن را تمیز پیاده کنیم.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «الگوی Result Pattern به جای Exception برای کنترل جریان برنامه» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-01",
+      "CategoryKey": "bcat-07",
+      "Slug": "result-pattern-vs-exceptions",
+      "Image": "/seeding/blogs/3.jpg",
+      "DisplayOrder": 3,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-04",
+      "Title": "مهاجرت اصولی به React 19 و درک Server Components",
+      "ShortDescription": "نگاهی دقیق به تفاوت رندر سمت سرور و کلاینت و کاهش حجم باندل جاوااسکریپت.",
+      "Content": "<p>نگاهی دقیق به تفاوت رندر سمت سرور و کلاینت و کاهش حجم باندل جاوااسکریپت.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «مهاجرت اصولی به React 19 و درک Server Components» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-02",
+      "CategoryKey": "bcat-20",
+      "Slug": "react-19-server-components-guide",
+      "Image": "/seeding/blogs/4.jpg",
+      "DisplayOrder": 4,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-05",
+      "Title": "۱۰ اشتباه رایج در طراحی ایندکس‌های PostgreSQL",
+      "ShortDescription": "اشتباهاتی که کوئری‌های شما را با رشد داده‌ها کند می‌کنند و روش اصلاح آن‌ها با EXPLAIN ANALYZE.",
+      "Content": "<p>اشتباهاتی که کوئری‌های شما را با رشد داده‌ها کند می‌کنند و روش اصلاح آن‌ها با EXPLAIN ANALYZE.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «۱۰ اشتباه رایج در طراحی ایندکس‌های PostgreSQL» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-07",
+      "CategoryKey": "bcat-10",
+      "Slug": "postgresql-indexing-mistakes",
+      "Image": "/seeding/blogs/5.jpg",
+      "DisplayOrder": 5,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-06",
+      "Title": "چگونه یک Dockerfile بهینه و کم‌حجم با Multi-Stage Build بنویسیم؟",
+      "ShortDescription": "کاهش حجم ایمیج‌های دات‌نت و نود جی‌اس از ۱ گیگابایت به زیر ۲۰۰ مگابایت با امنیت بالاتر.",
+      "Content": "<p>کاهش حجم ایمیج‌های دات‌نت و نود جی‌اس از ۱ گیگابایت به زیر ۲۰۰ مگابایت با امنیت بالاتر.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «چگونه یک Dockerfile بهینه و کم‌حجم با Multi-Stage Build بنویسیم؟» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-05",
+      "CategoryKey": "bcat-24",
+      "Slug": "multi-stage-dockerfile-guide",
+      "Image": "/seeding/blogs/6.jpg",
+      "DisplayOrder": 6,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-07",
+      "Title": "طراحی دیزاین سیستم راست‌به‌چپ برای محصولات فارسی در Figma",
+      "ShortDescription": "نکات کلیدی درباره گریدبندی، فونت وزیرمتن، کنتراست رنگ‌ها و توکن‌های طراحی.",
+      "Content": "<p>نکات کلیدی درباره گریدبندی، فونت وزیرمتن، کنتراست رنگ‌ها و توکن‌های طراحی.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «طراحی دیزاین سیستم راست‌به‌چپ برای محصولات فارسی در Figma» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-04",
+      "CategoryKey": "bcat-25",
+      "Slug": "rtl-design-system-figma",
+      "Image": "/seeding/blogs/7.jpg",
+      "DisplayOrder": 7,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-08",
+      "Title": "معماری سیستم کشینگ با Redis و جلوگیری از Cache Stampede",
+      "ShortDescription": "بررسی الگوهای TTL، باطل‌سازی هوشمند و حفاظت از دیتابیس در ترافیک ناگهانی.",
+      "Content": "<p>بررسی الگوهای TTL، باطل‌سازی هوشمند و حفاظت از دیتابیس در ترافیک ناگهانی.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «معماری سیستم کشینگ با Redis و جلوگیری از Cache Stampede» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-16",
+      "CategoryKey": "bcat-21",
+      "Slug": "redis-caching-stampede-prevention",
+      "Image": "/seeding/blogs/8.jpg",
+      "DisplayOrder": 8,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-09",
+      "Title": "یکپارچه‌سازی امن API مدل‌های زبانی (LLM) در اپلیکیشن‌های سازمانی",
+      "ShortDescription": "معماری RAG، مدیریت هزینه توکن‌ها و اعتبارسنجی خروجی مدل‌های هوشمند.",
+      "Content": "<p>معماری RAG، مدیریت هزینه توکن‌ها و اعتبارسنجی خروجی مدل‌های هوشمند.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «یکپارچه‌سازی امن API مدل‌های زبانی (LLM) در اپلیکیشن‌های سازمانی» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-12",
+      "CategoryKey": "bcat-23",
+      "Slug": "enterprise-llm-rag-architecture",
+      "Image": "/seeding/blogs/9.jpg",
+      "DisplayOrder": 9,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-10",
+      "Title": "تست‌های یکپارچه واقعی با Testcontainers در ASP.NET Core",
+      "ShortDescription": "چرا تست روی دیتابیس واقعی PostgreSQL جایگزین مطمئن‌تری نسبت به In-Memory است.",
+      "Content": "<p>چرا تست روی دیتابیس واقعی PostgreSQL جایگزین مطمئن‌تری نسبت به In-Memory است.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «تست‌های یکپارچه واقعی با Testcontainers در ASP.NET Core» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-15",
+      "CategoryKey": "bcat-19",
+      "Slug": "integration-testing-testcontainers-dotnet",
+      "Image": "/seeding/blogs/10.jpg",
+      "DisplayOrder": 10,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-11",
+      "Title": "تایپ‌اسکریپت پیشرفته: استفاده هوشمندانه از Discriminated Unions",
+      "ShortDescription": "مدل‌سازی دقیق وضعیت‌های UI و پاسخ‌های API بدون امکان رخداد حالت‌های نامعتبر.",
+      "Content": "<p>مدل‌سازی دقیق وضعیت‌های UI و پاسخ‌های API بدون امکان رخداد حالت‌های نامعتبر.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «تایپ‌اسکریپت پیشرفته: استفاده هوشمندانه از Discriminated Unions» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-06",
+      "CategoryKey": "bcat-08",
+      "Slug": "typescript-discriminated-unions",
+      "Image": "/seeding/blogs/11.jpg",
+      "DisplayOrder": 11,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-12",
+      "Title": "امنیت کوکی‌های احراز هویت: HttpOnly، SameSite و CSRF",
+      "ShortDescription": "نکات حیاتی برای محافظت از نشست کاربران در برابر حملات رایج مرورگر.",
+      "Content": "<p>نکات حیاتی برای محافظت از نشست کاربران در برابر حملات رایج مرورگر.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «امنیت کوکی‌های احراز هویت: HttpOnly، SameSite و CSRF» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-08",
+      "CategoryKey": "bcat-14",
+      "Slug": "cookie-security-httponly-csrf",
+      "Image": "/seeding/blogs/12.jpg",
+      "DisplayOrder": 12,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-13",
+      "Title": "نکات طلایی استفاده از Tailwind CSS در پروژه‌های بزرگ",
+      "ShortDescription": "چگونه با تعریف کامپوننت‌های پایه و توکن‌های تمی از تکرار کلاس‌ها جلوگیری کنیم.",
+      "Content": "<p>چگونه با تعریف کامپوننت‌های پایه و توکن‌های تمی از تکرار کلاس‌ها جلوگیری کنیم.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «نکات طلایی استفاده از Tailwind CSS در پروژه‌های بزرگ» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-14",
+      "CategoryKey": "bcat-08",
+      "Slug": "tailwind-best-practices-scale",
+      "Image": "/seeding/blogs/13.jpg",
+      "DisplayOrder": 13,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-14",
+      "Title": "پایتون برای مهندسی داده: مقایسه Pandas و Polars",
+      "ShortDescription": "بررسی سرعت پردازش دیتاست‌های میلیونی و انتخاب ابزار مناسب برای پایپ‌لاین داده.",
+      "Content": "<p>بررسی سرعت پردازش دیتاست‌های میلیونی و انتخاب ابزار مناسب برای پایپ‌لاین داده.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «پایتون برای مهندسی داده: مقایسه Pandas و Polars» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-03",
+      "CategoryKey": "bcat-11",
+      "Slug": "python-pandas-vs-polars",
+      "Image": "/seeding/blogs/14.jpg",
+      "DisplayOrder": 14,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-15",
+      "Title": "راهنمای پیاده‌سازی Outbox Pattern برای ارسال مطمئن پیام‌ها",
+      "ShortDescription": "جلوگیری از ناهماهنگی بین ثبت در پایگاه‌داده و ارسال رویداد به RabbitMQ یا ایمیل.",
+      "Content": "<p>جلوگیری از ناهماهنگی بین ثبت در پایگاه‌داده و ارسال رویداد به RabbitMQ یا ایمیل.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «راهنمای پیاده‌سازی Outbox Pattern برای ارسال مطمئن پیام‌ها» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-09",
+      "CategoryKey": "bcat-06",
+      "Slug": "transactional-outbox-pattern-guide",
+      "Image": "/seeding/blogs/15.jpg",
+      "DisplayOrder": 15,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-16",
+      "Title": "چک‌لیست امن‌سازی سرور لینوکس اوبونتو پیش از انتشار پروژه",
+      "ShortDescription": "تنظیم فایروال UFW، غیرفعال‌سازی ورود روت، Fail2Ban و مانیتورینگ لاگ‌ها.",
+      "Content": "<p>تنظیم فایروال UFW، غیرفعال‌سازی ورود روت، Fail2Ban و مانیتورینگ لاگ‌ها.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «چک‌لیست امن‌سازی سرور لینوکس اوبونتو پیش از انتشار پروژه» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-13",
+      "CategoryKey": "bcat-15",
+      "Slug": "ubuntu-server-hardening-checklist",
+      "Image": "/seeding/blogs/16.jpg",
+      "DisplayOrder": 16,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-17",
+      "Title": "نحوه نگارش APIهای RESTful تمیز با مستندات OpenAPI",
+      "ShortDescription": "استاندارد نام‌گذاری اندپوینت‌ها، کدهای وضعیت HTTP و نسخه‌بندی بدون شکستن کلاینت.",
+      "Content": "<p>استاندارد نام‌گذاری اندپوینت‌ها، کدهای وضعیت HTTP و نسخه‌بندی بدون شکستن کلاینت.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «نحوه نگارش APIهای RESTful تمیز با مستندات OpenAPI» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-20",
+      "CategoryKey": "bcat-09",
+      "Slug": "clean-restful-api-design-standards",
+      "Image": "/seeding/blogs/17.jpg",
+      "DisplayOrder": 17,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-18",
+      "Title": "تسلط بر Git Rebase و تمیز نگه‌داشتن تاریخچه مخزن",
+      "ShortDescription": "چه زمانی از Merge و چه زمانی از Rebase استفاده کنیم تا تاریخچه پروژه خوانا بماند.",
+      "Content": "<p>چه زمانی از Merge و چه زمانی از Rebase استفاده کنیم تا تاریخچه پروژه خوانا بماند.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «تسلط بر Git Rebase و تمیز نگه‌داشتن تاریخچه مخزن» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-18",
+      "CategoryKey": "bcat-07",
+      "Slug": "git-rebase-clean-history",
+      "Image": "/seeding/blogs/18.jpg",
+      "DisplayOrder": 18,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-19",
+      "Title": "مقایسه معماری وضعیت در Flutter: از Provider تا Bloc و Riverpod",
+      "ShortDescription": "انتخاب بهترین الگوی مدیریت وضعیت بر اساس اندازه تیم و پیچیدگی اپلیکیشن موبایل.",
+      "Content": "<p>انتخاب بهترین الگوی مدیریت وضعیت بر اساس اندازه تیم و پیچیدگی اپلیکیشن موبایل.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «مقایسه معماری وضعیت در Flutter: از Provider تا Bloc و Riverpod» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-10",
+      "CategoryKey": "bcat-01",
+      "Slug": "flutter-state-management-comparison",
+      "Image": "/seeding/blogs/19.jpg",
+      "DisplayOrder": 19,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-20",
+      "Title": "بهینه‌سازی Core Web Vitals و LCP برای سئو تکنیکال",
+      "ShortDescription": "بهبود سرعت بارگذاری تصاویر، پیش‌بارگذاری فونت‌ها و حذف رندرهای مسدودکننده.",
+      "Content": "<p>بهبود سرعت بارگذاری تصاویر، پیش‌بارگذاری فونت‌ها و حذف رندرهای مسدودکننده.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «بهینه‌سازی Core Web Vitals و LCP برای سئو تکنیکال» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-14",
+      "CategoryKey": "bcat-02",
+      "Slug": "core-web-vitals-lcp-optimization",
+      "Image": "/seeding/blogs/20.jpg",
+      "DisplayOrder": 20,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-21",
+      "Title": "چگونه برای مصاحبه فنی بک‌اند آماده شویم؟",
+      "ShortDescription": "مرور مباحث کلیدی شبکه، دیتابیس، طراحی سیستم و حل مسئله الگوریتمی.",
+      "Content": "<p>مرور مباحث کلیدی شبکه، دیتابیس، طراحی سیستم و حل مسئله الگوریتمی.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «چگونه برای مصاحبه فنی بک‌اند آماده شویم؟» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-25",
+      "CategoryKey": "bcat-17",
+      "Slug": "backend-technical-interview-guide",
+      "Image": "/seeding/blogs/21.jpg",
+      "DisplayOrder": 21,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-22",
+      "Title": "تفاوت Event Loop در مرورگر و Node.js به زبان ساده",
+      "ShortDescription": "درک دقیق ترتیب اجرای Microtaskها، تایمرها و عملیات ورودی-خروجی غیرمسدودکننده.",
+      "Content": "<p>درک دقیق ترتیب اجرای Microtaskها، تایمرها و عملیات ورودی-خروجی غیرمسدودکننده.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «تفاوت Event Loop در مرورگر و Node.js به زبان ساده» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-11",
+      "CategoryKey": "bcat-02",
+      "Slug": "event-loop-browser-vs-nodejs",
+      "Image": "/seeding/blogs/22.jpg",
+      "DisplayOrder": 22,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-23",
+      "Title": "مبانی طراحی تجربه کاربری برای صفحات پرداخت و تسویه حساب",
+      "ShortDescription": "کاهش نرخ رهاشدگی سبد خرید با ساده‌سازی فرم‌ها و پیام‌های شفاف خطا.",
+      "Content": "<p>کاهش نرخ رهاشدگی سبد خرید با ساده‌سازی فرم‌ها و پیام‌های شفاف خطا.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «مبانی طراحی تجربه کاربری برای صفحات پرداخت و تسویه حساب» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-04",
+      "CategoryKey": "bcat-16",
+      "Slug": "checkout-ux-design-principles",
+      "Image": "/seeding/blogs/23.jpg",
+      "DisplayOrder": 23,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-24",
+      "Title": "استقرار بدون قطعی (Zero-Downtime Deployment) با Nginx و Docker",
+      "ShortDescription": "پیکربندی Health Check و جابجایی ترافیک هنگام انتشار نسخه جدید سرویس.",
+      "Content": "<p>پیکربندی Health Check و جابجایی ترافیک هنگام انتشار نسخه جدید سرویس.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «استقرار بدون قطعی (Zero-Downtime Deployment) با Nginx و Docker» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-05",
+      "CategoryKey": "bcat-13",
+      "Slug": "zero-downtime-docker-nginx",
+      "Image": "/seeding/blogs/24.jpg",
+      "DisplayOrder": 24,
+      "DisplayStatus": "Published"
+    },
+    {
+      "Key": "post-25",
+      "Title": "نقشه راه تبدیل شدن به مهندس نرم‌افزار فول‌استک در سال جاری",
+      "ShortDescription": "پیش‌نویس راهنمای گام‌به‌گام مهارت‌های کلیدی فرانت‌اند، بک‌اند و دوآپس.",
+      "Content": "<p>پیش‌نویس راهنمای گام‌به‌گام مهارت‌های کلیدی فرانت‌اند، بک‌اند و دوآپس.</p><h2>مقدمه و اهمیت موضوع</h2><p>در پروژه‌های نرم‌افزاری امروزی، رعایت اصول مهندسی در مبحث «نقشه راه تبدیل شدن به مهندس نرم‌افزار فول‌استک در سال جاری» نقش تعیین‌کننده‌ای در سرعت توسعه تیمی و پایداری محصول دارد.</p><h2>نکات کلیدی پیاده‌سازی</h2><ul><li>شروع با مرزهای شفاف بین لایه‌های منطق کسب‌وکار و جزئیات فنی</li><li>اندازه‌گیری واقعی عملکرد قبل از هرگونه بهینه‌سازی زودهنگام</li><li>مستندسازی قراردادها و نوشتن تست‌های قابل اعتماد</li></ul><p>با به‌کارگیری این رویکردها در پروژه‌های روزمره، کیفیت کد و آرامش تیم هنگام توسعه ویژگی‌های جدید به شکل محسوسی افزایش می‌یابد.</p>",
+      "AuthorKey": "user-23",
+      "CategoryKey": "bcat-17",
+      "Slug": "fullstack-roadmap-draft-guide",
+      "Image": "/seeding/blogs/25.jpg",
+      "DisplayOrder": 25,
+      "DisplayStatus": "Draft"
+    }
+  ],
+  "Faqs": [
+    {
+      "Title": "چگونه می‌توانم در آکادمی وایلند ثبت‌نام و خرید کنم؟",
+      "Description": "کافی است با شماره موبایل خود وارد شوید یا حساب کاربری بسازید، دوره مورد نظر را به سبد خرید اضافه کنید و از طریق درگاه پرداخت آنلاین تسویه نمایید.",
+      "DisplayOrder": 1,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا امکان تماشای ویدیوهای دوره بلافاصله پس از پرداخت وجود دارد؟",
+      "Description": "بله، بلافاصله پس از تایید موفق تراکنش بانکی، دسترسی شما به تمام سرفصل‌ها و فایل‌های دوره به صورت آنی فعال می‌شود.",
+      "DisplayOrder": 2,
+      "IsActive": true
+    },
+    {
+      "Title": "ویدیوهای آموزشی روی چه بستری پخش می‌شوند؟",
+      "Description": "برای پایداری بالا، مصرف بهینه اینترنت نیم‌بها و کیفیت پخش متناسب با سرعت اینترنت شما، ویدیوهای دوره‌ها به صورت امن از طریق سرویس آپارات در پنل پخش می‌شوند.",
+      "DisplayOrder": 3,
+      "IsActive": true
+    },
+    {
+      "Title": "کد تخفیف را کجا باید وارد کنم؟",
+      "Description": "در صفحه سبد خرید و پیش از انتقال به درگاه پرداخت، کادر «کد تخفیف» قرار دارد که پس از وارد کردن و تایید، مبلغ نهایی بلافاصله به‌روزرسانی می‌شود.",
+      "DisplayOrder": 4,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا پس از خرید می‌توانم فاکتور رسمی یا قابل چاپ دریافت کنم؟",
+      "Description": "بله، در بخش «سفارش‌ها و فاکتورها» در پنل کاربری، نسخه کامل و قابل چاپ PDF برای هر پرداخت موفق در دسترس است.",
+      "DisplayOrder": 5,
+      "IsActive": true
+    },
+    {
+      "Title": "چگونه با مدرس دوره درباره اشکالات کدنویسی ارتباط بگیرم؟",
+      "Description": "در پایین صفحه هر دوره بخش پرسش و پاسخ و نظرات فعال است که مدرس و پشتیبان علمی دوره مستقیماً به سوالات شما پاسخ می‌دهند.",
+      "DisplayOrder": 6,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا دوره‌های رایگان هم کیفیت و پشتیبانی دارند؟",
+      "Description": "بله، دوره‌های رایگان و جلسات پیش‌نمایش دقیقاً با همان کیفیت آموزشی و استاندارد کدنویسی دوره‌های پولی ارائه می‌شوند.",
+      "DisplayOrder": 7,
+      "IsActive": true
+    },
+    {
+      "Title": "اگر رمز عبور خود را فراموش کنم چه کار باید بکنم؟",
+      "Description": "در صفحه ورود می‌توانید از گزینه ورود با کد یکبار مصرف پیامکی (OTP) یا بازیابی رمز عبور استفاده کنید.",
+      "DisplayOrder": 8,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا امکان مشاهده دوره‌ها با موبایل و تبلت هم وجود دارد؟",
+      "Description": "بله، طراحی سایت و پخش‌کننده ویدیو کاملاً واکنش‌گراست و در موبایل، تبلت و دسکتاپ به نرمی اجرا می‌شود.",
+      "DisplayOrder": 9,
+      "IsActive": true
+    },
+    {
+      "Title": "چطور می‌توانم چند دوره را همزمان در یک سفارش بخرم؟",
+      "Description": "هر تعداد دوره را به سبد خرید اضافه کنید و در نهایت کل سبد خرید را با یک تراکنش پرداخت نمایید.",
+      "DisplayOrder": 10,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا امکان بازگشت وجه وجود دارد؟",
+      "Description": "در صورت بروز مشکل فنی حل‌نشدنی یا مغایرت سرفصل‌ها با توضیحات صفحه دوره، طبق قوانین پشتیبانی تا ۷ روز امکان بررسی و عودت وجه وجود دارد.",
+      "DisplayOrder": 11,
+      "IsActive": true
+    },
+    {
+      "Title": "چگونه دوره‌هایی که خریده‌ام را پیدا کنم؟",
+      "Description": "پس از ورود به حساب کاربری، از منوی پروفایل وارد بخش «دوره‌های من» شوید تا تمام دوره‌های خریداری‌شده و میزان پیشرفت خود را ببینید.",
+      "DisplayOrder": 12,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا میزان پیشرفت مشاهده هر جلسه ذخیره می‌شود؟",
+      "Description": "بله، سیستم به صورت خودکار وضعیت تکمیل جلسات و آخرین موقعیت پخش شما را ثبت می‌کند تا با دکمه «ادامه یادگیری» از همان‌جا ادامه دهید.",
+      "DisplayOrder": 13,
+      "IsActive": true
+    },
+    {
+      "Title": "فایل‌های تمرینی و سورس کد هر جلسه کجا قرار دارند؟",
+      "Description": "زیر هر درس یا در لیست جلسات دوره، پیوست‌های قابل دانلود شامل سورس کد و جزوه PDF برای دانشجویان دوره نمایش داده می‌شوند.",
+      "DisplayOrder": 14,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا برای شرکت در دوره‌های پیشرفته باید دوره‌های پایه را بگذرانم؟",
+      "Description": "در صفحه هر دوره پیش‌نیازهای لازم دقیقاً مشخص شده است؛ اگر به مبانی مسلط باشید می‌توانید مستقیم دوره تخصصی را شروع کنید.",
+      "DisplayOrder": 15,
+      "IsActive": true
+    },
+    {
+      "Title": "چطور می‌توانم یک دوره را برای خرید بعدی ذخیره کنم؟",
+      "Description": "با کلیک روی آیکون علاقه‌مندی در کارت یا صفحه دوره، دوره به لیست «علاقه‌مندی‌های من» در پروفایل شما اضافه می‌شود.",
+      "DisplayOrder": 16,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا تخفیف‌های شگفت‌انگیز دوره شامل کد تخفیف هم می‌شوند؟",
+      "Description": "برخی کدهای تخفیف عمومی یا مناسبتی با قوانین حداقل مبلغ سبد خرید بر روی مجموع سبد قابل اعمال هستند که جزئیات آن هنگام ثبت کد نمایش داده می‌شود.",
+      "DisplayOrder": 17,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا برای پروژه‌های تیمی و سازمانی تخفیف گروهی دارید؟",
+      "Description": "بله، شرکت‌ها و تیم‌های برنامه‌نویسی می‌توانند برای خرید چند لایسنس سازمانی از طریق صفحه تماس با ما درخواست خود را ثبت کنند.",
+      "DisplayOrder": 18,
+      "IsActive": true
+    },
+    {
+      "Title": "چگونه به عنوان مدرس در آکادمی وایلند همکاری کنم؟",
+      "Description": "اگر تجربه عملی و نمونه تدریس باکیفیت دارید، می‌توانید رزومه و سرفصل پیشنهادی خود را از طریق راه‌های ارتباطی صفحه تماس با ما ارسال نمایید.",
+      "DisplayOrder": 19,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا بروزرسانی‌های جدید دوره‌ها رایگان است؟",
+      "Description": "بله، تمام آپدیت‌ها و جلسات تکمیلی که در آینده به دوره اضافه شوند بدون دریافت هزینه اضافه در اختیار خریداران قبلی قرار می‌گیرند.",
+      "DisplayOrder": 20,
+      "IsActive": true
+    },
+    {
+      "Title": "در صورت قطع شدن اینترنت حین پرداخت چه اتفاقی می‌افتد؟",
+      "Description": "در صورت کسر وجه و تکمیل نشدن بازگشت به سایت، وجه معمولاً ظرف ۷۲ ساعت به حساب شما برمی‌گردد؛ در غیر این صورت با شماره پیگیری با پشتیبانی تماس بگیرید.",
+      "DisplayOrder": 21,
+      "IsActive": true
+    },
+    {
+      "Title": "آیا می‌توانم هم با شماره موبایل و هم با ایمیل وارد شوم؟",
+      "Description": "بله، هنگام ثبت‌نام یا در بخش تنظیمات پروفایل می‌توانید ایمیل و شماره موبایل خود را متصل و با هرکدام وارد شوید.",
+      "DisplayOrder": 22,
+      "IsActive": true
+    },
+    {
+      "Title": "مدت زمان اعتبار کدهای تخفیف چقدر است؟",
+      "Description": "هر کد تخفیف دارای بازه تاریخ شروع و انقضا و سقف تعداد استفاده مشخص است که در کمپین‌های اطلاع‌رسانی اعلام می‌شود.",
+      "DisplayOrder": 23,
+      "IsActive": true
+    },
+    {
+      "Title": "چطور نظر یا امتیاز خود را درباره یک دوره ثبت کنم؟",
+      "Description": "در بخش پایانی صفحه دوره یا مقاله بلاگ، فرم ارسال دیدگاه قرار دارد و پاسخ‌های مدرس به صورت زنجیره‌ای زیر نظر شما نمایش داده می‌شوند.",
+      "DisplayOrder": 24,
+      "IsActive": true
+    },
+    {
+      "Title": "راه‌های ارتباط سریع با تیم پشتیبانی وایلند کدام‌ها هستند؟",
+      "Description": "از صفحه «تماس با ما» می‌توانید به شماره تلفن، ایمیل، آدرس نقشه و شبکه‌های اجتماعی رسمی تلگرام و اینستاگرام آکادمی دسترسی داشته باشید.",
+      "DisplayOrder": 25,
+      "IsActive": true
+    }
+  ],
+  "Coupons": [
+    {
+      "Key": "coup-01",
+      "Code": "WHYLAND20",
+      "Type": "Percentage",
+      "Value": 20,
+      "MinOrderAmount": 1500000,
+      "UsageLimit": 500,
+      "StartOffsetDays": -30,
+      "EndOffsetDays": 90,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-02",
+      "Code": "WELCOME15",
+      "Type": "Percentage",
+      "Value": 15,
+      "MinOrderAmount": 1000000,
+      "UsageLimit": 1000,
+      "StartOffsetDays": -45,
+      "EndOffsetDays": 120,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-03",
+      "Code": "BACKEND25",
+      "Type": "Percentage",
+      "Value": 25,
+      "MinOrderAmount": 2500000,
+      "UsageLimit": 250,
+      "StartOffsetDays": -15,
+      "EndOffsetDays": 45,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-04",
+      "Code": "FRONTEND300K",
+      "Type": "FixedAmount",
+      "Value": 300000,
+      "MinOrderAmount": 1800000,
+      "UsageLimit": 300,
+      "StartOffsetDays": -20,
+      "EndOffsetDays": 60,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-05",
+      "Code": "NOWRUZ400K",
+      "Type": "FixedAmount",
+      "Value": 400000,
+      "MinOrderAmount": 2000000,
+      "UsageLimit": 400,
+      "StartOffsetDays": -10,
+      "EndOffsetDays": 50,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-06",
+      "Code": "STUDENT30",
+      "Type": "Percentage",
+      "Value": 30,
+      "MinOrderAmount": 1200000,
+      "UsageLimit": 200,
+      "StartOffsetDays": -25,
+      "EndOffsetDays": 75,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-07",
+      "Code": "VIP500K",
+      "Type": "FixedAmount",
+      "Value": 500000,
+      "MinOrderAmount": 3500000,
+      "UsageLimit": 100,
+      "StartOffsetDays": -14,
+      "EndOffsetDays": 60,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-08",
+      "Code": "DEVOPS10",
+      "Type": "Percentage",
+      "Value": 10,
+      "MinOrderAmount": null,
+      "UsageLimit": null,
+      "StartOffsetDays": -60,
+      "EndOffsetDays": 180,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-09",
+      "Code": "PYTHON250K",
+      "Type": "FixedAmount",
+      "Value": 250000,
+      "MinOrderAmount": 1500000,
+      "UsageLimit": 350,
+      "StartOffsetDays": -18,
+      "EndOffsetDays": 40,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-10",
+      "Code": "DOTNET9VIP",
+      "Type": "Percentage",
+      "Value": 20,
+      "MinOrderAmount": 3000000,
+      "UsageLimit": 150,
+      "StartOffsetDays": -7,
+      "EndOffsetDays": 30,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-11",
+      "Code": "FLASH40",
+      "Type": "Percentage",
+      "Value": 40,
+      "MinOrderAmount": 2500000,
+      "UsageLimit": 50,
+      "StartOffsetDays": -3,
+      "EndOffsetDays": 10,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-12",
+      "Code": "DESIGN150K",
+      "Type": "FixedAmount",
+      "Value": 150000,
+      "MinOrderAmount": 1000000,
+      "UsageLimit": 200,
+      "StartOffsetDays": -20,
+      "EndOffsetDays": 80,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-13",
+      "Code": "CODER2026",
+      "Type": "Percentage",
+      "Value": 18,
+      "MinOrderAmount": 1800000,
+      "UsageLimit": 600,
+      "StartOffsetDays": -5,
+      "EndOffsetDays": 100,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-14",
+      "Code": "BUNDLE600K",
+      "Type": "FixedAmount",
+      "Value": 600000,
+      "MinOrderAmount": 4000000,
+      "UsageLimit": 120,
+      "StartOffsetDays": -12,
+      "EndOffsetDays": 55,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-15",
+      "Code": "SPRING22",
+      "Type": "Percentage",
+      "Value": 22,
+      "MinOrderAmount": 2000000,
+      "UsageLimit": 300,
+      "StartOffsetDays": -9,
+      "EndOffsetDays": 35,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-16",
+      "Code": "FIRSTBUY",
+      "Type": "FixedAmount",
+      "Value": 200000,
+      "MinOrderAmount": 900000,
+      "UsageLimit": 800,
+      "StartOffsetDays": -40,
+      "EndOffsetDays": 150,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-17",
+      "Code": "AIAGENT25",
+      "Type": "Percentage",
+      "Value": 25,
+      "MinOrderAmount": 2200000,
+      "UsageLimit": 180,
+      "StartOffsetDays": -8,
+      "EndOffsetDays": 45,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-18",
+      "Code": "FASTCODE100K",
+      "Type": "FixedAmount",
+      "Value": 100000,
+      "MinOrderAmount": 500000,
+      "UsageLimit": 500,
+      "StartOffsetDays": -22,
+      "EndOffsetDays": 70,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-19",
+      "Code": "YALDA1403",
+      "Type": "Percentage",
+      "Value": 35,
+      "MinOrderAmount": 1500000,
+      "UsageLimit": 300,
+      "StartOffsetDays": -120,
+      "EndOffsetDays": -30,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-20",
+      "Code": "WINTEROLD",
+      "Type": "FixedAmount",
+      "Value": 350000,
+      "MinOrderAmount": 2000000,
+      "UsageLimit": 150,
+      "StartOffsetDays": -90,
+      "EndOffsetDays": -15,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-21",
+      "Code": "BLACKFRI50",
+      "Type": "Percentage",
+      "Value": 50,
+      "MinOrderAmount": 3000000,
+      "UsageLimit": 100,
+      "StartOffsetDays": -150,
+      "EndOffsetDays": -60,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-22",
+      "Code": "SUMMERUP20",
+      "Type": "Percentage",
+      "Value": 20,
+      "MinOrderAmount": 1500000,
+      "UsageLimit": 400,
+      "StartOffsetDays": 15,
+      "EndOffsetDays": 75,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-23",
+      "Code": "TECHFEST500K",
+      "Type": "FixedAmount",
+      "Value": 500000,
+      "MinOrderAmount": 3000000,
+      "UsageLimit": 250,
+      "StartOffsetDays": 10,
+      "EndOffsetDays": 40,
+      "IsActive": true
+    },
+    {
+      "Key": "coup-24",
+      "Code": "PAUSE15",
+      "Type": "Percentage",
+      "Value": 15,
+      "MinOrderAmount": 1000000,
+      "UsageLimit": 100,
+      "StartOffsetDays": -20,
+      "EndOffsetDays": 40,
+      "IsActive": false
+    },
+    {
+      "Key": "coup-25",
+      "Code": "TESTADMIN",
+      "Type": "FixedAmount",
+      "Value": 100000,
+      "MinOrderAmount": 500000,
+      "UsageLimit": 10,
+      "StartOffsetDays": -10,
+      "EndOffsetDays": 20,
+      "IsActive": false
+    }
+  ],
+  "Orders": [
+    {
+      "Key": "ord-01",
+      "UserKey": "user-01",
+      "CouponKey": "coup-01",
+      "CouponDiscountAmount": 768000,
+      "CreatedDaysAgo": 29,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-01",
+          "UnitPrice": 3840000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-02",
+      "UserKey": "user-02",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 28,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-02",
+          "UnitPrice": 3700000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-03",
+      "UserKey": "user-03",
+      "CouponKey": "coup-02",
+      "CouponDiscountAmount": 369750,
+      "CreatedDaysAgo": 27,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-03",
+          "UnitPrice": 2465000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-04",
+      "UserKey": "user-04",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 26,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-04",
+          "UnitPrice": 2400000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-05",
+      "UserKey": "user-05",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 25,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-05",
+          "UnitPrice": 1462500,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-06",
+      "UserKey": "user-06",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 24,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-06",
+          "UnitPrice": 3600000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-07",
+      "UserKey": "user-07",
+      "CouponKey": "coup-04",
+      "CouponDiscountAmount": 300000,
+      "CreatedDaysAgo": 23,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-07",
+          "UnitPrice": 4050000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-08",
+      "UserKey": "user-08",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 22,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-08",
+          "UnitPrice": 2800000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-09",
+      "UserKey": "user-09",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 21,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-09",
+          "UnitPrice": 1600000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-10",
+      "UserKey": "user-10",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 20,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-10",
+          "UnitPrice": 3230000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-11",
+      "UserKey": "user-11",
+      "CouponKey": "coup-06",
+      "CouponDiscountAmount": 1020000,
+      "CreatedDaysAgo": 19,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-11",
+          "UnitPrice": 3400000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-12",
+      "UserKey": "user-12",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 18,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-12",
+          "UnitPrice": 3920000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-13",
+      "UserKey": "user-13",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 17,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-13",
+          "UnitPrice": 2800000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-14",
+      "UserKey": "user-14",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 16,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-14",
+          "UnitPrice": 3900000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-15",
+      "UserKey": "user-15",
+      "CouponKey": "coup-08",
+      "CouponDiscountAmount": 229500,
+      "CreatedDaysAgo": 15,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-15",
+          "UnitPrice": 2295000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-16",
+      "UserKey": "user-16",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 14,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-16",
+          "UnitPrice": 3500000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-17",
+      "UserKey": "user-17",
+      "CouponKey": "coup-01",
+      "CouponDiscountAmount": 450000,
+      "CreatedDaysAgo": 13,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-17",
+          "UnitPrice": 2250000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-18",
+      "UserKey": "user-18",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 12,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-18",
+          "UnitPrice": 2200000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-19",
+      "UserKey": "user-19",
+      "CouponKey": "coup-02",
+      "CouponDiscountAmount": 630000,
+      "CreatedDaysAgo": 11,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-19",
+          "UnitPrice": 4200000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-20",
+      "UserKey": "user-20",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 10,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-20",
+          "UnitPrice": 1850000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-21",
+      "UserKey": "user-21",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 9,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-23",
+          "UnitPrice": 2520000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-22",
+      "UserKey": "user-22",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 8,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-01",
+          "UnitPrice": 3840000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-23",
+      "UserKey": "user-23",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 7,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-02",
+          "UnitPrice": 3700000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-24",
+      "UserKey": "user-24",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 6,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-03",
+          "UnitPrice": 2465000,
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Key": "ord-25",
+      "UserKey": "user-25",
+      "CouponKey": null,
+      "CouponDiscountAmount": 0,
+      "CreatedDaysAgo": 5,
+      "Status": "Paid",
+      "Items": [
+        {
+          "CourseKey": "course-04",
+          "UnitPrice": 2400000,
+          "Quantity": 1
+        }
+      ]
+    }
+  ],
+  "Payments": [
+    {
+      "Key": "pay-01",
+      "OrderKey": "ord-01",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 3072000,
+      "Authority": "A00000000000000000000000000001001",
+      "TrackingNumber": "WL-9841001",
+      "Status": "Successful",
+      "PaidDaysAgo": 29
+    },
+    {
+      "Key": "pay-02",
+      "OrderKey": "ord-02",
+      "PaymentMethod": "BankGateway",
+      "Amount": 3700000,
+      "Authority": "A00000000000000000000000000001002",
+      "TrackingNumber": "WL-9841002",
+      "Status": "Successful",
+      "PaidDaysAgo": 28
+    },
+    {
+      "Key": "pay-03",
+      "OrderKey": "ord-03",
+      "PaymentMethod": "SnappPay",
+      "Amount": 2095250,
+      "Authority": "A00000000000000000000000000001003",
+      "TrackingNumber": "WL-9841003",
+      "Status": "Successful",
+      "PaidDaysAgo": 27
+    },
+    {
+      "Key": "pay-04",
+      "OrderKey": "ord-04",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 2400000,
+      "Authority": "A00000000000000000000000000001004",
+      "TrackingNumber": "WL-9841004",
+      "Status": "Successful",
+      "PaidDaysAgo": 26
+    },
+    {
+      "Key": "pay-05",
+      "OrderKey": "ord-05",
+      "PaymentMethod": "BankGateway",
+      "Amount": 1462500,
+      "Authority": "A00000000000000000000000000001005",
+      "TrackingNumber": "WL-9841005",
+      "Status": "Successful",
+      "PaidDaysAgo": 25
+    },
+    {
+      "Key": "pay-06",
+      "OrderKey": "ord-06",
+      "PaymentMethod": "SnappPay",
+      "Amount": 3600000,
+      "Authority": "A00000000000000000000000000001006",
+      "TrackingNumber": "WL-9841006",
+      "Status": "Successful",
+      "PaidDaysAgo": 24
+    },
+    {
+      "Key": "pay-07",
+      "OrderKey": "ord-07",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 3750000,
+      "Authority": "A00000000000000000000000000001007",
+      "TrackingNumber": "WL-9841007",
+      "Status": "Successful",
+      "PaidDaysAgo": 23
+    },
+    {
+      "Key": "pay-08",
+      "OrderKey": "ord-08",
+      "PaymentMethod": "BankGateway",
+      "Amount": 2800000,
+      "Authority": "A00000000000000000000000000001008",
+      "TrackingNumber": "WL-9841008",
+      "Status": "Successful",
+      "PaidDaysAgo": 22
+    },
+    {
+      "Key": "pay-09",
+      "OrderKey": "ord-09",
+      "PaymentMethod": "SnappPay",
+      "Amount": 1600000,
+      "Authority": "A00000000000000000000000000001009",
+      "TrackingNumber": "WL-9841009",
+      "Status": "Successful",
+      "PaidDaysAgo": 21
+    },
+    {
+      "Key": "pay-10",
+      "OrderKey": "ord-10",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 3230000,
+      "Authority": "A00000000000000000000000000001010",
+      "TrackingNumber": "WL-9841010",
+      "Status": "Successful",
+      "PaidDaysAgo": 20
+    },
+    {
+      "Key": "pay-11",
+      "OrderKey": "ord-11",
+      "PaymentMethod": "BankGateway",
+      "Amount": 2380000,
+      "Authority": "A00000000000000000000000000001011",
+      "TrackingNumber": "WL-9841011",
+      "Status": "Successful",
+      "PaidDaysAgo": 19
+    },
+    {
+      "Key": "pay-12",
+      "OrderKey": "ord-12",
+      "PaymentMethod": "SnappPay",
+      "Amount": 3920000,
+      "Authority": "A00000000000000000000000000001012",
+      "TrackingNumber": "WL-9841012",
+      "Status": "Successful",
+      "PaidDaysAgo": 18
+    },
+    {
+      "Key": "pay-13",
+      "OrderKey": "ord-13",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 2800000,
+      "Authority": "A00000000000000000000000000001013",
+      "TrackingNumber": "WL-9841013",
+      "Status": "Successful",
+      "PaidDaysAgo": 17
+    },
+    {
+      "Key": "pay-14",
+      "OrderKey": "ord-14",
+      "PaymentMethod": "BankGateway",
+      "Amount": 3900000,
+      "Authority": "A00000000000000000000000000001014",
+      "TrackingNumber": "WL-9841014",
+      "Status": "Successful",
+      "PaidDaysAgo": 16
+    },
+    {
+      "Key": "pay-15",
+      "OrderKey": "ord-15",
+      "PaymentMethod": "SnappPay",
+      "Amount": 2065500,
+      "Authority": "A00000000000000000000000000001015",
+      "TrackingNumber": "WL-9841015",
+      "Status": "Successful",
+      "PaidDaysAgo": 15
+    },
+    {
+      "Key": "pay-16",
+      "OrderKey": "ord-16",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 3500000,
+      "Authority": "A00000000000000000000000000001016",
+      "TrackingNumber": "WL-9841016",
+      "Status": "Successful",
+      "PaidDaysAgo": 14
+    },
+    {
+      "Key": "pay-17",
+      "OrderKey": "ord-17",
+      "PaymentMethod": "BankGateway",
+      "Amount": 1800000,
+      "Authority": "A00000000000000000000000000001017",
+      "TrackingNumber": "WL-9841017",
+      "Status": "Successful",
+      "PaidDaysAgo": 13
+    },
+    {
+      "Key": "pay-18",
+      "OrderKey": "ord-18",
+      "PaymentMethod": "SnappPay",
+      "Amount": 2200000,
+      "Authority": "A00000000000000000000000000001018",
+      "TrackingNumber": "WL-9841018",
+      "Status": "Successful",
+      "PaidDaysAgo": 12
+    },
+    {
+      "Key": "pay-19",
+      "OrderKey": "ord-19",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 3570000,
+      "Authority": "A00000000000000000000000000001019",
+      "TrackingNumber": "WL-9841019",
+      "Status": "Successful",
+      "PaidDaysAgo": 11
+    },
+    {
+      "Key": "pay-20",
+      "OrderKey": "ord-20",
+      "PaymentMethod": "BankGateway",
+      "Amount": 1850000,
+      "Authority": "A00000000000000000000000000001020",
+      "TrackingNumber": "WL-9841020",
+      "Status": "Successful",
+      "PaidDaysAgo": 10
+    },
+    {
+      "Key": "pay-21",
+      "OrderKey": "ord-21",
+      "PaymentMethod": "SnappPay",
+      "Amount": 2520000,
+      "Authority": "A00000000000000000000000000001021",
+      "TrackingNumber": "WL-9841021",
+      "Status": "Successful",
+      "PaidDaysAgo": 9
+    },
+    {
+      "Key": "pay-22",
+      "OrderKey": "ord-22",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 3840000,
+      "Authority": "A00000000000000000000000000001022",
+      "TrackingNumber": "WL-9841022",
+      "Status": "Successful",
+      "PaidDaysAgo": 8
+    },
+    {
+      "Key": "pay-23",
+      "OrderKey": "ord-23",
+      "PaymentMethod": "BankGateway",
+      "Amount": 3700000,
+      "Authority": "A00000000000000000000000000001023",
+      "TrackingNumber": "WL-9841023",
+      "Status": "Successful",
+      "PaidDaysAgo": 7
+    },
+    {
+      "Key": "pay-24",
+      "OrderKey": "ord-24",
+      "PaymentMethod": "SnappPay",
+      "Amount": 2465000,
+      "Authority": "A00000000000000000000000000001024",
+      "TrackingNumber": "WL-9841024",
+      "Status": "Successful",
+      "PaidDaysAgo": 6
+    },
+    {
+      "Key": "pay-25",
+      "OrderKey": "ord-25",
+      "PaymentMethod": "ZarinPal",
+      "Amount": 2400000,
+      "Authority": "A00000000000000000000000000001025",
+      "TrackingNumber": "WL-9841025",
+      "Status": "Successful",
+      "PaidDaysAgo": 5
+    }
+  ],
+  "Invoices": [
+    {
+      "InvoiceNumber": "INV-1404-1001",
+      "OrderKey": "ord-01",
+      "PaymentKey": "pay-01",
+      "UserKey": "user-01",
+      "IssuedDaysAgo": 29,
+      "CustomerName": "امیرحسین کاظمی",
+      "CustomerPhone": "09121104501",
+      "CustomerEmail": "amir.kazemi@whyland.ir",
+      "CouponCode": "WHYLAND20",
+      "CouponDiscount": 768000,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-01",
+          "ProductName": "معماری تمیز و پیشرفته ASP.NET Core 9",
+          "Quantity": 1,
+          "UnitPrice": 4800000,
+          "Discount": 960000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1002",
+      "OrderKey": "ord-02",
+      "PaymentKey": "pay-02",
+      "UserKey": "user-02",
+      "IssuedDaysAgo": 28,
+      "CustomerName": "سارا محمدی",
+      "CustomerPhone": "09121104502",
+      "CustomerEmail": "sara.mohammadi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-02",
+          "ProductName": "متخصص React و Next.js پروژه‌محور",
+          "Quantity": 1,
+          "UnitPrice": 4200000,
+          "Discount": 500000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1003",
+      "OrderKey": "ord-03",
+      "PaymentKey": "pay-03",
+      "UserKey": "user-03",
+      "IssuedDaysAgo": 27,
+      "CustomerName": "مهدی رحیمی",
+      "CustomerPhone": "09131104503",
+      "CustomerEmail": "mehdi.rahimi@whyland.ir",
+      "CouponCode": "WELCOME15",
+      "CouponDiscount": 369750,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-03",
+          "ProductName": "آموزش جامع سی‌شارپ (#C) از صفر تا بازار کار",
+          "Quantity": 1,
+          "UnitPrice": 2900000,
+          "Discount": 435000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1004",
+      "OrderKey": "ord-04",
+      "PaymentKey": "pay-04",
+      "UserKey": "user-04",
+      "IssuedDaysAgo": 26,
+      "CustomerName": "نگار احمدی",
+      "CustomerPhone": "09121104504",
+      "CustomerEmail": "negar.ahmadi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-04",
+          "ProductName": "دوره جامع پایتون کاربردی و اتوماسیون",
+          "Quantity": 1,
+          "UnitPrice": 2400000,
+          "Discount": 0
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1005",
+      "OrderKey": "ord-05",
+      "PaymentKey": "pay-05",
+      "UserKey": "user-05",
+      "IssuedDaysAgo": 25,
+      "CustomerName": "رضا کریمی",
+      "CustomerPhone": "09151104505",
+      "CustomerEmail": "reza.karimi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-05",
+          "ProductName": "تایپ‌اسکریپت حرفه‌ای برای توسعه‌دهندگان وب",
+          "Quantity": 1,
+          "UnitPrice": 1950000,
+          "Discount": 487500
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1006",
+      "OrderKey": "ord-06",
+      "PaymentKey": "pay-06",
+      "UserKey": "user-06",
+      "IssuedDaysAgo": 24,
+      "CustomerName": "زهرا موسوی",
+      "CustomerPhone": "09121104506",
+      "CustomerEmail": "zahra.mousavi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-06",
+          "ProductName": "کارایی و بهینه‌سازی PostgreSQL و Dapper",
+          "Quantity": 1,
+          "UnitPrice": 3600000,
+          "Discount": 0
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1007",
+      "OrderKey": "ord-07",
+      "PaymentKey": "pay-07",
+      "UserKey": "user-07",
+      "IssuedDaysAgo": 23,
+      "CustomerName": "علیرضا حسینی",
+      "CustomerPhone": "09351104507",
+      "CustomerEmail": "alireza.hosseini@whyland.ir",
+      "CouponCode": "FRONTEND300K",
+      "CouponDiscount": 300000,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-07",
+          "ProductName": "مهندسی دوآپس با Docker و Kubernetes",
+          "Quantity": 1,
+          "UnitPrice": 4500000,
+          "Discount": 450000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1008",
+      "OrderKey": "ord-08",
+      "PaymentKey": "pay-08",
+      "UserKey": "user-08",
+      "IssuedDaysAgo": 22,
+      "CustomerName": "مریم صادقی",
+      "CustomerPhone": "09121104508",
+      "CustomerEmail": "maryam.sadeghi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-08",
+          "ProductName": "طراحی رابط کاربری مدرن با Figma",
+          "Quantity": 1,
+          "UnitPrice": 3100000,
+          "Discount": 300000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1009",
+      "OrderKey": "ord-09",
+      "PaymentKey": "pay-09",
+      "UserKey": "user-09",
+      "IssuedDaysAgo": 21,
+      "CustomerName": "پوریا نادری",
+      "CustomerPhone": "09171104509",
+      "CustomerEmail": "pouria.naderi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-09",
+          "ProductName": "طراحی سریع و حرفه‌ای رابط وب با Tailwind CSS",
+          "Quantity": 1,
+          "UnitPrice": 1600000,
+          "Discount": 0
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1010",
+      "OrderKey": "ord-10",
+      "PaymentKey": "pay-10",
+      "UserKey": "user-10",
+      "IssuedDaysAgo": 20,
+      "CustomerName": "فاطمه جعفری",
+      "CustomerPhone": "09121104510",
+      "CustomerEmail": "fatemeh.jafari@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-10",
+          "ProductName": "ساخت APIهای مقیاس‌پذیر با Node.js و NestJS",
+          "Quantity": 1,
+          "UnitPrice": 3800000,
+          "Discount": 570000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1011",
+      "OrderKey": "ord-11",
+      "PaymentKey": "pay-11",
+      "UserKey": "user-11",
+      "IssuedDaysAgo": 19,
+      "CustomerName": "کیارش شریفی",
+      "CustomerPhone": "09361104511",
+      "CustomerEmail": "kiarash.sharifi@whyland.ir",
+      "CouponCode": "STUDENT30",
+      "CouponDiscount": 1020000,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-11",
+          "ProductName": "امنیت برنامه‌های وب و مقابله با OWASP Top 10",
+          "Quantity": 1,
+          "UnitPrice": 3400000,
+          "Discount": 0
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1012",
+      "OrderKey": "ord-12",
+      "PaymentKey": "pay-12",
+      "UserKey": "user-12",
+      "IssuedDaysAgo": 18,
+      "CustomerName": "نرگس قاسمی",
+      "CustomerPhone": "09121104512",
+      "CustomerEmail": "narges.ghasemi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-12",
+          "ProductName": "یادگیری ماشین کاربردی و تحلیل داده با پایتون",
+          "Quantity": 1,
+          "UnitPrice": 4900000,
+          "Discount": 980000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1013",
+      "OrderKey": "ord-13",
+      "PaymentKey": "pay-13",
+      "UserKey": "user-13",
+      "IssuedDaysAgo": 17,
+      "CustomerName": "سینا فرهادی",
+      "CustomerPhone": "09131104513",
+      "CustomerEmail": "sina.farhadi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-13",
+          "ProductName": "ساخت دستیارهای هوشمند با LLM و مهندسی پرامپت",
+          "Quantity": 1,
+          "UnitPrice": 3200000,
+          "Discount": 400000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1014",
+      "OrderKey": "ord-14",
+      "PaymentKey": "pay-14",
+      "UserKey": "user-14",
+      "IssuedDaysAgo": 16,
+      "CustomerName": "هدیه طاهری",
+      "CustomerPhone": "09121104514",
+      "CustomerEmail": "hedieh.taheri@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-14",
+          "ProductName": "توسعه اپلیکیشن موبایل کراس‌پلتفرم با Flutter",
+          "Quantity": 1,
+          "UnitPrice": 3900000,
+          "Discount": 0
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1015",
+      "OrderKey": "ord-15",
+      "PaymentKey": "pay-15",
+      "UserKey": "user-15",
+      "IssuedDaysAgo": 15,
+      "CustomerName": "آرش اکبری",
+      "CustomerPhone": "09381104515",
+      "CustomerEmail": "arash.akbari@whyland.ir",
+      "CouponCode": "DEVOPS10",
+      "CouponDiscount": 229500,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-15",
+          "ProductName": "آموزش عمیق Entity Framework Core 9",
+          "Quantity": 1,
+          "UnitPrice": 2700000,
+          "Discount": 405000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1016",
+      "OrderKey": "ord-16",
+      "PaymentKey": "pay-16",
+      "UserKey": "user-16",
+      "IssuedDaysAgo": 14,
+      "CustomerName": "یلدا اسدی",
+      "CustomerPhone": "09121104516",
+      "CustomerEmail": "yalda.asadi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-16",
+          "ProductName": "مدیریت کشینگ و صف پیام با Redis و RabbitMQ",
+          "Quantity": 1,
+          "UnitPrice": 3500000,
+          "Discount": 0
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1017",
+      "OrderKey": "ord-17",
+      "PaymentKey": "pay-17",
+      "UserKey": "user-17",
+      "IssuedDaysAgo": 13,
+      "CustomerName": "محمدامین نصیری",
+      "CustomerPhone": "09151104517",
+      "CustomerEmail": "amin.nasiri@whyland.ir",
+      "CouponCode": "WHYLAND20",
+      "CouponDiscount": 450000,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-17",
+          "ProductName": "تست خودکار در دات‌نت و وب با xUnit و Playwright",
+          "Quantity": 1,
+          "UnitPrice": 2500000,
+          "Discount": 250000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1018",
+      "OrderKey": "ord-18",
+      "PaymentKey": "pay-18",
+      "UserKey": "user-18",
+      "IssuedDaysAgo": 12,
+      "CustomerName": "شقایق حیدری",
+      "CustomerPhone": "09121104518",
+      "CustomerEmail": "shaghayegh.heidari@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-18",
+          "ProductName": "مدیریت سرورهای لینوکس و وب‌سرور Nginx",
+          "Quantity": 1,
+          "UnitPrice": 2200000,
+          "Discount": 0
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1019",
+      "OrderKey": "ord-19",
+      "PaymentKey": "pay-19",
+      "UserKey": "user-19",
+      "IssuedDaysAgo": 11,
+      "CustomerName": "بهراد عباسی",
+      "CustomerPhone": "09901104519",
+      "CustomerEmail": "behrad.abbasi@whyland.ir",
+      "CouponCode": "WELCOME15",
+      "CouponDiscount": 630000,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-19",
+          "ProductName": "معماری میکروسرویس عملی در دات‌نت",
+          "Quantity": 1,
+          "UnitPrice": 5600000,
+          "Discount": 1400000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1020",
+      "OrderKey": "ord-20",
+      "PaymentKey": "pay-20",
+      "UserKey": "user-20",
+      "IssuedDaysAgo": 10,
+      "CustomerName": "مهسا بهرامی",
+      "CustomerPhone": "09121104520",
+      "CustomerEmail": "mahsa.bahrami@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-20",
+          "ProductName": "جاوااسکریپت عمیق: از Event Loop تا Async/Await",
+          "Quantity": 1,
+          "UnitPrice": 2100000,
+          "Discount": 250000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1021",
+      "OrderKey": "ord-21",
+      "PaymentKey": "pay-21",
+      "UserKey": "user-21",
+      "IssuedDaysAgo": 9,
+      "CustomerName": "سپهر دهقان",
+      "CustomerPhone": "09351104521",
+      "CustomerEmail": "sepehr.dehghan@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-23",
+          "ProductName": "ساختار داده و الگوریتم برای مصاحبه‌های فنی",
+          "Quantity": 1,
+          "UnitPrice": 2800000,
+          "Discount": 280000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1022",
+      "OrderKey": "ord-22",
+      "PaymentKey": "pay-22",
+      "UserKey": "user-22",
+      "IssuedDaysAgo": 8,
+      "CustomerName": "آتنا نوروزی",
+      "CustomerPhone": "09121104522",
+      "CustomerEmail": "atena.norouzi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-01",
+          "ProductName": "معماری تمیز و پیشرفته ASP.NET Core 9",
+          "Quantity": 1,
+          "UnitPrice": 4800000,
+          "Discount": 960000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1023",
+      "OrderKey": "ord-23",
+      "PaymentKey": "pay-23",
+      "UserKey": "user-23",
+      "IssuedDaysAgo": 7,
+      "CustomerName": "فرهاد مرادی",
+      "CustomerPhone": "09171104523",
+      "CustomerEmail": "farhad.moradi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-02",
+          "ProductName": "متخصص React و Next.js پروژه‌محور",
+          "Quantity": 1,
+          "UnitPrice": 4200000,
+          "Discount": 500000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1024",
+      "OrderKey": "ord-24",
+      "PaymentKey": "pay-24",
+      "UserKey": "user-24",
+      "IssuedDaysAgo": 6,
+      "CustomerName": "پریناز یوسفی",
+      "CustomerPhone": "09121104524",
+      "CustomerEmail": "parinaz.yousefi@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-03",
+          "ProductName": "آموزش جامع سی‌شارپ (#C) از صفر تا بازار کار",
+          "Quantity": 1,
+          "UnitPrice": 2900000,
+          "Discount": 435000
+        }
+      ]
+    },
+    {
+      "InvoiceNumber": "INV-1404-1025",
+      "OrderKey": "ord-25",
+      "PaymentKey": "pay-25",
+      "UserKey": "user-25",
+      "IssuedDaysAgo": 5,
+      "CustomerName": "دانیال سلیمانی",
+      "CustomerPhone": "09371104525",
+      "CustomerEmail": "danial.soleimani@whyland.ir",
+      "CouponCode": null,
+      "CouponDiscount": 0,
+      "Tax": 0,
+      "Items": [
+        {
+          "CourseKey": "course-04",
+          "ProductName": "دوره جامع پایتون کاربردی و اتوماسیون",
+          "Quantity": 1,
+          "UnitPrice": 2400000,
+          "Discount": 0
+        }
+      ]
+    }
+  ],
+  "UserCourses": [
+    {
+      "UserKey": "user-01",
+      "CourseKey": "course-01",
+      "OrderKey": "ord-01",
+      "PurchasedDaysAgo": 29
+    },
+    {
+      "UserKey": "user-02",
+      "CourseKey": "course-02",
+      "OrderKey": "ord-02",
+      "PurchasedDaysAgo": 28
+    },
+    {
+      "UserKey": "user-03",
+      "CourseKey": "course-03",
+      "OrderKey": "ord-03",
+      "PurchasedDaysAgo": 27
+    },
+    {
+      "UserKey": "user-04",
+      "CourseKey": "course-04",
+      "OrderKey": "ord-04",
+      "PurchasedDaysAgo": 26
+    },
+    {
+      "UserKey": "user-05",
+      "CourseKey": "course-05",
+      "OrderKey": "ord-05",
+      "PurchasedDaysAgo": 25
+    },
+    {
+      "UserKey": "user-06",
+      "CourseKey": "course-06",
+      "OrderKey": "ord-06",
+      "PurchasedDaysAgo": 24
+    },
+    {
+      "UserKey": "user-07",
+      "CourseKey": "course-07",
+      "OrderKey": "ord-07",
+      "PurchasedDaysAgo": 23
+    },
+    {
+      "UserKey": "user-08",
+      "CourseKey": "course-08",
+      "OrderKey": "ord-08",
+      "PurchasedDaysAgo": 22
+    },
+    {
+      "UserKey": "user-09",
+      "CourseKey": "course-09",
+      "OrderKey": "ord-09",
+      "PurchasedDaysAgo": 21
+    },
+    {
+      "UserKey": "user-10",
+      "CourseKey": "course-10",
+      "OrderKey": "ord-10",
+      "PurchasedDaysAgo": 20
+    },
+    {
+      "UserKey": "user-11",
+      "CourseKey": "course-11",
+      "OrderKey": "ord-11",
+      "PurchasedDaysAgo": 19
+    },
+    {
+      "UserKey": "user-12",
+      "CourseKey": "course-12",
+      "OrderKey": "ord-12",
+      "PurchasedDaysAgo": 18
+    },
+    {
+      "UserKey": "user-13",
+      "CourseKey": "course-13",
+      "OrderKey": "ord-13",
+      "PurchasedDaysAgo": 17
+    },
+    {
+      "UserKey": "user-14",
+      "CourseKey": "course-14",
+      "OrderKey": "ord-14",
+      "PurchasedDaysAgo": 16
+    },
+    {
+      "UserKey": "user-15",
+      "CourseKey": "course-15",
+      "OrderKey": "ord-15",
+      "PurchasedDaysAgo": 15
+    },
+    {
+      "UserKey": "user-16",
+      "CourseKey": "course-16",
+      "OrderKey": "ord-16",
+      "PurchasedDaysAgo": 14
+    },
+    {
+      "UserKey": "user-17",
+      "CourseKey": "course-17",
+      "OrderKey": "ord-17",
+      "PurchasedDaysAgo": 13
+    },
+    {
+      "UserKey": "user-18",
+      "CourseKey": "course-18",
+      "OrderKey": "ord-18",
+      "PurchasedDaysAgo": 12
+    },
+    {
+      "UserKey": "user-19",
+      "CourseKey": "course-19",
+      "OrderKey": "ord-19",
+      "PurchasedDaysAgo": 11
+    },
+    {
+      "UserKey": "user-20",
+      "CourseKey": "course-20",
+      "OrderKey": "ord-20",
+      "PurchasedDaysAgo": 10
+    },
+    {
+      "UserKey": "user-21",
+      "CourseKey": "course-23",
+      "OrderKey": "ord-21",
+      "PurchasedDaysAgo": 9
+    },
+    {
+      "UserKey": "user-22",
+      "CourseKey": "course-01",
+      "OrderKey": "ord-22",
+      "PurchasedDaysAgo": 8
+    },
+    {
+      "UserKey": "user-23",
+      "CourseKey": "course-02",
+      "OrderKey": "ord-23",
+      "PurchasedDaysAgo": 7
+    },
+    {
+      "UserKey": "user-24",
+      "CourseKey": "course-03",
+      "OrderKey": "ord-24",
+      "PurchasedDaysAgo": 6
+    },
+    {
+      "UserKey": "user-25",
+      "CourseKey": "course-04",
+      "OrderKey": "ord-25",
+      "PurchasedDaysAgo": 5
+    }
+  ],
+  "UserEpisodeProgresses": [
+    {
+      "UserKey": "user-01",
+      "EpisodeKey": "ep-01",
+      "WatchedDaysAgo": 28,
+      "PositionSeconds": 910,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-02",
+      "EpisodeKey": "ep-04",
+      "WatchedDaysAgo": 27,
+      "PositionSeconds": 624,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-03",
+      "EpisodeKey": "ep-06",
+      "WatchedDaysAgo": 26,
+      "PositionSeconds": 944,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-04",
+      "EpisodeKey": "ep-08",
+      "WatchedDaysAgo": 25,
+      "PositionSeconds": 318,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-05",
+      "EpisodeKey": "ep-10",
+      "WatchedDaysAgo": 24,
+      "PositionSeconds": 315,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-06",
+      "EpisodeKey": "ep-11",
+      "WatchedDaysAgo": 23,
+      "PositionSeconds": 2421,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-07",
+      "EpisodeKey": "ep-12",
+      "WatchedDaysAgo": 22,
+      "PositionSeconds": 421,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-08",
+      "EpisodeKey": "ep-13",
+      "WatchedDaysAgo": 21,
+      "PositionSeconds": 898,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-09",
+      "EpisodeKey": "ep-14",
+      "WatchedDaysAgo": 20,
+      "PositionSeconds": 1656,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-10",
+      "EpisodeKey": "ep-15",
+      "WatchedDaysAgo": 19,
+      "PositionSeconds": 773,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-11",
+      "EpisodeKey": "ep-16",
+      "WatchedDaysAgo": 18,
+      "PositionSeconds": 322,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-12",
+      "EpisodeKey": "ep-17",
+      "WatchedDaysAgo": 17,
+      "PositionSeconds": 409,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-13",
+      "EpisodeKey": "ep-18",
+      "WatchedDaysAgo": 16,
+      "PositionSeconds": 345,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-14",
+      "EpisodeKey": "ep-19",
+      "WatchedDaysAgo": 15,
+      "PositionSeconds": 724,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-15",
+      "EpisodeKey": "ep-20",
+      "WatchedDaysAgo": 14,
+      "PositionSeconds": 306,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-16",
+      "EpisodeKey": "ep-21",
+      "WatchedDaysAgo": 13,
+      "PositionSeconds": 2670,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-17",
+      "EpisodeKey": "ep-22",
+      "WatchedDaysAgo": 12,
+      "PositionSeconds": 1269,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-20",
+      "EpisodeKey": "ep-23",
+      "WatchedDaysAgo": 9,
+      "PositionSeconds": 2008,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-22",
+      "EpisodeKey": "ep-01",
+      "WatchedDaysAgo": 7,
+      "PositionSeconds": 1820,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-23",
+      "EpisodeKey": "ep-04",
+      "WatchedDaysAgo": 6,
+      "PositionSeconds": 312,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-24",
+      "EpisodeKey": "ep-06",
+      "WatchedDaysAgo": 5,
+      "PositionSeconds": 1889,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-25",
+      "EpisodeKey": "ep-08",
+      "WatchedDaysAgo": 4,
+      "PositionSeconds": 159,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-06",
+      "EpisodeKey": "ep-12",
+      "WatchedDaysAgo": 3,
+      "PositionSeconds": 281,
+      "IsCompleted": false
+    },
+    {
+      "UserKey": "user-07",
+      "EpisodeKey": "ep-13",
+      "WatchedDaysAgo": 4,
+      "PositionSeconds": 898,
+      "IsCompleted": true
+    },
+    {
+      "UserKey": "user-08",
+      "EpisodeKey": "ep-19",
+      "WatchedDaysAgo": 5,
+      "PositionSeconds": 241,
+      "IsCompleted": false
+    }
+  ],
+  "FavoriteCourses": [
+    {
+      "UserKey": "user-01",
+      "CourseKey": "course-05"
+    },
+    {
+      "UserKey": "user-02",
+      "CourseKey": "course-06"
+    },
+    {
+      "UserKey": "user-03",
+      "CourseKey": "course-07"
+    },
+    {
+      "UserKey": "user-04",
+      "CourseKey": "course-08"
+    },
+    {
+      "UserKey": "user-05",
+      "CourseKey": "course-09"
+    },
+    {
+      "UserKey": "user-06",
+      "CourseKey": "course-10"
+    },
+    {
+      "UserKey": "user-07",
+      "CourseKey": "course-11"
+    },
+    {
+      "UserKey": "user-08",
+      "CourseKey": "course-12"
+    },
+    {
+      "UserKey": "user-09",
+      "CourseKey": "course-13"
+    },
+    {
+      "UserKey": "user-10",
+      "CourseKey": "course-14"
+    },
+    {
+      "UserKey": "user-11",
+      "CourseKey": "course-15"
+    },
+    {
+      "UserKey": "user-12",
+      "CourseKey": "course-16"
+    },
+    {
+      "UserKey": "user-13",
+      "CourseKey": "course-17"
+    },
+    {
+      "UserKey": "user-14",
+      "CourseKey": "course-18"
+    },
+    {
+      "UserKey": "user-15",
+      "CourseKey": "course-19"
+    },
+    {
+      "UserKey": "user-16",
+      "CourseKey": "course-20"
+    },
+    {
+      "UserKey": "user-17",
+      "CourseKey": "course-21"
+    },
+    {
+      "UserKey": "user-18",
+      "CourseKey": "course-22"
+    },
+    {
+      "UserKey": "user-19",
+      "CourseKey": "course-23"
+    },
+    {
+      "UserKey": "user-20",
+      "CourseKey": "course-01"
+    },
+    {
+      "UserKey": "user-21",
+      "CourseKey": "course-02"
+    },
+    {
+      "UserKey": "user-22",
+      "CourseKey": "course-03"
+    },
+    {
+      "UserKey": "user-23",
+      "CourseKey": "course-04"
+    },
+    {
+      "UserKey": "user-24",
+      "CourseKey": "course-05"
+    },
+    {
+      "UserKey": "user-25",
+      "CourseKey": "course-06"
+    }
+  ],
+  "Comments": [
+    {
+      "Key": "cmt-01",
+      "AuthorKey": "user-02",
+      "CourseKey": "course-01",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "توضیحات بخش Clean Architecture و تفکیک Domain از Infrastructure فوق‌العاده شفاف و کاربردی بود."
+    },
+    {
+      "Key": "cmt-02",
+      "AuthorKey": "user-03",
+      "CourseKey": "course-02",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "در فصل Next.js بخش احراز هویت با Server Actions خیلی خوب مشکل پروژه فعلی ما را حل کرد."
+    },
+    {
+      "Key": "cmt-03",
+      "AuthorKey": "user-04",
+      "CourseKey": "course-03",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "برای کسی که قبلاً کمی کد زده ولی مفاهیم شیءگرایی و LINQ را عمیق بلد نبود، این دوره عالیه."
+    },
+    {
+      "Key": "cmt-04",
+      "AuthorKey": "user-05",
+      "CourseKey": "course-04",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "مثال‌های اتوماسیون فایل و اسکرپینگ پایتون بسیار ملموس و نزدیک به نیاز بازار کار هستند."
+    },
+    {
+      "Key": "cmt-05",
+      "AuthorKey": "user-06",
+      "CourseKey": "course-06",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "بخش تحلیل Execution Plan در PostgreSQL دیدگاه من را نسبت به نوشتن کوئری‌ها کاملاً عوض کرد."
+    },
+    {
+      "Key": "cmt-06",
+      "AuthorKey": "user-07",
+      "CourseKey": "course-07",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "آیا در ادامه فصل داکر، تنظیمات Docker Compose برای اتصال دات‌نت و ردیس هم پوشش داده می‌شود؟"
+    },
+    {
+      "Key": "cmt-07",
+      "AuthorKey": "user-08",
+      "CourseKey": "course-08",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "نحوه ساخت کامپوننت‌های ریسپانسیو با Auto Layout در Figma واقعاً زمان طراحی تیم ما را نصف کرد."
+    },
+    {
+      "Key": "cmt-08",
+      "AuthorKey": "user-09",
+      "CourseKey": "course-11",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "مثال‌های واقعی پیشگیری از SQL Injection و XSS در دات‌نت خیلی دقیق توضیح داده شده‌اند."
+    },
+    {
+      "Key": "cmt-09",
+      "AuthorKey": "user-10",
+      "CourseKey": "course-12",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "مرتب و قدم‌به‌قدم! از پاک‌سازی داده تا ساخت مدل نهایی هیچ گپی بین جلسات احساس نمی‌شود."
+    },
+    {
+      "Key": "cmt-10",
+      "AuthorKey": "user-11",
+      "CourseKey": "course-21",
+      "BlogPostKey": null,
+      "ParentKey": null,
+      "Body": "بهترین آموزش رایگان Git که به زبان فارسی دیدم؛ بخش حل کانفلیکت و Rebase عالی بود."
+    },
+    {
+      "Key": "cmt-11",
+      "AuthorKey": "user-01",
+      "CourseKey": "course-01",
+      "BlogPostKey": null,
+      "ParentKey": "cmt-01",
+      "Body": "سپاس از لطف شما سارا جان! اگر در پیاده‌سازی CQRS یا تست‌های لایه اپلیکیشن سوالی داشتید همین‌جا بپرسید."
+    },
+    {
+      "Key": "cmt-12",
+      "AuthorKey": "user-02",
+      "CourseKey": "course-02",
+      "BlogPostKey": null,
+      "ParentKey": "cmt-02",
+      "Body": "خوشحالم که مفید بوده مهدی جان؛ در جلسه تکمیلی پیش‌رو الگوی Optimistic UI را هم اضافه می‌کنیم."
+    },
+    {
+      "Key": "cmt-13",
+      "AuthorKey": "user-05",
+      "CourseKey": "course-07",
+      "BlogPostKey": null,
+      "ParentKey": "cmt-06",
+      "Body": "بله علیرضای عزیز، فایل کامل docker-compose.yml برای اتصال سرویس دات‌نت، پستگرس و ردیس در پیوست فصل اول قرار دارد."
+    },
+    {
+      "Key": "cmt-14",
+      "AuthorKey": "user-04",
+      "CourseKey": "course-08",
+      "BlogPostKey": null,
+      "ParentKey": "cmt-07",
+      "Body": "ممنونم مریم جان! فایل تمپلیت دیزاین سیستم فارسی را هم برای تمرین بیشتر دانلود کنید."
+    },
+    {
+      "Key": "cmt-15",
+      "AuthorKey": "user-18",
+      "CourseKey": "course-21",
+      "BlogPostKey": null,
+      "ParentKey": "cmt-10",
+      "Body": "موفق باشید کیارش جان! یادگیری درست جریان کار Git پایه‌ای‌ترین مهارت برای کار تیمی موفق است."
+    },
+    {
+      "Key": "cmt-16",
+      "AuthorKey": "user-12",
+      "CourseKey": null,
+      "BlogPostKey": "post-01",
+      "ParentKey": null,
+      "Body": "توضیح تفاوت مرز لایه‌های Core و Infrastructure در دات‌نت ۹ بسیار خوانا و کاربردی بود."
+    },
+    {
+      "Key": "cmt-17",
+      "AuthorKey": "user-13",
+      "CourseKey": null,
+      "BlogPostKey": "post-02",
+      "ParentKey": null,
+      "Body": "ما هم دقیقاً در گزارش‌گیری‌های سنگین از Dapper استفاده می‌کنیم و در عملیات ثبتی کنار EF Core می‌گذاریم."
+    },
+    {
+      "Key": "cmt-18",
+      "AuthorKey": "user-14",
+      "CourseKey": null,
+      "BlogPostKey": "post-03",
+      "ParentKey": null,
+      "Body": "الگوی Result Pattern خوانایی هندلرها را فوق‌العاده بالا می‌برد و دیباگ کردن را بسیار ساده می‌کند."
+    },
+    {
+      "Key": "cmt-19",
+      "AuthorKey": "user-15",
+      "CourseKey": null,
+      "BlogPostKey": "post-05",
+      "ParentKey": null,
+      "Body": "مطلب بسیار خوبی بود؛ آیا در مقاله بعدی درباره Partial Indexها در PostgreSQL هم مثال می‌گذارید؟"
+    },
+    {
+      "Key": "cmt-20",
+      "AuthorKey": "user-19",
+      "CourseKey": null,
+      "BlogPostKey": "post-06",
+      "ParentKey": null,
+      "Body": "استفاده از Multi-Stage Build حجم ایمیج سرویس ما را از ۹۰۰ مگابایت به حدود ۱۵۰ مگابایت کاهش داد."
+    },
+    {
+      "Key": "cmt-21",
+      "AuthorKey": "user-21",
+      "CourseKey": null,
+      "BlogPostKey": "post-10",
+      "ParentKey": null,
+      "Body": "تست‌نویسی با Testcontainers روی کانتینر واقعی PostgreSQL جلوی بسیاری از باگ‌های زمان انتشار را می‌گیرد."
+    },
+    {
+      "Key": "cmt-22",
+      "AuthorKey": "user-01",
+      "CourseKey": null,
+      "BlogPostKey": "post-01",
+      "ParentKey": "cmt-16",
+      "Body": "ممنون نرگس جان! هدف ما هم دقیقاً ارائه راهنمای عملی به دور از پیچیدگی‌های تئوری اضافه بود."
+    },
+    {
+      "Key": "cmt-23",
+      "AuthorKey": "user-07",
+      "CourseKey": null,
+      "BlogPostKey": "post-02",
+      "ParentKey": "cmt-17",
+      "Body": "بهترین ترکیب در عمل همین است سینا جان؛ هر ابزار را دقیقا در نقطه‌ای که نقطه قوتش است به کار بگیریم."
+    },
+    {
+      "Key": "cmt-24",
+      "AuthorKey": "user-07",
+      "CourseKey": null,
+      "BlogPostKey": "post-05",
+      "ParentKey": "cmt-19",
+      "Body": "حتماً آرش عزیز! موضوع ایندکس‌های شرطی و Filtered Index روی جداول Soft Delete در مقاله بعدی بررسی می‌شود."
+    },
+    {
+      "Key": "cmt-25",
+      "AuthorKey": "user-15",
+      "CourseKey": null,
+      "BlogPostKey": "post-10",
+      "ParentKey": "cmt-21",
+      "Body": "دقیقاً همین‌طور است سپهر جان؛ تفاوت رفتار پایگاه‌داده واقعی با محیط شبیه‌سازی در تست‌ها غیرقابل چشم‌پوشی است."
+    }
+  ]
+}

@@ -79,12 +79,16 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     private const string MainImageUrlColumn = """
         CASE WHEN c."MainImage" IS NULL OR c."MainImage" = ''
              THEN NULL
+             WHEN c."MainImage" LIKE '/%' OR c."MainImage" LIKE 'http://%' OR c."MainImage" LIKE 'https://%'
+             THEN c."MainImage"
              ELSE '/uploads/images/' || c."MainImage" END
         """;
 
     private const string ThumbnailUrlColumn = """
         CASE WHEN c."MainImage" IS NULL OR c."MainImage" = ''
              THEN NULL
+             WHEN c."MainImage" LIKE '/%' OR c."MainImage" LIKE 'http://%' OR c."MainImage" LIKE 'https://%'
+             THEN c."MainImage"
              ELSE replace('/uploads/images/' || c."MainImage", '/originals/', '/thumbnails/') END
         """;
 

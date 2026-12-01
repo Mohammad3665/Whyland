@@ -27,12 +27,16 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
     private const string ImageUrlColumn = """
         CASE WHEN p."Image" IS NULL OR p."Image" = ''
              THEN NULL
+             WHEN p."Image" LIKE '/%' OR p."Image" LIKE 'http://%' OR p."Image" LIKE 'https://%'
+             THEN p."Image"
              ELSE '/uploads/images/' || p."Image" END
         """;
 
     private const string ThumbnailUrlColumn = """
         CASE WHEN p."Image" IS NULL OR p."Image" = ''
              THEN NULL
+             WHEN p."Image" LIKE '/%' OR p."Image" LIKE 'http://%' OR p."Image" LIKE 'https://%'
+             THEN p."Image"
              ELSE replace('/uploads/images/' || p."Image", '/originals/', '/thumbnails/') END
         """;
 

@@ -63,17 +63,41 @@ public static class BlogPostImageStore
     }
 
     /// <summary>Builds the public URL of a stored relative path, or null when there is no image.</summary>
+    /// <remarks>
+    /// Root-relative paths (such as seeded assets under <c>/seeding/...</c>) and external HTTP(S) URLs
+    /// are returned directly without prefixing the managed upload directory.
+    /// </remarks>
+    /// <param name="storedPath">The relative storage path or rooted URL persisted in the database.</param>
+    /// <returns>The resolved public image URL, or <c>null</c> when blank.</returns>
     public static string? ToPublicUrl(string? storedPath)
-        => string.IsNullOrWhiteSpace(storedPath)
-            ? null
-            : PublicRoot + storedPath.Trim().TrimStart('/');
+    {
+        if (string.IsNullOrWhiteSpace(storedPath))
+            return null;
+
+        var value = storedPath.Trim();
+        if (value.StartsWith('/') ||
+            value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return value;
+        }
+
+        return PublicRoot + value.TrimStart('/');
+    }
 
     /// <summary>
     /// Builds the public URL of the thumbnail next to a stored original. The storage service writes
     /// both under the same file name, so only the directory segment changes.
     /// </summary>
+    /// <param name="storedPath">The relative storage path or rooted URL persisted in the database.</param>
+    /// <returns>The thumbnail public URL, or the direct URL when not inside managed storage.</returns>
     public static string? ToThumbnailUrl(string? storedPath)
-        => ToPublicUrl(storedPath)?.Replace(OriginalSegment, ThumbnailSegment, StringComparison.Ordinal);
+    {
+        var url = ToPublicUrl(storedPath);
+        return url is not null && url.Contains(OriginalSegment, StringComparison.Ordinal)
+            ? url.Replace(OriginalSegment, ThumbnailSegment, StringComparison.Ordinal)
+            : url;
+    }
 
     /// <summary>Returns the stored file name when the path belongs to the blog image area.</summary>
     public static string? FileNameOf(string? storedPath)

@@ -88,7 +88,8 @@ public static class ProfileImageStore
 
         var value = storedPath.Trim();
 
-        if (value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+        if (value.StartsWith('/') ||
+            value.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
             value.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             return value;
 

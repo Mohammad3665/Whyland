@@ -26,6 +26,7 @@ public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPu
         p."ShortDescription",
         p."Slug",
         CASE WHEN p."Image" IS NULL OR p."Image" = '' THEN NULL
+             WHEN p."Image" LIKE '/%' OR p."Image" LIKE 'http://%' OR p."Image" LIKE 'https://%' THEN p."Image"
              ELSE '/uploads/images/' || p."Image" END AS "ImageUrl",
         COALESCE(a."FirstName" || ' ' || a."LastName", 'وایلند') AS "AuthorName",
         COALESCE(bc."Name", '') AS "CategoryName",
@@ -154,6 +155,7 @@ public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPu
                    p."Content",
                    p."Slug",
                    CASE WHEN p."Image" IS NULL OR p."Image" = '' THEN NULL
+                        WHEN p."Image" LIKE '/%' OR p."Image" LIKE 'http://%' OR p."Image" LIKE 'https://%' THEN p."Image"
                         ELSE '/uploads/images/' || p."Image" END AS "ImageUrl",
                    COALESCE(a."FirstName" || ' ' || a."LastName", 'وایلند') AS "AuthorName",
                    COALESCE(bc."Name", '') AS "CategoryName",

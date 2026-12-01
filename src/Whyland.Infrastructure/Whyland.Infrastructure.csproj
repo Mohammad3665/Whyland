@@ -18,6 +18,10 @@
     <EmbeddedResource Include="Localization\Resources\*.localization.json" />
     <!-- The invoice PDF embeds its Persian font, because the Linux image has none (s10.4). -->
     <EmbeddedResource Include="Reporting\Fonts\*.ttf" />
+    <!-- Optional JSON dataset for full sample data seeding controlled by DataSeeding:Enabled in appsettings.json. -->
+    <Content Include="Persistence\Seeders\Data\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

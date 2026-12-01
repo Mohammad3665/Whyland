@@ -32,9 +32,10 @@ public sealed class CartQueryRepository(NpgsqlDataSource dataSource) : ICartQuer
          WHERE ci."CourseId" = t0."Id")
         """;
 
-    /// <summary>The public image URL derived from the one stored relative path.</summary>
+    /// <summary>The public image URL derived from the stored path (or passed through when rooted/absolute).</summary>
     private const string ImageUrlColumn = $"""
         CASE WHEN t0."MainImage" IS NULL OR t0."MainImage" = '' THEN NULL
+             WHEN t0."MainImage" LIKE '/%' OR t0."MainImage" LIKE 'http://%' OR t0."MainImage" LIKE 'https://%' THEN t0."MainImage"
              ELSE '{UploadsRoot}' || t0."MainImage" END
         """;
 
