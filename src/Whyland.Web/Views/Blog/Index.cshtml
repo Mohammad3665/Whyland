@@ -56,9 +56,16 @@
 
           <form method="get" action="/blog" class="flex items-center gap-3">
             <input type="hidden" name="category" value="@Model.CategoryId" />
-            <div class="relative w-full sm:w-64">
-              <input type="text" name="search" value="@Model.Search" maxlength="200" placeholder="جستجو..."
-                class="w-full rounded-full border border-border bg-white py-2.5 pr-4 pl-11 text-sm text-dark placeholder:text-gray-400 focus:border-primary focus:outline-none" />
+            <div class="relative w-full sm:w-64 public-ac-wrap">
+              <input type="text"
+                     name="search"
+                     value="@Model.Search"
+                     maxlength="200"
+                     placeholder="جستجو..."
+                     autocomplete="off"
+                     data-public-autocomplete="blogs"
+                     data-autocomplete-url="@Url.Action("Autocomplete", "Search")"
+                     class="w-full rounded-full border border-border bg-white py-2.5 pr-4 pl-11 text-sm text-dark placeholder:text-gray-400 focus:border-primary focus:outline-none" />
               <button type="submit" aria-label="جستجو"
                 class="absolute left-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"

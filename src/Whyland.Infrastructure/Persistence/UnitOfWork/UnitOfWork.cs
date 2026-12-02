@@ -15,6 +15,7 @@ using Whyland.Domain.Model.Learning.UserEpisodeProgress.Repositories;
 using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Domain.Model.Content.Faq.Repositories;
+using Whyland.Domain.Model.Content.Search.Repositories;
 using Whyland.Domain.Model.Dashboard.Repositories;
 using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 using Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
@@ -34,6 +35,7 @@ using Whyland.Infrastructure.Persistence.Repositories.Commerce.Payment;
 using Whyland.Infrastructure.Persistence.Repositories.Dashboard;
 using Whyland.Infrastructure.Persistence.Repositories.Learning.UserCourse;
 using Whyland.Infrastructure.Persistence.Repositories.Learning.UserEpisodeProgress;
+using Whyland.Infrastructure.Persistence.Repositories.Content;
 using Whyland.Infrastructure.Persistence.Repositories.Content.Faq;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.ExternalLogin;
 using Whyland.Infrastructure.Persistence.Repositories.Identity.InstructorProfile;
@@ -398,6 +400,15 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public IAdminSearchQueryRepository AdminSearchQueryRepository =>
         _adminSearchQueryRepository ??= new AdminSearchQueryRepository(dataSource);
+
+    /// <summary>Cached per-unit-of-work instance of <see cref="PublicSearchQueryRepository"/>.</summary>
+    private IPublicSearchQueryRepository? _publicSearchQueryRepository;
+
+    /// <summary>
+    /// Lazily-initialized Dapper repository supplying live autocomplete suggestions over published courses and blog posts.
+    /// </summary>
+    public IPublicSearchQueryRepository PublicSearchQueryRepository =>
+        _publicSearchQueryRepository ??= new PublicSearchQueryRepository(dataSource);
     #endregion
 
 

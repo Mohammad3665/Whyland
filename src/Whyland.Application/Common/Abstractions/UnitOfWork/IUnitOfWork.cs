@@ -23,6 +23,7 @@ using Whyland.Domain.Model.Identity.User.Repositories;
 using Whyland.Domain.Model.Interactions.Comment.Repositories;
 using Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 using Whyland.Domain.Model.Content.Faq.Repositories;
+using Whyland.Domain.Model.Content.Search.Repositories;
 using Whyland.Domain.Model.Dashboard.Repositories;
 using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 
@@ -281,6 +282,11 @@ public interface IUnitOfWork : IAsyncDisposable
     /// Read-side repository powering the permission-scoped global header search in the admin panel.
     /// </summary>
     IAdminSearchQueryRepository AdminSearchQueryRepository { get; }
+
+    /// <summary>
+    /// Read-side repository supplying live public autocomplete suggestions over published courses and blog articles.
+    /// </summary>
+    IPublicSearchQueryRepository PublicSearchQueryRepository { get; }
 
     #endregion
 

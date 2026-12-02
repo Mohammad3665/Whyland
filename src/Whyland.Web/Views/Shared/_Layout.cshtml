@@ -66,6 +66,7 @@
 
   <!-- #region Stylesheets -->
   <link rel="stylesheet" href="~/public/src/css/style.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/public/src/css/public-search.css" asp-append-version="true" />
   <!-- endregion -->
 
   <!-- #region Google Fonts (Vazirmatn for Persian) -->
@@ -108,6 +109,21 @@
         <!-- endregion -->
 
         <div class="flex items-center gap-2">
+          <!-- #region Header Global Search Trigger -->
+          <button type="button"
+                  id="public-header-search-open"
+                  aria-label="جستجو در دوره‌ها و مقالات"
+                  aria-haspopup="dialog"
+                  aria-controls="public-header-search-modal"
+                  title="جستجو (Ctrl+K)"
+                  class="public-search-trigger">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" class="size-4">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-4-4" />
+            </svg>
+          </button>
+          <!-- endregion -->
           @if (userMenu is not null)
           {
             <!-- #region User menu (signed in) -->
@@ -166,6 +182,58 @@
       </div>
     </div>
   </header>
+  <!-- endregion -->
+
+  <!-- #region Global Header Search Modal -->
+  <div id="public-header-search-modal"
+       class="public-search-modal is-hidden"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="public-header-search-label"
+       hidden>
+    <div class="public-search-modal__backdrop" data-public-search-close></div>
+    <div class="public-search-modal__dialog">
+      <div class="public-search-modal__card">
+        <div class="public-search-modal__header">
+          <label id="public-header-search-label" for="public-header-search-input" class="public-sr-only">
+            جستجو در دوره‌ها و مقالات
+          </label>
+          <div class="public-search-modal__input-wrap">
+            <span class="public-search-modal__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-4-4" />
+              </svg>
+            </span>
+            <input type="text"
+                   id="public-header-search-input"
+                   maxlength="200"
+                   placeholder="جستجو در دوره‌ها و مقالات..."
+                   autocomplete="off"
+                   data-public-autocomplete="all"
+                   data-autocomplete-url="@Url.Action("Autocomplete", "Search")"
+                   data-courses-url="@Url.Action("Index", "Courses")"
+                   data-blogs-url="@Url.Action("Index", "Blog")"
+                   class="public-search-modal__input" />
+            <span id="public-header-search-spinner" class="public-search-spinner is-hidden" aria-hidden="true"></span>
+            <button type="button"
+                    id="public-header-search-clear"
+                    class="public-search-modal__clear is-hidden"
+                    aria-label="پاک کردن عبارت">
+              ×
+            </button>
+          </div>
+          <button type="button"
+                  class="public-search-modal__close"
+                  data-public-search-close
+                  aria-label="بستن پنجره جستجو">
+            بستن
+          </button>
+        </div>
+        <div id="public-header-search-body" class="public-search-modal__body"></div>
+      </div>
+    </div>
+  </div>
   <!-- endregion -->
 
   <!-- #region Backdrop Overlay -->
@@ -318,6 +386,7 @@
 
   <!-- #region Entry JavaScript Module -->
   <script type="module" src="~/public/src/js/main.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/public-search.js" asp-append-version="true"></script>
   <!-- endregion -->
 
   @await RenderSectionAsync("Scripts", required: false)
