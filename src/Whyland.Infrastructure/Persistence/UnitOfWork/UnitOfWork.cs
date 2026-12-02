@@ -409,6 +409,15 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public IPublicSearchQueryRepository PublicSearchQueryRepository =>
         _publicSearchQueryRepository ??= new PublicSearchQueryRepository(dataSource);
+
+    /// <summary>Cached per-unit-of-work instance of <see cref="SalesReportQueryRepository"/>.</summary>
+    private ISalesReportQueryRepository? _salesReportQueryRepository;
+
+    /// <summary>
+    /// Lazily-initialized Dapper repository aggregating sales KPIs, Jalali timelines, course rankings, coupon impact, and payment splits.
+    /// </summary>
+    public ISalesReportQueryRepository SalesReportQueryRepository =>
+        _salesReportQueryRepository ??= new SalesReportQueryRepository(dataSource);
     #endregion
 
 

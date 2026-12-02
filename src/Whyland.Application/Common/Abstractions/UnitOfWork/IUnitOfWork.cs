@@ -288,6 +288,11 @@ public interface IUnitOfWork : IAsyncDisposable
     /// </summary>
     IPublicSearchQueryRepository PublicSearchQueryRepository { get; }
 
+    /// <summary>
+    /// Read-side repository supplying date-filtered financial, course, coupon, and payment analytics for the admin sales report.
+    /// </summary>
+    ISalesReportQueryRepository SalesReportQueryRepository { get; }
+
     #endregion
 
     #region Transactions

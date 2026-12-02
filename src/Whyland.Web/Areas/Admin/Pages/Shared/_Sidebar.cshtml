@@ -93,7 +93,7 @@
           <!--begin:Menu item-->
           <div
             data-kt-menu-trigger="click"
-            class="menu-item menu-accordion @Open("/Home/Index", "/SystemHealth/Index")"
+            class="menu-item menu-accordion @Open("/Home/Index", "/Commerce/SalesReport/Index", "/SystemHealth/Index")"
           >
             <!--begin:Menu link-->
             <span class="menu-link">
@@ -126,7 +126,7 @@
               <!--begin:Menu item-->
               <div class="menu-item">
                 <!--begin:Menu link-->
-                <a class="menu-link" href="#">
+                <a class="menu-link @Active("/Commerce/SalesReport/Index")" asp-page="/Commerce/SalesReport/Index">
                   <span class="menu-bullet">
                     <span class="bullet bullet-dot"></span>
                   </span>
