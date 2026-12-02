@@ -277,6 +277,11 @@ public interface IUnitOfWork : IAsyncDisposable
     /// </summary>
     IAdminDashboardQueryRepository AdminDashboardQueryRepository { get; }
 
+    /// <summary>
+    /// Read-side repository powering the permission-scoped global header search in the admin panel.
+    /// </summary>
+    IAdminSearchQueryRepository AdminSearchQueryRepository { get; }
+
     #endregion
 
     #region Transactions

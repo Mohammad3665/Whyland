@@ -265,9 +265,14 @@ $(function () {
     onChange: reloadTable,
   });
 
-  picker.load().always(initPage).fail(function () {
-    toastr.error("خطا در دریافت اطلاعات پایهٔ صفحه.", "خطا");
-  });
+  picker.load()
+    .always(function () {
+      initPage();
+      AdminTable.openFromUrl(page && page.table, openDetailsModal);
+    })
+    .fail(function () {
+      toastr.error("خطا در دریافت اطلاعات پایهٔ صفحه.", "خطا");
+    });
 });
 //#endregion
 //#endregion

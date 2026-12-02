@@ -1,5 +1,9 @@
-﻿@using Whyland.Web.Common.Identity.Services
+﻿@using Microsoft.AspNetCore.Authorization
+@using Whyland.Application.Common.Authorization
+@using Whyland.Shared.Dtos.Admin.Search
+@using Whyland.Web.Common.Identity.Services
 @inject CurrentUserMenuService CurrentUserMenuService
+@inject IAuthorizationService AuthorizationService
 @{
     #region Active menu helpers
     string? current = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
@@ -21,6 +25,28 @@
     CurrentUserMenu? userMenu = User.Identity?.IsAuthenticated == true
         ? await CurrentUserMenuService.GetAsync(User)
         : null;
+    #endregion
+
+    #region Global search scopes
+    bool canViewCourses = (await AuthorizationService.AuthorizeAsync(User, null, Permissions.Courses.View)).Succeeded;
+    bool canViewUsers = (await AuthorizationService.AuthorizeAsync(User, null, Permissions.Users.View)).Succeeded;
+    bool canViewOrders = (await AuthorizationService.AuthorizeAsync(User, null, Permissions.Orders.View)).Succeeded;
+    bool canViewInvoices = (await AuthorizationService.AuthorizeAsync(User, null, Permissions.Invoices.View)).Succeeded;
+    bool canViewCoupons = (await AuthorizationService.AuthorizeAsync(User, null, Permissions.Coupons.View)).Succeeded;
+    bool canViewBlogs = (await AuthorizationService.AuthorizeAsync(User, null, Permissions.Blogs.View)).Succeeded;
+
+    var allowedSearchScopes = new (string Key, string Label, string Icon, int Paths, string Page, bool Allowed)[]
+    {
+        (AdminGlobalSearchCategoryKeys.Courses, "دوره‌ها", "ki-book-open", 4, "/Catalog/Courses/Index", canViewCourses),
+        (AdminGlobalSearchCategoryKeys.Users, "کاربران", "ki-user", 2, "/Users/Index", canViewUsers),
+        (AdminGlobalSearchCategoryKeys.Instructors, "مدرسین", "ki-teacher", 2, "/InstructorProfile/Index", canViewUsers),
+        (AdminGlobalSearchCategoryKeys.Orders, "سفارش‌ها", "ki-basket", 4, "/Commerce/Orders/Index", canViewOrders),
+        (AdminGlobalSearchCategoryKeys.Invoices, "فاکتورها", "ki-bill", 6, "/Commerce/Invoices/Index", canViewInvoices),
+        (AdminGlobalSearchCategoryKeys.Coupons, "کدهای تخفیف", "ki-discount", 2, "/Commerce/Coupons/Index", canViewCoupons),
+        (AdminGlobalSearchCategoryKeys.Blogs, "مقالات", "ki-document", 2, "/Blog/BlogPosts/Index", canViewBlogs)
+    }
+    .Where(scope => scope.Allowed)
+    .ToArray();
     #endregion
 }
 <!--begin::Header-->
@@ -143,806 +169,251 @@
       <!--end::Menu wrapper-->
       <!--begin::Navbar-->
       <div class="app-navbar flex-shrink-0">
-        <!--begin::Search-->
-        <div class="app-navbar-item align-items-stretch ms-1 ms-md-4">
+        @if (allowedSearchScopes.Length > 0)
+        {
           <!--begin::Search-->
-          <div
-            id="kt_header_search"
-            class="header-search d-flex align-items-stretch ms-1 ms-md-4 me-3"
-            data-kt-search-keypress="true"
-            data-kt-search-min-length="2"
-            data-kt-search-enter="enter"
-            data-kt-search-layout="menu"
-            data-kt-menu-trigger="auto"
-            data-kt-menu-overflow="false"
-            data-kt-menu-permanent="true"
-            data-kt-menu-placement="bottom-end"
-          >
-            <!--begin::Search toggle-->
+          <div class="app-navbar-item align-items-stretch ms-1 ms-md-4">
+            <!--begin::Search-->
             <div
-              class="d-flex align-items-center"
-              data-kt-search-element="toggle"
-              id="kt_header_search_toggle"
+              id="kt_admin_global_search"
+              class="header-search d-flex align-items-stretch ms-1 ms-md-4 me-3"
+              data-search-url="@Url.Page("/Home/Index", "GlobalSearch", new { area = "Admin" })"
+              data-kt-search-layout="menu"
+              data-kt-menu-trigger="auto"
+              data-kt-menu-overflow="false"
+              data-kt-menu-permanent="true"
+              data-kt-menu-placement="bottom-end"
             >
+              <!--begin::Search toggle-->
               <div
-                class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px"
+                class="d-flex align-items-center"
+                data-kt-search-element="toggle"
+                id="kt_admin_global_search_toggle"
               >
-                <i class="ki-duotone ki-magnifier fs-2">
-                  <span class="path1"></span>
-                  <span class="path2"></span>
-                </i>
-              </div>
-            </div>
-            <!--end::Search toggle-->
-            <!--begin::Menu-->
-            <div
-              data-kt-search-element="content"
-              class="menu menu-sub menu-sub-dropdown p-7 w-325px w-md-375px"
-            >
-              <!--begin::Wrapper-->
-              <div data-kt-search-element="wrapper">
-                <!--begin::Form-->
-                <form
-                  data-kt-search-element="form"
-                  class="w-100 position-relative mb-3"
-                  autocomplete="off"
+                <div
+                  class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px"
+                  title="جستجوی سراسری (Ctrl+K)"
                 >
-                  <!--begin::Icon-->
-                  <i
-                    class="ki-duotone ki-magnifier fs-2 text-gray-500 position-absolute top-50 translate-middle-y ms-0"
-                  >
+                  <i class="ki-duotone ki-magnifier fs-2">
                     <span class="path1"></span>
                     <span class="path2"></span>
                   </i>
-                  <!--end::Icon-->
-                  <!--begin::Input-->
-                  <input
-                    type="text"
-                    class="search-input form-control form-control-flush ps-10"
-                    name="search"
-                    value=""
-                    placeholder="جستجو..."
-                    data-kt-search-element="input"
-                  />
-                  <!--end::Input-->
-                  <!--begin::Spinner-->
-                  <span
-                    class="search-spinner position-absolute top-50 end-0 translate-middle-y lh-0 d-none me-1"
-                    data-kt-search-element="spinner"
+                </div>
+              </div>
+              <!--end::Search toggle-->
+              <!--begin::Menu-->
+              <div
+                data-kt-search-element="content"
+                class="menu menu-sub menu-sub-dropdown p-7 w-325px w-md-400px"
+              >
+                <!--begin::Wrapper-->
+                <div data-kt-search-element="wrapper">
+                  <!--begin::Form-->
+                  <form
+                    data-kt-search-element="form"
+                    class="w-100 position-relative mb-3"
+                    autocomplete="off"
                   >
-                    <span
-                      class="spinner-border h-15px w-15px align-middle text-gray-500"
-                    ></span>
-                  </span>
-                  <!--end::Spinner-->
-                  <!--begin::Reset-->
-                  <span
-                    class="search-reset btn btn-flush btn-active-color-primary position-absolute top-50 end-0 translate-middle-y lh-0 d-none"
-                    data-kt-search-element="clear"
-                  >
-                    <i class="ki-duotone ki-cross fs-2 fs-lg-1 me-0">
+                    <!--begin::Icon-->
+                    <i
+                      class="ki-duotone ki-magnifier fs-2 text-gray-500 position-absolute top-50 translate-middle-y ms-0"
+                    >
                       <span class="path1"></span>
                       <span class="path2"></span>
                     </i>
-                  </span>
-                  <!--end::Reset-->
-                  <!--begin::Toolbar-->
-                  <div
-                    class="position-absolute top-50 end-0 translate-middle-y"
-                    data-kt-search-element="toolbar"
-                  >
-                    <!--begin::Preferences toggle-->
-                    <div
-                      data-kt-search-element="preferences-show"
-                      class="btn btn-icon w-20px btn-sm btn-active-color-primary me-1"
-                      data-bs-toggle="tooltip"
-                      title="نمایش تنظیمات جستجو"
+                    <!--end::Icon-->
+                    <!--begin::Input-->
+                    <input
+                      type="text"
+                      id="adminGlobalSearchInput"
+                      class="search-input form-control form-control-flush ps-10 pe-10"
+                      name="search"
+                      value=""
+                      placeholder="جستجو در بخش‌های پنل (حداقل ۲ کاراکتر)..."
+                      data-kt-search-element="input"
+                    />
+                    <!--end::Input-->
+                    <!--begin::Spinner-->
+                    <span
+                      class="search-spinner position-absolute top-50 end-0 translate-middle-y lh-0 d-none me-1"
+                      data-kt-search-element="spinner"
                     >
-                      <i class="ki-duotone ki-setting-2 fs-2">
+                      <span
+                        class="spinner-border h-15px w-15px align-middle text-gray-500"
+                      ></span>
+                    </span>
+                    <!--end::Spinner-->
+                    <!--begin::Reset-->
+                    <span
+                      class="search-reset btn btn-flush btn-active-color-primary position-absolute top-50 end-0 translate-middle-y lh-0 d-none"
+                      data-kt-search-element="clear"
+                      title="پاک کردن عبارت"
+                    >
+                      <i class="ki-duotone ki-cross fs-2 fs-lg-1 me-0">
                         <span class="path1"></span>
                         <span class="path2"></span>
                       </i>
-                    </div>
-                    <!--end::Preferences toggle-->
-                    <!--begin::Advanced search toggle-->
+                    </span>
+                    <!--end::Reset-->
+                    <!--begin::Toolbar-->
                     <div
-                      data-kt-search-element="advanced-options-form-show"
-                      class="btn btn-icon w-20px btn-sm btn-active-color-primary"
-                      data-bs-toggle="tooltip"
-                      title="گزینه‌های بیشتر جستجو"
+                      class="position-absolute top-50 end-0 translate-middle-y"
+                      data-kt-search-element="toolbar"
                     >
-                      <i class="ki-duotone ki-down fs-2"></i>
+                      <!--begin::Preferences toggle-->
+                      <div
+                        data-kt-search-element="preferences-show"
+                        class="btn btn-icon w-20px btn-sm btn-active-color-primary me-1"
+                        data-bs-toggle="tooltip"
+                        title="تنظیمات محدوده جستجو"
+                      >
+                        <i class="ki-duotone ki-setting-2 fs-2">
+                          <span class="path1"></span>
+                          <span class="path2"></span>
+                        </i>
+                      </div>
+                      <!--end::Preferences toggle-->
                     </div>
-                    <!--end::Advanced search toggle-->
+                    <!--end::Toolbar-->
+                  </form>
+                  <!--end::Form-->
+                  <!--begin::Separator-->
+                  <div class="separator border-gray-200 mb-5"></div>
+                  <!--end::Separator-->
+                  <!--begin::Results-->
+                  <div data-kt-search-element="results" class="d-none">
+                    <!--begin::Items-->
+                    <div
+                      id="adminSearchResultsList"
+                      class="scroll-y mh-250px mh-lg-350px"
+                    ></div>
+                    <!--end::Items-->
                   </div>
-                  <!--end::Toolbar-->
-                </form>
-                <!--end::Form-->
-                <!--begin::Separator-->
-                <div class="separator border-gray-200 mb-6"></div>
-                <!--end::Separator-->
-                <!--begin::Results-->
-                <div data-kt-search-element="results" class="d-none">
-                  <!--begin::Items-->
-                  <div class="scroll-y mh-200px mh-lg-350px">
-                    <!--begin::Category title-->
-                    <h3
-                      class="fs-5 text-muted m-0 pb-5"
-                      data-kt-search-element="category-title"
-                    >
-                      کاربران
-                    </h3>
-                    <!--end::Category title-->
-                    <!--begin::Item-->
-                    <a
-                      href="#"
-                      class="d-flex text-gray-900 text-hover-primary align-items-center mb-5"
-                    >
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <img src="~/admin/assets/media/avatars/300-6.jpg" alt="" />
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div
-                        class="d-flex flex-column justify-content-start fw-semibold"
-                      >
-                        <span class="fs-6 fw-semibold">زهرا محمدی</span>
-                        <span class="fs-7 fw-semibold text-muted"
-                          >مدیر محتوا</span
+                  <!--end::Results-->
+                  <!--begin::Main-->
+                  <div class="mb-2" data-kt-search-element="main">
+                    <!--begin::Recent searches-->
+                    <div id="adminSearchRecentSection" class="mb-6 d-none">
+                      <div class="d-flex flex-stack fw-semibold mb-3">
+                        <span class="text-muted fs-7">جستجوهای اخیر</span>
+                        <button
+                          type="button"
+                          id="adminSearchClearHistoryBtn"
+                          class="btn btn-link btn-color-muted btn-active-color-primary p-0 fs-8 fw-semibold"
                         >
+                          پاک کردن
+                        </button>
                       </div>
-                      <!--end::Title-->
-                    </a>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <a
-                      href="#"
-                      class="d-flex text-gray-900 text-hover-primary align-items-center mb-5"
-                    >
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <img src="~/admin/assets/media/avatars/300-2.jpg" alt="" />
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
                       <div
-                        class="d-flex flex-column justify-content-start fw-semibold"
-                      >
-                        <span class="fs-6 fw-semibold">علی رضایی</span>
-                        <span class="fs-7 fw-semibold text-muted"
-                          >مدیر سیستم</span
-                        >
+                        id="adminSearchRecentList"
+                        class="d-flex flex-wrap gap-2"
+                      ></div>
+                    </div>
+                    <!--end::Recent searches-->
+                    <!--begin::Shortcuts-->
+                    <div id="adminSearchShortcutsSection">
+                      <div class="d-flex flex-stack fw-semibold mb-4">
+                        <span class="text-muted fs-7">دسترسی سریع بخش‌ها</span>
                       </div>
-                      <!--end::Title-->
-                    </a>
-                    <!--end::Item-->
-                    <!--begin::Category title-->
-                    <h3
-                      class="fs-5 text-muted m-0 pt-5 pb-5"
-                      data-kt-search-element="category-title"
-                    >
-                      دوره‌ها
-                    </h3>
-                    <!--end::Category title-->
-                    <!--begin::Item-->
-                    <a
-                      href="#"
-                      class="d-flex text-gray-900 text-hover-primary align-items-center mb-5"
-                    >
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i class="ki-duotone ki-basket fs-2 text-primary">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                            <span class="path4"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div
-                        class="d-flex flex-column justify-content-start fw-semibold"
-                      >
-                        <span class="fs-6 fw-semibold">آموزش ASP.NET Core</span>
-                        <span class="fs-7 fw-semibold text-muted"
-                          >برنامه‌نویسی</span
-                        >
-                      </div>
-                      <!--end::Title-->
-                    </a>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <a
-                      href="#"
-                      class="d-flex text-gray-900 text-hover-primary align-items-center mb-5"
-                    >
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i
-                            class="ki-duotone ki-chart-simple fs-2 text-primary"
+                      <div class="scroll-y mh-200px mh-lg-300px">
+                        @foreach (var scope in allowedSearchScopes)
+                        {
+                          <a
+                            asp-area="Admin"
+                            asp-page="@scope.Page"
+                            class="d-flex text-gray-800 text-hover-primary align-items-center mb-4"
                           >
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                            <span class="path4"></span>
-                          </i>
-                        </span>
+                            <div class="symbol symbol-35px me-3">
+                              <span class="symbol-label bg-light">
+                                <i class="ki-duotone @scope.Icon fs-2 text-primary">
+                                  @for (int pathIndex = 1; pathIndex <= scope.Paths; pathIndex++)
+                                  {
+                                    <span class="path@(pathIndex)"></span>
+                                  }
+                                </i>
+                              </span>
+                            </div>
+                            <span class="fs-6 fw-semibold">@scope.Label</span>
+                          </a>
+                        }
                       </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div
-                        class="d-flex flex-column justify-content-start fw-semibold"
-                      >
-                        <span class="fs-6 fw-semibold"
-                          >دوره تحلیل داده با پایتون</span
-                        >
-                        <span class="fs-7 fw-semibold text-muted"
-                          >علم داده</span
-                        >
-                      </div>
-                      <!--end::Title-->
-                    </a>
-                    <!--end::Item-->
-                    <!--begin::Category title-->
-                    <h3
-                      class="fs-5 text-muted m-0 pt-5 pb-5"
-                      data-kt-search-element="category-title"
-                    >
-                      سفارش‌ها
-                    </h3>
-                    <!--end::Category title-->
-                    <!--begin::Item-->
-                    <a
-                      href="#"
-                      class="d-flex text-gray-900 text-hover-primary align-items-center mb-5"
-                    >
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i
-                            class="ki-duotone ki-profile-circle fs-2 text-primary"
-                          >
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <span class="fs-6 fw-semibold">سفارش شماره ۲۴۵۸</span>
-                        <span class="fs-7 fw-semibold text-muted">#۲۴۵۸</span>
-                      </div>
-                      <!--end::Title-->
-                    </a>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <a
-                      href="#"
-                      class="d-flex text-gray-900 text-hover-primary align-items-center mb-5"
-                    >
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i
-                            class="ki-duotone ki-message-text-2 fs-2 text-primary"
-                          >
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <span class="fs-6 fw-semibold">سفارش شماره ۲۱۰۹</span>
-                        <span class="fs-7 fw-semibold text-muted">#۲۱۰۹</span>
-                      </div>
-                      <!--end::Title-->
-                    </a>
-                    <!--end::Item-->
+                    </div>
+                    <!--end::Shortcuts-->
                   </div>
-                  <!--end::Items-->
+                  <!--end::Main-->
+                  <!--begin::Empty-->
+                  <div data-kt-search-element="empty" class="text-center d-none">
+                    <!--begin::Icon-->
+                    <div class="pt-8 pb-6">
+                      <i class="ki-duotone ki-search-list fs-4x opacity-50">
+                        <span class="path1"></span>
+                        <span class="path2"></span>
+                        <span class="path3"></span>
+                      </i>
+                    </div>
+                    <!--end::Icon-->
+                    <!--begin::Message-->
+                    <div class="pb-10 fw-semibold">
+                      <h3 class="text-gray-600 fs-5 mb-2">نتیجه‌ای یافت نشد</h3>
+                      <div class="text-muted fs-7">
+                        عبارت دیگری را امتحان کنید یا تنظیمات محدوده جستجو را بررسی نمایید
+                      </div>
+                    </div>
+                    <!--end::Message-->
+                  </div>
+                  <!--end::Empty-->
                 </div>
-                <!--end::Results-->
-                <!--begin::Recently viewed-->
-                <div class="mb-5" data-kt-search-element="main">
+                <!--end::Wrapper-->
+                <!--begin::Preferences-->
+                <form data-kt-search-element="preferences" class="pt-1 d-none">
                   <!--begin::Heading-->
-                  <div class="d-flex flex-stack fw-semibold mb-4">
-                    <!--begin::Label-->
-                    <span class="text-muted fs-6 me-2">جستجوهای اخیر:</span>
-                    <!--end::Label-->
-                  </div>
+                  <h3 class="fw-semibold text-gray-900 mb-6">محدوده جستجو</h3>
                   <!--end::Heading-->
-                  <!--begin::Items-->
-                  <div class="scroll-y mh-200px mh-lg-325px">
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center mb-5">
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i class="ki-duotone ki-basket fs-2 text-primary">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                            <span class="path4"></span>
-                          </i>
+                  @for (int i = 0; i < allowedSearchScopes.Length; i++)
+                  {
+                    var scope = allowedSearchScopes[i];
+                    var spacingClass = i == 0 ? "pb-4" : "py-4";
+                    var borderClass = i < allowedSearchScopes.Length - 1 ? "border-bottom" : string.Empty;
+                    <div class="@spacingClass @borderClass">
+                      <label
+                        class="form-check form-switch form-switch-sm form-check-custom form-check-solid flex-stack"
+                      >
+                        <span class="form-check-label text-gray-700 fs-6 fw-semibold ms-0 me-2">
+                          @scope.Label
                         </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <a
-                          href="#"
-                          class="fs-6 text-gray-800 text-hover-primary fw-semibold"
-                          >دوره‌های ویدیویی جدید</a
-                        >
-                        <span class="fs-7 text-muted fw-semibold">#۴۵۷۸۹</span>
-                      </div>
-                      <!--end::Title-->
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          value="@scope.Key"
+                          data-admin-search-scope="@scope.Key"
+                          checked="checked"
+                        />
+                      </label>
                     </div>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center mb-5">
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i
-                            class="ki-duotone ki-chart-simple fs-2 text-primary"
-                          >
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                            <span class="path3"></span>
-                            <span class="path4"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <a
-                          href="#"
-                          class="fs-6 text-gray-800 text-hover-primary fw-semibold"
-                          >گزارش فروش فصلی</a
-                        >
-                        <span class="fs-7 text-muted fw-semibold">#۸۴۰۵۰</span>
-                      </div>
-                      <!--end::Title-->
-                    </div>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center mb-5">
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i class="ki-duotone ki-chart fs-2 text-primary">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <a
-                          href="#"
-                          class="fs-6 text-gray-800 text-hover-primary fw-semibold"
-                          >گزارش KPI محصول</a
-                        >
-                        <span class="fs-7 text-muted fw-semibold">#۸۴۲۵۰</span>
-                      </div>
-                      <!--end::Title-->
-                    </div>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center mb-5">
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i class="ki-duotone ki-discount fs-2 text-primary">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <a
-                          href="#"
-                          class="fs-6 text-gray-800 text-hover-primary fw-semibold"
-                          >کدهای تخفیف فعال</a
-                        >
-                        <span class="fs-7 text-muted fw-semibold">#۶۷۹۴۵</span>
-                      </div>
-                      <!--end::Title-->
-                    </div>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center mb-5">
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i class="ki-duotone ki-sms fs-2 text-primary">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <a
-                          href="#"
-                          class="fs-6 text-gray-800 text-hover-primary fw-semibold"
-                          >تیکت‌های پشتیبانی</a
-                        >
-                        <span class="fs-7 text-muted fw-semibold">#۸۴۲۵۰</span>
-                      </div>
-                      <!--end::Title-->
-                    </div>
-                    <!--end::Item-->
-                    <!--begin::Item-->
-                    <div class="d-flex align-items-center mb-5">
-                      <!--begin::Symbol-->
-                      <div class="symbol symbol-40px me-4">
-                        <span class="symbol-label bg-light">
-                          <i class="ki-duotone ki-bank fs-2 text-primary">
-                            <span class="path1"></span>
-                            <span class="path2"></span>
-                          </i>
-                        </span>
-                      </div>
-                      <!--end::Symbol-->
-                      <!--begin::Title-->
-                      <div class="d-flex flex-column">
-                        <a
-                          href="#"
-                          class="fs-6 text-gray-800 text-hover-primary fw-semibold"
-                          >گزارش پرداخت درگاه‌ها</a
-                        >
-                        <span class="fs-7 text-muted fw-semibold">#۴۵۶۹۰</span>
-                      </div>
-                      <!--end::Title-->
-                    </div>
-                    <!--end::Item-->
+                  }
+                  <!--begin::Actions-->
+                  <div class="d-flex justify-content-end pt-6">
+                    <button
+                      type="reset"
+                      class="btn btn-sm btn-light fw-bold btn-active-light-primary me-2"
+                      data-kt-search-element="preferences-dismiss"
+                    >
+                      انصراف
+                    </button>
+                    <button type="submit" class="btn btn-sm fw-bold btn-primary">
+                      ذخیره تنظیمات
+                    </button>
                   </div>
-                  <!--end::Items-->
-                </div>
-                <!--end::Recently viewed-->
-                <!--begin::Empty-->
-                <div data-kt-search-element="empty" class="text-center d-none">
-                  <!--begin::Icon-->
-                  <div class="pt-10 pb-10">
-                    <i class="ki-duotone ki-search-list fs-4x opacity-50">
-                      <span class="path1"></span>
-                      <span class="path2"></span>
-                      <span class="path3"></span>
-                    </i>
-                  </div>
-                  <!--end::Icon-->
-                  <!--begin::Message-->
-                  <div class="pb-15 fw-semibold">
-                    <h3 class="text-gray-600 fs-5 mb-2">نتیجه‌ای یافت نشد</h3>
-                    <div class="text-muted fs-7">
-                      لطفاً با عبارت دیگری دوباره تلاش کنید
-                    </div>
-                  </div>
-                  <!--end::Message-->
-                </div>
-                <!--end::Empty-->
+                  <!--end::Actions-->
+                </form>
+                <!--end::Preferences-->
               </div>
-              <!--end::Wrapper-->
-              <!--begin::Advanced options-->
-              <form
-                data-kt-search-element="advanced-options-form"
-                class="pt-1 d-none"
-              >
-                <!--begin::Heading-->
-                <h3 class="fw-semibold text-gray-900 mb-7">جستجوی پیشرفته</h3>
-                <!--end::Heading-->
-                <!--begin::Input group-->
-                <div class="mb-5">
-                  <input
-                    type="text"
-                    class="form-control form-control-sm form-control-solid"
-                    placeholder="شامل این عبارت"
-                    name="query"
-                  />
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="mb-5">
-                  <!--begin::Radio group-->
-                  <div class="nav-group nav-group-fluid">
-                    <!--begin::Option-->
-                    <label>
-                      <input
-                        type="radio"
-                        class="btn-check"
-                        name="type"
-                        value="has"
-                        checked="checked"
-                      />
-                      <span
-                        class="btn btn-sm btn-color-muted btn-active btn-active-primary"
-                        >همه</span
-                      >
-                    </label>
-                    <!--end::Option-->
-                    <!--begin::Option-->
-                    <label>
-                      <input
-                        type="radio"
-                        class="btn-check"
-                        name="type"
-                        value="users"
-                      />
-                      <span
-                        class="btn btn-sm btn-color-muted btn-active btn-active-primary px-4"
-                        >کاربران</span
-                      >
-                    </label>
-                    <!--end::Option-->
-                    <!--begin::Option-->
-                    <label>
-                      <input
-                        type="radio"
-                        class="btn-check"
-                        name="type"
-                        value="orders"
-                      />
-                      <span
-                        class="btn btn-sm btn-color-muted btn-active btn-active-primary px-4"
-                        >سفارش‌ها</span
-                      >
-                    </label>
-                    <!--end::Option-->
-                    <!--begin::Option-->
-                    <label>
-                      <input
-                        type="radio"
-                        class="btn-check"
-                        name="type"
-                        value="courses"
-                      />
-                      <span
-                        class="btn btn-sm btn-color-muted btn-active btn-active-primary px-4"
-                        >دوره‌ها</span
-                      >
-                    </label>
-                    <!--end::Option-->
-                  </div>
-                  <!--end::Radio group-->
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="mb-5">
-                  <input
-                    type="text"
-                    name="assignedto"
-                    class="form-control form-control-sm form-control-solid"
-                    placeholder="اختصاص یافته به"
-                    value=""
-                  />
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="mb-5">
-                  <input
-                    type="text"
-                    name="collaborators"
-                    class="form-control form-control-sm form-control-solid"
-                    placeholder="همکاران"
-                    value=""
-                  />
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="mb-5">
-                  <!--begin::Radio group-->
-                  <div class="nav-group nav-group-fluid">
-                    <!--begin::Option-->
-                    <label>
-                      <input
-                        type="radio"
-                        class="btn-check"
-                        name="attachment"
-                        value="has"
-                        checked="checked"
-                      />
-                      <span
-                        class="btn btn-sm btn-color-muted btn-active btn-active-primary"
-                        >دارای پیوست</span
-                      >
-                    </label>
-                    <!--end::Option-->
-                    <!--begin::Option-->
-                    <label>
-                      <input
-                        type="radio"
-                        class="btn-check"
-                        name="attachment"
-                        value="any"
-                      />
-                      <span
-                        class="btn btn-sm btn-color-muted btn-active btn-active-primary px-4"
-                        >همه</span
-                      >
-                    </label>
-                    <!--end::Option-->
-                  </div>
-                  <!--end::Radio group-->
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="mb-5">
-                  <select
-                    name="timezone"
-                    aria-label="انتخاب بازه زمانی"
-                    data-control="select2"
-                    data-dropdown-parent="#kt_header_search"
-                    data-placeholder="بازه زمانی"
-                    class="form-select form-select-sm form-select-solid"
-                  >
-                    <option value="next">در آینده</option>
-                    <option value="last">در گذشته</option>
-                    <option value="between">بین</option>
-                    <option value="on">در تاریخ</option>
-                  </select>
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="row mb-8">
-                  <!--begin::Col-->
-                  <div class="col-6">
-                    <input
-                      type="number"
-                      name="date_number"
-                      class="form-control form-control-sm form-control-solid"
-                      placeholder="مدت"
-                      value=""
-                    />
-                  </div>
-                  <!--end::Col-->
-                  <!--begin::Col-->
-                  <div class="col-6">
-                    <select
-                      name="date_typer"
-                      aria-label="انتخاب بازه"
-                      data-control="select2"
-                      data-dropdown-parent="#kt_header_search"
-                      data-placeholder="بازه"
-                      class="form-select form-select-sm form-select-solid"
-                    >
-                      <option value="days">روز</option>
-                      <option value="weeks">هفته</option>
-                      <option value="months">ماه</option>
-                      <option value="years">سال</option>
-                    </select>
-                  </div>
-                  <!--end::Col-->
-                </div>
-                <!--end::Input group-->
-                <!--begin::Actions-->
-                <div class="d-flex justify-content-end">
-                  <button
-                    type="reset"
-                    class="btn btn-sm btn-light fw-bold btn-active-light-primary me-2"
-                    data-kt-search-element="advanced-options-form-cancel"
-                  >
-                    انصراف
-                  </button>
-                  <a
-                    href="#"
-                    class="btn btn-sm fw-bold btn-primary"
-                    data-kt-search-element="advanced-options-form-search"
-                    >جستجو</a
-                  >
-                </div>
-                <!--end::Actions-->
-              </form>
-              <!--end::Advanced options-->
-              <!--begin::Preferences-->
-              <form data-kt-search-element="preferences" class="pt-1 d-none">
-                <!--begin::Heading-->
-                <h3 class="fw-semibold text-gray-900 mb-7">تنظیمات جستجو</h3>
-                <!--end::Heading-->
-                <!--begin::Input group-->
-                <div class="pb-4 border-bottom">
-                  <label
-                    class="form-check form-switch form-switch-sm form-check-custom form-check-solid flex-stack"
-                  >
-                    <span
-                      class="form-check-label text-gray-700 fs-6 fw-semibold ms-0 me-2"
-                      >دوره‌ها</span
-                    >
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      value="1"
-                      checked="checked"
-                    />
-                  </label>
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="py-4 border-bottom">
-                  <label
-                    class="form-check form-switch form-switch-sm form-check-custom form-check-solid flex-stack"
-                  >
-                    <span
-                      class="form-check-label text-gray-700 fs-6 fw-semibold ms-0 me-2"
-                      >سفارش‌ها</span
-                    >
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      value="1"
-                      checked="checked"
-                    />
-                  </label>
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="py-4 border-bottom">
-                  <label
-                    class="form-check form-switch form-switch-sm form-check-custom form-check-solid flex-stack"
-                  >
-                    <span
-                      class="form-check-label text-gray-700 fs-6 fw-semibold ms-0 me-2"
-                      >مقالات</span
-                    >
-                    <input class="form-check-input" type="checkbox" value="1" />
-                  </label>
-                </div>
-                <!--end::Input group-->
-                <!--begin::Input group-->
-                <div class="py-4 border-bottom">
-                  <label
-                    class="form-check form-switch form-switch-sm form-check-custom form-check-solid flex-stack"
-                  >
-                    <span
-                      class="form-check-label text-gray-700 fs-6 fw-semibold ms-0 me-2"
-                      >کاربران</span
-                    >
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      value="1"
-                      checked="checked"
-                    />
-                  </label>
-                </div>
-                <!--end::Input group-->
-                <!--begin::Actions-->
-                <div class="d-flex justify-content-end pt-7">
-                  <button
-                    type="reset"
-                    class="btn btn-sm btn-light fw-bold btn-active-light-primary me-2"
-                    data-kt-search-element="preferences-dismiss"
-                  >
-                    انصراف
-                  </button>
-                  <button type="submit" class="btn btn-sm fw-bold btn-primary">
-                    ذخیره تغییرات
-                  </button>
-                </div>
-                <!--end::Actions-->
-              </form>
-              <!--end::Preferences-->
+              <!--end::Menu-->
             </div>
-            <!--end::Menu-->
+            <!--end::Search-->
           </div>
           <!--end::Search-->
-        </div>
-        <!--end::Search-->
+        }
         <!--begin::Theme mode-->
         <div class="app-navbar-item ms-1 ms-md-4">
           <!--begin::Menu toggle-->

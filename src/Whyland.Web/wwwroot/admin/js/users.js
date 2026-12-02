@@ -565,9 +565,13 @@ function clearFilterConditions() {
 // created once ?handler=Fields has answered; a failed read still leaves a usable table.
 $(function () {
   loadFields()
-    .then(initPage)
+    .then(function () {
+      initPage();
+      AdminTable.openFromUrl(page && page.table, openUserDetails);
+    })
     .fail(function () {
       initPage();
+      AdminTable.openFromUrl(page && page.table, openUserDetails);
       toastr.error("خطا در دریافت فیلدهای قابل فیلتر.", "خطا");
     });
 });

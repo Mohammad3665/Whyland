@@ -451,9 +451,14 @@ $(function () {
     datePicker: true, // the theme's calendar for the date fields
   });
 
-  picker.load().always(initPage).fail(function () {
-    toastr.error("خطا در دریافت اطلاعات پایهٔ صفحه.", "خطا");
-  });
+  picker.load()
+    .always(function () {
+      initPage();
+      AdminTable.openFromUrl(page && page.table, openEditModal);
+    })
+    .fail(function () {
+      toastr.error("خطا در دریافت اطلاعات پایهٔ صفحه.", "خطا");
+    });
 
   // The modal's two dates use the same calendar as the filter.
   AdminTable.initDatePicker($("#Form_StartDate"));

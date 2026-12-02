@@ -1010,6 +1010,7 @@ $(function () {
   $.when(picker.load(), loadFormOptions())
     .always(function () {
       initPage();
+      AdminTable.openFromUrl(page && page.table, openCourseDetails);
     })
     .fail(function () {
       toastr.error("خطا در دریافت اطلاعات پایهٔ صفحه.", "خطا");

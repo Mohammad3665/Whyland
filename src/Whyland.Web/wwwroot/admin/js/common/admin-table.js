@@ -1034,11 +1034,24 @@
           $field.append($("<option>").val(f.property).text(f.label));
         });
 
-        // Start on the first text field, so the value box is a working search box right away.
-        var firstText = fieldList.filter(function (f) {
-          return f.kind === "string";
-        })[0];
-        if (firstText) $field.val(firstText.property);
+        var urlParams = new window.URLSearchParams(window.location.search);
+        var initialSearch = (urlParams.get("search") || "").trim();
+        var requestedField = (urlParams.get("filterField") || "").trim();
+        var requestedOperator = (urlParams.get("filterOperator") || "").trim();
+
+        // Start on the requested deep-linked field (if valid) or the first text field.
+        var initialField = null;
+        if (initialSearch && requestedField) {
+          initialField = fieldList.filter(function (f) {
+            return f.property && f.property.toLowerCase() === requestedField.toLowerCase();
+          })[0] || null;
+        }
+        if (!initialField) {
+          initialField = fieldList.filter(function (f) {
+            return f.kind === "string";
+          })[0] || null;
+        }
+        if (initialField) $field.val(initialField.property);
 
         // The two selects of the picker exist in the markup once and only their options change, so
         // they are dressed here and never re-initialised: Select2 reads the live option list.
@@ -1046,7 +1059,41 @@
         filterSelect2($operator);
 
         renderOperators();
+
+        if (initialSearch && requestedOperator) {
+          var matchedOperator = null;
+          $operator.find("option").each(function () {
+            if (this.value.toLowerCase() === requestedOperator.toLowerCase()) {
+              matchedOperator = this.value;
+              return false;
+            }
+          });
+          if (matchedOperator) {
+            $operator.val(matchedOperator).trigger("change.select2");
+          }
+        }
+
         renderValueControl();
+
+        if (initialSearch) {
+          var hydratedField = currentField();
+          var hydratedOperator = $operator.val();
+          if (hydratedField && hydratedOperator) {
+            var hydratedKind = kindFor(hydratedField);
+            committed.push({
+              property: hydratedField.property,
+              label: hydratedField.label,
+              operator: hydratedOperator,
+              operatorLabel: OPERATOR_LABELS[hydratedOperator] || hydratedOperator,
+              value: initialSearch,
+              display:
+                hydratedKind && hydratedKind.label
+                  ? hydratedKind.label(hydratedField, initialSearch)
+                  : valueLabel(initialSearch) || initialSearch,
+            });
+            renderChips();
+          }
+        }
       });
     }
 
@@ -1068,6 +1115,47 @@
   }
   //#endregion
 
+  //#region Deep-link opener
+  /**
+   * Checks the query string for `?open=` or `?edit=` and invokes `opener(id)` once the
+   * DataTable finishes loading its initial rows, stripping the one-shot modal parameter from
+   * the browser URL without disturbing any active table filter parameters.
+   *
+   * @param {object} table DataTables API instance created for the admin page.
+   * @param {Function} opener Modal opener callback accepting the record identifier string.
+   */
+  function openFromUrl(table, opener) {
+    if (!table || typeof opener !== "function") return;
+
+    var url = new window.URL(window.location.href);
+    var targetId = (url.searchParams.get("open") || url.searchParams.get("edit") || "").trim();
+    if (!targetId) return;
+
+    var invoked = false;
+    var triggerOpen = function () {
+      if (invoked) return;
+      invoked = true;
+
+      if (window.history && typeof window.history.replaceState === "function") {
+        url.searchParams.delete("open");
+        url.searchParams.delete("edit");
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+
+      opener(targetId);
+    };
+
+    var settings = table.settings ? table.settings()[0] : null;
+    var waitingForAjax = settings && settings.ajax && table.ajax && !table.ajax.json();
+
+    if (waitingForAjax) {
+      $(table.table().node()).one("draw.dt", triggerOpen);
+    } else {
+      window.setTimeout(triggerOpen, 0);
+    }
+  }
+  //#endregion
+
   // Public API of the module.
   window.AdminTable = {
     handlerUrl: handlerUrl,
@@ -1075,6 +1163,7 @@
     serverMessage: serverMessage,
     postHandler: postHandler,
     filterPicker: filterPicker,
+    openFromUrl: openFromUrl,
     initDatePicker: initDatePicker,
     setDateValue: setDateValue,
     getDateValue: getDateValue,

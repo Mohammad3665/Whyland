@@ -557,9 +557,13 @@ function clearFilterConditions() {
 //#region Boot
 $(function () {
   loadInstructorFields()
-    .then(initInstructorTable)
+    .then(function () {
+      initInstructorTable();
+      AdminTable.openFromUrl(instructorPage && instructorPage.table, openInstructorEditModal);
+    })
     .fail(function () {
       initInstructorTable();
+      AdminTable.openFromUrl(instructorPage && instructorPage.table, openInstructorEditModal);
       toastr.error("خطا در دریافت فیلدهای قابل فیلتر.", "خطا");
     });
 
@@ -575,10 +579,6 @@ $(function () {
       });
     }
   });
-
-  // A profile page links here with ?edit=<id>; open that profile as soon as the table is ready.
-  var editId = new URLSearchParams(window.location.search).get("edit");
-  if (editId) openInstructorEditModal(editId);
 });
 //#endregion
 //#endregion

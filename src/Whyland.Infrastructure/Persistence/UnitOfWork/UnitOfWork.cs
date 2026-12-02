@@ -390,6 +390,14 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// </summary>
     public IAdminDashboardQueryRepository AdminDashboardQueryRepository =>
         _adminDashboardQueryRepository ??= new AdminDashboardQueryRepository(dataSource);
+
+    private IAdminSearchQueryRepository? _adminSearchQueryRepository;
+
+    /// <summary>
+    /// Lazily-initialized Dapper repository executing permission-filtered global search across admin panel modules.
+    /// </summary>
+    public IAdminSearchQueryRepository AdminSearchQueryRepository =>
+        _adminSearchQueryRepository ??= new AdminSearchQueryRepository(dataSource);
     #endregion
 
 
