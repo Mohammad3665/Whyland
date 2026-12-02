@@ -1,6 +1,15 @@
-﻿@inject Whyland.Web.Common.Settings.SiteContextService SiteContext
+﻿@using Microsoft.Extensions.Options
+@using Whyland.Web.Common.Options
+@inject Whyland.Web.Common.Settings.SiteContextService SiteContext
+@inject IOptions<ObservabilityOptions> ObservabilityOptions
 @{
     var site = await SiteContext.GetSettingsAsync();
+    var configuredGrafanaUrl = ObservabilityOptions.Value.GrafanaUrl?.Trim();
+    var grafanaUrl = !string.IsNullOrWhiteSpace(configuredGrafanaUrl)
+        && Uri.TryCreate(configuredGrafanaUrl, UriKind.Absolute, out var parsedGrafanaUri)
+        && (parsedGrafanaUri.Scheme == Uri.UriSchemeHttp || parsedGrafanaUri.Scheme == Uri.UriSchemeHttps)
+            ? parsedGrafanaUri.AbsoluteUri
+            : "http://127.0.0.1:3000/";
     #region Active menu helpers
     string? current = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
 
@@ -129,11 +138,11 @@
               <!--begin:Menu item-->
               <div class="menu-item">
                 <!--begin:Menu link-->
-                <a class="menu-link" href="#">
+                <a class="menu-link" href="@grafanaUrl" target="_blank" rel="noopener noreferrer">
                   <span class="menu-bullet">
                     <span class="bullet bullet-dot"></span>
                   </span>
-                  <span class="menu-title">آمار بازدید</span>
+                  <span class="menu-title">آمار بازدید (Grafana)</span>
                 </a>
                 <!--end:Menu link-->
               </div>

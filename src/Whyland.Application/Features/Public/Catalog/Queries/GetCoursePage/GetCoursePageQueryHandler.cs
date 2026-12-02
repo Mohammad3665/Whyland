@@ -1,3 +1,4 @@
+using Whyland.Application.Common.Observability;
 using Whyland.Domain.Model.Catalog.Course.Repositories;
 using Whyland.Shared.Dtos.Catalog.PublicCourse;
 
@@ -144,6 +145,8 @@ public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
         {
             resumePosition = await repository.GetWatchedPositionAsync(resumeViewerId, activeId, ct);
         }
+
+        WhylandTelemetry.CourseViewed();
 
         return new PublicCoursePageDto(
             header, sections, instructors, faqs, viewer, activeEpisodeId, resumePosition, lastWatchedEpisodeId);

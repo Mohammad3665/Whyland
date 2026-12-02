@@ -34,4 +34,14 @@ public sealed class ObservabilityOptions
     /// the log stream instead of only in a dashboard someone has to open (s14.4).
     /// </summary>
     public int SlowRequestThresholdMs { get; set; } = 1000;
+
+    /// <summary>
+    /// Base URL of the Grafana observability dashboard linked from the admin panel sidebar
+    /// for traffic and course-view analytics.
+    /// </summary>
+    /// <remarks>
+    /// Defaults to the local Docker Compose endpoint (<c>http://127.0.0.1:3000/</c>) and can be
+    /// overridden per environment via <c>Observability:GrafanaUrl</c>.
+    /// </remarks>
+    public string GrafanaUrl { get; set; } = "http://127.0.0.1:3000/";
 }
