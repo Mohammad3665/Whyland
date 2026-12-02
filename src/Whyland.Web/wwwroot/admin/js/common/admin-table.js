@@ -743,7 +743,8 @@
    *  fieldEl / operatorEl / valueWrapEl / chipsEl : selectors of the markup in the page.
    *  fieldsUrl : the GET endpoint (default "?handler=Fields").
    *  onChange  : called to re-query the table after any picker change.
-   *  datePicker: use the panel's Jalali calendar instead of the browser's date input for date fields.
+   *  datePicker: use the panel's Jalali calendar for date fields (enabled by default when
+   *              JalaliDatePicker is loaded; pass false to fall back to the browser's date input).
    *  kinds     : extra or overriding field kinds, e.g.
    *              { role: { fill($select, field), label(field, value) } }.
    * @returns object with load(), conditions(), add(), clear(), fields().
@@ -832,9 +833,9 @@
         var $input = $(
           '<input type="text" id="filterValue" class="form-control form-control-solid w-200px">',
         );
-        // A page that asks for the theme's picker needs a plain field it can own; the native date
-        // input stays the default everywhere else.
-        var metronicDate = field.kind === "date" && cfg.datePicker === true;
+        // Use the panel's Metronic-styled Jalali picker by default for every date filter box,
+        // falling back to native date input only when explicitly disabled or unavailable.
+        var metronicDate = field.kind === "date" && cfg.datePicker !== false && !!window.JalaliDatePicker;
         if (field.kind === "date" && !metronicDate) $input.attr("type", "date").attr("dir", "ltr");
         else if (metronicDate) $input.attr("dir", "ltr");
         else if (field.kind === "number")
@@ -999,27 +1000,45 @@
         return;
       }
 
-      // A chip shows a human label (an account name, «فعال») but the server must keep filtering on
-      // what was really chosen, so both travel with the condition.
+      // A chip shows a human label (an account name, «فعال», a Jalali date) while the server receives
+      // the underlying id/boolean/ISO value, so both travel with the condition.
       var kind = kindFor(field);
+      var dateInput = field.kind === "date" ? document.getElementById("filterValue") : null;
+      var chipDisplay =
+        dateInput && dateInput._jalali && dateInput.value
+          ? dateInput.value
+          : kind && kind.label
+            ? kind.label(field, value)
+            : valueLabel(value) || value;
+
       committed.push({
         property: field.property,
         label: field.label,
         operator: operator,
         operatorLabel: OPERATOR_LABELS[operator] || operator,
         value: value,
-        display: kind && kind.label ? kind.label(field, value) : valueLabel(value) || value,
+        display: chipDisplay,
       });
 
-      $("#filterValue").val("");
+      resetValueControl();
       renderChips();
       cfg.onChange();
+    }
+
+    /** Clears the active filter value input including any attached JalaliDatePicker ISO state. */
+    function resetValueControl() {
+      var dateEl = document.getElementById("filterValue");
+      if (dateEl && dateEl._jalali && window.JalaliDatePicker) {
+        window.JalaliDatePicker.setValue(dateEl, "");
+      } else {
+        $("#filterValue").val("");
+      }
     }
 
     /** Drops every chip and the typed value, then re-queries. */
     function clear() {
       committed = [];
-      $("#filterValue").val("");
+      resetValueControl();
       renderChips();
       cfg.onChange();
     }

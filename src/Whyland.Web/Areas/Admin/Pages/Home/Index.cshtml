@@ -571,8 +571,12 @@
 
                                                         <td class="text-end">
                                                             <a asp-page="/Commerce/Orders/Index"
+                                                               asp-route-search="@order.Id"
+                                                               asp-route-filterField="Id"
+                                                               asp-route-filterOperator="Equals"
+                                                               asp-route-open="@order.Id"
                                                                class="btn btn-sm btn-icon btn-light"
-                                                               title="مشاهده سفارشات">
+                                                               title="مشاهده جزئیات سفارش">
                                                                 <i class="ki-duotone ki-left fs-4"></i>
                                                             </a>
                                                         </td>
