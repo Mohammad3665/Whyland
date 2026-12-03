@@ -19,4 +19,11 @@ public interface ICouponQueryRepository
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns the soft-deleted coupons, newest deletion first, along with historical order count and
+    /// audit user display names for the coupon trash page.
+    /// </summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    Task<IReadOnlyList<CouponTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
 }

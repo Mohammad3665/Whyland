@@ -84,4 +84,22 @@ public sealed class CouponCommandRepository(WhylandDbContext context) : ICouponC
 
     /// <inheritdoc />
     public void SoftDelete(CouponEntity coupon) => coupon.MarkDeleted();
+
+    /// <inheritdoc />
+    public Task<CouponEntity?> GetDeletedByIdAsync(CouponId id, CancellationToken ct = default) =>
+        context.Coupons
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
+
+    /// <inheritdoc />
+    public Task<bool> HasOrdersAsync(CouponId id, CancellationToken ct = default) =>
+        context.Orders
+            .IgnoreQueryFilters()
+            .AnyAsync(o => o.CouponId == id, ct);
+
+    /// <inheritdoc />
+    public void Restore(CouponEntity coupon) => coupon.Restore();
+
+    /// <inheritdoc />
+    public void Purge(CouponEntity coupon) => context.Coupons.Remove(coupon);
 }

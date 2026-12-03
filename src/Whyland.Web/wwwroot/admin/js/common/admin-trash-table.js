@@ -80,7 +80,7 @@
         '<i class="ki-duotone ki-arrows-circle fs-2"><span class="path1"></span><span class="path2"></span></i>',
       );
       restore.on("click", function () {
-        AdminTrash.openRestore(row.id, row.title || row.name || "");
+        AdminTrash.openRestore(row.id, rowDisplayName(row));
       });
 
       var purge = $(
@@ -89,13 +89,17 @@
         '<i class="ki-duotone ki-trash fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i>',
       );
       purge.on("click", function () {
-        AdminTrash.openPurge(row.id, row.title || row.name || "");
+        AdminTrash.openPurge(row.id, rowDisplayName(row));
       });
 
       return cell.append(group.append(details, restore, purge));
     }
 
-    function buildRow(row) {
+    function rowDisplayName(row) {
+    return (row && (row.title || row.name || row.code)) || "";
+  }
+
+  function buildRow(row) {
       var tr = $("<tr>");
       tr.append('<td class="dtr-control-col"></td>');
 
@@ -159,7 +163,7 @@
         .off("click")
         .on("click", function () {
           AdminCrud.Utils.hideModal("kt_modal_trash_details");
-          AdminTrash.openRestore(row.id, row.title || row.name || "");
+          AdminTrash.openRestore(row.id, rowDisplayName(row));
         });
 
       AdminCrud.Utils.showModal("kt_modal_trash_details");

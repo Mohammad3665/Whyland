@@ -57,4 +57,25 @@ public static class CouponErrors
     /// <summary>The coupons could not be read (persistence failure); masked behind a generic message.</summary>
     public static DomainError ListFailed() =>
         DomainError.For<CouponEntity>(nameof(ListFailed), ErrorType.Unexpected);
+
+    /// <summary>The deleted coupons list could not be read; masked behind a generic message.</summary>
+    public static DomainError TrashListFailed() =>
+        DomainError.For<CouponEntity>(nameof(TrashListFailed), ErrorType.Unexpected);
+
+    /// <summary>Another live coupon already uses the code of the trashed coupon being restored.</summary>
+    /// <param name="code">The normalized code that clashed.</param>
+    public static DomainError RestoreCodeTaken(string code) =>
+        DomainError.For<CouponEntity>(nameof(RestoreCodeTaken), ErrorType.Validation, nameof(CouponEntity.Code), ("Code", code));
+
+    /// <summary>The coupon could not be restored from trash (persistence failure); masked behind a generic message.</summary>
+    public static DomainError RestoreFailed() =>
+        DomainError.For<CouponEntity>(nameof(RestoreFailed), ErrorType.Unexpected);
+
+    /// <summary>Coupons already referenced by orders cannot be physically purged so historical records stay intact (s13.5.2).</summary>
+    public static DomainError PurgeUsedCoupon() =>
+        DomainError.For<CouponEntity>(nameof(PurgeUsedCoupon), ErrorType.Validation);
+
+    /// <summary>The coupon could not be permanently removed (persistence failure); masked behind a generic message.</summary>
+    public static DomainError PurgeFailed() =>
+        DomainError.For<CouponEntity>(nameof(PurgeFailed), ErrorType.Unexpected);
 }

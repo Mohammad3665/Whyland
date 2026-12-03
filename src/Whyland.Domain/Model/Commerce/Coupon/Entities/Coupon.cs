@@ -345,5 +345,15 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
         DeletedAt ??= DateTime.UtcNow;
     }
 
+    /// <summary>
+    /// Clears the soft-delete markers so the coupon returns to the live panel.
+    /// </summary>
+    public void Restore()
+    {
+        IsDeleted = false;
+        DeletedAt = null;
+        DeletedBy = null;
+    }
+
     #endregion
 }

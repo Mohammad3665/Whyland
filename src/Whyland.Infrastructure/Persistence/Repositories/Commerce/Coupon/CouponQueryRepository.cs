@@ -5,6 +5,7 @@ using Whyland.Shared.Dtos.Commerce.Admin.Coupons;
 using Whyland.Shared.Filters;
 
 using CouponEntity = Whyland.Domain.Model.Commerce.Coupon.Entities.Coupon;
+using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Coupon;
 
@@ -15,6 +16,7 @@ namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Coupon;
 public sealed class CouponQueryRepository(NpgsqlDataSource dataSource) : ICouponQueryRepository
 {
     private const string commerce = SchemaConstants.Commerce;
+    private const string identity = SchemaConstants.Identity;
 
     /// <summary>
     /// The state the list filters on, computed here rather than in the browser: the checkout decides
@@ -53,4 +55,38 @@ public sealed class CouponQueryRepository(NpgsqlDataSource dataSource) : ICoupon
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<CouponListItemDto>(dataSource, filter, conditions, ct);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<CouponTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
+    {
+        var idColumn = DapperFluentQueryBuilder<CouponEntity>.RootColumn(nameof(CouponEntity.Id));
+
+        return DapperFluentQueryBuilder<CouponEntity>.Create(
+                $"{commerce}.Coupons",
+                x => x.Id,
+                x => x.Code,
+                x => x.Type,
+                x => x.Value,
+                x => x.MinOrderAmount,
+                x => x.UsageLimit,
+                x => x.UsedCount,
+                x => x.StartDate,
+                x => x.EndDate,
+                x => x.IsActive,
+                x => x.CreatedAt,
+                x => x.DeletedAt)
+            .SelectExpression(
+                $"(SELECT COUNT(*) FROM {commerce}.\"Orders\" o WHERE o.\"CouponId\" = {idColumn})",
+                nameof(CouponTrashItemDto.OrderCount))
+            .LeftJoin<UserEntity>($"{identity}.Users", x => x.CreatedBy, u => u.Id, "cu")
+            .Builder
+            .SelectExpression("cu.\"FirstName\" || ' ' || cu.\"LastName\"", nameof(CouponTrashItemDto.CreatedByName))
+            .LeftJoin<UserEntity>($"{identity}.Users", x => x.DeletedBy, u => u.Id, "du")
+            .Builder
+            .SelectExpression("du.\"FirstName\" || ' ' || du.\"LastName\"", nameof(CouponTrashItemDto.DeletedByName))
+            .Where(x => x.IsDeleted, true)
+            .IgnoreQueryFilters()
+            .OrderBy(x => x.DeletedAt, true)
+            .GetAllAsync<CouponTrashItemDto>(dataSource, ct);
+    }
 }

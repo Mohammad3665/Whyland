@@ -71,4 +71,22 @@ public interface ICouponCommandRepository
     /// <summary>Stages a soft delete on the tracked coupon; persisted on SaveAsync.</summary>
     /// <param name="coupon">The coupon to remove from the panel.</param>
     void SoftDelete(CouponEntity coupon);
+
+    /// <summary>Returns one soft-deleted coupon (tracked), lifting the global soft-delete filter.</summary>
+    /// <param name="id">The coupon identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<CouponEntity?> GetDeletedByIdAsync(CouponId id, CancellationToken ct = default);
+
+    /// <summary>Checks whether any order (including archived ones) still references this coupon (s13.5.2).</summary>
+    /// <param name="id">The coupon identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<bool> HasOrdersAsync(CouponId id, CancellationToken ct = default);
+
+    /// <summary>Clears the coupon's deletion marker so it returns to the active list.</summary>
+    /// <param name="coupon">The coupon to restore.</param>
+    void Restore(CouponEntity coupon);
+
+    /// <summary>Marks the coupon for permanent removal from the database; persisted on SaveAsync.</summary>
+    /// <param name="coupon">The coupon to purge.</param>
+    void Purge(CouponEntity coupon);
 }
