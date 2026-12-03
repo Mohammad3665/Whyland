@@ -65,7 +65,6 @@
 
 @section Styles {
   <link rel="stylesheet" href="~/public/src/css/admin-toast.css" asp-append-version="true" />
-  <link rel="stylesheet" href="~/public/lib/select2/select2-base.css" asp-append-version="true" />
 }
 
 <!-- #region BREADCRUMB -->
@@ -250,7 +249,7 @@
               </div>
             }
 
-            <form method="get" action="/courses" id="course-filter-form" class="space-y-3">
+            <form method="get" action="/courses" id="course-filter-form" class="space-y-4">
               <input type="hidden" name="search" value="@Model.Search" />
               <input type="hidden" name="sort" value="@Model.Sort" />
               <input type="hidden" name="category" value="@Model.CategoryId" />
@@ -263,24 +262,30 @@
                 <input type="hidden" name="filters[@index].Value" value="@Model.Filters[index].Value" />
               }
 
-              <label class="block text-xs font-medium text-dark" for="filter-field">فیلتر روی</label>
-              <select id="filter-field" name="newProperty"
-                class="h-[38px] w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none">
-                @foreach (var field in catalog.FilterFields)
-                {
-                  <option value="@field.Property">@field.Label</option>
-                }
-              </select>
+              <div class="space-y-2">
+                <label id="filter-field-label" class="inline-block cursor-pointer text-xs font-medium text-dark">فیلتر روی</label>
+                <select id="filter-field" name="newProperty" aria-labelledby="filter-field-label"
+                  class="h-10 w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none">
+                  @foreach (var field in catalog.FilterFields)
+                  {
+                    <option value="@field.Property">@field.Label</option>
+                  }
+                </select>
+              </div>
 
-              <label class="block text-xs font-medium text-dark" for="filter-operator">عملگر</label>
-              <select id="filter-operator" name="newOperator"
-                class="h-[38px] w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none"></select>
+              <div class="space-y-2">
+                <label id="filter-operator-label" class="inline-block cursor-pointer text-xs font-medium text-dark">عملگر</label>
+                <select id="filter-operator" name="newOperator" aria-labelledby="filter-operator-label"
+                  class="h-10 w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none"></select>
+              </div>
 
-              <label class="block text-xs font-medium text-dark" for="filter-value">مقدار</label>
-              <div id="filter-value-wrap"></div>
+              <div class="space-y-2">
+                <label id="filter-value-label" class="inline-block cursor-pointer text-xs font-medium text-dark">مقدار</label>
+                <div id="filter-value-wrap"></div>
+              </div>
 
               <button type="submit"
-                class="w-full rounded-full button-primary px-4 py-2 text-xs">
+                class="mt-1 w-full rounded-full button-primary px-4 py-2.5 text-xs">
                 افزودن فیلتر
               </button>
             </form>
@@ -315,7 +320,7 @@
 
             <!-- Sort Dropdown -->
             <div class="relative w-full sm:w-44">
-              <select id="course-sort-select" name="sort" aria-label="مرتب‌سازی"
+              <select id="course-sort-select" name="sort" data-select2-sort aria-label="مرتب‌سازی"
                 class="h-[42px] w-full cursor-pointer rounded-full border border-border bg-white px-4 text-sm text-dark focus:border-primary focus:outline-none">
                 <option value="newest" selected="@(Model.Sort == "newest" ? "selected" : null)">جدیدترین</option>
                 <option value="popular" selected="@(Model.Sort == "popular" ? "selected" : null)">محبوب‌ترین</option>
@@ -334,7 +339,7 @@
                      autocomplete="off"
                      data-public-autocomplete="courses"
                      data-autocomplete-url="@Url.Action("Autocomplete", "Search")"
-                     class="w-full rounded-full border border-border bg-white py-2.5 pr-4 pl-11 text-sm text-dark placeholder:text-gray-400 focus:border-primary focus:outline-none" />
+                     class="h-[42px] w-full rounded-full border border-border bg-white pr-4 pl-11 text-sm text-dark placeholder:text-gray-400 focus:border-primary focus:outline-none" />
               <button type="submit" aria-label="جستجو"
                 class="absolute left-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -526,5 +531,6 @@
 @section Scripts {
   <script src="~/public/lib/jquery/jquery.min.js" asp-append-version="true"></script>
   <script src="~/public/lib/select2/select2.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/public-select2.js" asp-append-version="true"></script>
   <script src="~/public/src/js/course-filters.js" asp-append-version="true"></script>
 }

@@ -1,66 +1,20 @@
 /* ============================================================
-   Public course listing filters (Sort Select2 + sidebar picker)
+   Public course listing sidebar advanced filter picker.
    The field list the server rendered says which operators each
    field accepts and, for a closed field, which values it offers.
-   This script enhances the sort box and the sidebar controls with
-   Select2 (synced with the public theme) and rebuilds dependent
-   controls when the chosen field changes.
+   This script enhances the sidebar selects using window.WhylandSelect2
+   and rebuilds dependent controls when the chosen field changes.
    ============================================================ */
 (function () {
   "use strict";
 
   var $ = window.jQuery;
-  var hasSelect2 = !!($ && $.fn && typeof $.fn.select2 === "function");
-
-  var persianLanguage = {
-    noResults: function () {
-      return "نتیجه‌ای یافت نشد";
-    },
-    searching: function () {
-      return "در حال جستجو...";
-    },
-  };
+  var select2Helper = window.WhylandSelect2;
+  var hasSelect2 = !!(select2Helper && select2Helper.hasSelect2);
 
   function dressSelect(element, options) {
-    if (!hasSelect2 || !element) {
-      return;
-    }
-
-    var $el = $(element);
-    if ($el.data("select2")) {
-      $el.select2("destroy");
-    }
-
-    $el.select2(
-      $.extend(
-        {
-          theme: "whyland",
-          dir: "rtl",
-          width: "100%",
-          minimumResultsForSearch: 6,
-          language: persianLanguage,
-        },
-        options || {},
-      ),
-    );
-  }
-
-  // Top bar sort control: Select2 pill synced with the search input height.
-  var sortSelect = document.getElementById("course-sort-select");
-  if (sortSelect) {
-    dressSelect(sortSelect, {
-      minimumResultsForSearch: Infinity,
-      selectionCssClass: "whyland-select2-selection--pill",
-    });
-
-    if (hasSelect2) {
-      $(sortSelect).on("change", function () {
-        if (this.form) this.form.submit();
-      });
-    } else {
-      sortSelect.addEventListener("change", function () {
-        if (this.form) this.form.submit();
-      });
+    if (select2Helper && typeof select2Helper.dress === "function") {
+      select2Helper.dress(element, options);
     }
   }
 
@@ -123,8 +77,9 @@
       var select = document.createElement("select");
       select.name = "newValue";
       select.id = "filter-value";
+      select.setAttribute("aria-labelledby", "filter-value-label");
       select.className =
-        "h-[38px] w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none";
+        "h-10 w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none";
 
       field.options.forEach(function (option) {
         var item = document.createElement("option");
@@ -144,8 +99,9 @@
     input.type = field && field.kind === "number" ? "number" : "text";
     input.name = "newValue";
     input.id = "filter-value";
+    input.setAttribute("aria-labelledby", "filter-value-label");
     input.className =
-      "h-[38px] w-full rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none";
+      "h-10 w-full rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none";
     valueWrap.appendChild(input);
   }
 
@@ -183,6 +139,35 @@
   dressSelect(operatorSelect, {
     minimumResultsForSearch: Infinity,
     dropdownCssClass: "whyland-select2-dropdown--sidebar",
+  });
+
+  function bindSelectLabel(labelId, getControl) {
+    var label = document.getElementById(labelId);
+    if (!label) return;
+
+    label.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      var control = getControl();
+      if (!control) return;
+
+      if (hasSelect2 && $(control).data("select2")) {
+        $(control).select2("open");
+      } else {
+        control.focus();
+      }
+    });
+  }
+
+  bindSelectLabel("filter-field-label", function () {
+    return fieldSelect;
+  });
+  bindSelectLabel("filter-operator-label", function () {
+    return operatorSelect;
+  });
+  bindSelectLabel("filter-value-label", function () {
+    return document.getElementById("filter-value");
   });
 
   if (hasSelect2) {
