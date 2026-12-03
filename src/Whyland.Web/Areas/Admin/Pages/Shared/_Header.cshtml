@@ -607,9 +607,13 @@
               <!--end::Menu item-->
               <!--begin::Menu item-->
               <div class="menu-item px-2">
-                @* Requested change: the profile row takes the place of the password row here too.
-                   There is no profile page yet, so this link has no destination until it is built. *@
-                <a href="#" class="menu-link px-3">پروفایل من</a>
+                <a
+                  asp-area=""
+                  asp-controller="Profile"
+                  asp-action="Index"
+                  class="menu-link px-3"
+                  >پروفایل من</a
+                >
               </div>
               <!--end::Menu item-->
               <!--begin::Menu item-->
