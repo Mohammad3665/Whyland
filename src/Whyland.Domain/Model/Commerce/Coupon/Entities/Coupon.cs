@@ -109,7 +109,7 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
     /// </summary>
     /// <param name="code">The code the customer types; trimmed and upper-cased.</param>
     /// <param name="type">Percentage or fixed amount.</param>
-    /// <param name="value">Percentage (0..100) or fixed money amount.</param>
+    /// <param name="value">Percentage (> 0 and < 100) or fixed money amount.</param>
     /// <param name="minOrderAmount">Minimum cart total, or null for none.</param>
     /// <param name="usageLimit">Maximum uses, or null for unlimited.</param>
     /// <param name="startDateUtc">Start of the validity window (inclusive).</param>
@@ -153,7 +153,7 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
     /// </summary>
     /// <param name="normalized">The code after <see cref="NormalizeCode"/>.</param>
     /// <param name="type">Percentage or fixed amount.</param>
-    /// <param name="value">Percentage (0..100) or fixed money amount.</param>
+    /// <param name="value">Percentage (> 0 and < 100) or fixed money amount.</param>
     /// <param name="minOrderAmount">Minimum cart total, or null for none.</param>
     /// <param name="usageLimit">Maximum uses, or null for unlimited.</param>
     /// <param name="startDateUtc">Start of the validity window.</param>
@@ -174,7 +174,7 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
         if (!Enum.IsDefined(type))
             return CouponErrors.InvalidDefinition();
 
-        if (type is CouponType.Percentage && (value <= 0m || value > 100m))
+        if (type is CouponType.Percentage && (value <= 0m || value >= 100m))
             return CouponErrors.InvalidDefinition();
 
         if (type is CouponType.FixedAmount && value <= 0m)
@@ -280,7 +280,7 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
     /// </remarks>
     /// <param name="code">The new code; trimmed and upper-cased.</param>
     /// <param name="type">Percentage or fixed amount.</param>
-    /// <param name="value">Percentage (0..100) or fixed money amount.</param>
+    /// <param name="value">Percentage (> 0 and < 100) or fixed money amount.</param>
     /// <param name="minOrderAmount">Minimum cart total, or null for none.</param>
     /// <param name="usageLimit">Maximum uses, or null for unlimited.</param>
     /// <param name="startDateUtc">Start of the validity window.</param>

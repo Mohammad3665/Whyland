@@ -178,7 +178,7 @@ function updateValueUnit() {
   var isPercentage = $("#Form_Type").val() === "Percentage";
   $("#Form_ValueUnit").text(isPercentage ? "%" : "تومان");
   $("#Form_ValueHint").text(
-    isPercentage ? "درصد تخفیف (۱ تا ۹۹)." : "مبلغ ثابت تخفیف به تومان.",
+    isPercentage ? "درصد تخفیف (بزرگ‌تر از ۰ و کوچک‌تر از ۱۰۰)." : "مبلغ ثابت تخفیف به تومان.",
   );
 }
 
@@ -225,14 +225,14 @@ function validateCouponForm() {
     $code.removeClass("is-invalid");
   }
 
-  // Value: > 0; at most 100 for a percentage.
+  // Value: > 0; strictly < 100 for a percentage (s13.5.2).
   var value = parseFloat($value.val());
   var isPercentage = $("#Form_Type").val() === "Percentage";
   if (!value || value <= 0) {
     errors.push("مقدار تخفیف باید بزرگ‌تر از صفر باشد.");
     $value.addClass("is-invalid");
-  } else if (isPercentage && value > 100) {
-    errors.push("درصد تخفیف نباید بیشتر از ۱۰۰ باشد.");
+  } else if (isPercentage && value >= 100) {
+    errors.push("درصد تخفیف باید کوچک‌تر از ۱۰۰ باشد.");
     $value.addClass("is-invalid");
   } else {
     $value.removeClass("is-invalid");
