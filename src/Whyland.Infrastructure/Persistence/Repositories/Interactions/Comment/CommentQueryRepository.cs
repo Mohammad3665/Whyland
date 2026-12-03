@@ -84,9 +84,22 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
         columns: Columns,
         searchColumns: SearchColumns);
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<PublicCommentDto>> GetForCourseAsync(
         long courseId,
-        CancellationToken ct = default)
+        CancellationToken ct = default) =>
+        GetThreadAsync(builder => builder.Where(x => x.CourseId, courseId), ct);
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<PublicCommentDto>> GetForBlogPostAsync(
+        long blogPostId,
+        CancellationToken ct = default) =>
+        GetThreadAsync(builder => builder.Where(x => x.BlogPostId, blogPostId), ct);
+
+    /// <summary>Executes the shared public comment-thread query filtered to one target entity.</summary>
+    private Task<IReadOnlyList<PublicCommentDto>> GetThreadAsync(
+        Action<DapperFluentQueryBuilder<CommentEntity>> applyTargetFilter,
+        CancellationToken ct)
     {
         var parentReplyAuthorSubquery = $"""
             (SELECT ru."FirstName" || ' ' || ru."LastName"
@@ -95,7 +108,7 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
              WHERE rpc."Id" = {DapperFluentQueryBuilder<CommentEntity>.RootAlias}."ParentId")
             """;
 
-        return DapperFluentQueryBuilder<CommentEntity>.Create($"{interactions}.Comments", x => x.Id)
+        var builder = DapperFluentQueryBuilder<CommentEntity>.Create($"{interactions}.Comments", x => x.Id)
             .Join<UserEntity>($"{identity}.Users", x => x.AuthorId, u => u.Id, "u")
             .Builder
             .LeftJoin<UserProfileEntity>($"{identity}.UserProfiles", x => x.AuthorId, up => up.UserId, "up")
@@ -108,8 +121,11 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
             .SelectExpression("u.\"FirstName\" || ' ' || u.\"LastName\"", nameof(PublicCommentDto.AuthorName))
             .SelectExpression("up.\"Avatar\"", nameof(PublicCommentDto.AuthorAvatarPath))
             .SelectExpression(parentReplyAuthorSubquery, nameof(PublicCommentDto.ReplyToAuthorName))
-            .Select(x => x.CreatedAt)
-            .Where(x => x.CourseId, courseId)
+            .Select(x => x.CreatedAt);
+
+        applyTargetFilter(builder);
+
+        return builder
             .OrderBy(x => x.CreatedAt)
             .TieBreakBy(x => x.Id)
             .GetAllAsync<PublicCommentDto>(dataSource, ct);
@@ -158,6 +174,18 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
     {
         var row = await DapperFluentQueryBuilder<CourseEntity>.Create($"{catalog}.Courses", x => x.Id)
             .Where(x => x.Id, courseId)
+            .Where(x => x.DisplayStatus, DisplayStatus.Published)
+            .Limit(1)
+            .GetFirstOrDefaultAsync<IdRow>(dataSource, ct);
+
+        return row is not null;
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> BlogPostExistsAsync(long blogPostId, CancellationToken ct = default)
+    {
+        var row = await DapperFluentQueryBuilder<BlogPostEntity>.Create($"{blog}.BlogPosts", x => x.Id)
+            .Where(x => x.Id, blogPostId)
             .Where(x => x.DisplayStatus, DisplayStatus.Published)
             .Limit(1)
             .GetFirstOrDefaultAsync<IdRow>(dataSource, ct);

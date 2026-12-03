@@ -42,6 +42,11 @@ public static class CommentErrors
     public static DomainError CourseNotFound(long courseId) =>
         DomainError.For<CommentEntity>(nameof(CourseNotFound), ErrorType.NotFound, field: null, ("CourseId", courseId));
 
+    /// <summary>No published blog post exists with the given identifier, so it takes no comments.</summary>
+    /// <param name="blogPostId">The blog post identifier that was looked up.</param>
+    public static DomainError BlogPostNotFound(long blogPostId) =>
+        DomainError.For<CommentEntity>(nameof(BlogPostNotFound), ErrorType.NotFound, field: null, ("BlogPostId", blogPostId));
+
     /// <summary>The comment being answered does not exist on this target.</summary>
     /// <param name="parentId">The parent identifier that was looked up.</param>
     public static DomainError ParentNotFound(CommentId parentId) =>

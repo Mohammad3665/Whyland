@@ -1,8 +1,5 @@
 using Whyland.Domain.Model.Catalog.Course.Identifiers;
-using Whyland.Domain.Model.Identity.User.Identifiers;
 using Whyland.Domain.Model.Interactions.Comment.Errors;
-using Whyland.Domain.Model.Interactions.Comment.Identifiers;
-using CommentEntity = Whyland.Domain.Model.Interactions.Comment.Entities.Comment;
 
 namespace Whyland.Application.Features.Public.Interactions.Comments.Commands.CreateCourseComment;
 
@@ -23,36 +20,14 @@ public sealed class CreateCourseCommentCommandHandler(IUnitOfWork unitOfWork)
         if (!await unitOfWork.CommentQueryRepository.CourseExistsAsync(command.CourseId, ct))
             return CommentErrors.CourseNotFound(command.CourseId);
 
-        CommentId? parentId = null;
-
-        if (command.ParentId is { } requestedParent)
-        {
-            var parent = await unitOfWork.CommentCommandRepository
-                .GetByIdAsync(CommentId.From(requestedParent), ct);
-
-            // A reply may only continue the conversation it was opened in: another course's thread,
-            // or one already removed, is not a valid parent.
-            if (parent is null || parent.CourseId?.Value != command.CourseId)
-                return CommentErrors.ParentNotFound(CommentId.From(requestedParent));
-
-            parentId = parent.Id;
-        }
-
-        var created = CommentEntity.Create(
+        return await PublicCommentSupport.CreateAsync(
+            unitOfWork,
             command.Body,
             CourseId.From(command.CourseId),
             blogPostId: null,
-            UserId.From(command.AuthorId),
-            parentId);
-
-        if (created.IsFailure)
-            return created.Error;
-
-        var comment = created.Data!;
-
-        await unitOfWork.CommentCommandRepository.AddAsync(comment, ct);
-
-        var saveResult = await unitOfWork.SaveAsync(ct);
-        return saveResult.IsFailure ? CommentErrors.CreateFailed() : comment.Id.Value;
+            command.AuthorId,
+            command.ParentId,
+            parent => parent.CourseId?.Value == command.CourseId,
+            ct);
     }
 }

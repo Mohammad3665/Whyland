@@ -15,12 +15,26 @@
   var shareTitle = Uri.EscapeDataString(post.Title);
   var category = page.Categories.FirstOrDefault(x => x.Slug == post.CategorySlug);
 
+  string? message = TempData["BlogMessage"] as string;
+  string? error = TempData["BlogError"] as string;
+
   // A post without a stored cover still shows artwork: the shipped article image that its
   // identifier maps to, the same rotation the listing cards use.
   var cover = string.IsNullOrWhiteSpace(post.ImageUrl)
       ? $"/public/assets/images/article-{((post.Id % 6) + 1):00}.png"
       : post.ImageUrl;
 }
+
+<!-- #region MESSAGES -->
+@if (message is not null)
+{
+  <div hidden data-toast="success">@message</div>
+}
+@if (error is not null)
+{
+  <div hidden data-toast="error">@error</div>
+}
+<!-- endregion -->
 
 <!-- #region BREADCRUMB -->
 <div class="border-b border-border bg-[#f8f9fa]">
@@ -71,10 +85,10 @@
           </div>
           @if (post.CommentCount > 0)
           {
-            <div class="flex items-center gap-1.5">
+            <a href="#comments" class="flex items-center gap-1.5 transition-colors hover:text-primary">
               <img src="~/public/assets/icons/comment.svg" alt="" aria-hidden="true" />
               <span>@DisplayFormat.Count(post.CommentCount) دیدگاه</span>
-            </div>
+            </a>
           }
         </div>
 
@@ -173,9 +187,31 @@
           </div>
         }
         <!-- endregion -->
+
+        <partial name="_CommentsSection"
+          model="@(new Whyland.Web.ViewModels.CommentsSectionViewModel
+          {
+            TargetId = post.Id,
+            Slug = post.Slug,
+            TargetLabel = "مقاله",
+            ControllerName = "Blog",
+            RouteIdParam = "blogPostId",
+            IsSignedIn = Model.IsSignedIn,
+            Comments = Model.Comments,
+          })" />
       </article>
       <!-- endregion -->
     </div>
   </div>
 </section>
 <!-- endregion -->
+
+@section Styles {
+  <link rel="stylesheet" href="~/public/src/css/admin-toast.css" asp-append-version="true" />
+}
+
+@section Scripts {
+  <script src="~/public/src/js/admin/admin-toast.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/page-toast.js" asp-append-version="true"></script>
+  <script src="~/public/src/js/course-comments.js" asp-append-version="true"></script>
+}

@@ -1,10 +1,10 @@
 //#region Course Comments
 /**
- * Course page comments: shows the reply form of the comment a reader picked, hides it again on
+ * Public comments: shows the reply form of the comment a reader picked, hides it again on
  * cancel, and asks for confirmation before an author removes their own comment.
- * Nothing here talks to the server: every action is the normal form POST handled by
- * CoursesController, so the page still works with this script unavailable apart from the
- * reply toggle and the confirmation.
+ * Nothing here talks to the server: every action is a normal form POST handled by
+ * CoursesController or BlogController, so the page still works with this script unavailable
+ * apart from the reply toggle and the confirmation.
  */
 (function () {
   "use strict";

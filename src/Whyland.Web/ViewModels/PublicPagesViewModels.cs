@@ -4,6 +4,7 @@ using System.Text;
 using Whyland.Shared.Dtos.Blog.PublicBlog;
 using Whyland.Shared.Dtos.Content.Faq;
 using Whyland.Shared.Dtos.Content.PublicHome;
+using Whyland.Shared.Dtos.Interactions.Comment;
 
 namespace Whyland.Web.ViewModels;
 
@@ -82,6 +83,37 @@ public sealed class BlogPostViewModel
 {
     /// <summary>The post, its neighbours and the sidebar.</summary>
     public required PublicBlogPageDto Page { get; init; }
+
+    /// <summary>The post's comments, already ordered as a thread.</summary>
+    public IReadOnlyList<PublicCommentThreadItemDto> Comments { get; init; } = [];
+
+    /// <summary>Whether the viewer is signed in and may write replies or new comments.</summary>
+    public bool IsSignedIn { get; init; }
+}
+
+/// <summary>Model for the shared public comment thread and submission form.</summary>
+public sealed class CommentsSectionViewModel
+{
+    /// <summary>Identifier of the course or blog post being commented on.</summary>
+    public required long TargetId { get; init; }
+
+    /// <summary>Public URL slug of the target, carried back through form POSTs for redirects.</summary>
+    public required string Slug { get; init; }
+
+    /// <summary>Target kind label used in empty-state wording (e.g. «دوره» or «مقاله»).</summary>
+    public required string TargetLabel { get; init; }
+
+    /// <summary>MVC controller name handling <c>AddComment</c> and <c>DeleteComment</c> POST actions.</summary>
+    public required string ControllerName { get; init; }
+
+    /// <summary>Route parameter name bound on the controller actions (e.g. <c>courseId</c> or <c>blogPostId</c>).</summary>
+    public required string RouteIdParam { get; init; }
+
+    /// <summary>Whether a signed-in visitor is viewing the page.</summary>
+    public required bool IsSignedIn { get; init; }
+
+    /// <summary>Ordered thread comments returned by the query.</summary>
+    public IReadOnlyList<PublicCommentThreadItemDto> Comments { get; init; } = [];
 }
 
 /// <summary>The landing page, with only the parts that come from the database.</summary>

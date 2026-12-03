@@ -4,6 +4,7 @@
   "Comment.InvalidTarget": "دیدگاه باید دقیقاً به یک دوره یا یک مقاله تعلق داشته باشد.",
   "Comment.NotFound": "دیدگاهی با شناسه {Id} یافت نشد.",
   "Comment.CourseNotFound": "دوره‌ای با شناسه {CourseId} یافت نشد یا منتشر نشده است.",
+  "Comment.BlogPostNotFound": "مقاله‌ای با شناسه {BlogPostId} یافت نشد یا منتشر نشده است.",
   "Comment.ParentNotFound": "دیدگاهی که به آن پاسخ داده شده در این صفحه وجود ندارد.",
   "Comment.NotOwner": "فقط نویسندهٔ دیدگاه می‌تواند آن را حذف کند.",
   "Comment.CreateFailed": "خطا در ثبت دیدگاه، لطفاً مجدداً تلاش کنید.",

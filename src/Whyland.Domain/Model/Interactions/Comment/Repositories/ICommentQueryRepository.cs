@@ -19,6 +19,14 @@ public interface ICommentQueryRepository
     Task<IReadOnlyList<PublicCommentDto>> GetForCourseAsync(long courseId, CancellationToken ct = default);
 
     /// <summary>
+    /// Returns every live comment of one blog post with its author and, for a reply, the name of the
+    /// author it answers. Ordering and the nesting depth are decided by the caller.
+    /// </summary>
+    /// <param name="blogPostId">Blog post identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<IReadOnlyList<PublicCommentDto>> GetForBlogPostAsync(long blogPostId, CancellationToken ct = default);
+
+    /// <summary>
     /// Returns one page of rows for the admin comment table: the excerpt, the target it belongs to
     /// (course or blog post) with its slug, the author and the creation time.
     /// </summary>
@@ -50,4 +58,9 @@ public interface ICommentQueryRepository
     /// <param name="courseId">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>
     Task<bool> CourseExistsAsync(long courseId, CancellationToken ct = default);
+
+    /// <summary>Whether a published blog post with the given id exists, so a comment may be posted on it.</summary>
+    /// <param name="blogPostId">Blog post identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<bool> BlogPostExistsAsync(long blogPostId, CancellationToken ct = default);
 }
