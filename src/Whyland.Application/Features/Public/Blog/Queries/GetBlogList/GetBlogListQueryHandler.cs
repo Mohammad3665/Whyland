@@ -29,11 +29,12 @@ public sealed class GetBlogListQueryHandler(IUnitOfWork unitOfWork)
         var page = query.Page < 1 ? 1 : query.Page;
         var search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
         var categoryId = query.CategoryId is > 0 ? query.CategoryId : null;
+        var sort = PublicBlogOptions.NormalizeSort(query.Sort);
 
-        var posts = await repository.GetListAsync(page, PageSize, search, categoryId, ct);
+        var posts = await repository.GetListAsync(page, PageSize, search, categoryId, sort, ct);
 
         if (posts.TotalPages > 0 && posts.Page > posts.TotalPages)
-            posts = await repository.GetListAsync(posts.TotalPages, PageSize, search, categoryId, ct);
+            posts = await repository.GetListAsync(posts.TotalPages, PageSize, search, categoryId, sort, ct);
 
         var categories = await repository.GetCategoriesAsync(ct);
         var recent = await repository.GetRecentAsync(RecentCount, ct);

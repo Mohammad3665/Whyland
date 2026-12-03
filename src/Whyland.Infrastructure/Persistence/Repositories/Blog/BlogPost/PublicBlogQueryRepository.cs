@@ -50,6 +50,7 @@ public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPu
         int pageSize,
         string? search,
         long? categoryId,
+        string? sort = null,
         CancellationToken ct = default)
     {
         page = page < 1 ? 1 : page;
@@ -76,6 +77,29 @@ public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPu
             parameters.Add("CategoryId", categoryId.Value);
         }
 
+        var orderBy = (sort ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "oldest" => """p."CreatedAt" ASC, p."Id" ASC""",
+            "popular" => $"""
+                COALESCE((
+                    WITH RECURSIVE visible_comments AS (
+                        SELECT c."Id"
+                        FROM {interactions}."Comments" c
+                        WHERE c."BlogPostId" = p."Id"
+                          AND c."ParentId" IS NULL
+                          AND c."IsDeleted" = FALSE
+                        UNION ALL
+                        SELECT child."Id"
+                        FROM {interactions}."Comments" child
+                        JOIN visible_comments vc ON child."ParentId" = vc."Id"
+                        WHERE child."IsDeleted" = FALSE
+                    )
+                    SELECT count(*)::int FROM visible_comments
+                ), 0) DESC, p."CreatedAt" DESC, p."Id" DESC
+                """,
+            _ => """p."CreatedAt" DESC, p."Id" DESC""",
+        };
+
         var countSql = $"""
             SELECT count(*)::int
             FROM {CardFrom}
@@ -86,7 +110,7 @@ public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPu
             SELECT {CardColumns}
             FROM {CardFrom}
             WHERE {where}
-            ORDER BY p."CreatedAt" DESC, p."Id" DESC
+            ORDER BY {orderBy}
             OFFSET @Skip LIMIT @Take
             """;
 

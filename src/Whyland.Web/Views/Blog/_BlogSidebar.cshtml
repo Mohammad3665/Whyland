@@ -2,6 +2,7 @@
 @using System.Globalization
 @using Whyland.Shared.Dtos.Blog.PublicBlog
 @using Whyland.Web.Common.Formatting
+@using Whyland.Web.ViewModels
 
 @functions {
   /// <summary>A template cover for a post whose own image is missing, chosen from its id.</summary>
@@ -37,7 +38,7 @@
           @if (Model.ActiveCategoryId is not null)
           {
             <li>
-              <a href="/blog"
+              <a href="@BlogUrl.Build(1, Model.Search, sort: Model.Sort)"
                 class="flex items-center justify-between rounded-lg p-1.5 text-xs font-medium text-primary transition-colors hover:text-primary sm:text-sm">
                 <span>همه دسته‌بندی‌ها</span>
               </a>
@@ -47,7 +48,7 @@
           {
             var selected = Model.ActiveCategoryId == category.Id;
             <li>
-              <a href="/blog?category=@category.Id" aria-current="@(selected ? "true" : null)"
+              <a href="@BlogUrl.Build(1, Model.Search, category.Id, Model.Sort)" aria-current="@(selected ? "true" : null)"
                 class="flex items-center justify-between rounded-lg p-1.5 text-xs font-medium transition-colors hover:text-primary sm:text-sm @(selected ? "text-primary" : "text-dark")">
                 <span>@category.Name</span>
                 <span class="text-xs text-gray-400">@DisplayFormat.Count(category.PostCount)</span>
@@ -67,7 +68,7 @@
                 @foreach (var category in extraCategories)
                 {
                   <li>
-                    <a href="/blog?category=@category.Id"
+                    <a href="@BlogUrl.Build(1, Model.Search, category.Id, Model.Sort)"
                       class="flex items-center justify-between rounded-lg p-1.5 text-xs font-medium text-dark transition-colors hover:text-primary sm:text-sm">
                       <span>@category.Name</span>
                       <span class="text-xs text-gray-400">@DisplayFormat.Count(category.PostCount)</span>

@@ -18,12 +18,14 @@ public interface IPublicBlogQueryRepository
     /// <param name="pageSize">Rows per page, already normalized.</param>
     /// <param name="search">Free text matched against the title, the excerpt and the body.</param>
     /// <param name="categoryId">Optional category the post must belong to.</param>
+    /// <param name="sort">Normalized sort key: <c>newest</c>, <c>popular</c> or <c>oldest</c>.</param>
     /// <param name="ct">Cancellation token.</param>
     Task<PagedResult<PublicBlogCardDto>> GetListAsync(
         int page,
         int pageSize,
         string? search,
         long? categoryId,
+        string? sort = null,
         CancellationToken ct = default);
 
     /// <summary>Returns the active categories that hold at least one published post.</summary>

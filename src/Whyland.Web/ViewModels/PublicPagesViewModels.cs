@@ -18,7 +18,12 @@ public static class BlogUrl
     /// <param name="page">The page to link to.</param>
     /// <param name="search">Free text, when any.</param>
     /// <param name="categoryId">Selected category, when any.</param>
-    public static string Build(int page = 1, string? search = null, long? categoryId = null)
+    /// <param name="sort">Sort key (<c>newest</c> is omitted for cleaner URLs).</param>
+    public static string Build(
+        int page = 1,
+        string? search = null,
+        long? categoryId = null,
+        string? sort = null)
     {
         var query = new StringBuilder();
 
@@ -34,6 +39,8 @@ public static class BlogUrl
         Append("page", page > 1 ? page.ToString(CultureInfo.InvariantCulture) : null);
         Append("search", search?.Trim());
         Append("category", categoryId?.ToString(CultureInfo.InvariantCulture));
+        if (!string.IsNullOrWhiteSpace(sort) && !string.Equals(sort.Trim(), "newest", StringComparison.OrdinalIgnoreCase))
+            Append("sort", sort.Trim().ToLowerInvariant());
 
         return "/blog" + query;
     }
@@ -51,19 +58,22 @@ public sealed class BlogListViewModel
     /// <summary>The free text currently searched for.</summary>
     public string? Search { get; init; }
 
+    /// <summary>The selected sort key (<c>newest</c>, <c>popular</c> or <c>oldest</c>).</summary>
+    public string Sort { get; init; } = "newest";
+
     /// <summary>The category selected in the sidebar, when any.</summary>
     public long? CategoryId { get; init; }
 
     /// <summary>The URL of one page of this exact listing.</summary>
     /// <param name="page">The page to link to.</param>
-    public string PageUrl(int page) => BlogUrl.Build(page, Search, CategoryId);
+    public string PageUrl(int page) => BlogUrl.Build(page, Search, CategoryId, Sort);
 
     /// <summary>The URL with a category selected.</summary>
     /// <param name="categoryId">The category to keep.</param>
-    public string CategoryUrl(long categoryId) => BlogUrl.Build(1, Search, categoryId);
+    public string CategoryUrl(long categoryId) => BlogUrl.Build(1, Search, categoryId, Sort);
 
     /// <summary>The URL with the category filter removed.</summary>
-    public string ClearCategoryUrl() => BlogUrl.Build(1, Search);
+    public string ClearCategoryUrl() => BlogUrl.Build(1, Search, sort: Sort);
 
     /// <summary>The URL of the unfiltered first page.</summary>
     public string AllUrl() => BlogUrl.Build();
@@ -73,10 +83,14 @@ public sealed class BlogListViewModel
 /// <param name="Categories">Categories that hold at least one published post.</param>
 /// <param name="Recent">The newest posts.</param>
 /// <param name="ActiveCategoryId">The category currently selected, when any.</param>
+/// <param name="Search">Current search query preserved across category links.</param>
+/// <param name="Sort">Current sort key preserved across category links.</param>
 public sealed record BlogSidebarViewModel(
     IReadOnlyList<PublicBlogCategoryDto> Categories,
     IReadOnlyList<PublicBlogCardDto> Recent,
-    long? ActiveCategoryId);
+    long? ActiveCategoryId,
+    string? Search = null,
+    string? Sort = null);
 
 /// <summary>The public blog post page.</summary>
 public sealed class BlogPostViewModel
