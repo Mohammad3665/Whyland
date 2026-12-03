@@ -21,7 +21,64 @@ public class CommentCommandRepository(WhylandDbContext context) : ICommentComman
 
     public void SoftDelete(CommentEntity comment) => comment.MarkDeleted();
 
+    /// <inheritdoc />
+    public async Task SoftDeleteSubtreeAsync(CommentEntity comment, CancellationToken ct = default)
+    {
+        comment.MarkDeleted();
+
+        var descendants = await CollectDescendantsAsync(comment.Id, includeDeleted: false, ct);
+        foreach (var child in descendants)
+            child.MarkDeleted();
+    }
+
     public void Restore(CommentEntity comment) => comment.Restore();
 
     public void Purge(CommentEntity comment) => context.Comments.Remove(comment);
+
+    /// <inheritdoc />
+    public async Task PurgeSubtreeAsync(CommentEntity comment, CancellationToken ct = default)
+    {
+        // Self-referencing ParentId uses DeleteBehavior.Restrict, so remove descendants deepest-first.
+        var descendants = await CollectDescendantsAsync(comment.Id, includeDeleted: true, ct);
+        for (var i = descendants.Count - 1; i >= 0; i--)
+            context.Comments.Remove(descendants[i]);
+
+        context.Comments.Remove(comment);
+    }
+
+    /// <summary>Collects descendants breadth-first (shallowest first) with cycle protection.</summary>
+    private async Task<List<CommentEntity>> CollectDescendantsAsync(
+        CommentId rootId,
+        bool includeDeleted,
+        CancellationToken ct)
+    {
+        var result = new List<CommentEntity>();
+        var visited = new HashSet<CommentId> { rootId };
+        var frontier = new List<CommentId> { rootId };
+
+        while (frontier.Count > 0)
+        {
+            var batch = frontier.Select(x => (CommentId?)x).ToList();
+
+            var query = includeDeleted
+                ? context.Comments.IgnoreQueryFilters()
+                : context.Comments;
+
+            var children = await query
+                .Where(x => x.ParentId != null && batch.Contains(x.ParentId))
+                .ToListAsync(ct);
+
+            frontier = [];
+            foreach (var child in children)
+            {
+                if (!visited.Add(child.Id))
+                    continue;
+
+                result.Add(child);
+                frontier.Add(child.Id);
+            }
+        }
+
+        return result;
+    }
 }

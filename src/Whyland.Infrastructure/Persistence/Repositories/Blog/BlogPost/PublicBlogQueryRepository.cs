@@ -161,9 +161,19 @@ public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPu
                    COALESCE(bc."Name", '') AS "CategoryName",
                    COALESCE(bc."Slug", '') AS "CategorySlug",
                    p."CreatedAt",
-                   (SELECT count(*)::int
-                    FROM {interactions}."Comments" c
-                    WHERE c."BlogPostId" = p."Id" AND c."IsDeleted" = FALSE) AS "CommentCount"
+                   (WITH RECURSIVE visible_comments AS (
+                        SELECT c."Id"
+                        FROM {interactions}."Comments" c
+                        WHERE c."BlogPostId" = p."Id"
+                          AND c."ParentId" IS NULL
+                          AND c."IsDeleted" = FALSE
+                        UNION ALL
+                        SELECT child."Id"
+                        FROM {interactions}."Comments" child
+                        JOIN visible_comments vc ON child."ParentId" = vc."Id"
+                        WHERE child."IsDeleted" = FALSE
+                    )
+                    SELECT count(*)::int FROM visible_comments) AS "CommentCount"
             FROM {CardFrom}
             WHERE {PublicWhere} AND p."Slug" = @Slug
             LIMIT 1

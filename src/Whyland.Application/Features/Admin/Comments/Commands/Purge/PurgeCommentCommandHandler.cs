@@ -18,7 +18,7 @@ public sealed class PurgeCommentCommandHandler(IUnitOfWork unitOfWork)
         if (comment is null)
             return CommentErrors.NotFound(command.Id);
 
-        repository.Purge(comment);
+        await repository.PurgeSubtreeAsync(comment, ct);
 
         try
         {

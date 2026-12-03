@@ -21,7 +21,7 @@ public sealed class DeleteCommentCommandHandler(IUnitOfWork unitOfWork) : IComma
         if (comment is null)
             return CommentErrors.NotFound(command.Id);
 
-        unitOfWork.CommentCommandRepository.SoftDelete(comment);
+        await unitOfWork.CommentCommandRepository.SoftDeleteSubtreeAsync(comment, ct);
 
         var saveResult = await unitOfWork.SaveAsync(ct);
         return saveResult.IsFailure ? CommentErrors.SoftDeleteFailed() : Result.Success();

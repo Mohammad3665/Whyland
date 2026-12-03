@@ -31,6 +31,14 @@ public interface ICommentCommandRepository
     /// <param name="comment">The tracked comment to soft-delete.</param>
     void SoftDelete(CommentEntity comment);
 
+    /// <summary>
+    /// Marks <paramref name="comment"/> and all active descendant replies under it as soft-deleted,
+    /// so no unreachable orphan reply stays live or counted once its parent is removed.
+    /// </summary>
+    /// <param name="comment">The tracked root comment to soft-delete.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task SoftDeleteSubtreeAsync(CommentEntity comment, CancellationToken ct = default);
+
     /// <summary>Clears the deletion stamp so the comment returns to the live listing.</summary>
     /// <param name="comment">The tracked, deleted comment to bring back.</param>
     void Restore(CommentEntity comment);
@@ -38,4 +46,12 @@ public interface ICommentCommandRepository
     /// <summary>Stages the row for a permanent delete; persisted on SaveAsync.</summary>
     /// <param name="comment">The tracked, deleted comment to remove for good.</param>
     void Purge(CommentEntity comment);
+
+    /// <summary>
+    /// Stages <paramref name="comment"/> and any descendant replies (deepest first) for permanent
+    /// deletion, respecting the restrictive self-referencing parent foreign key.
+    /// </summary>
+    /// <param name="comment">The tracked deleted root comment to purge.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task PurgeSubtreeAsync(CommentEntity comment, CancellationToken ct = default);
 }

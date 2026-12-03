@@ -26,7 +26,7 @@ public sealed class DeleteOwnCommentCommandHandler(IUnitOfWork unitOfWork) : ICo
         if (comment.AuthorId != new UserId(command.AuthorId))
             return CommentErrors.NotOwner();
 
-        unitOfWork.CommentCommandRepository.SoftDelete(comment);
+        await unitOfWork.CommentCommandRepository.SoftDeleteSubtreeAsync(comment, ct);
 
         var saveResult = await unitOfWork.SaveAsync(ct);
         return saveResult.IsFailure ? CommentErrors.SoftDeleteFailed() : Result.Success();
