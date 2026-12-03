@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 
 using Whyland.Application.Common.Abstractions.Video;
 using Whyland.Domain.Model.Catalog.Episode.Entities;
+using Whyland.Infrastructure.Observability;
 
 namespace Whyland.Infrastructure.Video;
 
@@ -18,7 +19,7 @@ namespace Whyland.Infrastructure.Video;
 /// </para>
 /// </summary>
 public sealed class ExternalVideoMetadataService(
-    HttpClient httpClient,
+    IHttpClientFactory httpClientFactory,
     ILogger<ExternalVideoMetadataService> logger) : IExternalVideoMetadataService
 {
     private const int MaxResponseBytes = 2 * 1024 * 1024;
@@ -187,6 +188,7 @@ public sealed class ExternalVideoMetadataService(
     /// <summary>Reads a bounded response body so a hostile or broken host cannot exhaust memory.</summary>
     private async Task<string?> GetStringAsync(string url, CancellationToken ct)
     {
+        using var httpClient = httpClientFactory.CreateClient(HttpClientNames.ExternalVideo);
         using var response = await httpClient.GetAsync(
             url,
             HttpCompletionOption.ResponseHeadersRead,

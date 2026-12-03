@@ -86,6 +86,7 @@ public static class ApplicationBuilderExtensions
         // Metrics count every request, including the ones that never reach routing.
         app.UseWhylandObservability();
 
+        app.UseMiddleware<SlowRequestTelemetryMiddleware>();
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();

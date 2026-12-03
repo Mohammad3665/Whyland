@@ -1,5 +1,6 @@
 using SkiaSharp;
 using Whyland.Application.Common.Abstractions.Storage;
+using Whyland.Infrastructure.Observability;
 
 namespace Whyland.Infrastructure.Storage;
 
@@ -11,14 +12,14 @@ namespace Whyland.Infrastructure.Storage;
 /// once while the account is created and is then served from the storage root like every other
 /// avatar, whatever the visitor's browser can reach.
 /// </remarks>
+/// <param name="httpClientFactory">Named client factory providing pooled, instrumented connections.</param>
 /// <param name="logger">Reports a picture that could not be downloaded.</param>
-public sealed class RemoteImageFetcher(ILogger<RemoteImageFetcher> logger) : IRemoteImageFetcher
+public sealed class RemoteImageFetcher(
+    IHttpClientFactory httpClientFactory,
+    ILogger<RemoteImageFetcher> logger) : IRemoteImageFetcher
 {
     /// <summary>The largest picture an avatar may be; the storage service applies the same ceiling.</summary>
     private const int MaxBytes = 2 * 1024 * 1024;
-
-    /// <summary>One client serves the process, so its connection pool survives a sign-in.</summary>
-    private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(8) };
 
     /// <summary>Downloads the image, or answers null when it cannot be used.</summary>
     /// <param name="url">The URL the provider published.</param>
@@ -33,7 +34,8 @@ public sealed class RemoteImageFetcher(ILogger<RemoteImageFetcher> logger) : IRe
 
         try
         {
-            using var response = await Client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var client = httpClientFactory.CreateClient(HttpClientNames.RemoteImages);
+            using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct);
 
             if (!response.IsSuccessStatusCode)
             {

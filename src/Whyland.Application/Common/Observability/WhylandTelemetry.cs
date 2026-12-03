@@ -98,16 +98,16 @@ public static class WhylandTelemetry
         PaymentFailedCounter.Add(1, new KeyValuePair<string, object?>("method", method));
 
     /// <summary>
-    /// Records an operation that took longer than the configured threshold, so slow queries and slow
-    /// handlers are countable as well as visible in the log stream (s14.4.3).
+    /// Records an operation that took longer than the configured threshold, so slow HTTP requests,
+    /// handlers, database queries and external calls are countable as well as visible in logs (s14.4.3).
     /// </summary>
     /// <remarks>
-    /// Only the operation and where it was measured are labelled. The measured duration deliberately
+    /// Only the bounded operation name and its source are labelled. The measured duration deliberately
     /// stays out of the metric: it is unbounded, so every distinct value would create a new time
     /// series. The exact duration lives in the warning log line and in the trace instead.
     /// </remarks>
-    /// <param name="operation">The handler or dependency that was slow.</param>
-    /// <param name="source">Where it was measured: <c>handler</c> or <c>dependency</c>.</param>
+    /// <param name="operation">Bounded identifier of the operation (route template, handler, SQL verb+table, or external host).</param>
+    /// <param name="source">Where it was measured: <c>http</c>, <c>handler</c>, <c>database</c> or <c>external</c>.</param>
     public static void SlowOperation(string operation, string source) =>
         SlowOperationCounter.Add(
             1,

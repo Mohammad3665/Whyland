@@ -1,0 +1,206 @@
+{
+  "uid": "whyland-traces",
+  "title": "Whyland — Traces",
+  "tags": [
+    "whyland",
+    "traces"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "description": "Distributed traces from Tempo paired with slow-operation breakdowns across http, handler, database and external dependencies (s14.4.3, s14.5.4).",
+  "templating": {
+    "list": [
+      {
+        "name": "traceId",
+        "type": "textbox",
+        "label": "Trace ID",
+        "description": "Optional trace id to inspect in the Trace details waterfall panel.",
+        "query": "",
+        "current": {
+          "value": "",
+          "text": ""
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Slow operations by source",
+      "description": "Rate of operations crossing their configured Observability threshold (http, handler, database, external).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (source) (rate(whyland_slow_operations_total[5m]))",
+          "legendFormat": "{{source}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Slow HTTP requests & 5xx error rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(whyland_slow_operations_total{source=\"http\"}[5m]))",
+          "legendFormat": "slow http/s"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(http_requests_received_total{code=~\"5..\"}[5m]))",
+          "legendFormat": "5xx/s"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Slow traces (duration > 500ms)",
+      "description": "Traces exceeding 500ms in Tempo. Click a Trace ID to open the full span waterfall.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"Whyland.Web\" && duration > 500ms }",
+          "limit": 25
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Failed traces (status = error)",
+      "description": "Traces ending with error status in Tempo.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "{ resource.service.name = \"Whyland.Web\" && status = error }",
+          "limit": 25
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Top slow operations (http / handler / database / external)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, sum by (source, operation) (increase(whyland_slow_operations_total[$__range])))",
+          "format": "table",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "traces",
+      "title": "Trace details (by Trace ID)",
+      "description": "Paste a Trace ID into the Trace ID box at the top of the dashboard to inspect all HTTP, handler, Npgsql and external call spans.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "$traceId"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "logs",
+      "title": "Correlated warnings & errors (click TraceID to inspect trace)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service_name=\"Whyland.Web\"} | detected_level=~\"warn|error\"",
+          "legendFormat": ""
+        }
+      ]
+    }
+  ]
+}

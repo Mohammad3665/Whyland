@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Whyland.Application.Common.Interfaces.Services;
 using Whyland.Domain.Model.Commerce.Payment.Errors;
+using Whyland.Infrastructure.Observability;
 
 namespace Whyland.Infrastructure.Payments;
 
@@ -18,17 +19,13 @@ namespace Whyland.Infrastructure.Payments;
 /// The amounts this application stores are Toman, so the request asks ZarinPal for <c>IRT</c> instead of
 /// converting silently; a conversion here would be a second, invisible money rule.
 /// </para>
-/// <para>
-/// The client is a private static instance: it is created once for the process, and the shared
-/// <see cref="HttpClient"/> registration is already used by the video metadata client for a different
-/// purpose and timeout.
-/// </para>
 /// </remarks>
 /// <param name="configuration">Source of the merchant id and the provider endpoints.</param>
-public sealed class ZarinPalPaymentGateway(IConfiguration configuration) : IPaymentGateway
+/// <param name="httpClientFactory">Named client factory providing pooled, instrumented connections.</param>
+public sealed class ZarinPalPaymentGateway(
+    IConfiguration configuration,
+    IHttpClientFactory httpClientFactory) : IPaymentGateway
 {
-    private static readonly HttpClient HttpClient = new() { Timeout = TimeSpan.FromSeconds(20) };
-
     /// <summary>Prefix of the reference stored when the provider settles an attempt.</summary>
     private const string PaymentGatewayUrlSuffix = "/pg/StartPay/";
 
@@ -80,10 +77,11 @@ public sealed class ZarinPalPaymentGateway(IConfiguration configuration) : IPaym
         };
 
         HttpResponseMessage response;
+        using var client = httpClientFactory.CreateClient(HttpClientNames.ZarinPal);
 
         try
         {
-            response = await HttpClient.PostAsJsonAsync(RequestUrl, payload, ct);
+            response = await client.PostAsJsonAsync(RequestUrl, payload, ct);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
@@ -114,10 +112,11 @@ public sealed class ZarinPalPaymentGateway(IConfiguration configuration) : IPaym
         };
 
         HttpResponseMessage response;
+        using var client = httpClientFactory.CreateClient(HttpClientNames.ZarinPal);
 
         try
         {
-            response = await HttpClient.PostAsJsonAsync(VerifyUrl, payload, ct);
+            response = await client.PostAsJsonAsync(VerifyUrl, payload, ct);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {

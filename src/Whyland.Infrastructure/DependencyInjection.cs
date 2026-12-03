@@ -6,6 +6,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 using Whyland.Application.Common.Abstractions.Video;
 using Whyland.Application.Common.Interfaces.Localization;
 using Whyland.Infrastructure.Localization;
+using Whyland.Infrastructure.Observability;
 using Whyland.Infrastructure.Payments;
 using Whyland.Infrastructure.Reporting;
 using Whyland.Infrastructure.Storage;
@@ -97,17 +98,34 @@ public static class DependencyInjection
         services.AddSingleton<IVideoStorageService, LocalVideoStorageService>();
         services.AddSingleton<IAttachmentStorageService, LocalAttachmentStorageService>();
 
-        // External video metadata is resolved only for an allow-listed provider id. A single client
-        // keeps its connection pool without pulling the HTTP-client factory into this layer.
-        services.AddSingleton(_ =>
+        // Slow-call tracking wraps every IHttpClientFactory client (SMS, ZarinPal, external video
+        // metadata and provider avatar downloads) so threshold warnings and metrics cover all outbound calls (s14.4.3).
+        services.AddTransient<SlowExternalCallHandler>();
+        services.ConfigureHttpClientDefaults(http =>
+            http.AddHttpMessageHandler<SlowExternalCallHandler>());
+
+        services.AddHttpClient(HttpClientNames.ExternalVideo, client =>
         {
-            var client = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+            client.Timeout = TimeSpan.FromSeconds(8);
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Whyland/1.0");
             client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
             client.DefaultRequestHeaders.Accept.ParseAdd("text/html");
-            return client;
         });
+
+        services.AddHttpClient(HttpClientNames.RemoteImages, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(8);
+        });
+
+        services.AddHttpClient(HttpClientNames.ZarinPal, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
+
         services.AddSingleton<IExternalVideoMetadataService, ExternalVideoMetadataService>();
+
+        // Slow SQL observer for both EF Core and Dapper via Npgsql's shared ActivitySource (s14.4.3).
+        services.AddHostedService<SlowDatabaseTelemetryService>();
 
         // Single-use registration tickets that bridge "verify code" → "complete registration".
         services.AddSingleton<IRegistrationTicketService, RegistrationTicketService>();

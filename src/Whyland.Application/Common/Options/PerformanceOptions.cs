@@ -14,8 +14,19 @@ public sealed class PerformanceOptions
 
     /// <summary>
     /// Handler executions slower than this are logged at warning level and counted as a slow
-    /// operation. Because every read and write goes through a handler, this is what makes a slow
-    /// database query visible without instrumenting each repository.
+    /// operation.
     /// </summary>
     public int SlowHandlerThresholdMs { get; set; } = 500;
+
+    /// <summary>
+    /// Database commands (EF Core and Dapper) slower than this are logged at warning level and
+    /// counted as a slow operation (s14.4.3).
+    /// </summary>
+    public int SlowDbQueryThresholdMs { get; set; } = 250;
+
+    /// <summary>
+    /// Outbound HTTP calls to external services slower than this are logged at warning level and
+    /// counted as a slow operation (s14.4.3).
+    /// </summary>
+    public int SlowExternalCallThresholdMs { get; set; } = 1000;
 }
