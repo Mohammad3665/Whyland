@@ -129,4 +129,14 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TrashSpec.GetDataTableAsync<BlogPostTrashItemDto>(dataSource, filter, conditions, ct);
+
+    /// <inheritdoc />
+    public Task<BlogPostSummaryDto?> GetSummaryByIdAsync(BlogPostId id, CancellationToken ct = default)
+        => DapperFluentQueryBuilder<BlogPostEntity>.Create(
+                $"{blog}.BlogPosts",
+                x => x.Id,
+                x => x.Title,
+                x => x.Slug)
+            .Where(x => x.Id, id.Value)
+            .GetFirstOrDefaultAsync<BlogPostSummaryDto>(dataSource, ct);
 }

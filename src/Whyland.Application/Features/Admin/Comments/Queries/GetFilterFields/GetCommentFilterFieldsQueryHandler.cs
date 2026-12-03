@@ -37,9 +37,6 @@ public sealed class GetCommentFilterFieldsQueryHandler :
     private static readonly FilterFieldDto[] Computed =
     [
         new("AuthorName", Labels["AuthorName"], "string", FilterFieldCatalog.Text),
-        new("TargetType", Labels["TargetType"], "commentTargetType", FilterFieldCatalog.Equality),
-        new("CourseName", Labels["CourseName"], "string", FilterFieldCatalog.Text),
-        new("BlogPostTitle", Labels["BlogPostTitle"], "string", FilterFieldCatalog.Text),
         new("DeletedByName", Labels["DeletedByName"], "string", FilterFieldCatalog.Text),
     ];
 
@@ -47,9 +44,12 @@ public sealed class GetCommentFilterFieldsQueryHandler :
         new(StringComparer.OrdinalIgnoreCase)
         {
             "IsDeleted", "DeletedBy", "CreatedBy", "UpdatedBy",
-            "CourseId", "BlogPostId", "AuthorId", "ParentId"
+            "CourseId", "BlogPostId", "AuthorId"
         };
 
+    /// <summary>Returns the filterable fields for scoped comment moderation tables.</summary>
+    /// <param name="query">Empty filter-fields query.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetCommentFilterFieldsQuery query, CancellationToken ct)
     {

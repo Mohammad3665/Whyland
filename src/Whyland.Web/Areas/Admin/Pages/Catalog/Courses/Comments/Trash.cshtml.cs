@@ -1,0 +1,41 @@
+using Whyland.Application.Features.Admin.Courses.Queries.GetById;
+using CourseIdentifier = Whyland.Domain.Model.Catalog.Course.Identifiers.CourseId;
+
+namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses.Comments;
+
+/// <summary>
+/// «سطل اشغال دیدگاه‌های دوره» admin page: soft-deleted comments belonging to one course.
+/// </summary>
+/// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
+/// <param name="authorizationService">Checks permission keys on write handlers.</param>
+[HasPermission(Permissions.Comments.View)]
+public class TrashModel(
+    IDispatcher dispatcher,
+    IAuthorizationService authorizationService)
+    : ScopedCommentTrashPageModel(dispatcher, authorizationService)
+{
+    /// <summary>Identifier of the course whose trashed comments are displayed.</summary>
+    [BindProperty(SupportsGet = true)]
+    public long CourseId { get; set; }
+
+    /// <summary>Course title displayed in the page header and breadcrumbs.</summary>
+    public string CourseTitle { get; private set; } = string.Empty;
+
+    /// <inheritdoc />
+    protected override long? ScopedCourseId => CourseId;
+
+    /// <summary>Resolves the course title; returns 404 when the course does not exist.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    public async Task<IActionResult> OnGetAsync(CancellationToken ct)
+    {
+        if (CourseId <= 0)
+            return NotFound();
+
+        var course = await Dispatcher.Send(new GetCourseByIdQuery(CourseIdentifier.From(CourseId)), ct);
+        if (!course.IsSuccess || course.Data is null)
+            return NotFound();
+
+        CourseTitle = course.Data.Name;
+        return Page();
+    }
+}

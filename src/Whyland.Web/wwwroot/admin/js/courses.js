@@ -608,6 +608,22 @@ function fillCourseRow(row, course) {
       '<i class="ki-duotone ki-message-question fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>',
     );
 
+  var canViewComments =
+    $("#kt_courses_table").attr("data-can-view-comments") === "true";
+  var $comments = canViewComments
+    ? $(
+        '<a class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1" title="دیدگاه‌ها">',
+      )
+        .attr(
+          "href",
+          "/Admin/Catalog/Courses/Comments?courseId=" +
+            encodeURIComponent(course.id),
+        )
+        .append(
+          '<i class="ki-duotone ki-messages fs-2"><span class="path1"></span><span class="path2"></span></i>',
+        )
+    : null;
+
   var $details = $(
     '<button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info me-1" title="جزئیات">',
   ).append(
@@ -635,7 +651,9 @@ function fillCourseRow(row, course) {
     page.openDelete(course.id, course.name);
   });
 
-  $actions.append($sections, $faqs, $details, $edit, $delete);
+  $actions.append($sections, $faqs);
+  if ($comments) $actions.append($comments);
+  $actions.append($details, $edit, $delete);
 }
 //#endregion
 

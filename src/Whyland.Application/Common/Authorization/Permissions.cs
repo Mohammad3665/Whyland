@@ -165,8 +165,8 @@ public static class Permissions
     }
 
     /// <summary>
-    /// Comment moderation permissions (Interactions/Comments). Comments are written by customers on
-    /// the public site, so the panel only reads and removes them.
+    /// Comment moderation permissions on per-course and per-article admin pages. Comments are written
+    /// by customers on the public site, so the panel only reads and removes them.
     /// </summary>
     public static class Comments
     {

@@ -16,5 +16,10 @@ public sealed class GetCommentsForDataTableQueryHandler(IUnitOfWork unitOfWork)
     public async Task<Result<DataTableResult<CommentListItemDto>>> Handle(
         GetCommentsForDataTableQuery query,
         CancellationToken ct)
-        => await unitOfWork.CommentQueryRepository.GetForDataTableAsync(query.Filter, query.Filters, ct);
+        => await unitOfWork.CommentQueryRepository.GetForDataTableAsync(
+            query.Filter,
+            query.Filters,
+            query.CourseId,
+            query.BlogPostId,
+            ct);
 }

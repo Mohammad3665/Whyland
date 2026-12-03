@@ -131,17 +131,53 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
             .GetAllAsync<PublicCommentDto>(dataSource, ct);
     }
 
+    /// <inheritdoc />
     public Task<DataTableResult<CommentListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
+        long? courseId = null,
+        long? blogPostId = null,
         CancellationToken ct = default)
-        => TableSpec.GetDataTableAsync<CommentListItemDto>(dataSource, filter, conditions, ct);
+        => CreateScopedSource(TableSpec, courseId, blogPostId)
+            .RunAsync<CommentListItemDto>(dataSource, filter, conditions, ct);
 
+    /// <inheritdoc />
     public Task<DataTableResult<CommentTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
+        long? courseId = null,
+        long? blogPostId = null,
         CancellationToken ct = default)
-        => TrashSpec.GetDataTableAsync<CommentTrashItemDto>(dataSource, filter, conditions, ct);
+        => CreateScopedSource(TrashSpec, courseId, blogPostId)
+            .RunAsync<CommentTrashItemDto>(dataSource, filter, conditions, ct);
+
+    /// <summary>Builds a DataTable source constrained to a single course or blog post when scoped.</summary>
+    private static SqlDataTableSource CreateScopedSource(
+        SqlDataTableSpec spec,
+        long? courseId,
+        long? blogPostId)
+    {
+        var where = new SqlConditionWriter(spec.BaseWhere);
+
+        if (courseId is { } cid)
+        {
+            where.Parameters.Add("__scopeCourseId", cid);
+            where.BaseWhere += """ AND c."CourseId" = @__scopeCourseId""";
+        }
+
+        if (blogPostId is { } bid)
+        {
+            where.Parameters.Add("__scopeBlogPostId", bid);
+            where.BaseWhere += """ AND c."BlogPostId" = @__scopeBlogPostId""";
+        }
+
+        return new SqlDataTableSource(
+            spec.From,
+            where,
+            spec.Columns,
+            spec.DefaultOrder,
+            searchColumns: spec.SearchColumns);
+    }
 
     public Task<CommentDto?> GetByIdAsync(CommentId id, CancellationToken ct = default)
     {

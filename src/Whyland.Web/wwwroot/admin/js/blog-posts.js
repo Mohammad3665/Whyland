@@ -439,6 +439,22 @@ function fillBlogPostRow(row, post) {
   // Actions
   var $actions = $cells.eq(8).addClass("text-end nowrap-cell");
 
+  var canViewComments =
+    $("#kt_blog_posts_table").attr("data-can-view-comments") === "true";
+  var $comments = canViewComments
+    ? $(
+        '<a class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary me-1" title="دیدگاه‌ها">',
+      )
+        .attr(
+          "href",
+          "/Admin/Blog/BlogPosts/Comments?blogPostId=" +
+            encodeURIComponent(post.id),
+        )
+        .append(
+          '<i class="ki-duotone ki-messages fs-2"><span class="path1"></span><span class="path2"></span></i>',
+        )
+    : null;
+
   var $details = $(
     '<button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info me-1" title="جزئیات">',
   ).append(
@@ -466,6 +482,7 @@ function fillBlogPostRow(row, post) {
     page.openDelete(post.id, post.title);
   });
 
+  if ($comments) $actions.append($comments);
   $actions.append($details, $edit, $delete);
 }
 //#endregion

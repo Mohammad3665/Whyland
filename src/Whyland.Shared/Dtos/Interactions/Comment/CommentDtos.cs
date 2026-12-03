@@ -52,6 +52,7 @@ public sealed record PublicCommentThreadItemDto(
 /// </summary>
 /// <param name="Id">Comment identifier.</param>
 /// <param name="Body">The full comment text.</param>
+/// <param name="ParentId">Identifier of the parent comment when this is a reply, or null for a root comment.</param>
 /// <param name="CourseId">Course identifier when the comment is on a course.</param>
 /// <param name="CourseName">Course name when the comment is on a course.</param>
 /// <param name="CourseSlug">Course URL segment when the comment is on a course.</param>
@@ -63,6 +64,7 @@ public sealed record PublicCommentThreadItemDto(
 public sealed record CommentListItemDto(
     long Id,
     string Body,
+    long? ParentId,
     long? CourseId,
     string? CourseName,
     string? CourseSlug,
@@ -106,6 +108,7 @@ public sealed record CommentDto(
 /// </summary>
 /// <param name="Id">Comment identifier.</param>
 /// <param name="Body">The full comment text.</param>
+/// <param name="ParentId">Identifier of the parent comment when this is a reply, or null for a root comment.</param>
 /// <param name="CourseId">Course identifier when the comment is on a course.</param>
 /// <param name="CourseName">Course name when the comment is on a course.</param>
 /// <param name="CourseSlug">Course URL segment when the comment is on a course.</param>
@@ -119,6 +122,7 @@ public sealed record CommentDto(
 public sealed record CommentTrashItemDto(
     long Id,
     string Body,
+    long? ParentId,
     long? CourseId,
     string? CourseName,
     string? CourseSlug,

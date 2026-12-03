@@ -27,26 +27,33 @@ public interface ICommentQueryRepository
     Task<IReadOnlyList<PublicCommentDto>> GetForBlogPostAsync(long blogPostId, CancellationToken ct = default);
 
     /// <summary>
-    /// Returns one page of rows for the admin comment table: the excerpt, the target it belongs to
-    /// (course or blog post) with its slug, the author and the creation time.
+    /// Returns one page of rows for the admin comment table scoped to a course or blog post.
     /// </summary>
     /// <param name="filter">Pagination, ordering and search criteria.</param>
     /// <param name="conditions">Conditions built by the generic filter picker.</param>
+    /// <param name="courseId">Optional course filter confining results to one course.</param>
+    /// <param name="blogPostId">Optional blog post filter confining results to one article.</param>
     /// <param name="ct">Cancellation token.</param>
     Task<DataTableResult<CommentListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
+        long? courseId = null,
+        long? blogPostId = null,
         CancellationToken ct = default);
 
     /// <summary>
-    /// Returns one page of rows for the admin comment trash table.
+    /// Returns one page of rows for the admin comment trash table scoped to a course or blog post.
     /// </summary>
     /// <param name="filter">Pagination, ordering and search criteria.</param>
     /// <param name="conditions">Conditions built by the generic filter picker.</param>
+    /// <param name="courseId">Optional course filter confining results to one course.</param>
+    /// <param name="blogPostId">Optional blog post filter confining results to one article.</param>
     /// <param name="ct">Cancellation token.</param>
     Task<DataTableResult<CommentTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
+        long? courseId = null,
+        long? blogPostId = null,
         CancellationToken ct = default);
 
     /// <summary>Returns one comment in full with its target and author, or null.</summary>

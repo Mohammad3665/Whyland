@@ -1,35 +1,20 @@
-//#region Comments Trash Page
+//#region Scoped Comments Trash Page
 (function ($) {
   "use strict";
 
-  var commentFilterKinds = {
-    commentTargetType: {
-      fill: function ($select) {
-        $select.append($("<option>").val("").text("انتخاب نوع..."));
-        $select.append($("<option>").val("Course").text("دوره"));
-        $select.append($("<option>").val("Blog").text("مقاله"));
-      },
-      label: function (field, value) {
-        if (value === "Course") return "دوره";
-        if (value === "Blog") return "مقاله";
-        return value;
-      },
-    },
-  };
-
-  /** The public URL of the page a comment belongs to. */
-  function commentTargetUrl(comment) {
-    if (comment.courseSlug) return "/courses/" + encodeURIComponent(comment.courseSlug);
-    if (comment.blogPostSlug) return "/blog/" + encodeURIComponent(comment.blogPostSlug);
-    return null;
-  }
-
   $(function () {
+    var $table = $("#kt_comments_trash_table");
+    var scopeParam = $table.attr("data-scope-param") || "courseId";
+    var scopeId = $table.attr("data-scope-id") || "";
+    var targetLabel = $table.attr("data-target-type") || "هدف";
+    var scopeSuffix = "&" + encodeURIComponent(scopeParam) + "=" + encodeURIComponent(scopeId);
+
     AdminTrashTable.init({
       tableId: "kt_comments_trash_table",
-      rowsUrl: "?handler=Rows",
+      rowsUrl: "?handler=Rows" + scopeSuffix,
       fieldsUrl: "?handler=Fields",
-      kinds: commentFilterKinds,
+      restoreHandler: "Restore" + scopeSuffix,
+      purgeHandler: "Purge" + scopeSuffix,
       labels: {
         restoredMessage: "دیدگاه با موفقیت بازگردانی شد.",
         purgedMessage: "دیدگاه برای همیشه حذف شد.",
@@ -38,38 +23,18 @@
       columns: [
         {
           render: function (row) {
-            var isCourse = row.courseId !== null && row.courseId !== undefined;
-            return $(
-              '<span class="badge badge-light-' + (isCourse ? "primary" : "info") + '">',
-            ).text(isCourse ? "دوره" : "مقاله");
+            return row.parentId
+              ? AdminTable.badge("info", "پاسخ به #" + AdminTable.faDigits(row.parentId))
+              : AdminTable.badge("primary", "دیدگاه اصلی");
           },
           align: "center",
         },
         {
           render: function (row) {
-            var isCourse = row.courseId !== null && row.courseId !== undefined;
-            var targetLabel = isCourse ? row.courseName : row.blogPostTitle;
-            var targetUrl = commentTargetUrl(row);
-            var $target = $('<span class="comment-target-clamp">')
-              .text(targetLabel || "—")
-              .attr("title", targetLabel || "");
-
-            return targetUrl
-              ? $("<a>")
-                  .attr("href", targetUrl)
-                  .attr("target", "_blank")
-                  .attr("rel", "noopener")
-                  .addClass("text-gray-800 fw-bold text-hover-primary")
-                  .append($target)
-              : $target;
-          },
-        },
-        {
-          render: function (row) {
             var firstLine = (row.body || "").replace(/\s+/g, " ").trim();
             return $('<span class="comment-clamp text-gray-700">')
-              .text(firstLine)
-              .attr("title", firstLine);
+              .text(firstLine || "—")
+              .attr("title", row.body || "");
           },
         },
         {
@@ -82,7 +47,7 @@
         {
           render: function (row) {
             return $('<span class="text-gray-600">').text(
-              row.createdAt ? new Date(row.createdAt).toLocaleDateString("fa-IR") : "—",
+              row.createdAt ? AdminTable.faDate(row.createdAt) : "—",
             );
           },
           align: "center",
@@ -97,24 +62,24 @@
         },
       ],
       detailsTitle: function (row) {
-        return "دیدگاه #" + row.id;
+        return "دیدگاه #" + AdminTable.faDigits(row.id);
       },
       detailsFields: [
-        { label: "شناسه دیدگاه", value: function (row) { return row.id; } },
+        { label: "شناسه دیدگاه", value: function (row) { return AdminTable.faDigits(row.id); } },
+        {
+          label: targetLabel,
+          value: function (row) {
+            return row.courseName || row.blogPostTitle || "—";
+          },
+        },
         {
           label: "نوع",
           value: function (row) {
-            return (row.courseId !== null && row.courseId !== undefined) ? "دوره" : "مقاله";
-          },
-        },
-        {
-          label: "دوره / مقاله",
-          value: function (row) {
-            return (row.courseId !== null && row.courseId !== undefined) ? (row.courseName || "—") : (row.blogPostTitle || "—");
+            return row.parentId ? "پاسخ به #" + AdminTable.faDigits(row.parentId) : "دیدگاه اصلی";
           },
         },
         { label: "نویسنده", value: function (row) { return row.authorName || "—"; } },
-        { label: "متن دیدگاه", value: function (row) { return row.body; } },
+        { label: "متن دیدگاه", value: function (row) { return row.body || "—"; } },
         {
           label: "تاریخ ایجاد",
           value: function (row) {

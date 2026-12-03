@@ -37,4 +37,11 @@ public interface IBlogPostQueryRepository
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns the title and slug of one live blog post for scoped admin sub-pages, or null when missing.
+    /// </summary>
+    /// <param name="id">Blog post identifier.</param>
+    /// <param name="ct">Cancellation token.</param>
+    Task<BlogPostSummaryDto?> GetSummaryByIdAsync(BlogPostId id, CancellationToken ct = default);
 }

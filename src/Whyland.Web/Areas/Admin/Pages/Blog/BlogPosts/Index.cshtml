@@ -1,7 +1,11 @@
 @page
+@using Microsoft.AspNetCore.Authorization
+@using Whyland.Application.Common.Authorization
 @using Whyland.Web.Areas.Admin.Models
+@inject IAuthorizationService AuthorizationService
 @model Whyland.Web.Areas.Admin.Pages.Blog.BlogPosts.BlogPostsModel
 @{
+    var canViewComments = (await AuthorizationService.AuthorizeAsync(User, null, Permissions.Comments.View)).Succeeded;
     ViewData["Title"] = "مقالات";
     ViewData["Breadcrumbs"] = new List<BreadcrumbItem>
     {
@@ -106,7 +110,9 @@
 
             <!--begin::Card body-->
             <div class="card-body pt-0">
-                <table id="kt_blog_posts_table" class="table table-striped table-row-bordered gy-5 gs-7 align-middle">
+                <table id="kt_blog_posts_table"
+                       class="table table-striped table-row-bordered gy-5 gs-7 align-middle"
+                       data-can-view-comments="@(canViewComments ? "true" : "false")">
                     <thead>
                         <tr class="fw-semibold fs-6 text-gray-800 text-start">
                             <th class="text-center w-90px">ترتیب</th>
@@ -140,5 +146,5 @@
     <script src="~/admin/js/common/admin-crud.js"></script>
     <script src="~/admin/js/common/admin-table.js"></script>
     <script src="~/admin/js/common/html-editor.js"></script>
-    <script src="~/admin/js/blog-posts.js"></script>
+    <script src="~/admin/js/blog-posts.js" asp-append-version="true"></script>
 }

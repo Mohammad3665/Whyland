@@ -16,5 +16,10 @@ public sealed class GetDeletedCommentsForDataTableQueryHandler(IUnitOfWork unitO
     public async Task<Result<DataTableResult<CommentTrashItemDto>>> Handle(
         GetDeletedCommentsForDataTableQuery query,
         CancellationToken ct)
-        => await unitOfWork.CommentQueryRepository.GetDeletedForDataTableAsync(query.Filter, query.Filters, ct);
+        => await unitOfWork.CommentQueryRepository.GetDeletedForDataTableAsync(
+            query.Filter,
+            query.Filters,
+            query.CourseId,
+            query.BlogPostId,
+            ct);
 }
