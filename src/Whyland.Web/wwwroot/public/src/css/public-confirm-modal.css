@@ -24,6 +24,7 @@
   inset: 0;
   background-color: rgba(17, 17, 17, 0.45);
   backdrop-filter: blur(4px);
+  animation: publicBackdropFadeIn 180ms ease-out both;
 }
 
 .public-confirm-modal__dialog {
@@ -37,18 +38,7 @@
   box-shadow: 0 24px 60px rgba(17, 17, 17, 0.18);
   padding: 1.75rem 1.5rem 1.5rem;
   text-align: center;
-  animation: publicConfirmFadeIn 160ms ease-out;
-}
-
-@keyframes publicConfirmFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  animation: publicRiseUp 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .public-confirm-modal__close {

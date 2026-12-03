@@ -66,6 +66,7 @@
 
   <!-- #region Stylesheets -->
   <link rel="stylesheet" href="~/public/src/css/style.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/public/src/css/public-overlays.css" asp-append-version="true" />
   <link rel="stylesheet" href="~/public/src/css/public-search.css" asp-append-version="true" />
   <!-- endregion -->
 
@@ -131,7 +132,7 @@
                starts exactly at the bottom of the trigger and its child carries the offset, which
                keeps the pointer inside the group while it travels the gap. focus-within gives the
                same panel to keyboard users. *@
-            <div class="group relative">
+            <div class="group relative public-user-menu">
               <button type="button" aria-haspopup="true" aria-controls="user-menu-panel" aria-label="منوی کاربر"
                       class="cursor-pointer inline-flex items-center gap-1.5 rounded-full border-2 border-border text-gray-500 transition-colors hover:border-primary hover:text-primary">
                 <span class="flex size-8 items-center justify-center overflow-hidden rounded-full sm:size-9">
@@ -151,8 +152,8 @@
                 </span>
               </button>
               <div id="user-menu-panel"
-                   class="invisible absolute end-0 top-full z-50 group-hover:visible group-focus-within:visible">
-                <div class="mt-2 w-64 overflow-hidden rounded-xl border border-border bg-white shadow-xl">
+                   class="public-user-menu-panel absolute end-0 top-full z-50">
+                <div class="public-user-menu-panel__card mt-2 w-64 overflow-hidden rounded-xl border border-border bg-white shadow-xl">
                   <partial name="_UserMenuLinks" model="userMenu" />
                 </div>
               </div>
