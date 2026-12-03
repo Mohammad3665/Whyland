@@ -39,6 +39,52 @@
     }
   }
 
+  var deleteModal = document.getElementById("comment-delete-modal");
+  var deleteDesc = document.getElementById("comment-delete-modal-desc");
+  var deleteConfirmBtn = document.getElementById("comment-delete-confirm");
+  var deleteCancelBtn = document.getElementById("comment-delete-cancel");
+  var pendingDeleteForm = null;
+  var lastFocusedElement = null;
+  var defaultDeleteDesc = deleteDesc ? deleteDesc.textContent : "";
+
+  /** Opens the custom delete confirmation modal for a comment delete form. */
+  function openDeleteModal(form, trigger) {
+    if (!deleteModal) return;
+
+    pendingDeleteForm = form;
+    lastFocusedElement = trigger || document.activeElement;
+
+    if (deleteDesc) {
+      var customText = form.getAttribute("data-confirm");
+      deleteDesc.textContent = customText
+        ? customText + " در صورت وجود پاسخ، پاسخ‌های زیر آن نیز حذف خواهند شد."
+        : defaultDeleteDesc;
+    }
+
+    if (deleteConfirmBtn) deleteConfirmBtn.disabled = false;
+
+    deleteModal.hidden = false;
+    deleteModal.classList.remove("is-hidden");
+    document.body.style.overflow = "hidden";
+
+    if (deleteCancelBtn) deleteCancelBtn.focus();
+  }
+
+  /** Hides the delete confirmation modal and restores page scroll and focus. */
+  function closeDeleteModal() {
+    if (!deleteModal || deleteModal.hidden) return;
+
+    deleteModal.classList.add("is-hidden");
+    deleteModal.hidden = true;
+    document.body.style.overflow = "";
+    pendingDeleteForm = null;
+
+    if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+      lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
+  }
+
   document.addEventListener("click", function (event) {
     var toggle = event.target.closest(".comment-reply-toggle");
     if (toggle) {
@@ -50,14 +96,36 @@
     if (cancel) {
       var form = cancel.closest(".comment-reply-form");
       if (form) closeReply(form);
+      return;
+    }
+
+    if (event.target.closest("[data-comment-delete-close]")) {
+      closeDeleteModal();
     }
   });
 
-  // The delete form carries the question in data-confirm, so the wording stays in the markup.
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && deleteModal && !deleteModal.hidden) {
+      closeDeleteModal();
+    }
+  });
+
+  if (deleteConfirmBtn) {
+    deleteConfirmBtn.addEventListener("click", function () {
+      if (!pendingDeleteForm) return;
+      var formToSubmit = pendingDeleteForm;
+      deleteConfirmBtn.disabled = true;
+      closeDeleteModal();
+      HTMLFormElement.prototype.submit.call(formToSubmit);
+    });
+  }
+
   document.querySelectorAll(".comment-delete-form").forEach(function (form) {
     form.addEventListener("submit", function (event) {
-      var question = form.getAttribute("data-confirm") || "این دیدگاه حذف شود؟";
-      if (!window.confirm(question)) event.preventDefault();
+      if (!deleteModal) return;
+      event.preventDefault();
+      var submitButton = form.querySelector('button[type="submit"]');
+      openDeleteModal(form, submitButton);
     });
   });
 })();

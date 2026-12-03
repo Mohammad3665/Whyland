@@ -157,5 +157,60 @@
       </p>
     }
   </div>
+
+  @if (Model.Comments.Any(c => c.CanDelete))
+  {
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="comment-delete-modal"
+         class="public-confirm-modal is-hidden"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="comment-delete-modal-title"
+         aria-describedby="comment-delete-modal-desc"
+         hidden>
+      <div class="public-confirm-modal__backdrop" data-comment-delete-close></div>
+      <div class="public-confirm-modal__dialog">
+        <button type="button"
+                class="public-confirm-modal__close"
+                aria-label="بستن"
+                data-comment-delete-close>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" class="size-4" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+
+        <div class="public-confirm-modal__icon" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" class="size-6">
+            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
+            <path d="M10 11v5M14 11v5" />
+          </svg>
+        </div>
+
+        <h3 id="comment-delete-modal-title" class="public-confirm-modal__title">
+          حذف دیدگاه
+        </h3>
+        <p id="comment-delete-modal-desc" class="public-confirm-modal__desc">
+          آیا از حذف این دیدگاه مطمئن هستید؟ در صورت وجود پاسخ، پاسخ‌های زیر آن نیز حذف خواهند شد.
+        </p>
+
+        <div class="public-confirm-modal__actions">
+          <button type="button"
+                  id="comment-delete-cancel"
+                  class="public-confirm-modal__btn public-confirm-modal__btn--cancel"
+                  data-comment-delete-close>
+            انصراف
+          </button>
+          <button type="button"
+                  id="comment-delete-confirm"
+                  class="public-confirm-modal__btn public-confirm-modal__btn--danger">
+            بله، حذف شود
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </section>
 <!-- endregion -->
