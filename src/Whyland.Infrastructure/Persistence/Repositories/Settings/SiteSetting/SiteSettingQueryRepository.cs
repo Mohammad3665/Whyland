@@ -109,15 +109,15 @@ public sealed class SiteSettingQueryRepository(NpgsqlDataSource dataSource) : IS
             .GetAllAsync<SiteSettingPublicItemDto>(dataSource, ct);
 
     /// <summary>
-    /// Returns active, top-level course categories (<c>ParentId IS NULL</c>) ordered by display weight
-    /// for the public site footer navigation.
+    /// Returns up to <see cref="ISiteSettingQueryRepository.MaxFooterCategories"/> active, top-level
+    /// course categories (<c>ParentId IS NULL</c>) ordered by display weight for the public site footer navigation.
     /// </summary>
     /// <remarks>
     /// Soft-deleted and inactive categories are excluded so public footer links always point to live
     /// root categories.
     /// </remarks>
     /// <param name="ct">A token to cancel the database operation.</param>
-    /// <returns>Ordered list of root category identifiers and display names.</returns>
+    /// <returns>Ordered list of at most five root category identifiers and display names.</returns>
     public Task<IReadOnlyList<FooterCategoryLinkDto>> GetFooterCategoriesAsync(
         CancellationToken ct = default)
         => DapperFluentQueryBuilder<CategoryEntity>.Create(
@@ -128,6 +128,7 @@ public sealed class SiteSettingQueryRepository(NpgsqlDataSource dataSource) : IS
             .Where(x => x.ParentId, null)
             .OrderBy(x => x.DisplayOrder)
             .TieBreakBy(x => x.Id)
+            .Limit(ISiteSettingQueryRepository.MaxFooterCategories)
             .GetAllAsync<FooterCategoryLinkDto>(dataSource, ct);
 
     #endregion

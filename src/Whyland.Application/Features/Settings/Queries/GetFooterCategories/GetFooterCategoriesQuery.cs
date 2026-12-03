@@ -1,10 +1,12 @@
 using Whyland.Application.Common.Abstractions.Caching;
+using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 using Whyland.Shared.Dtos.Settings;
 
 namespace Whyland.Application.Features.Settings.Queries.GetFooterCategories;
 
 /// <summary>
-/// Query returning active root-level course categories (<c>ParentId == null</c>) for the public footer.
+/// Query returning at most <see cref="ISiteSettingQueryRepository.MaxFooterCategories"/> active
+/// root-level course categories (<c>ParentId == null</c>) for the public footer.
 /// </summary>
 /// <remarks>
 /// Results are cached under <c>Category</c> so every category write command (<c>Create</c>, <c>Update</c>,
@@ -25,11 +27,12 @@ public sealed class GetFooterCategoriesQueryHandler(
     private const string CacheScope = "footer-roots";
 
     /// <summary>
-    /// Reads cached active root categories or loads them from PostgreSQL on a cache miss.
+    /// Reads cached active root categories or loads them from PostgreSQL on a cache miss, capped to
+    /// <see cref="ISiteSettingQueryRepository.MaxFooterCategories"/> items.
     /// </summary>
     /// <param name="query">The footer category query instance.</param>
     /// <param name="ct">A token to cancel the cache or database operation.</param>
-    /// <returns>Ordered list of active top-level categories for <c>/courses?category={Id}</c> links.</returns>
+    /// <returns>Ordered list of at most five active top-level categories for <c>/courses?category={Id}</c> links.</returns>
     public async Task<Result<IReadOnlyList<FooterCategoryLinkDto>>> Handle(
         GetFooterCategoriesQuery query,
         CancellationToken ct)
@@ -39,6 +42,10 @@ public sealed class GetFooterCategoriesQueryHandler(
             token => unitOfWork.SiteSettingQueryRepository.GetFooterCategoriesAsync(token),
             cancellationToken: ct);
 
-        return Result<IReadOnlyList<FooterCategoryLinkDto>>.Success(items);
+        var capped = items.Count > ISiteSettingQueryRepository.MaxFooterCategories
+            ? items.Take(ISiteSettingQueryRepository.MaxFooterCategories).ToList()
+            : items;
+
+        return Result<IReadOnlyList<FooterCategoryLinkDto>>.Success(capped);
     }
 }

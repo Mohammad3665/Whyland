@@ -12,6 +12,9 @@ namespace Whyland.Domain.Model.Settings.SiteSetting.Repositories;
 /// </remarks>
 public interface ISiteSettingQueryRepository
 {
+    /// <summary>Maximum number of active root categories displayed in the public site footer.</summary>
+    public const int MaxFooterCategories = 5;
+
     /// <summary>
     /// Returns all active settings in <paramref name="group"/> together with resolved actor display names.
     /// </summary>
@@ -28,9 +31,10 @@ public interface ISiteSettingQueryRepository
     Task<IReadOnlyList<SiteSettingPublicItemDto>> GetAllPublicAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Returns active top-level course categories (<c>ParentId IS NULL</c>) ordered for the public footer.
+    /// Returns up to <see cref="MaxFooterCategories"/> active top-level course categories
+    /// (<c>ParentId IS NULL</c>) ordered for the public footer.
     /// </summary>
     /// <param name="ct">A token to cancel the asynchronous query.</param>
-    /// <returns>Root categories rendered in the footer's educational programs column.</returns>
+    /// <returns>At most five root categories rendered in the footer's educational programs column.</returns>
     Task<IReadOnlyList<FooterCategoryLinkDto>> GetFooterCategoriesAsync(CancellationToken ct = default);
 }
