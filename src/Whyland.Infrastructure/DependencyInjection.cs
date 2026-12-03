@@ -133,9 +133,10 @@ public static class DependencyInjection
         // are reported instead of swallowed, so it gets its own adapter (s9.3).
         services.AddSingleton<ICartStore, RedisCartStore>();
 
-        // Checkout: the pending window and the gateway selected by configuration (s9.6.1, s9.8).
+        // Checkout: the pending window, background expiration worker, and the gateway selected by configuration (s9.6.1, s9.8).
         services.Configure<PaymentOptions>(configuration.GetSection(PaymentOptions.SectionName));
         AddPaymentGateway(services, configuration);
+        services.AddHostedService<PendingOrderExpirationService>();
 
         // Invoice PDFs: one code-first renderer behind the Application port, so the Domain model stays
         // free of any reporting library (s10.4.4).

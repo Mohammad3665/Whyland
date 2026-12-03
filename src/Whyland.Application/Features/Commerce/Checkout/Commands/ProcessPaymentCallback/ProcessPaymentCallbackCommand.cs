@@ -125,11 +125,15 @@ public sealed class ProcessPaymentCallbackCommandHandler(
                 return await FailAsync(uow, gateway, payment, token);
             }
 
-            if (!order.IsPayable(utcNow))
+            var settledAt = timeProvider.GetUtcNow().UtcDateTime;
+
+            if (!order.IsPayable(settledAt)
+                || !await uow.OrderCommandRepository.TryMarkPaidAsync(order.Id, settledAt, token))
             {
-                // The window closed while the customer was paying. The attempt is recorded as successful
-                // because it is, but nothing is granted and no invoice is issued (s9.6.1).
-                _ = payment.MarkSuccessful(verification.Data.ReferenceNumber ?? authority, utcNow);
+                // The window closed or the expiration worker settled the order while the gateway
+                // check ran. The payment succeeded at the provider so it is still recorded, without
+                // granting course access or issuing an invoice (s9.6.1).
+                _ = payment.MarkSuccessful(verification.Data.ReferenceNumber ?? authority, settledAt);
 
                 var lateSaved = await uow.SaveAsync(token);
 
@@ -138,7 +142,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
 
                 logger.LogError(
                     "Payment {PaymentId} of order {OrderId} was confirmed after the order window closed "
-                    + "(expired at {ExpiresAt}); no access was granted and no invoice was issued.",
+                    + "or exited pending state (expired at {ExpiresAt}); no access was granted and no invoice was issued.",
                     payment.Id.Value,
                     order.Id.Value,
                     order.ExpiresAt);
@@ -146,12 +150,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
                 return new PaymentCallbackResult(order.Id.Value, false);
             }
 
-            var paid = order.MarkPaid(utcNow);
-
-            if (paid.IsFailure)
-                return CheckoutErrors.OrderNotPending();
-
-            var settled = payment.MarkSuccessful(verification.Data.ReferenceNumber ?? authority, utcNow);
+            var settled = payment.MarkSuccessful(verification.Data.ReferenceNumber ?? authority, settledAt);
 
             if (settled.IsFailure)
                 return CheckoutErrors.PaymentNotPending();
@@ -163,7 +162,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
                     continue;
 
                 await uow.UserCourseCommandRepository.AddAsync(
-                    UserCourse.Grant(order.UserId, item.CourseId, order.Id, utcNow),
+                    UserCourse.Grant(order.UserId, item.CourseId, order.Id, settledAt),
                     token);
             }
 
@@ -171,7 +170,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
 
             if (invoice is null)
             {
-                var issued = await IssueInvoiceAsync(uow, order, payment, utcNow, token);
+                var issued = await IssueInvoiceAsync(uow, order, payment, settledAt, token);
 
                 if (issued.IsFailure)
                     return issued.Error;
@@ -210,18 +209,24 @@ public sealed class ProcessPaymentCallbackCommandHandler(
         Payment payment,
         CancellationToken ct)
     {
-        _ = payment.MarkFailed();
-        _ = payment.Order.MarkFailed();
+        var failedAt = timeProvider.GetUtcNow().UtcDateTime;
 
-        if (payment.Order.CouponId is { } couponId)
-            _ = await uow.CouponCommandRepository.ReleaseAsync(couponId, ct);
+        // Atomically transition out of Pending so an overlapping expiration sweep cannot double-release
+        // the coupon or flip a cancelled order back to failed.
+        if (await uow.OrderCommandRepository.TryMarkFailedAsync(payment.OrderId, failedAt, ct))
+        {
+            _ = payment.MarkFailed();
 
-        var saved = await uow.SaveAsync(ct);
+            if (payment.Order.CouponId is { } couponId)
+                _ = await uow.CouponCommandRepository.ReleaseAsync(couponId, ct);
 
-        if (saved.IsFailure)
-            return CheckoutErrors.PersistenceFailed();
+            var saved = await uow.SaveAsync(ct);
 
-        WhylandTelemetry.PaymentFailed(gateway.Name);
+            if (saved.IsFailure)
+                return CheckoutErrors.PersistenceFailed();
+
+            WhylandTelemetry.PaymentFailed(gateway.Name);
+        }
 
         return new PaymentCallbackResult(payment.OrderId.Value, false);
     }

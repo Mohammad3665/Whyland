@@ -30,6 +30,19 @@ public sealed class PaymentCommandRepository(WhylandDbContext context) : IPaymen
             .FirstOrDefaultAsync(ct);
 
     /// <inheritdoc />
+    public Task<int> CancelPendingByOrderAsync(
+        OrderId orderId,
+        DateTime utcNow,
+        CancellationToken ct = default) =>
+        context.Payments
+            .Where(x => x.OrderId == orderId && x.Status == PaymentStatus.Pending)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(x => x.Status, PaymentStatus.Cancelled)
+                    .SetProperty(x => x.UpdatedAt, utcNow),
+                ct);
+
+    /// <inheritdoc />
     public async Task AddAsync(PaymentEntity payment, CancellationToken ct = default) =>
         await context.Payments.AddAsync(payment, ct);
 }

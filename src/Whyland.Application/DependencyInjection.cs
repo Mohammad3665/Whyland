@@ -1,6 +1,7 @@
 using Whyland.Application.Common.Behaviors;
 using Whyland.Application.Common.Abstractions.CQRS.Dispatchers;
 using Whyland.Application.Features.Commerce.Cart;
+using Whyland.Application.Features.Commerce.Checkout.Services;
 
 namespace Whyland.Application;
 
@@ -47,6 +48,9 @@ public static class DependencyInjection
         // Prices a cart the one way the cart page and the checkout both use, so the two pages cannot
         // disagree about a total, and so the order is built from the same numbers the customer saw.
         services.AddScoped<CartPricing>();
+
+        // Sweeps unpaid orders past their expiration deadline and frees their coupon reservations (s9.6.1).
+        services.AddScoped<PendingOrderExpirationProcessor>();
 
         return services;
     }

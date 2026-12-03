@@ -18,6 +18,16 @@ public sealed class PaymentOptions
     public int PendingOrderExpirationMinutes { get; set; } = 30;
 
     /// <summary>
+    /// How often the background worker sweeps expired pending orders, in seconds (s9.6.1).
+    /// </summary>
+    public int ExpirationSweepIntervalSeconds { get; set; } = 60;
+
+    /// <summary>
+    /// Maximum number of expired orders loaded per database query during one sweep batch.
+    /// </summary>
+    public int ExpirationBatchSize { get; set; } = 100;
+
+    /// <summary>
     /// Base path of the built-in simulated gateway page. The gateway redirects the browser to
     /// <c>{SimulatorUrl}/{authority}</c>, where the person chooses success or failure.
     /// </summary>
