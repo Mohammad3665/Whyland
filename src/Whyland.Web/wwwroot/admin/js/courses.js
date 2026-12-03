@@ -467,35 +467,6 @@ function openCourseDetails(id) {
 
 //#region Row Rendering
 /**
- * The category cell follows the instructor cell: the first category and a count badge for the
- * rest, stacked under the name, so a course with many categories keeps the column narrow. The
- * full list stays in the badges' tooltips and the details modal still lists every category.
- */
-function categoriesCell(text) {
-  var names = splitNames(text);
-  if (!names.length) return $("<span class='text-muted'>").text("—");
-
-  var $cell = $(
-    "<div class='d-flex flex-column align-items-start gap-1 course-category-cell'>",
-  );
-  $cell.append(
-    $("<span class='badge badge-light-info course-category-name'>")
-      .attr("title", names.join("، "))
-      .text(names[0]),
-  );
-
-  if (names.length > 1) {
-    $cell.append(
-      $("<span class='badge badge-light-primary nowrap-cell'>")
-        .attr("title", names.slice(1).join("، "))
-        .text("+" + AdminTable.faDigits(names.length - 1) + " دسته"),
-    );
-  }
-
-  return $cell;
-}
-
-/**
  * The instructor cell stays one line: the first name and a count badge for the rest. A course
  * with five instructors would otherwise push every other column out of shape. The full list is
  * kept in the badges' tooltips, and the details modal still shows each name with its id.
@@ -524,7 +495,7 @@ function instructorsCell(text) {
   return $cell;
 }
 
-/** Fills one row of the seven-column server-side table. */
+/** Fills one row of the six-column server-side table. */
 function fillCourseRow(row, course) {
   var $cells = $("td", row);
 
@@ -554,16 +525,15 @@ function fillCourseRow(row, course) {
         .text(course.name),
     );
 
-  $cells.eq(2).append(categoriesCell(course.categoryNames));
-  $cells.eq(3).append(instructorsCell(course.instructorNames));
+  $cells.eq(2).append(instructorsCell(course.instructorNames));
 
   // Price
   if (course.price === null || course.price === undefined) {
-    $cells.eq(4).append(AdminTable.badge("primary", "رایگان"));
+    $cells.eq(3).append(AdminTable.badge("primary", "رایگان"));
   } else {
     var priceText = faNumber(course.price);
     $cells
-      .eq(4)
+      .eq(3)
       .append($("<span class='text-gray-800 fw-bold'>").text(priceText));
     if (course.discountType && course.discountType !== "None") {
       var discountText =
@@ -571,18 +541,18 @@ function fillCourseRow(row, course) {
           ? faNumber(course.discountValue) + "٪ تخفیف"
           : faNumber(course.discountValue) + " تخفیف";
       $cells
-        .eq(4)
+        .eq(3)
         .append($("<div class='text-muted fs-8'>").text(discountText));
     }
   }
 
   var status = STATUS_BADGES[course.displayStatus] || STATUS_BADGES.Draft;
   $cells
-    .eq(5)
+    .eq(4)
     .addClass("text-center")
     .append(AdminTable.badge(status.modifier, status.text));
 
-  var $actions = $cells.eq(6).addClass("text-end nowrap-cell");
+  var $actions = $cells.eq(5).addClass("text-end nowrap-cell");
 
   var $sections = $(
     '<a class="btn btn-sm btn-icon btn-bg-light btn-active-color-success me-1" title="سرفصل‌ها">',
@@ -752,12 +722,6 @@ function initPage() {
           {
             data: null,
             defaultContent: "",
-            name: "categoryNames",
-            orderable: false,
-          },
-          {
-            data: null,
-            defaultContent: "",
             name: "instructorNames",
             orderable: false,
           },
@@ -768,12 +732,11 @@ function initPage() {
         columnDefs: [
           { responsivePriority: 1, targets: 0 },
           { responsivePriority: 2, targets: 1 },
-          { responsivePriority: 3, targets: 2 },
-          { responsivePriority: 4, targets: 6 },
-          { responsivePriority: 5, targets: 5 },
-          { responsivePriority: 6, targets: 4 },
-          { responsivePriority: 7, targets: 3 },
-          { orderable: false, targets: [0, 2, 3, 6] },
+          { responsivePriority: 3, targets: 5 },
+          { responsivePriority: 4, targets: 4 },
+          { responsivePriority: 5, targets: 3 },
+          { responsivePriority: 6, targets: 2 },
+          { orderable: false, targets: [0, 2, 5] },
         ],
         createdRow: fillCourseRow,
       },

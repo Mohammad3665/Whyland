@@ -48,13 +48,6 @@
         },
         {
           render: function (row) {
-            return row.categoryNames
-              ? $('<span class="text-gray-600">').text(row.categoryNames)
-              : $('<span class="text-muted">').text("—");
-          },
-        },
-        {
-          render: function (row) {
             return row.instructorNames
               ? $('<span class="text-gray-600">').text(row.instructorNames)
               : $('<span class="text-muted">').text("—");

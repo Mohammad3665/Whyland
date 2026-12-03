@@ -417,27 +417,20 @@ function fillBlogPostRow(row, post) {
       : $("<span class='text-muted'>").text("—"),
   );
 
-  // Category
-  $cells.eq(5).append(
-    post.categoryName
-      ? AdminTable.badge("info", post.categoryName)
-      : $("<span class='text-muted'>").text("—"),
-  );
-
   // Status
   var status = STATUS_BADGES[post.displayStatus] || STATUS_BADGES.Draft;
   $cells
-    .eq(6)
+    .eq(5)
     .addClass("text-center")
     .append(AdminTable.badge(status.modifier, status.text));
 
   // Created at
   $cells
-    .eq(7)
+    .eq(6)
     .append($("<span class='text-gray-600'>").text(AdminTable.faDate(post.createdAt)));
 
   // Actions
-  var $actions = $cells.eq(8).addClass("text-end nowrap-cell");
+  var $actions = $cells.eq(7).addClass("text-end nowrap-cell");
 
   var canViewComments =
     $("#kt_blog_posts_table").attr("data-can-view-comments") === "true";
@@ -565,7 +558,6 @@ function initPage() {
           { data: null, defaultContent: "", name: "", orderable: false },
           { data: null, defaultContent: "", name: "Title" },
           { data: null, defaultContent: "", name: "AuthorName" },
-          { data: null, defaultContent: "", name: "CategoryName" },
           { data: null, defaultContent: "", name: "DisplayStatus" },
           { data: null, defaultContent: "", name: "CreatedAt" },
           { data: null, defaultContent: "", name: "", orderable: false },
@@ -573,14 +565,13 @@ function initPage() {
         columnDefs: [
           { responsivePriority: 1, targets: [0, 1] },
           { responsivePriority: 2, targets: 3 },
-          { responsivePriority: 3, targets: 8 },
-          { responsivePriority: 4, targets: 6 },
-          { responsivePriority: 5, targets: 5 },
-          { responsivePriority: 6, targets: 4 },
-          { responsivePriority: 7, targets: 2 },
-          { responsivePriority: 8, targets: 7 },
+          { responsivePriority: 3, targets: 7 },
+          { responsivePriority: 4, targets: 5 },
+          { responsivePriority: 5, targets: 4 },
+          { responsivePriority: 6, targets: 2 },
+          { responsivePriority: 7, targets: 6 },
           { className: "dtr-control", targets: 1 },
-          { orderable: false, targets: [0, 1, 2, 8] },
+          { orderable: false, targets: [0, 1, 2, 7] },
         ],
         createdRow: fillBlogPostRow,
       }),

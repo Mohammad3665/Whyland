@@ -36,7 +36,7 @@
         /* A long course name is clamped instead of stretching its DataTable column. */
         .course-name-text {
             display: -webkit-box;
-            max-width: 300px;
+            max-width: 475px;
             overflow: hidden;
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 2;
@@ -45,13 +45,11 @@
             white-space: normal;
         }
 
-        /* The category/instructor cells stack the first name and the remaining count below it. */
-        .course-category-cell,
+        /* The instructor cell stacks the first name and the remaining count below it. */
         .course-instructor-cell {
             flex-wrap: nowrap;
             max-width: 100%;
         }
-        .course-category-name,
         .course-instructor-name {
             display: inline-block;
             max-width: 105px;
@@ -125,8 +123,7 @@
                     <thead>
                         <tr class="fw-semibold fs-6 text-gray-800 text-start">
                             <th class="text-center w-75px">تصویر</th>
-                            <th class="text-start w-300px">نام دوره</th>
-                            <th class="text-start w-175px">دسته‌بندی</th>
+                            <th class="text-start w-475px">نام دوره</th>
                             <th class="text-start w-175px">مدرس</th>
                             <th class="text-start w-150px">قیمت (تومان)</th>
                             <th class="text-center w-110px">وضعیت</th>

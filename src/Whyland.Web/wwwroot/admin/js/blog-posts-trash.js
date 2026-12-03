@@ -145,7 +145,6 @@ function buildRow(post) {
       '<td class="text-center"></td>' +
       "<td></td>" +
       "<td></td>" +
-      "<td></td>" +
       '<td class="text-center"></td>' +
       "<td></td>" +
       '<td class="text-end nowrap-cell"></td>' +
@@ -172,16 +171,11 @@ function buildRow(post) {
 
   $(cells[3]).append($('<span class="text-gray-800 fw-bold">').text(post.title));
   $(cells[4]).append($('<span class="text-gray-600">').text(post.authorName || "—"));
-  $(cells[5]).append(
-    post.categoryName
-      ? $('<span class="badge badge-light-info">').text(post.categoryName)
-      : $('<span class="text-muted">').text("—"),
-  );
 
   var status = STATUS_BADGES[post.displayStatus] || STATUS_BADGES.Draft;
-  $(cells[6]).append(AdminTable.badge(status.modifier, status.text));
+  $(cells[5]).append(AdminTable.badge(status.modifier, status.text));
 
-  $(cells[7]).append(
+  $(cells[6]).append(
     $('<span class="text-gray-600">').text(AdminTable.faDateTime(post.deletedAt)),
   );
 
@@ -212,7 +206,7 @@ function buildRow(post) {
     purgePost(post.id, post.title);
   });
 
-  $(cells[8]).append($details, $restore, $purge);
+  $(cells[7]).append($details, $restore, $purge);
 
   return $row[0];
 }
@@ -308,8 +302,8 @@ function initTable() {
       ],
     },
     columnDefs: [
-      { orderable: false, targets: [1, 8] },
-      { className: "min-tablet", targets: [2, 3, 4, 5, 6, 7, 8] },
+      { orderable: false, targets: [1, 7] },
+      { className: "min-tablet", targets: [2, 3, 4, 5, 6, 7] },
       { className: "dtr-control", targets: 1 },
     ],
   });
