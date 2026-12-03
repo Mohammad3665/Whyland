@@ -133,7 +133,7 @@ public sealed class CommentsSectionViewModel
 /// <summary>The landing page, with only the parts that come from the database.</summary>
 public sealed class HomePageViewModel
 {
-    /// <summary>The category strip, the featured courses and the latest articles.</summary>
+    /// <summary>The featured courses and the latest articles.</summary>
     public required PublicHomePageDto Page { get; init; }
 }
 

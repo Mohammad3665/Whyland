@@ -11,8 +11,8 @@ public class HomeController : Controller
 {
     /// <summary>Renders the public home page.</summary>
     /// <remarks>
-    /// The category strip, the featured courses and the latest articles come from the database.
-    /// A failed read leaves those three strips empty instead of failing the whole landing page,
+    /// The featured courses and the latest articles come from the database.
+    /// A failed read leaves those two strips empty instead of failing the whole landing page,
     /// because the rest of it is static content a visitor can still use.
     /// </remarks>
     /// <param name="dispatcher">Sends the home page query.</param>
@@ -26,7 +26,7 @@ public class HomeController : Controller
         {
             Page = result.IsSuccess
                 ? result.Data
-                : new PublicHomePageDto([], [], []),
+                : new PublicHomePageDto([], []),
         });
     }
 

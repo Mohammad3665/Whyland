@@ -6,7 +6,7 @@ using Whyland.Shared.Dtos.Content.PublicHome;
 namespace Whyland.Application.Features.Public.Content.Queries.GetHomePage;
 
 /// <summary>
-/// Handles <see cref="GetHomePageQuery"/> by reading the category strip, the promoted courses and
+/// Handles <see cref="GetHomePageQuery"/> by reading the promoted courses and
 /// the newest articles from their own read repositories.
 /// </summary>
 /// <remarks>
@@ -20,9 +20,6 @@ public sealed class GetHomePageQueryHandler(IUnitOfWork unitOfWork)
     /// <summary>How many cards each landing-page strip shows.</summary>
     private const int CardCount = 6;
 
-    /// <summary>How many category cards the strip shows.</summary>
-    private const int CategoryCount = 10;
-
     /// <summary>Reads the landing page strips.</summary>
     /// <param name="query">The query.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -30,8 +27,6 @@ public sealed class GetHomePageQueryHandler(IUnitOfWork unitOfWork)
     public async Task<Result<PublicHomePageDto>> Handle(GetHomePageQuery query, CancellationToken ct)
     {
         var catalog = unitOfWork.PublicCourseQueryRepository;
-
-        var sidebar = await catalog.GetCatalogSidebarAsync(ct);
 
         var featuredCriteria = new PublicCourseCatalogCriteria(
             1, CardCount, null, "popular", null, null, null,
@@ -45,7 +40,6 @@ public sealed class GetHomePageQueryHandler(IUnitOfWork unitOfWork)
         var latestPosts = await unitOfWork.PublicBlogQueryRepository.GetRecentAsync(CardCount, ct);
 
         return new PublicHomePageDto(
-            [.. sidebar.Categories.Take(CategoryCount)],
             featured.Items,
             latestPosts);
     }
