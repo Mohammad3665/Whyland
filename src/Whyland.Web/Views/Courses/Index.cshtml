@@ -65,6 +65,7 @@
 
 @section Styles {
   <link rel="stylesheet" href="~/public/src/css/admin-toast.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/public/lib/select2/select2-base.css" asp-append-version="true" />
 }
 
 <!-- #region BREADCRUMB -->
@@ -264,7 +265,7 @@
 
               <label class="block text-xs font-medium text-dark" for="filter-field">فیلتر روی</label>
               <select id="filter-field" name="newProperty"
-                class="w-full cursor-pointer rounded-lg border border-border bg-white px-3 py-2 text-xs text-dark focus:border-primary focus:outline-none">
+                class="h-[38px] w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none">
                 @foreach (var field in catalog.FilterFields)
                 {
                   <option value="@field.Property">@field.Label</option>
@@ -272,8 +273,8 @@
               </select>
 
               <label class="block text-xs font-medium text-dark" for="filter-operator">عملگر</label>
-              <select id="filter-operator" name="newOperator" dir="ltr"
-                class="w-full cursor-pointer rounded-lg border border-border bg-white px-3 py-2 text-xs text-dark focus:border-primary focus:outline-none"></select>
+              <select id="filter-operator" name="newOperator"
+                class="h-[38px] w-full cursor-pointer rounded-lg border border-border bg-white px-3 text-xs text-dark focus:border-primary focus:outline-none"></select>
 
               <label class="block text-xs font-medium text-dark" for="filter-value">مقدار</label>
               <div id="filter-value-wrap"></div>
@@ -314,18 +315,13 @@
 
             <!-- Sort Dropdown -->
             <div class="relative w-full sm:w-44">
-              <select name="sort" aria-label="مرتب‌سازی" onchange="this.form.submit()"
-                class="w-full cursor-pointer appearance-none rounded-full border border-border bg-white py-2.5 pr-4 pl-9 text-sm text-dark focus:border-primary focus:outline-none">
+              <select id="course-sort-select" name="sort" aria-label="مرتب‌سازی"
+                class="h-[42px] w-full cursor-pointer rounded-full border border-border bg-white px-4 text-sm text-dark focus:border-primary focus:outline-none">
                 <option value="newest" selected="@(Model.Sort == "newest" ? "selected" : null)">جدیدترین</option>
                 <option value="popular" selected="@(Model.Sort == "popular" ? "selected" : null)">محبوب‌ترین</option>
                 <option value="cheapest" selected="@(Model.Sort == "cheapest" ? "selected" : null)">ارزان‌ترین</option>
                 <option value="expensive" selected="@(Model.Sort == "expensive" ? "selected" : null)">گران‌ترین</option>
               </select>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2"
-                class="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-gray-400">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
             </div>
 
             <!-- Search Box -->
@@ -379,12 +375,12 @@
                   @if (course.IsFeatured)
                   {
                     <span
-                      class="absolute left-3 top-3 rounded-lg bg-amber-400/90 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">ویژه</span>
+                      class="absolute right-3 top-3 rounded-lg bg-amber-400/90 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">ویژه</span>
                   }
                   else if (course.IsAmazing)
                   {
                     <span
-                      class="absolute left-3 top-3 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">شگفت‌انگیز</span>
+                      class="absolute right-3 top-3 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-white backdrop-blur-sm">شگفت‌انگیز</span>
                   }
                 </a>
                 <div class="px-4 pt-4 sm:px-0 sm:pt-5 flex flex-1 flex-col justify-between">
@@ -528,5 +524,7 @@
 </script>
 
 @section Scripts {
+  <script src="~/public/lib/jquery/jquery.min.js" asp-append-version="true"></script>
+  <script src="~/public/lib/select2/select2.js" asp-append-version="true"></script>
   <script src="~/public/src/js/course-filters.js" asp-append-version="true"></script>
 }
