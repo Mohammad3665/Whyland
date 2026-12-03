@@ -52,6 +52,15 @@
   private string FieldLabel(string property) =>
     Model.Catalog.FilterFields.FirstOrDefault(x => string.Equals(x.Property, property, StringComparison.OrdinalIgnoreCase))?.Label
     ?? property;
+
+  /// <summary>Splits the course's comma-separated categories into individual display labels.</summary>
+  private static string[] CategoryList(string? categoryNames) =>
+    string.IsNullOrWhiteSpace(categoryNames)
+      ? []
+      : categoryNames
+          .Split('،', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+          .Distinct(StringComparer.Ordinal)
+          .ToArray();
 }
 
 @section Styles {
@@ -367,11 +376,6 @@
                   class="relative block h-48 w-full shrink-0 overflow-hidden sm:h-auto sm:self-stretch sm:w-70">
                   <img src="@Cover(course)" alt="@course.Name" onerror="this.onerror=null;this.src='@FallbackCover(course.Id)'"
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  @if (!string.IsNullOrWhiteSpace(course.CategoryNames))
-                  {
-                    <span
-                      class="absolute right-3 top-3 rounded-lg bg-dark/80 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">@course.CategoryNames</span>
-                  }
                   @if (course.IsFeatured)
                   {
                     <span
@@ -392,6 +396,30 @@
                     <h3 class="line-clamp-1 text-base font-semibold leading-6 text-dark sm:text-lg">
                       <a href="@url" class="transition-colors hover:text-primary">@course.Name</a>
                     </h3>
+                    @{
+                      var categories = CategoryList(course.CategoryNames);
+                      var visibleCategories = categories.Take(2).ToArray();
+                      var remainingCategories = categories.Length - visibleCategories.Length;
+                    }
+                    @if (visibleCategories.Length > 0)
+                    {
+                      <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        @foreach (var categoryName in visibleCategories)
+                        {
+                          <span class="inline-flex items-center rounded-md border border-border bg-light px-2.5 py-0.5 text-[11px] font-medium text-body">
+                            @categoryName
+                          </span>
+                        }
+                        @if (remainingCategories > 0)
+                        {
+                          <span dir="ltr"
+                                title="@string.Join("، ", categories.Skip(2))"
+                                class="inline-flex items-center rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                            +@DisplayFormat.Count(remainingCategories)
+                          </span>
+                        }
+                      </div>
+                    }
                     <div
                       class="mt-3 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2 text-xs text-body">
                       <div class="flex items-center gap-1.5">
