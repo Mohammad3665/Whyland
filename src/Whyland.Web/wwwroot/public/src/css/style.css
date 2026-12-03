@@ -380,9 +380,6 @@
   .bottom-0 {
     bottom: 0px;
   }
-  .bottom-4 {
-    bottom: calc(var(--spacing) * 4);
-  }
   .bottom-50 {
     bottom: calc(var(--spacing) * 50);
   }

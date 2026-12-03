@@ -44,7 +44,7 @@
             container = document.createElement('div');
             container.id = 'admin-toast-container';
             container.className =
-                'fixed bottom-4 left-4 z-[9999] flex flex-col-reverse gap-2 pointer-events-none';
+                'fixed top-4 left-4 z-[9999] flex flex-col gap-2 pointer-events-none';
             container.setAttribute('aria-live', 'polite');
             container.setAttribute('aria-atomic', 'true');
             document.body.appendChild(container);
