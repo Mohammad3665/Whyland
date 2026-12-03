@@ -1,3 +1,4 @@
+using Whyland.Application.Features.Admin.Courses;
 using Whyland.Domain.Model.Catalog.Course.Repositories;
 using Whyland.Infrastructure.Persistence.Queries;
 using Whyland.Shared.Dtos.Catalog.Course;
@@ -179,7 +180,10 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
 
         var mainImageUrl = $"""
             CASE WHEN {imageColumn} IS NULL OR {imageColumn} = ''
-                 THEN NULL ELSE '/uploads/images/' || {imageColumn} END
+                 THEN NULL
+                 WHEN {imageColumn} LIKE '/%' OR {imageColumn} LIKE 'http://%' OR {imageColumn} LIKE 'https://%'
+                 THEN {imageColumn}
+                 ELSE '/uploads/images/' || {imageColumn} END
             """;
 
         var categoryNames = $"""
@@ -293,8 +297,8 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
             row.ShortDescription,
             row.Description,
             row.Slug,
-            BuildPublicUrl(row.MainImage),
-            BuildThumbnailUrl(row.MainImage),
+            CourseImageStore.ToPublicUrl(row.MainImage),
+            CourseImageStore.ToThumbnailUrl(row.MainImage),
             row.Price,
             EnumName<DiscountType>(row.DiscountType, nameof(DiscountType.None)),
             row.DiscountValue,
@@ -390,19 +394,6 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     }
 
     #region Helpers
-
-    /// <summary>Builds the public URL of a stored relative image path, or null when there is none.</summary>
-    /// <param name="storedPath">The relative path stored on the course row.</param>
-    private static string? BuildPublicUrl(string? storedPath)
-        => string.IsNullOrWhiteSpace(storedPath)
-            ? null
-            : "/uploads/images/" + storedPath.Trim().TrimStart('/');
-
-    /// <summary>Builds the thumbnail URL next to a stored original, or null when there is none.</summary>
-    /// <param name="storedPath">The relative path stored on the course row.</param>
-    private static string? BuildThumbnailUrl(string? storedPath)
-        => BuildPublicUrl(storedPath)?.Replace(
-            "/originals/", "/thumbnails/", StringComparison.Ordinal);
 
     /// <summary>Resolves the stored numeric enum value back to its name, or the fallback.</summary>
     /// <typeparam name="TEnum">The enum the column stores.</typeparam>
