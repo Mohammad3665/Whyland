@@ -64,7 +64,8 @@
     if (deleteConfirmBtn) deleteConfirmBtn.disabled = false;
 
     deleteModal.hidden = false;
-    deleteModal.classList.remove("is-hidden");
+    deleteModal.classList.remove("hidden");
+    deleteModal.classList.add("flex");
     document.body.style.overflow = "hidden";
 
     if (deleteCancelBtn) deleteCancelBtn.focus();
@@ -74,7 +75,8 @@
   function closeDeleteModal() {
     if (!deleteModal || deleteModal.hidden) return;
 
-    deleteModal.classList.add("is-hidden");
+    deleteModal.classList.add("hidden");
+    deleteModal.classList.remove("flex");
     deleteModal.hidden = true;
     document.body.style.overflow = "";
     pendingDeleteForm = null;

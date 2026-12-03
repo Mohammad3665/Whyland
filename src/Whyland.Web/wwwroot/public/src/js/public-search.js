@@ -1,6 +1,6 @@
 /* ============================================================
  * public-search.js — live autocomplete search for the public site
- * Dependencies: public-search.css, rendered triggers `[data-public-autocomplete]`
+ * Dependencies: Tailwind CSS styles, rendered triggers `[data-public-autocomplete]`
  *               and optional header modal `#public-header-search-modal`.
  *
  * Powers both:
@@ -17,6 +17,31 @@
   var DEBOUNCE_DELAY_MS = 240;
   var MAX_CACHE_ENTRIES = 30;
   var SVG_NS = "http://www.w3.org/2000/svg";
+
+  var CLS = {
+    dropdown: "absolute top-[calc(100%+0.5rem)] end-0 z-[60] max-h-[26rem] w-[min(23rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-white p-2 shadow-[0_20px_45px_rgba(17,17,17,0.14)] animate-rise-up-sm motion-reduce:animate-none max-sm:start-0 max-sm:w-full hidden",
+    section: "mb-3 last:mb-0",
+    sectionHead: "flex items-center justify-between px-2 py-1.5",
+    sectionTitle: "text-xs font-bold text-body",
+    sectionAll: "text-xs font-semibold text-primary hover:underline",
+    message: "px-3 py-5 text-center text-[0.8125rem] leading-7 text-body",
+    footer: "mt-2 flex flex-wrap gap-2 border-t border-border pt-2",
+    footerBtn: "inline-flex flex-1 cursor-pointer items-center justify-center rounded-xl border border-border bg-light px-3 py-2 text-xs font-semibold text-dark transition-colors duration-150 hover:border-primary hover:bg-[#fff6f2] hover:text-primary",
+    recent: "flex flex-col gap-2.5 px-1 pt-1 pb-2",
+    recentHead: "flex items-center justify-between text-xs font-bold text-body",
+    recentClear: "cursor-pointer border-0 bg-transparent text-[0.72rem] text-body hover:text-primary",
+    recentPills: "flex flex-wrap gap-1.5",
+    recentPill: "cursor-pointer rounded-full border border-border bg-light px-3 py-1 text-xs text-dark transition-colors duration-150 hover:border-primary hover:text-primary",
+    thumb: "flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[0.625rem] border border-border bg-light text-primary",
+    item: "public-search-item flex items-center gap-3 rounded-xl border border-transparent p-2 text-inherit no-underline transition-colors duration-150 hover:border-primary/25 hover:bg-[#fff6f2] aria-[selected=true]:border-primary/25 aria-[selected=true]:bg-[#fff6f2]",
+    content: "min-w-0 flex-1",
+    title: "truncate text-sm font-semibold text-dark",
+    meta: "mt-0.5 flex items-center justify-between gap-2 text-xs text-body",
+    subtitle: "min-w-0 truncate",
+    badgePrice: "shrink-0 text-[0.72rem] font-semibold text-primary",
+    badgeFree: "shrink-0 text-[0.72rem] font-semibold text-green-600",
+    badgeDate: "shrink-0 text-[0.72rem] font-semibold text-body",
+  };
   //#endregion
 
   //#region Shared cache and storage helpers
@@ -105,6 +130,7 @@
     svg.setAttribute("fill", "none");
     svg.setAttribute("stroke", "currentColor");
     svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("class", "size-5");
     svg.setAttribute("aria-hidden", "true");
 
     if (kind === "course") {
@@ -139,7 +165,7 @@
    */
   function buildThumbnail(imageUrl, altText, kind) {
     var box = document.createElement("div");
-    box.className = "public-search-item__thumb";
+    box.className = CLS.thumb;
 
     var renderFallback = function () {
       box.innerHTML = "";
@@ -150,6 +176,7 @@
       var img = document.createElement("img");
       img.src = imageUrl;
       img.alt = altText || "";
+      img.className = "size-full object-cover";
       img.loading = "lazy";
       img.addEventListener("error", renderFallback, { once: true });
       box.appendChild(img);
@@ -178,7 +205,7 @@
 
     var link = document.createElement("a");
     link.href = url;
-    link.className = "public-search-item";
+    link.className = CLS.item;
     link.setAttribute("role", "option");
     link.addEventListener("click", function () {
       if (typeof onPick === "function") onPick();
@@ -187,22 +214,22 @@
     link.appendChild(buildThumbnail(imageUrl, name, "course"));
 
     var content = document.createElement("div");
-    content.className = "public-search-item__content";
+    content.className = CLS.content;
 
     var titleEl = document.createElement("div");
-    titleEl.className = "public-search-item__title";
+    titleEl.className = CLS.title;
     titleEl.textContent = name;
 
     var metaEl = document.createElement("div");
-    metaEl.className = "public-search-item__meta";
+    metaEl.className = CLS.meta;
 
     var subEl = document.createElement("span");
-    subEl.className = "public-search-item__subtitle";
+    subEl.className = CLS.subtitle;
     subEl.textContent = instructors || categories || "دوره آموزشی";
 
     var badgeEl = document.createElement("span");
     var isFree = effectivePrice === null || effectivePrice === undefined || Number(effectivePrice) <= 0;
-    badgeEl.className = "public-search-item__badge" + (isFree ? " public-search-item__badge--free" : "");
+    badgeEl.className = isFree ? CLS.badgeFree : CLS.badgePrice;
     badgeEl.textContent = priceText || (isFree ? "رایگان" : "");
 
     metaEl.appendChild(subEl);
@@ -230,7 +257,7 @@
 
     var link = document.createElement("a");
     link.href = url;
-    link.className = "public-search-item";
+    link.className = CLS.item;
     link.setAttribute("role", "option");
     link.addEventListener("click", function () {
       if (typeof onPick === "function") onPick();
@@ -239,22 +266,21 @@
     link.appendChild(buildThumbnail(imageUrl, title, "blog"));
 
     var content = document.createElement("div");
-    content.className = "public-search-item__content";
+    content.className = CLS.content;
 
     var titleEl = document.createElement("div");
-    titleEl.className = "public-search-item__title";
+    titleEl.className = CLS.title;
     titleEl.textContent = title;
 
     var metaEl = document.createElement("div");
-    metaEl.className = "public-search-item__meta";
+    metaEl.className = CLS.meta;
 
     var subEl = document.createElement("span");
-    subEl.className = "public-search-item__subtitle";
+    subEl.className = CLS.subtitle;
     subEl.textContent = categoryName || "مقاله";
 
     var dateEl = document.createElement("span");
-    dateEl.className = "public-search-item__badge";
-    dateEl.style.color = "var(--color-body, #555555)";
+    dateEl.className = CLS.badgeDate;
     dateEl.textContent = dateText;
 
     metaEl.appendChild(subEl);
@@ -320,7 +346,7 @@
 
   //#region Keyboard selection helper
   /**
-   * Updates `.is-active` highlighting and `aria-selected` across rendered `.public-search-item` nodes.
+   * Updates `aria-selected` highlighting across rendered `.public-search-item` nodes.
    *
    * @param {HTMLElement} container Scrollable container holding suggestion anchors.
    * @param {number} index Active zero-based index (`-1` clears highlight).
@@ -329,7 +355,6 @@
     var items = container.querySelectorAll(".public-search-item");
     items.forEach(function (el, i) {
       var active = i === index;
-      el.classList.toggle("is-active", active);
       el.setAttribute("aria-selected", active ? "true" : "false");
       if (active && typeof el.scrollIntoView === "function") {
         el.scrollIntoView({ block: "nearest" });
@@ -352,7 +377,7 @@
     if (!scope || !baseUrl || !wrapper) return;
 
     var dropdown = document.createElement("div");
-    dropdown.className = "public-ac-dropdown is-hidden";
+    dropdown.className = CLS.dropdown;
     dropdown.setAttribute("role", "listbox");
     wrapper.appendChild(dropdown);
 
@@ -367,13 +392,13 @@
 
     /** Opens the dropdown panel. */
     function openDropdown() {
-      dropdown.classList.remove("is-hidden");
+      dropdown.classList.remove("hidden");
       inputEl.setAttribute("aria-expanded", "true");
     }
 
     /** Closes the dropdown panel and resets keyboard selection. */
     function closeDropdown() {
-      dropdown.classList.add("is-hidden");
+      dropdown.classList.add("hidden");
       inputEl.setAttribute("aria-expanded", "false");
       activeIndex = -1;
       applyActiveHighlight(dropdown, -1);
@@ -405,13 +430,13 @@
 
       if (items.length) {
         var section = document.createElement("div");
-        section.className = "public-search-section";
+        section.className = CLS.section;
 
         var head = document.createElement("div");
-        head.className = "public-search-section__head";
+        head.className = CLS.sectionHead;
 
         var title = document.createElement("span");
-        title.className = "public-search-section__title";
+        title.className = CLS.sectionTitle;
         title.textContent = sectionLabel;
 
         head.appendChild(title);
@@ -427,17 +452,17 @@
         dropdown.appendChild(section);
       } else {
         var emptyEl = document.createElement("div");
-        emptyEl.className = "public-search-empty";
+        emptyEl.className = CLS.message;
         emptyEl.textContent = "موردی برای «" + query + "» یافت نشد.";
         dropdown.appendChild(emptyEl);
       }
 
       var footer = document.createElement("div");
-      footer.className = "public-search-footer";
+      footer.className = CLS.footer;
 
       var allBtn = document.createElement("button");
       allBtn.type = "button";
-      allBtn.className = "public-search-footer__btn";
+      allBtn.className = CLS.footerBtn;
       allBtn.textContent = "مشاهده همه نتایج برای «" + query + "»";
       allBtn.addEventListener("click", submitEnclosingForm);
 
@@ -510,7 +535,7 @@
     });
 
     inputEl.addEventListener("keydown", function (e) {
-      if (dropdown.classList.contains("is-hidden")) return;
+      if (dropdown.classList.contains("hidden")) return;
 
       var rows = dropdown.querySelectorAll(".public-search-item");
       if (e.key === "ArrowDown") {
@@ -592,8 +617,15 @@
      */
     function syncHeaderControls(isLoading) {
       var hasValue = inputEl.value.length > 0;
-      if (spinnerEl) spinnerEl.classList.toggle("is-hidden", !isLoading);
-      if (clearBtn) clearBtn.classList.toggle("is-hidden", isLoading || !hasValue);
+      if (spinnerEl) {
+        spinnerEl.classList.toggle("hidden", !isLoading);
+        spinnerEl.classList.toggle("inline-block", isLoading);
+      }
+      if (clearBtn) {
+        var showClear = !isLoading && hasValue;
+        clearBtn.classList.toggle("hidden", !showClear);
+        clearBtn.classList.toggle("inline-flex", showClear);
+      }
     }
 
     /**
@@ -607,17 +639,17 @@
       var recent = loadRecentQueries();
       if (recent.length) {
         var recentWrap = document.createElement("div");
-        recentWrap.className = "public-search-recent";
+        recentWrap.className = CLS.recent;
 
         var head = document.createElement("div");
-        head.className = "public-search-recent__head";
+        head.className = CLS.recentHead;
 
         var headLabel = document.createElement("span");
         headLabel.textContent = "جستجوهای اخیر";
 
         var clearRecentBtn = document.createElement("button");
         clearRecentBtn.type = "button";
-        clearRecentBtn.className = "public-search-recent__clear";
+        clearRecentBtn.className = CLS.recentClear;
         clearRecentBtn.textContent = "پاک کردن";
         clearRecentBtn.addEventListener("click", function () {
           clearRecentQueries();
@@ -628,11 +660,11 @@
         head.appendChild(clearRecentBtn);
 
         var pills = document.createElement("div");
-        pills.className = "public-search-recent__pills";
+        pills.className = CLS.recentPills;
         recent.forEach(function (term) {
           var pill = document.createElement("button");
           pill.type = "button";
-          pill.className = "public-search-recent__pill";
+          pill.className = CLS.recentPill;
           pill.textContent = term;
           pill.addEventListener("click", function () {
             inputEl.value = term;
@@ -648,21 +680,21 @@
       }
 
       var hint = document.createElement("div");
-      hint.className = "public-search-hint";
+      hint.className = CLS.message;
       hint.textContent = "حداقل ۲ کاراکتر برای جستجو در دوره‌ها و مقالات تایپ کنید (مثلاً نام دوره، مدرس یا عنوان مقاله)";
       bodyEl.appendChild(hint);
 
       var footer = document.createElement("div");
-      footer.className = "public-search-footer";
+      footer.className = CLS.footer;
 
       var coursesLink = document.createElement("a");
       coursesLink.href = coursesUrl;
-      coursesLink.className = "public-search-footer__btn";
+      coursesLink.className = CLS.footerBtn;
       coursesLink.textContent = "مرور همه دوره‌ها";
 
       var blogsLink = document.createElement("a");
       blogsLink.href = blogsUrl;
-      blogsLink.className = "public-search-footer__btn";
+      blogsLink.className = CLS.footerBtn;
       blogsLink.textContent = "مرور همه مقالات";
 
       footer.appendChild(coursesLink);
@@ -686,24 +718,24 @@
 
       if (!hasCourses && !hasBlogs) {
         var emptyEl = document.createElement("div");
-        emptyEl.className = "public-search-empty";
+        emptyEl.className = CLS.message;
         emptyEl.textContent = "دوره یا مقاله‌ای با عبارت «" + query + "» یافت نشد.";
         bodyEl.appendChild(emptyEl);
       } else {
         if (hasCourses) {
           var courseSection = document.createElement("div");
-          courseSection.className = "public-search-section";
+          courseSection.className = CLS.section;
 
           var cHead = document.createElement("div");
-          cHead.className = "public-search-section__head";
+          cHead.className = CLS.sectionHead;
 
           var cTitle = document.createElement("span");
-          cTitle.className = "public-search-section__title";
+          cTitle.className = CLS.sectionTitle;
           cTitle.textContent = "دوره‌ها (" + data.courses.length + ")";
 
           var cAll = document.createElement("a");
           cAll.href = buildListingSearchUrl(coursesUrl, query);
-          cAll.className = "public-search-section__all";
+          cAll.className = CLS.sectionAll;
           cAll.textContent = "مشاهده در دوره‌ها";
           cAll.addEventListener("click", function () { addRecentQuery(query); });
 
@@ -720,18 +752,18 @@
 
         if (hasBlogs) {
           var blogSection = document.createElement("div");
-          blogSection.className = "public-search-section";
+          blogSection.className = CLS.section;
 
           var bHead = document.createElement("div");
-          bHead.className = "public-search-section__head";
+          bHead.className = CLS.sectionHead;
 
           var bTitle = document.createElement("span");
-          bTitle.className = "public-search-section__title";
+          bTitle.className = CLS.sectionTitle;
           bTitle.textContent = "مقالات (" + data.blogPosts.length + ")";
 
           var bAll = document.createElement("a");
           bAll.href = buildListingSearchUrl(blogsUrl, query);
-          bAll.className = "public-search-section__all";
+          bAll.className = CLS.sectionAll;
           bAll.textContent = "مشاهده در مقالات";
           bAll.addEventListener("click", function () { addRecentQuery(query); });
 
@@ -748,17 +780,17 @@
       }
 
       var footer = document.createElement("div");
-      footer.className = "public-search-footer";
+      footer.className = CLS.footer;
 
       var searchCoursesLink = document.createElement("a");
       searchCoursesLink.href = buildListingSearchUrl(coursesUrl, query);
-      searchCoursesLink.className = "public-search-footer__btn";
+      searchCoursesLink.className = CLS.footerBtn;
       searchCoursesLink.textContent = "جستجوی «" + query + "» در دوره‌ها";
       searchCoursesLink.addEventListener("click", function () { addRecentQuery(query); });
 
       var searchBlogsLink = document.createElement("a");
       searchBlogsLink.href = buildListingSearchUrl(blogsUrl, query);
-      searchBlogsLink.className = "public-search-footer__btn";
+      searchBlogsLink.className = CLS.footerBtn;
       searchBlogsLink.textContent = "جستجوی «" + query + "» در مقالات";
       searchBlogsLink.addEventListener("click", function () { addRecentQuery(query); });
 
@@ -810,7 +842,7 @@
 
     /** Opens the global search modal and focuses the input. */
     function openModal() {
-      if (!modalEl.classList.contains("is-hidden")) {
+      if (!modalEl.classList.contains("hidden")) {
         inputEl.focus();
         return;
       }
@@ -818,7 +850,7 @@
       previousOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       modalEl.removeAttribute("hidden");
-      modalEl.classList.remove("is-hidden");
+      modalEl.classList.remove("hidden");
 
       if ((inputEl.value || "").trim().length >= MIN_QUERY_LENGTH) {
         executeModalSearch(inputEl.value);
@@ -833,7 +865,7 @@
 
     /** Closes the global search modal and restores background scroll state. */
     function closeModal() {
-      if (modalEl.classList.contains("is-hidden")) return;
+      if (modalEl.classList.contains("hidden")) return;
 
       if (debounceTimer !== null) {
         window.clearTimeout(debounceTimer);
@@ -843,7 +875,7 @@
         activeAbortController.abort();
         activeAbortController = null;
       }
-      modalEl.classList.add("is-hidden");
+      modalEl.classList.add("hidden");
       modalEl.setAttribute("hidden", "hidden");
       document.body.style.overflow = previousOverflow;
     }
@@ -922,7 +954,7 @@
         return;
       }
 
-      if (e.key === "Escape" && !modalEl.classList.contains("is-hidden")) {
+      if (e.key === "Escape" && !modalEl.classList.contains("hidden")) {
         closeModal();
         return;
       }
