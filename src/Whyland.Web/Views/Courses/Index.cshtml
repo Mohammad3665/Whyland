@@ -108,7 +108,14 @@
             }
             else
             {
-              <ul class="space-y-3">
+              const int sidebarLimit = 6;
+              var visibleCategories = catalog.Categories
+                .Where((category, index) => index < sidebarLimit || Model.CategoryId == category.Id)
+                .ToList();
+              var extraCategories = catalog.Categories
+                .Where((category, index) => index >= sidebarLimit && Model.CategoryId != category.Id)
+                .ToList();
+              <ul id="sidebar-course-categories" class="space-y-3">
                 @if (Model.CategoryId is not null)
                 {
                   <li class="flex items-center justify-between p-1">
@@ -118,7 +125,7 @@
                     </a>
                   </li>
                 }
-                @foreach (var category in catalog.Categories)
+                @foreach (var category in visibleCategories)
                 {
                   var selected = Model.CategoryId == category.Id;
                   <li class="flex items-center justify-between p-1">
@@ -138,15 +145,65 @@
                   </li>
                 }
               </ul>
+              @if (extraCategories.Count > 0)
+              {
+                <div id="sidebar-course-categories-extra"
+                     data-sidebar-extra-panel="course-categories"
+                     aria-hidden="true"
+                     inert
+                     class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none">
+                  <div class="overflow-hidden">
+                    <ul class="space-y-3 pt-3">
+                      @foreach (var category in extraCategories)
+                      {
+                        <li class="flex items-center justify-between p-1">
+                          <a href="@Model.CategoryUrl(category.Id)"
+                            class="flex cursor-pointer items-center gap-2">
+                            <span class="custom-checkbox pointer-events-none">
+                              <span class="checkbox">
+                                <input type="checkbox" tabindex="-1" aria-hidden="true" />
+                                <svg>
+                                  <use xlink:href="#checkbox-30" class="checkbox"></use>
+                                </svg>
+                              </span>
+                            </span>
+                            <span class="text-xs font-medium text-dark sm:text-sm">@category.Name</span>
+                          </a>
+                          <span class="text-xs text-gray-400">@DisplayFormat.Count(category.CourseCount)</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+                <button type="button"
+                        data-sidebar-toggle="course-categories"
+                        aria-controls="sidebar-course-categories-extra"
+                        aria-expanded="false"
+                        class="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:text-dark">
+                  <span data-toggle-label>نمایش بیشتر</span>
+                  <span data-toggle-count dir="ltr" class="text-[11px] font-medium">(+@DisplayFormat.Count(extraCategories.Count))</span>
+                  <svg data-toggle-chevron xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                       class="size-3.5 transition-transform duration-200">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              }
             }
           </div>
 
           <!-- Instructors -->
           @if (catalog.Instructors.Count > 0)
           {
+            const int instructorLimit = 6;
+            var visibleInstructors = catalog.Instructors
+              .Where((instructor, index) => index < instructorLimit || Model.InstructorProfileId == instructor.Id)
+              .ToList();
+            var extraInstructors = catalog.Instructors
+              .Where((instructor, index) => index >= instructorLimit && Model.InstructorProfileId != instructor.Id)
+              .ToList();
             <div class="border-b border-border pb-6">
               <h3 class="mb-4 text-base font-bold text-dark">مدرسین</h3>
-              <ul class="space-y-3">
+              <ul id="sidebar-course-instructors" class="space-y-3">
                 @if (Model.InstructorProfileId is not null)
                 {
                   <li class="flex items-center justify-between p-1">
@@ -156,7 +213,7 @@
                     </a>
                   </li>
                 }
-                @foreach (var instructor in catalog.Instructors)
+                @foreach (var instructor in visibleInstructors)
                 {
                   var selected = Model.InstructorProfileId == instructor.Id;
                   <li class="flex items-center justify-between p-1">
@@ -176,6 +233,49 @@
                   </li>
                 }
               </ul>
+              @if (extraInstructors.Count > 0)
+              {
+                <div id="sidebar-course-instructors-extra"
+                     data-sidebar-extra-panel="course-instructors"
+                     aria-hidden="true"
+                     inert
+                     class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none">
+                  <div class="overflow-hidden">
+                    <ul class="space-y-3 pt-3">
+                      @foreach (var instructor in extraInstructors)
+                      {
+                        <li class="flex items-center justify-between p-1">
+                          <a href="@Model.InstructorUrl(instructor.Id)"
+                            class="flex cursor-pointer items-center gap-2">
+                            <span class="custom-checkbox pointer-events-none">
+                              <span class="checkbox">
+                                <input type="checkbox" tabindex="-1" aria-hidden="true" />
+                                <svg>
+                                  <use xlink:href="#checkbox-30" class="checkbox"></use>
+                                </svg>
+                              </span>
+                            </span>
+                            <span class="text-xs font-medium text-dark sm:text-sm">@instructor.Name</span>
+                          </a>
+                          <span class="text-xs text-gray-400">@DisplayFormat.Count(instructor.CourseCount)</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+                <button type="button"
+                        data-sidebar-toggle="course-instructors"
+                        aria-controls="sidebar-course-instructors-extra"
+                        aria-expanded="false"
+                        class="mt-3 inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:text-dark">
+                  <span data-toggle-label>نمایش بیشتر</span>
+                  <span data-toggle-count dir="ltr" class="text-[11px] font-medium">(+@DisplayFormat.Count(extraInstructors.Count))</span>
+                  <svg data-toggle-chevron xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                       class="size-3.5 transition-transform duration-200">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              }
             </div>
           }
 

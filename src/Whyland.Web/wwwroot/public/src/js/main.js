@@ -126,3 +126,44 @@ if (scrollTopBtn) {
 }
 
 document.addEventListener("touchstart", function () { }, true);
+
+// ============================================
+// Sidebar Show More / Less Toggle
+// ============================================
+document.addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest("[data-sidebar-toggle]") : null;
+  if (!button) return;
+
+  const listName = button.getAttribute("data-sidebar-toggle");
+  const panel = listName
+    ? document.querySelector(`[data-sidebar-extra-panel="${listName}"]`)
+    : null;
+  if (!panel) return;
+
+  const isExpanded = button.getAttribute("aria-expanded") === "true";
+  const nextExpanded = !isExpanded;
+
+  panel.classList.toggle("grid-rows-[1fr]", nextExpanded);
+  panel.classList.toggle("grid-rows-[0fr]", !nextExpanded);
+  panel.classList.toggle("opacity-100", nextExpanded);
+  panel.classList.toggle("opacity-0", !nextExpanded);
+  panel.setAttribute("aria-hidden", String(!nextExpanded));
+  panel.inert = !nextExpanded;
+
+  button.setAttribute("aria-expanded", String(nextExpanded));
+
+  const label = button.querySelector("[data-toggle-label]");
+  if (label) {
+    label.textContent = nextExpanded ? "نمایش کمتر" : "نمایش بیشتر";
+  }
+
+  const count = button.querySelector("[data-toggle-count]");
+  if (count) {
+    count.classList.toggle("hidden", nextExpanded);
+  }
+
+  const chevron = button.querySelector("[data-toggle-chevron]");
+  if (chevron) {
+    chevron.classList.toggle("rotate-180", nextExpanded);
+  }
+});
