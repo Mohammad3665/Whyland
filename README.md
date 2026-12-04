@@ -19,6 +19,7 @@ Whyland is an ASP.NET Core application that brings together a public course cata
 - [Project Structure | ساختار پروژه](#project-structure--ساختار-پروژه)
 - [Documentation | مستندات](#documentation--مستندات)
 - [Local Development | اجرای محلی](#local-development--اجرای-محلی)
+- [Project Pictures | تصاویر پروژه](#project-pictures--تصاویر-پروژه)
 
 ---
 
@@ -261,5 +262,39 @@ EF Core commands use the infrastructure project and the web project as the start
 ```bash
 dotnet ef <command> --project src/Whyland.Infrastructure --startup-project src/Whyland.Web
 ```
+
+---
+
+
+---
+
+<a id="project-pictures--تصاویر-پروژه"></a>
+## Screenshots | تصاویر پروژه
+
+### Public Website | وب‌سایت عمومی
+
+| Homepage | Courses |
+|---|---|
+| ![Homepage](screenshots/public/homepage.png) | ![Courses](screenshots/public/courses.png) |
+
+| Course Details | User Profile |
+|---|---|
+| ![Course Details](screenshots/public/course.png) | ![Profile](screenshots/public/profile.png) |
+
+---
+
+### Admin Panel | پنل مدیریت
+
+| Admin Dashboard | Course Management |
+|---|---|
+| ![Admin Dashboard](screenshots/admin/admin.png) | ![Admin Courses](screenshots/admin/admin-courses.png) |
+
+| User Management | Orders Management |
+|---|---|
+| ![Admin Users](screenshots/admin/admin-users.png) | ![Admin Orders](screenshots/admin/admin-orders.png) |
+
+| Payments Management | Sales Report |
+|---|---|
+| ![Admin Payments](screenshots/admin/admin-payments.png) | ![Sales Report](screenshots/admin/admin-sales-report.png) |
 
 ---
