@@ -19,7 +19,6 @@ Whyland is an ASP.NET Core application that brings together a public course cata
 - [Project Structure | ساختار پروژه](#project-structure--ساختار-پروژه)
 - [Documentation | مستندات](#documentation--مستندات)
 - [Local Development | اجرای محلی](#local-development--اجرای-محلی)
-- [Code Quality | کیفیت کد](#code-quality--کیفیت-کد)
 
 ---
 
@@ -264,22 +263,3 @@ dotnet ef <command> --project src/Whyland.Infrastructure --startup-project src/W
 ```
 
 ---
-
-<a id="code-quality--کیفیت-کد"></a>
-## Code Quality | کیفیت کد
-
-Use the following commands to build the solution and check C# formatting:
-
-برای ساخت پروژه و بررسی قالب‌بندی کدهای C# از دستورات زیر استفاده کنید:
-
-```bash
-# Build
- dotnet build Whyland.slnx -c Debug
-
-# Check formatting
- dotnet csharpier check .
-```
-
-The CSharpier version is pinned in `dotnet-tools.json`.
-
-نسخه ابزار CSharpier در فایل `dotnet-tools.json` تثبیت شده است.
