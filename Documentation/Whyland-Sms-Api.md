@@ -1,264 +1,232 @@
-# Whyland SMS service — API contract v1
+# Whyland — SMS Service and API
 
-> **Status:** implemented and in use. **Deliberate deviation from SRS s11.3.5:** the templates are
-> stored **in memory** in this service (with its own dashboard), not in a database table managed from
-> the admin panel. Everything below describes the code that exists; see
-> [SRS Appendix 18](./Whyland-SRS.md#18-appendix--implementation-status-and-deliberate-deviations).
+> `Whyland.Sms` is a standalone ASP.NET Core service that simulates an SMS provider. It stores messages in memory, renders templates, exposes a versioned JSON API for the web app, and hosts a cookie-authenticated panel with a live feed. It sends nothing to a real carrier.
 
-Phase 5 of the development guide (s11). The service is a standalone HTTP API with **no Whyland
-business logic**; the main application reaches it only through `ISmsService`
-(`Whyland.Application`) → `WhylandSmsService` (`Whyland.Infrastructure`) → `Whyland.Sms.Provider`.
+<!-- toc:start -->
+## Contents
 
-- Project: `src/Whyland.Sms` (default dev URL `http://localhost:5090`)
-- Client package: `src/Whyland.Sms.Provider` (Refit, no dependency on the service project)
-- Storage: **in-memory only**. Messages, requests and templates live for the process lifetime and
-  are lost on restart — by design, so the service needs no database or migrations.
+- [1. Service layout](#sec-1)
+- [2. Configuration](#sec-2)
+- [3. Authentication](#sec-3)
+- [4. API — `/api/v1/sms`](#sec-4)
+  - [4.1 `POST /send`](#sec-5)
+  - [4.2 Error codes](#sec-6)
+  - [4.3 Template contract](#sec-7)
+  - [4.4 Web-app integration](#sec-8)
+- [5. Panel](#sec-9)
+- [6. Storage and limitations](#sec-10)
+- [7. Troubleshooting](#sec-11)
 
 ---
 
-## 1. Versioning
+<!-- toc:end -->
 
-Every route is prefixed with `/api/v1`. An incompatible change to a payload or a status meaning
-bumps the prefix (`/api/v2`) instead of editing v1; v1 keeps working for older consumers.
+<a id="sec-1"></a>
 
-## 2. Authentication
+## 1. Service layout
 
-| Item | Value |
-| --- | --- |
-| Scheme | `SmsApiKey` |
-| Policy | `SmsApi` (applied to the whole `/api/v1/sms` group) |
-| Header | `X-Sms-Api-Key: <shared key>` |
-| Service setting | `SmsService:ApiKey` (env `SmsService__ApiKey`) |
-| Client setting | `SmsProvider:ApiKey` |
+| Part | Where |
+|---|---|
+| API host and panel | `src/Whyland.Sms` (own Dockerfile, port `5090`) |
+| Typed client used by the web app | `src/Whyland.Sms.Provider` (`SmsProviderClient`, Refit-based) |
+| Web-app sender | `src/Whyland.Infrastructure/Services/WhylandSmsService.cs` behind `ISmsService` |
+| Store | `InMemorySmsStore` (bounded, thread-safe) |
+| Live feed | `SmsPanelHub` at `/hubs/sms` |
 
-The key is compared in constant time. An unconfigured key on the service rejects **every** request
-(fail closed). A wrong or missing key returns `401` with `success = false`. The key never appears
-in logs or in the OpenAPI document.
+<a id="sec-2"></a>
 
-## 3. Endpoints
+## 2. Configuration
 
-| Method | Route | Purpose |
-| --- | --- | --- |
-| `POST` | `/api/v1/sms/send` | Send one message (raw text **or** template) |
-| `GET` | `/api/v1/sms/messages` | Stored messages, newest first (`?recipient=`, `?status=`, `?templateCode=`, `?limit=`, default 100) |
-| `GET` | `/api/v1/sms/requests` | Send requests, newest first (`?recipient=`, `?status=`, `?limit=`) |
-| `GET` | `/api/v1/sms/requests/{requestId}` | One request with its messages |
-| `GET` | `/api/v1/sms/{messageId}` | One message |
-| `GET` | `/api/v1/sms/templates` | All templates, active and inactive |
-| `GET` | `/api/v1/sms/templates/{code}` | One template |
-| `POST` | `/api/v1/sms/templates` | Create a template (`409` if the code exists) |
-| `PUT` | `/api/v1/sms/templates/{code}` | Replace a template |
-| `DELETE` | `/api/v1/sms/templates/{code}` | Remove a template (`204`) |
-| `GET` | `/openapi/v1.json` | OpenAPI document (anonymous) |
+```json
+"SmsService": {
+  "ApiKey": "",
+  "MaxStoredMessages": 5000,
+  "MaxMessageLength": 700,
+  "PanelUsername": "panel",
+  "PanelPassword": "dev-panel-password"
+}
+```
 
-## 4. `POST /api/v1/sms/send`
+| Key | Effect |
+|---|---|
+| `ApiKey` | Required for every `/api/v1/sms/*` call, sent as `X-Sms-Api-Key`. Empty disables the API with a logged configuration error. |
+| `MaxStoredMessages` | Upper bound for stored messages **and** stored requests; oldest entries are trimmed. Must be > 0. |
+| `MaxMessageLength` | Maximum rendered message length; must be > 0. Default 700 characters. |
+| `PanelUsername` / `PanelPassword` | Cookie-panel credentials. Both must be set for the panel to accept sign-in. |
 
-Exactly one content mode: `message` **or** `templateCode` + `parameters`. Both or neither →
-`Sms.AmbiguousContent`.
+The web app side:
+
+```json
+"Sms": { "Provider": "WhylandSms" },
+"Auth": { "OtpSmsTemplateCode": "SMS-OTP-001" },
+"SmsProvider": {
+  "BaseUrl": "http://localhost:5090",
+  "ApiKey": "dev-only-sms-key",
+  "TimeoutSeconds": 15
+}
+```
+
+In Docker, the API key and panel credentials must be the same on both sides; `compose.yaml` reads them from `.env` as `WHYLAND_SMS_API_KEY`, `WHYLAND_SMS_PANEL_USERNAME` and `WHYLAND_SMS_PANEL_PASSWORD`, then injects `SmsService__*` and `SmsProvider__ApiKey` into the containers.
+
+<a id="sec-3"></a>
+
+## 3. Authentication
+
+- **API**: the `X-Sms-Api-Key` header is compared in constant time against `SmsService:ApiKey`. Missing or wrong → `401` with `Sms.Unauthorized` in the provider-style body.
+- **Panel**: forms sign-in against `PanelUsername`/`PanelPassword`, then issue a cookie. API calls never use the panel cookie and panel pages never accept the API key.
+- The key and password never appear in logs or responses.
+
+<a id="sec-4"></a>
+
+## 4. API — `/api/v1/sms`
+
+All endpoints require the key and return JSON. Timestamps are UTC.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/send` | Send a raw message or render a template |
+| `GET` | `/templates` | List templates |
+| `GET` | `/templates/{code}` | One template |
+| `POST` | `/templates` | Create a template |
+| `PUT` | `/templates/{code}` | Update a template |
+| `DELETE` | `/templates/{code}` | Delete a template (`204`; `404` if missing) |
+| `GET` | `/messages?recipient=&status=&templateCode=&limit=` | Stored outbound messages (default 100) |
+| `GET` | `/requests?recipient=&status=&limit=` | Inbound requests (default 100) |
+| `GET` | `/requests/{requestId}` | One inbound request (`404` if missing) |
+| `GET` | `/{messageId}` | One outbound message (`404` if missing) |
+
+<a id="sec-5"></a>
+
+### 4.1 `POST /send`
+
+```json
+{ "to": "09120000000", "message": "متن پیام" }
+```
 
 ```json
 {
   "to": "09120000000",
-  "message": "کد ورود شما: 123456"
-}
-```
-
-```json
-{
-  "to": "+989120000000",
   "templateCode": "SMS-OTP-001",
-  "parameters": { "code": "123456", "expirationMinutes": 5 }
+  "parameters": { "code": "123456", "expirationMinutes": 2 }
 }
 ```
 
-Response `200` (accepted and stored):
+Exactly one of `message` or `templateCode` must be supplied. `parameters` values are JSON values converted to the type the template declares.
+
+Success:
 
 ```json
-{
-  "success": true,
-  "messageId": "sms_20261024153012_000001",
-  "status": "Sent",
-  "errorCode": null,
-  "errorMessage": null
-}
+{ "success": true, "messageId": "…", "status": "Sent", "errorCode": null, "errorMessage": null }
 ```
 
-Failure uses the provider shape too, with an HTTP status that matches the cause:
+Failure (non-2xx unless noted):
 
 ```json
-{
-  "success": false,
-  "messageId": null,
-  "status": "Failed",
-  "errorCode": "Sms.TemplateParameterMissing",
-  "errorMessage": "Template 'SMS-OTP-001' requires parameter 'code'."
-}
+{ "success": false, "messageId": null, "status": "Failed",
+  "errorCode": "Sms.TemplateParameterMissing", "errorMessage": "…" }
 ```
 
-Status semantics: `Pending` (recorded, not dispatched), `Sent` (recorded and dispatched),
-`Failed` (rejected). `messageId` is only returned on success.
+Validation order: recipient → content presence/ambiguity → template existence → template active → parameter validation/render → non-empty result → length limit → store.
 
-### Recipient normalization
+<a id="sec-6"></a>
 
-`to` accepts `0912…`, `+98 912…`, `0098 912…`, `912…` and spaces/dashes; it is normalized to
-`09xxxxxxxxx`. Anything that is not an 11-digit `09…` number after normalization is
-`Sms.InvalidRecipient`.
+### 4.2 Error codes
 
-## 5. Templates
+| Code | HTTP | Meaning |
+|---|---|---|
+| `Sms.Unauthorized` | 401 | Missing/wrong API key |
+| `Sms.InvalidRecipient` | 400 | Recipient absent or not a phone number |
+| `Sms.MissingContent` | 400 | Neither `message` nor `templateCode` |
+| `Sms.AmbiguousContent` | 400 | Both supplied |
+| `Sms.EmptyMessage` | 400 | Render produced an empty string |
+| `Sms.MessageTooLong` | 400 | Longer than `MaxMessageLength` |
+| `Sms.TemplateNotFound` | 404 | No template with that code |
+| `Sms.TemplateDisabled` | 400 | Template exists but inactive |
+| `Sms.TemplateParameterMissing` | 400 | A declared parameter was not sent |
+| `Sms.TemplateParameterInvalid` | 400 | Value does not match the declared type |
+| `Sms.UnknownTemplateParameter` | 400 | Body references an undeclared parameter |
+| `Sms.InvalidTemplate` | 400/409 | Invalid template payload, or code already exists |
+| `Sms.MessageNotFound` | 404 | No message with that id |
+| `Sms.RequestNotFound` | 404 | No request with that id |
 
-A template body uses `{{placeholder}}` tokens and declares each one. Saving a template whose
-content uses an undeclared token is rejected (`400 Sms.InvalidTemplate`), so a curator cannot
-publish a template that silently drops a value.
+Callers must branch on these strings; they are part of the v1 contract.
+
+The web app has its own transport layer codes (`SmsSendResult`): `Sms.Provider.Unauthorized`, `Sms.Provider.ServiceError`, `Sms.Provider.UnexpectedResponse`, `Sms.Provider.Transport`. A transport failure sets `DeliveryUnknown = true`, meaning the message may still have been stored; callers must not assume it was not sent.
+
+<a id="sec-7"></a>
+
+### 4.3 Template contract
 
 ```json
 {
   "code": "SMS-OTP-001",
   "name": "تأیید شماره تلفن",
-  "content": "کد: {{code}} اعتبار: {{expirationMinutes}} دقیقه",
-  "description": "OTP login code",
+  "description": "…",
+  "content": "کد تأیید شما: {{code}}\nاین کد تا {{expirationMinutes}} دقیقه معتبر است.",
   "isActive": true,
   "parameters": [
-    { "name": "code", "type": "string", "required": true, "defaultValue": null, "description": "OTP" },
-    { "name": "expirationMinutes", "type": "integer", "required": false, "defaultValue": "5", "description": "Validity" }
+    { "name": "code", "type": "string", "description": "کد تأیید" },
+    { "name": "expirationMinutes", "type": "integer", "description": "…" }
   ]
 }
 ```
 
-- `code`: 3–40 characters of `[A-Za-z0-9-]`.
-- `type`: `string` or `integer`; a value of the wrong type is `Sms.TemplateParameterInvalid`.
-- An optional parameter falls back to `defaultValue` when omitted.
-- Unknown or misspelled parameters → `Sms.UnknownTemplateParameter`.
-- `SMS-OTP-001` is seeded at start-up so a fresh service can send OTPs immediately. Edits are
-  in-memory and revert on restart.
+- Codes follow the editor's pattern (uppercase alphanumerics with dashes, e.g. `SMS-OTP-001`).
+- Placeholders are `{{name}}`; every placeholder must be declared, and every declared parameter must be supplied with a value convertible to its type.
+- `POST /templates` rejects a duplicate code with `409`.
+- Seeded template: `SMS-OTP-001` (two parameters: `code`, `expirationMinutes`). Seeding only inserts it when missing, so operator edits survive restarts.
 
-## 6. Error codes
+<a id="sec-8"></a>
 
-| Code | HTTP | Meaning |
-| --- | --- | --- |
-| `Sms.Unauthorized` | 401 | Missing/invalid API key |
-| `Sms.InvalidRecipient` | 400 | `to` is not a valid mobile number |
-| `Sms.MissingContent` | 400 | No `message` and no `templateCode` |
-| `Sms.AmbiguousContent` | 400 | Both modes supplied |
-| `Sms.EmptyMessage` | 400 | Rendered text is empty |
-| `Sms.MessageTooLong` | 400 | Rendered text exceeds `SmsService:MaxMessageLength` |
-| `Sms.TemplateNotFound` | 404 | Unknown template code |
-| `Sms.TemplateDisabled` | 400 | Template exists but `isActive = false` |
-| `Sms.TemplateParameterMissing` | 400 | Required parameter omitted |
-| `Sms.TemplateParameterInvalid` | 400 | Parameter type mismatch |
-| `Sms.UnknownTemplateParameter` | 400 | Parameter not declared by the template |
-| `Sms.InvalidTemplate` | 400 / 409 | Bad definition, or code already taken |
-| `Sms.MessageNotFound` / `Sms.RequestNotFound` | 404 | Unknown identifier |
+### 4.4 Web-app integration
 
-Codes produced by the **client package** (never returned by the service) are namespaced
-`Sms.Provider.*`: `ServiceError`, `UnexpectedResponse`, `Transport`, `Unauthorized`.
+`WhylandSmsService` calls the typed client with:
 
-## 7. Service settings (`SmsService` section)
-
-| Key | Default | Purpose |
-| --- | --- | --- |
-| `ApiKey` | empty → rejects all calls | Shared secret |
-| `MaxStoredMessages` | 5000 | Ring buffer size; oldest entries are evicted |
-| `MaxMessageLength` | 700 | Rejected before storage |
-| `PanelUsername` | empty → panel is closed | Dashboard sign-in user |
-| `PanelPassword` | empty → panel is closed | Dashboard sign-in secret |
-
-Both panel values must be non-empty before the dashboard accepts a login; the pair is compared in
-constant time and lives in user-secrets (`dotnet user-secrets set SmsService:PanelPassword … --project
-src/Whyland.Sms`) or in the `SmsService__Panel*` environment variables, never in a committed file.
-
-## 8. Consuming from the main application
-
-`src/Whyland.Web/appsettings.json`:
-
-```json
-{
-  "Sms": { "Provider": "Stub" },
-  "SmsProvider": {
-    "BaseUrl": "http://localhost:5090",
-    "ApiKey": "",
-    "TimeoutSeconds": 15
-  }
-}
+```
+templateCode = Auth:OtpSmsTemplateCode   (default SMS-OTP-001)
+parameters   = code (string), expirationMinutes (Auth:OtpExpiryMinutes)
 ```
 
-- `Sms:Provider = "WhylandSms"` wires `WhylandSmsService` (HTTP); anything else keeps the
-  development `StubSmsService`, which logs the OTP instead of sending it.
-- The key belongs in user-secrets or the environment, e.g.
-  `dotnet user-secrets set SmsProvider:ApiKey <key>` — never in a committed file.
-- `docker compose` runs both containers and passes `WHYLAND_SMS_API_KEY` to each.
+OTP delivery failure does not throw into the sign-in flow; the caller receives a failed `SmsSendResult`, which is logged. In Development the OTP is also visible in the web app log, so sign-in works without the SMS service.
 
-### Result contract
+<a id="sec-9"></a>
 
-`ISmsService.SendAsync` returns `SendSmsResult`: `Success`, `MessageId`, `Status`, `ErrorCode`,
-`ErrorMessage`, and `DeliveryUnknown`.
+## 5. Panel
 
-`DeliveryUnknown = true` means no HTTP answer arrived (timeout, refused connection). The message
-**may** still have been accepted, so a caller must not claim the user was never contacted —
-it can only say delivery is unconfirmed.
+| Route | Page |
+|---|---|
+| `GET /Account/Login` | Sign-in form |
+| `POST /Account/Login` | Validate credentials, issue cookie |
+| `POST /Account/Logout` | Clear cookie |
+| `GET /` or `/Dashboard` | Totals, recent messages and live feed |
+| `GET /Templates` | Template list |
+| `GET /Templates/Create` | New template form |
+| `GET /Templates/Edit/{code}` | Edit form |
+| `POST /Templates/Preview` | Render a preview from the form |
+| `POST /Templates/Delete` | Delete a template |
 
-### Login flow behaviour
+The dashboard subscribes to `/hubs/sms`; the service pushes `messageStored` events to all panel clients when a message is recorded, so new sends appear without a refresh. Hub connections require the panel cookie.
 
-`RequestLoginCodeCommandHandler` persists the OTP hash first, then sends. Any unsuccessful result
-(confirmed rejection **or** unconfirmed delivery) marks the stored row used so it can never be
-verified, and returns `Auth.SmsSendFailed`. The resend cooldown is measured against the newest row
-whether or not it is usable, so a failed send cannot be used to bypass the throttle.
+<a id="sec-10"></a>
 
-## 9. Operational notes
+## 6. Storage and limitations
 
-- Nothing is persisted: restarting the service clears messages, requests and template edits.
-- Only the seeded templates are recreated on start-up; templates curated through the dashboard are
-  lost with the process, exactly like the traffic.
-- OTP text must never be logged by the web app; the provider package logs recipients and status
-  only, never message bodies.
+- Both messages and requests live in `InMemorySmsStore` only: restarting the service clears them. PostgreSQL is not used.
+- Capacity is bounded by `MaxStoredMessages` for each collection; oldest entries are dropped first.
+- There is no delivery report, no inbound carrier webhook and no actual network send: every accepted message is simply recorded with status `Sent`.
+- Only one instance is meaningful; multiple replicas would each hold their own store and hub state.
+- Template changes are also in memory and re-seeded on start, with the OTP template restored if deleted.
+- Message bodies are stored as rendered text; parameters are not kept separately.
 
-## 10. Dashboard panel (same host, different auth)
+<a id="sec-11"></a>
 
-The MVC dashboard ships inside `src/Whyland.Sms` and reads `ISmsStore` **in process** — it never
-calls its own HTTP API, so it works even with the API key unset and cannot loop.
+## 7. Troubleshooting
 
-| Route | Purpose |
-| --- | --- |
-| `/Account/Login`, `/Account/Logout` | Cookie sign-in (scheme `SmsPanel`, 8-hour sliding session) |
-| `/` (`Dashboard/Index`) | Counters over the newest 200 rows, latest messages, latest rejected calls |
-| `/Messages`, `/Messages/Details/{id}` | Stored message text per recipient/status/limit |
-| `/Requests`, `/Requests/Details/{id}` | Every inbound call, including rejected ones, with the raw JSON body |
-| `/Templates`, `/Templates/Create`, `/Templates/Edit?code=…`, `/Templates/Preview`, `/Templates/Delete` | Template curation with a rendered preview |
-
-The two auth paths are deliberately separate:
-
-- `X-Sms-Api-Key` authenticates `/api/v1/sms/*` only. It does **not** open a single panel page.
-- The panel cookie authenticates the MVC routes only. It does **not** authorize an API call.
-
-This matters because stored rows contain OTP text: the panel is a human surface guarded by a
-password, while the API is a machine surface guarded by a key.
-
-Behaviour worth knowing when reading the tables:
-
-- A rejected send creates a **request** row and no message row, so failures are counted from the
-  request log; the message table only ever holds accepted text.
-- The `X-Sms-Api-Key` header is never stored, and the request payload is stored only in memory —
-  it is not written to any log or database.
-- Every write form posts an antiforgery token, and validation runs through the same
-  `SmsTemplateEditor` the API uses, so the panel cannot save a template the API would reject.
-- Feedback after create/update/delete travels as `?saved=…` on `/Templates`, which keeps the browser
-  behaviour correct after a POST-redirect-GET and survives a refresh.
-
-### Stylesheet
-
-The panel reuses the public template's design tokens (`#ff5a1f`, the semantic status colors, the
-`rounded-2xl` cards, Vazirmatn, RTL). Tailwind v4 sources live in `src/Whyland.Sms/tailwind/input.css`
-and the built artifact `src/Whyland.Sms/wwwroot/panel/style.css` is committed, so the container image
-needs no Node toolchain. To regenerate after changing markup:
-
-```bash
-cd src/Whyland.Sms
-npm install --prefer-offline   # package.json is git-ignored; see below
-npm run css:build
-```
-
-`src/Whyland.Sms/package.json` and its lock file are listed in `.gitignore` on purpose — the built
-CSS is the deliverable. Recreate the manifest with the same two scripts if it is missing, or borrow
-the CLI from the web project (`src/Whyland.Web/node_modules/.bin/tailwindcss`) after installing there.
-Tailwind only emits utilities it finds in a scanned source, so `input.css` points `@source` at
-`../Views`; without those lines the stylesheet silently loses classes.
-
+| Symptom | Check |
+|---|---|
+| `401 Sms.Unauthorized` | `SmsService:ApiKey` and `SmsProvider:ApiKey` are equal and non-empty; the header is spelled `X-Sms-Api-Key` |
+| `Sms.TemplateNotFound` | The template exists in the same instance; template state is per-process |
+| Sign-in form rejects credentials | `PanelUsername`/`PanelPassword` are set (empty disables login) |
+| Nothing arrives in the panel | `SmsProvider:BaseUrl` points at the running SMS container (`http://whyland-sms:8080` inside compose) |
+| OTP never reaches the user | Inspect the SMS container log; in Development the OTP is printed by the web app |
+| Messages disappeared | The service restarted; the store is in memory |

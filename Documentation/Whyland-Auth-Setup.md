@@ -1,249 +1,276 @@
-# Authentication, accounts and sign-in setup
+# Whyland — Authentication and Google Sign-In Setup
 
-Everything below runs without any credentials except where a section says otherwise. Every statement
-here is written against the current implementation, not against the SRS wish-list; where the two
-differ on purpose, the difference is called out.
+> Covers all three sign-in paths (SMS OTP, password, Google), account creation, recovery, roles/permissions and the exact Google Cloud configuration this code expects.
 
-## 1. Sign-in methods
+<!-- toc:start -->
+## Contents
 
-| Method | Route | Needs configuration |
-| --- | --- | --- |
-| Phone + OTP (first sign-in also registers) | `POST /Account/SendCode`, `POST /Account/VerifyCode`, `POST /Account/CompleteRegistration` | SMS provider (`SmsProvider:*`) |
-| Password | `POST /Account/LoginWithPassword` — the phone number, never an e-mail address | — |
-| Google | `GET /Account/ExternalChallenge` → `GET /Account/ExternalCallback` | Google OAuth client |
-| Recovery (forgot password) | `/Password/Forgot` → code by SMS → `ForgotConfirm` on the same page (anonymous) | SMS provider + `SMS-OTP-001` template |
-| Set first password | `/Password/SetPassword` (signed in) | SMS provider + `SMS-OTP-001` template once the account still has no phone |
-| Change password | `/Password/Change` (signed in) | — |
-| Bind a phone from the profile | `POST /Password/SendPhoneCode` + `POST /Password/VerifyPhoneCode` (signed in, profile edit page) | SMS provider + `SMS-OTP-001` template |
+- [1. How authentication is wired](#sec-1)
+- [2. Enabling Google sign-in](#sec-2)
+  - [2.1 Create an OAuth client](#sec-3)
+  - [2.2 Provide the credentials](#sec-4)
+  - [2.3 Optional profile details](#sec-5)
+  - [2.4 What the OAuth handler requests](#sec-6)
+- [3. Google sign-in flow](#sec-7)
+- [4. SMS OTP flow](#sec-8)
+- [5. Password flows](#sec-9)
+  - [5.1 Sign-in](#sec-10)
+  - [5.2 First password](#sec-11)
+  - [5.3 Change password](#sec-12)
+  - [5.4 Forgot password](#sec-13)
+- [6. Accounts created by the seeder](#sec-14)
+- [7. Roles and permissions](#sec-15)
+  - [7.1 Seeded roles](#sec-16)
+  - [7.2 Permission keys](#sec-17)
+  - [7.3 How a request is authorized](#sec-18)
+  - [7.4 Managing access in the panel](#sec-19)
+- [8. Security checklist for deployments](#sec-20)
+- [9. Troubleshooting](#sec-21)
 
-Tunables live under the `Auth` section (`src/Whyland.Web/appsettings.json`): `OtpCodeLength`,
-`OtpExpiryMinutes`, `OtpMaxAttempts`, `OtpResendCooldownSeconds`, `OtpSmsTemplateCode`,
-`PasswordMinLength`, `PasswordMaxFailedAttempts`, `PasswordLockoutMinutes`.
+---
 
-**Phone numbers, not e-mail addresses, are the identifiers.** Signing in with a password and
-recovering a forgotten password both look the account up by `Users.PhoneNumber`; an e-mail address is
-only a hint carried on the row and is never proof of anything. `Users.PhoneNumber` is nullable so a
-Google account can exist without one, and every column is unique only when it is present.
+<!-- toc:end -->
 
-## 2. Three password responsibilities, three pages
+<a id="sec-1"></a>
 
-They are deliberately separate and never substitute for one another:
+## 1. How authentication is wired
 
-| Page | Who | Proves | Touches the phone number? |
-| --- | --- | --- | --- |
-| `Forgot` | anonymous, cannot sign in | the six-digit code texted to the account's number | no |
-| `SetPassword` | signed in, **no password yet** | the SMS code for the number being bound | binds it, once |
-| `Change` | signed in, **already has a password** | the current password | never |
+| Concern | Implementation |
+|---|---|
+| Session | Cookie authentication, scheme `Cookies`; login path `/Account/Login`, access denied `/Account/AccessDenied` |
+| Lifetime | 7 days, sliding expiration; `HttpOnly`; `SameSite=Lax`; `Secure` only outside Development |
+| Claims | `NameIdentifier` = user GUID, `Name` = full name, one `permissions` claim per effective key, plus `permissionsCheckedAt` |
+| Permission refresh | `PermissionClaimRefresh` re-reads keys when the stamp is older than 1 minute; a failed read keeps the existing claims |
+| Authorization | Dynamic policies: any permission key is a policy name (`PermissionPolicyProvider`); `AdminPanelAccess` requires `dashboard.view` |
+| External provider | Custom OAuth handler `Google` plus a temporary cookie scheme `Whyland.External` (10 minutes) |
+| Password storage | BCrypt hash; accounts created by OTP/Google may have no hash |
+| OTP storage | Hash only, with expiry, max attempts and resend cooldown |
+| Rate limiting | Whole `AccountController` and `PasswordController` share the `auth` budget (20 requests / 60 s per user or IP) |
 
-`GET /Password/SetPassword` and `GET /Password/Change` redirect to each other according to the stored
-account state (`GetPasswordPageStateQuery`), so opening the wrong one is not an error — and the
-commands re-check the same state server-side, so a hand-crafted POST cannot use one flow as the other
-(`Auth.AlreadyHasPassword` / `Auth.PasswordNotSet`).
+<a id="sec-2"></a>
 
-`/Password/Forgot` is one page in two stages: it asks for the number, texts a code of the
-`PasswordReset` purpose, and stores the new password as soon as that code is proved. **There is no
-reset-link flow and no `PasswordResetToken` table** (the older SRS text still mentions one). Nothing
-that could be replayed ever leaves the server. The three OTP purposes (`Login`, `PhoneBinding`,
-`PasswordReset`) are separate rows, so a code can only ever be spent on the flow that issued it.
+## 2. Enabling Google sign-in
 
-Password attempts are throttled per account: `PasswordMaxFailedAttempts` failures lock the account for
-`PasswordLockoutMinutes` (`Users.FailedLoginAttempts`, `Users.LockoutUntilUtc`).
+Google is registered only when **both** `Auth:GoogleClientId` and `Auth:GoogleClientSecret` are non-empty. Otherwise the login page renders no Google button and startup logs one informational warning. This is a supported configuration, not an error.
 
-## 3. The seeded super admin
+<a id="sec-3"></a>
 
-The first start creates one administrator, and every part of it comes from the `Admin` configuration
-section — changing the number is a settings edit, never a code edit:
+### 2.1 Create an OAuth client
 
-```json
-"Admin": {
-  "PhoneNumber": "0912000000",
-  "Email": "admin@whyland.local"
-}
+1. Open <https://console.cloud.google.com/apis/credentials>.
+2. **Create credentials → OAuth client ID → Web application**.
+3. Add the authorized redirect URIs that match how you run the app:
+
+| Run mode | Redirect URI |
+|---|---|
+| Docker Compose (`http://localhost:5000`) | `http://localhost:5000/signin-google` |
+| `dotnet run` http profile (`:5182`) | `http://localhost:5182/signin-google` |
+| `dotnet run` https profile (`:7010`) | `https://localhost:7010/signin-google` |
+| Debug compose (`:5182`) | `http://localhost:5182/signin-google` |
+
+The callback path is fixed in code: `options.CallbackPath = "/signin-google"`.
+
+4. Publish the OAuth consent screen. In **Testing** mode only listed test users can sign in; add every Google account you will test with.
+
+<a id="sec-4"></a>
+
+### 2.2 Provide the credentials
+
+Docker Compose (`compose.yaml` and `compose.debug.yaml` read these):
+
+```dotenv
+WHYLAND_GOOGLE_CLIENT_ID=....apps.googleusercontent.com
+WHYLAND_GOOGLE_CLIENT_SECRET=...
 ```
 
-* `Admin:PhoneNumber` is what you type on the password tab of the login page. The seeder normalizes
-  it exactly like the login flow does, so the two always match.
-* The account is recognized by the `SuperAdmin` **role**, not by a username (the `User` entity has no
-  username column). Rotate the number in configuration and the next start moves the existing account
-  to it; if the new number already belongs to someone else the account keeps its current one and a
-  warning is logged.
-* `Admin:Password` (default `Whyland@1234`) is hashed **only while the account is being created** — a
-  restart never overwrites a password. Rotate it on `/Password/Change`.
-* Leave `Admin:PhoneNumber` empty and no administrator is created; a warning says why.
-* Override either value without touching a committed file:
-  `dotnet user-secrets set "Admin:PhoneNumber" "091xxxxxxxxx" --project src/Whyland.Web`, or
-  `Admin__PhoneNumber` in the container environment.
-
-`InfrastructureSeeder` also seeds the role catalogue (`SuperAdmin`, `Admin`, …), all
-`Permissions.*` keys from `Whyland.Application/Common/Authorization/Permissions.cs`, and the
-permission sets of the seeded roles. It is idempotent: a restart only adds keys that are missing.
-
-## 4. Where the phone number comes from
-
-The phone number exists for one purpose: delivering the recovery code when a password is forgotten.
-So it is collected only when a password is created, and an account that never sets one is never
-asked for it.
-
-* Phone + OTP sign-in binds the number as it always did.
-* Google sign-in provisions a **phone-less** account and signs the user straight in — no number, no
-  OTP round trip, no intermediate step.
-* `/Password/SetPassword` shows a phone + code block only when the account has no verified number yet
-  (`RequiresPhoneNumber`). The code is sent by `POST /Password/SendPhoneCode` and stored as an OTP row
-  with purpose `PhoneBinding`.
-* The profile edit page (`/Profile/Edit`) exposes the same pair of endpoints: a read-only phone field
-  once a number is bound, and a "verify" button that binds one before it is locked.
-* Login OTPs and binding OTPs are separate rows (`OtpRequests.Purpose`), so a binding code can never
-  authenticate a sign-in and a login code can never bind a number.
-* A number that is already bound stays bound: neither `Change` nor `SetPassword` nor the profile form
-  can swap it, precisely so it cannot silently become the recovery channel of a different account.
-  `UpdateProfileCommand` deliberately has no phone parameter.
-
-## 5. Enabling Google sign-in
-
-Each person running this repository uses their own OAuth client. The client secret cannot be
-shipped inside a public repo — it would let anyone spend the owner's quota and Google usually
-blocks such a key.
-
-1. Open <https://console.cloud.google.com/apis/credentials> in your own project.
-2. Configure the **OAuth consent screen** and then **Publish** it (app status: *In production*).
-   While the screen is in *Testing*, Google refuses everyone except the addresses listed under
-   *Test users* and the browser comes back with `403: access_denied`.
-3. **Create credentials → OAuth client ID → type: Web application.**
-4. Add the *Authorized redirect URI* that matches how you run the app (see the table below), and
-   the matching *Authorized JavaScript origins*.
-5. Put the two values where the app will read them (next section). Never commit them.
-
-### Redirect URI by run mode
-
-| Run mode | URL | Redirect URI to register |
-| --- | --- | --- |
-| `dotnet run --project src/Whyland.Web --launch-profile https` | `https://localhost:7010` | `https://localhost:7010/signin-google` |
-| `dotnet run --project src/Whyland.Web --launch-profile http` | `http://localhost:5182` | `http://localhost:5182/signin-google` |
-| `docker compose up` (`compose.yaml`) | `http://localhost:5000` | `http://localhost:5000/signin-google` |
-| `docker compose -f compose.yaml -f compose.debug.yaml up` | `http://localhost:5182` | `http://localhost:5182/signin-google` |
-
-The port must match exactly; Google compares the whole URI, not the host name alone.
-
-### Where to put the credentials
-
-Local runs (`dotnet run`) — user secrets, tied to `UserSecretsId` in `Whyland.Web.csproj`:
+Local run — either user-secrets (recommended):
 
 ```bash
-dotnet user-secrets set "Auth:GoogleClientId" "xxxxxxxx.apps.googleusercontent.com" --project src/Whyland.Web
-dotnet user-secrets set "Auth:GoogleClientSecret" "GOCSPX-xxxxxxxx" --project src/Whyland.Web
-dotnet user-secrets list --project src/Whyland.Web   # verify
+cd src/Whyland.Web
+dotnet user-secrets set "Auth:GoogleClientId" "<id>"
+dotnet user-secrets set "Auth:GoogleClientSecret" "<secret>"
 ```
 
-Container runs (`docker compose`) — copy `.env.example` to `.env` and fill in:
+or environment variables:
 
 ```bash
-WHYLAND_GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
-WHYLAND_GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxx
+export Auth__GoogleClientId="<id>"
+export Auth__GoogleClientSecret="<secret>"
 ```
 
-`.env` is git-ignored; `compose.yaml` and `compose.debug.yaml` pass both values to the container as
-`Auth__GoogleClientId` / `Auth__GoogleClientSecret`.
+Never commit either value.
 
-## 6. What a Google sign-in does to the account
+<a id="sec-5"></a>
 
-### 6.1 Finding or creating the local account
+### 2.3 Optional profile details
 
-The callback (`ExternalLoginCallbackCommandHandler`) resolves the Google subject (`sub`) to an
-`ExternalLogins` row and then, in this order:
+`Auth:GoogleReadPersonalDetails=true` adds two restricted scopes
+(`user.birthday.read`, `user.gender.read`) and calls
+`https://people.googleapis.com/v1/people/me?personFields=birthdays,genders`.
+When enabled, a first Google sign-in can fill `UserProfile.BirthDate` and `Gender`. If the scopes are not granted, sign-in still succeeds with names, e-mail and picture only.
 
-| Situation | Result |
-| --- | --- |
-| `ExternalLogins` already has the `(Google, sub)` pair | sign the linked account in |
-| No link, but Google returned a **verified** e-mail (`email_verified = true`) that belongs to an existing account | create the `ExternalLogins` row for that account and sign it in — **no new user** |
-| No link and no verified e-mail match | create a new account, then link it |
+<a id="sec-6"></a>
 
-Two rules matter here:
+### 2.4 What the OAuth handler requests
 
-* **The link is made on the verified e-mail only.** Google's `email_verified` claim is mapped to
-  `ExternalIdentityDto.EmailVerified` (`urn:google:email_verified`), and an unverified address is
-  never used for matching: anyone can put an arbitrary address on a Google account, so matching it
-  would hand them someone else's account.
-* **A new account keeps its e-mail.** When no local account exists, the new row is created *with* the
-  address (clipped to `User.MaxEmailLength`); earlier versions dropped it, which is why a duplicate
-  account used to appear "without an e-mail".
+Scopes: `openid`, `email`, `profile` (+ the two optional scopes).
+Endpoints:
 
-### 6.2 Filling the profile
+- Authorization: `https://accounts.google.com/o/oauth2/v2/auth`
+- Token: `https://oauth2.googleapis.com/token`
+- UserInfo: `https://openidconnect.googleapis.com/v1/userinfo`
 
-Every sign-in opens the account's `UserProfiles` row and fills it only where the field is still empty:
+Because .NET 10's OAuth handler no longer calls the user-info endpoint itself, `OnCreatingTicket` fetches the profile with the handler's backchannel, then runs the claim mappings (`sub`, `email`, `given_name`, `family_name`, `picture`, `email_verified`). If the profile cannot be read, the identity stays empty and the callback refuses the sign-in (fail closed).
 
-| Profile field | Source |
-| --- | --- |
-| `Avatar` | the `picture` claim of the OpenID user-info (always requested) |
-| `BirthDate` | the `birthdays` field of the People API, **opt-in** (see below) |
-| `Gender` | the `genders` field of the People API, **opt-in** (see below) |
+<a id="sec-7"></a>
 
-The first name, last name and e-mail live on `Users`, not on the profile (s5.1.1). Anything Google
-did not release stays empty, and the owner enters it in the edit-profile form.
+## 3. Google sign-in flow
 
-Avatar rules, in order:
-
-1. **Google's generated letter picture is never stored.** Google no longer returns an `isDefault`
-   flag, and the letter avatar is an ordinary PNG behind `/a/default-user`, so the download is
-   decoded and analysed (`RemoteImageFetcher.IsGeneratedLetterAvatar`): a 4-bit colour bucket count
-   over a sampled grid, accepted as a placeholder when there are ≤ 24 buckets and one colour covers
-   ≥ 35 % of the samples. A `/a/default-user` address is rejected before downloading at all. When the
-   picture is recognized as a placeholder, nothing is written — no file, no URL.
-2. **A picture the owner uploaded is never replaced.** `UserProfiles.AvatarIsUserChoice` is set by
-   `SetAvatarByOwner` (upload or explicit removal) and from then on Google never touches `Avatar`.
-3. **A removed picture stays removed.** Removing an avatar counts as a user choice, so the next
-   Google sign-in does not put a picture back.
-4. Google's picture is only used to fill an **empty** avatar, and only on the first sign-in that
-   actually carries one. The second and later sign-ins never overwrite it, because the first one
-   filled the column.
-
-The same rules apply to `InstructorProfiles.ProfileImage`, which the profile/instructor commands keep
-in sync.
-
-### 6.3 Reading the birthday and gender (optional)
-
-Google does **not** return the birthday or the gender in its OpenID user-info response. They are only
-available from the [People API](https://developers.google.com/people), which needs two restricted
-scopes. Because a consent screen that has not approved those scopes refuses the whole sign-in, they
-are off by default:
-
-1. Enable the **People API** in the same Google Cloud project.
-2. Add `https://www.googleapis.com/auth/user.birthday.read` and
-   `https://www.googleapis.com/auth/user.gender.read` to the OAuth consent screen (they are
-   *sensitive/restricted* scopes, so a production screen needs Google's review; *Testing* works for
-   the listed test users).
-3. Turn the read on:
-
-```bash
-dotnet user-secrets set "Auth:GoogleReadPersonalDetails" "true" --project src/Whyland.Web
+```
+GET  /Account/ExternalChallenge?provider=Google
+  → Challenge("Google") with RedirectUri=/Account/ExternalCallback
+  → Google consent + redirect to /signin-google
+  → temporary principal stored in cookie "whyland.external" (10 min)
+GET  /Account/ExternalCallback
+  → reads and signs out the temporary scheme
+  → builds ExternalIdentityDto (provider, subject, email, email_verified, names, picture, birthdate, gender)
+  → ExternalLoginCallbackCommand
 ```
 
-or `Auth__GoogleReadPersonalDetails=true` in the container environment. If the call is refused (the
-scopes were not granted), sign-in still succeeds with the names, the e-mail and the picture, and the
-birthday and gender simply stay empty. When Google hides the year of the birthday (`0000`), the value
-is not a calendar date and is skipped.
+Account resolution inside `ExternalLoginCallbackCommandHandler`:
 
-## 7. When the keys are absent
+1. **Existing provider link** (`Provider` + `ProviderKey`): load the user; refuse if missing or inactive.
+2. **No link, but a verified e-mail already belongs to an account**: attach a new `ExternalLogin` to that account, preserving its phone, password, roles and profile choices.
+3. **No match**: create a new account with no phone and no password, using the provider names (or the e-mail local part when no given name was released), then grant the `User` role.
+4. **Profile sync**: a provider picture is downloaded once and stored locally through the normal image pipeline. It fills an empty avatar only. `UserProfile.AvatarIsUserChoice` protects an uploaded or deliberately deleted avatar. Birthday/gender fill only blank fields.
+5. The auth cookie is issued with the effective permission keys.
 
-Nothing breaks: the Google provider is not registered at all, the login page renders no Google
-button, and startup logs one line saying sign-in with Google is disabled.
+Unverified e-mail is never used to attach a Google identity to an existing account. Deactivated accounts are refused on every path.
 
-## 8. How the flow is protected
+<a id="sec-8"></a>
 
-- The external principal lands in a separate 10-minute cookie (`Whyland.External`) and is dropped as
-  soon as the callback has read it.
-- `(Provider, ProviderKey)` is unique, so one Google subject can never point at two local accounts.
-- Linking by e-mail requires `email_verified`; an unverified address creates a separate account
-  instead of merging.
-- Recovery codes are stored as bcrypt hashes exactly like login codes, are single-use, expire after
-  `OtpExpiryMinutes`, allow `OtpMaxAttempts` guesses and are burned when the SMS is not delivered. Only
-  an account that already has a number can be recovered, and that number was verified when the first
-  password was set — so a password cannot be taken over silently.
-- Neither an OTP code nor a password ever reaches the log; request logging writes the path without its
-  query string.
+## 4. SMS OTP flow
 
-## 9. Not implemented yet
+```
+POST /Account/SendCode          { phoneNumber }
+POST /Account/VerifyCode        { phoneNumber, code }
+POST /Account/CompleteRegistration { ticket, firstName, lastName, password? }
+```
 
-* The SRS requirement "a phone number is required before purchase" (s5.5) has no code path: there is
-  no checkout or order creation yet, so nothing enforces it. It belongs to the commerce phase.
-* There is no e-mail verification or e-mail-based sign-in, by design: e-mail is metadata, the phone
-  number is the identity.
+- Numbers are normalized to `09xxxxxxxxx` (Persian/Arabic digits accepted).
+- A code is 6 digits, valid 2 minutes, 5 attempts, 60-second resend cooldown (`Auth` section).
+- The code is stored only as a BCrypt hash and is burned after success or when attempts run out.
+- Existing active account → cookie issued. New phone → a single-use, short-lived `RegistrationTicket` (in-memory) is returned; step 3 consumes it and creates the account.
+- The ticket is the *only* proof of phone ownership; it is validated server-side and consumed once.
+- Unknown, used, expired and exhausted codes all return one generic error to prevent enumeration.
+- The three JSON endpoints require a same-origin `Origin`/`Referer`; requests with neither are rejected with 403.
+
+<a id="sec-9"></a>
+
+## 5. Password flows
+
+<a id="sec-10"></a>
+
+### 5.1 Sign-in
+
+`POST /Account/LoginWithPassword` → phone + password. Generic failure for unknown phone, missing hash, wrong password and disabled account. Consecutive failures lock password sign-in for 15 minutes after 5 attempts (`Auth:PasswordMaxFailedAttempts`, `PasswordLockoutMinutes`). Successful login records `LastLoginAt` and clears the counters.
+
+<a id="sec-11"></a>
+
+### 5.2 First password
+
+`GET/POST /Password/SetPassword` (signed in). If the account has no phone (typical Google account), the page first asks for a number and an SMS code (`SendPhoneCode` / `VerifyPhoneCode`), then stores the password. The user id always comes from the cookie.
+
+<a id="sec-12"></a>
+
+### 5.3 Change password
+
+`GET/POST /Password/Change` (signed in, account already has a hash): current password + new password.
+
+<a id="sec-13"></a>
+
+### 5.4 Forgot password
+
+`GET/POST /Password/Forgot` sends a recovery code to the number with a response that does **not** reveal whether an account exists. `POST /Password/ForgotConfirm` verifies the code and stores the new password in one step. The code purpose is `OtpPurpose.PasswordReset`, so login codes cannot be reused here.
+
+<a id="sec-14"></a>
+
+## 6. Accounts created by the seeder
+
+The infrastructure seeder creates one super admin from configuration:
+
+| Setting | Default |
+|---|---|
+| `Admin:PhoneNumber` | `09120000000` |
+| `Admin:Email` | `admin@whyland.local` (contact only, never used to sign in) |
+| `Admin:FirstName` / `LastName` | `Whyland` / `Admin` |
+| `Admin:Password` | `Whyland@1234` — used only while creating the account |
+
+If the phone is blank, already belongs to another account, or the names violate the entity rules, no admin is created and a warning is logged. An existing admin's password is never overwritten. Password sign-in is **phone-only**, which is why a missing phone means the account cannot be used.
+
+<a id="sec-15"></a>
+
+## 7. Roles and permissions
+
+<a id="sec-16"></a>
+
+### 7.1 Seeded roles
+
+| Role | Purpose | Seeded permissions |
+|---|---|---|
+| `SuperAdmin` | Repairs the panel; holds every permission. Cannot be deactivated from the users page. | All |
+| `Admin` | Runs catalogue, content, accounts and commerce, but does not hand out authority. | Dashboard, courses/categories CRUD, users CRUD, orders/payments/invoices view, coupons CRUD, blogs/blog-categories CRUD, site FAQs CRUD, comments view/delete, settings view/edit |
+| `Instructor` | Writes courses and reads the catalogue. | Dashboard, courses view/create/edit, categories view |
+| `User` | Every account gets it on creation. | No admin permissions |
+
+<a id="sec-17"></a>
+
+### 7.2 Permission keys
+
+`dashboard.view`, `course.view|create|edit|delete`, `category.*`, `user.*`, `role.*`, `permission.*`, `order.view`, `payment.view`, `invoice.view`, `coupon.*`, `blog.*`, `blogcategory.*`, `faq.*`, `comment.view|delete`, `setting.view|edit`.
+
+<a id="sec-18"></a>
+
+### 7.3 How a request is authorized
+
+1. The cookie principal carries permission claims.
+2. `AdminPanelAccess` checks `dashboard.view` for every admin-area page.
+3. `[HasPermission("...")]` on a page model requires that key.
+4. Each write handler calls `DenyUnlessAsync(Permissions.X.Create/Edit/Delete)`, returning a JSON 403 the modal can show.
+5. Media endpoints re-check `course.view` (staff preview) rather than trusting the admin area gate.
+6. Permission claims are refreshed at most once a minute, so role changes take effect without forcing a new sign-in.
+
+<a id="sec-19"></a>
+
+### 7.4 Managing access in the panel
+
+- `/Admin/Authorization/Roles` creates/renames/deletes non-system roles and assigns permission keys.
+- `/Admin/Users` creates accounts, edits details, assigns roles and toggles active state. System roles cannot be renamed or deleted.
+- Deleting a role or account is a soft delete; trash pages expose restore/purge where implemented.
+
+<a id="sec-20"></a>
+
+## 8. Security checklist for deployments
+
+- [ ] Replace the seeded admin password immediately.
+- [ ] Set `Auth:GoogleClientId` / `Secret` from secrets, not JSON.
+- [ ] Run behind HTTPS in non-Development; the cookie becomes `Secure`.
+- [ ] Use a non-default `WHYLAND_POSTGRES_PASSWORD`, `WHYLAND_SMS_API_KEY`, panel password and Grafana password.
+- [ ] Keep `Auth:GoogleReadPersonalDetails` off unless the consent screen is approved for those scopes.
+- [ ] Restrict `/metrics` and Grafana/Loki/Tempo/Prometheus to trusted networks (compose already binds them to `127.0.0.1`).
+- [ ] Configure reverse-proxy limits in addition to the in-process rate limiter.
+
+<a id="sec-21"></a>
+
+## 9. Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| `redirect_uri_mismatch` | The URI in Google Cloud must exactly match scheme/host/port + `/signin-google`. |
+| Google button missing | Both client id and secret must be set; restart after changing configuration. |
+| Callback returns to `/Account/Login` with a warning | Temporary external cookie expired (10 min), was blocked, or the user-info call failed. Check the log line “External sign-in ticket could not be read”. |
+| “External principal carried no subject id” | UserInfo endpoint unreachable or returned no `sub`; verify outbound HTTPS access. |
+| Google account signs in but has no admin access | It was provisioned as a normal `User`; assign a role in `/Admin/Users`. |
+| Password login says invalid credentials for a Google-created account | That account has no password hash; use Google or set a password from `/Password/SetPassword`. |
+| Admin locked out | Wait for the lockout window or clear `LockoutUntilUtc`/`FailedLoginAttempts` in the database; the seeded super admin is not exempt from lockout. |
+| OTP SMS never arrives | Check the SMS service health and the `SmsProvider:ApiKey` / `SmsService:ApiKey` match; the dev stub logs instead of sending. |
