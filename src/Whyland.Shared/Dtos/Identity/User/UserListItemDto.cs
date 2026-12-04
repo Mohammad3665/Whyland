@@ -1,12 +1,6 @@
 namespace Whyland.Shared.Dtos.Identity.User;
 
-/// <summary>
-/// One row of the admin users table. It carries only fields that really exist on the
-/// account (plus the profile picture the avatar is rendered from), so any of them can be
-/// searched, filtered or sorted through the generic pipeline; everything derived (roles,
-/// password state, profile, security state) belongs to <see cref="UserDetailsDto"/> and is
-/// shown in the row details modal.
-/// </summary>
+/// <summary>One row of the admin users table.</summary>
 /// <param name="Id">The user identifier.</param>
 /// <param name="FirstName">Given name.</param>
 /// <param name="LastName">Family name.</param>

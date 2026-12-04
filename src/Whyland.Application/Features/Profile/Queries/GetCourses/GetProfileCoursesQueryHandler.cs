@@ -2,10 +2,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Application.Features.Profile.Queries.GetCourses;
 
-/// <summary>
-/// Handles <see cref="GetProfileCoursesQuery"/> by reading one page of the account's purchases through
-/// the profile query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetProfileCoursesQuery"/> by reading one page of the account's purchases through the profile query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to profile query data.</param>
 public sealed class GetProfileCoursesQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetProfileCoursesQuery, PagedResult<ProfileCourseItemDto>>

@@ -1,19 +1,6 @@
 namespace Whyland.Application.Features.Auth.Password.SetPassword;
 
-/// <summary>
-/// Handles <see cref="SetPasswordCommand"/> (s13.2.3): gives an account its first password.
-/// <para>
-/// The request is already authenticated, so there is no old password to prove — instead the account
-/// must not have one at all. Replacing an existing password is the job of
-/// <c>ChangePasswordCommand</c>; the two responsibilities stay separate.
-/// </para>
-/// <para>
-/// A Google-provisioned account has no phone number, and one is required before a password exists:
-/// without a verified number a forgotten password could never be recovered. The number is bound with
-/// a code of the <see cref="OtpPurpose.PhoneBinding"/> purpose through <see cref="PhoneBinder"/>, so
-/// a login code cannot be replayed here (s5.4).
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="SetPasswordCommand"/>: gives an account its first password.</summary>
 /// <param name="unitOfWork">Provides the tracked user row and the OTP lookups.</param>
 /// <param name="passwordHasher">Hashes the new password and verifies the SMS code.</param>
 public sealed class SetPasswordCommandHandler(
@@ -22,6 +9,9 @@ public sealed class SetPasswordCommandHandler(
 ) : ICommandHandler<SetPasswordCommand>
 {
     /// <summary>Binds the missing phone number and stores the first password hash.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(SetPasswordCommand command, CancellationToken ct)
     {
         var user = await unitOfWork.UserCommandRepository.GetTrackedByIdAsync(command.UserId, ct);

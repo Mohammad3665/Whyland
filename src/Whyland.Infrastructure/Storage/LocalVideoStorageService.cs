@@ -9,20 +9,13 @@ using Whyland.Domain.Common.Errors;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Local disk storage for course episode videos (s8.1.1, s8.3.2). Files are written into the
-/// protected media root, named by the server and never re-encoded; the browser reaches them only
-/// over the permission-checked streaming endpoint, never over static serving.
-/// <para>
-/// Internal failures are translation points, not user-facing text: this adapter turns them into
-/// the application's error codes so the boundary resolves the wording.
-/// </para>
-/// </summary>
+/// <summary>Local disk storage for course episode videos.</summary>
 public sealed class LocalVideoStorageService(
     IOptions<EpisodeVideoOptions> options,
     IHostEnvironment environment,
     ILogger<LocalVideoStorageService> logger) : IVideoStorageService, IDisposable
 {
+    #region Fields
     private const int BufferSize = 81920;
 
     private static readonly string[] AllowedExtensions = [".mp4"];
@@ -35,6 +28,8 @@ public sealed class LocalVideoStorageService(
 
     private readonly EpisodeVideoOptions _options = options.Value;
     private readonly IHostEnvironment _environment = environment;
+    #endregion
+    #region Helpers
     private readonly SemaphoreSlim _processingGate = new(1, 1);
 
     /// <inheritdoc />
@@ -213,10 +208,14 @@ public sealed class LocalVideoStorageService(
             throw new InvalidDataException("The declared content type does not match an MP4 video.");
     }
 
-    /// <summary>
-    /// Copies the upload to the target file, refusing anything beyond the configured ceiling or
-    /// inconsistent with the declared length, and returns the number of bytes actually read.
-    /// </summary>
+    /// <summary>Copies the upload to the target file, refusing anything beyond the configured ceiling or inconsistent with the declared length, and returns the number of bytes actually read.</summary>
+    /// <param name="source">The source.</param>
+    /// <param name="destinationPath">The destination path.</param>
+    /// <param name="expectedLength">The expected length.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <exception cref="ImageStorageFileTooLargeException">Thrown when the uploaded image exceeds the allowed size.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
+    /// <returns>The resulting number.</returns>
     private async Task<long> CopyToBoundedFileAsync(
         Stream source,
         string destinationPath,
@@ -289,6 +288,7 @@ public sealed class LocalVideoStorageService(
         {
         }
     }
+    #endregion
 
     /// <inheritdoc />
     public void Dispose() => _processingGate.Dispose();

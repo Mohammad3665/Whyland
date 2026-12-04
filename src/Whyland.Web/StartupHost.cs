@@ -4,18 +4,12 @@ using Whyland.Web.Common.Sanitization;
 
 namespace Whyland.Web;
 
-/// <summary>
-/// Composition root of the web host: builds the WebApplication with the
-/// admin Razor Pages root, application services and Serilog logging.
-/// </summary>
+/// <summary>Composition root of the web host: builds the WebApplication with the admin Razor Pages root, application services and Serilog logging.</summary>
 public class StartupHost
 {
-    /// <summary>
-    /// Creates the application builder, registers Razor Pages (rooted at
-    /// /Areas/Admin/Pages), mapping, application services, rate limiting,
-    /// observability and Serilog, then builds and returns the WebApplication.
-    /// </summary>
+    /// <summary>Creates the application builder, registers Razor Pages (rooted at /Areas/Admin/Pages), mapping, application services, rate limiting, observability and Serilog, then builds and returns the WebApplication.</summary>
     /// <param name="args">Command-line arguments forwarded to the host builder.</param>
+    /// <returns>The resulting value.</returns>
     public static WebApplication Build(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -35,7 +29,7 @@ public class StartupHost
         }).WithRazorPagesRoot("/Areas/Admin/Pages");
 
         // The MVC filter collection is the global one for both programming models, so registering here
-        // covers controller actions and admin page handlers alike (s7.2.2).
+        // covers controller actions and admin page handlers alike.
         builder.Services.AddControllersWithViews(options =>
         {
             options.Filters.AddService<InputSanitizationFilter>();
@@ -73,7 +67,7 @@ public class StartupHost
 
                 // Ships the same structured events over OTLP when a collector is configured; Alloy
                 // forwards them to Loki and enriches them with the trace context of the request that
-                // produced them (s14.1, s14.3). Without an endpoint the developer keeps the console
+                // produced them. Without an endpoint the developer keeps the console
                 // and file sinks only.
                 if (!string.IsNullOrWhiteSpace(observability.OtlpEndpoint))
                 {

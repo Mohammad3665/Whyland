@@ -5,14 +5,7 @@ using Whyland.Web.Common.Options;
 
 namespace Whyland.Web.Common.Middleware;
 
-/// <summary>
-/// Measures incoming HTTP request duration and emits <c>whyland.slow.operations</c> with
-/// <c>source="http"</c> whenever a request exceeds <see cref="ObservabilityOptions.SlowRequestThresholdMs"/> (s14.4.3).
-/// </summary>
-/// <remarks>
-/// Placed before <c>UseRouting</c> so matched <see cref="RouteEndpoint"/> route templates are
-/// available inside <c>finally</c>. Route templates (rather than raw URLs) keep metric cardinality bounded.
-/// </remarks>
+/// <summary>Measures incoming HTTP request duration and emits <c>whyland.slow.operations</c> with <c>source="http"</c> whenever a request exceeds <see cref="ObservabilityOptions.SlowRequestThresholdMs"/>.</summary>
 /// <param name="next">The next middleware in the pipeline.</param>
 /// <param name="options">Threshold configuration read from the <c>Observability</c> section.</param>
 public sealed class SlowRequestTelemetryMiddleware(
@@ -20,6 +13,7 @@ public sealed class SlowRequestTelemetryMiddleware(
     IOptions<ObservabilityOptions> options)
 {
     /// <summary>Times the downstream pipeline and records a slow HTTP metric if the threshold is crossed.</summary>
+    /// <param name="context">The context.</param>
     public async Task InvokeAsync(HttpContext context)
     {
         var started = Stopwatch.GetTimestamp();

@@ -3,11 +3,7 @@ using Whyland.Application.Common.Abstractions.Caching;
 
 namespace Whyland.Application.Features.Admin.Categories.Commands.Restore;
 
-/// <summary>
-/// Handles <see cref="RestoreCategoryCommand"/> by clearing the deletion stamp through the command
-/// repository and persisting the change via the unit of work. The sibling group is renumbered
-/// afterwards, because the row returns to the tree with its old display order.
-/// </summary>
+/// <summary>Handles <see cref="RestoreCategoryCommand"/> by clearing the deletion stamp through the command repository and persisting the change via the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
 /// <param name="cache">Invalidates cached category views after commit.</param>
 public sealed class RestoreCategoryCommandHandler(
@@ -15,10 +11,7 @@ public sealed class RestoreCategoryCommandHandler(
     ICacheService cache)
     : ICommandHandler<RestoreCategoryCommand>
 {
-    /// <summary>
-    /// Restores the requested category, or returns an error when it is not in the trash or
-    /// persistence fails.
-    /// </summary>
+    /// <summary>Restores the requested category, or returns an error when it is not in the trash or persistence fails.</summary>
     /// <param name="command">The command carrying the category identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

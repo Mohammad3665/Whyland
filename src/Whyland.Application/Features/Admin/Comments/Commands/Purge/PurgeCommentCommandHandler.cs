@@ -3,13 +3,15 @@ using Whyland.Domain.Model.Interactions.Comment.Errors;
 
 namespace Whyland.Application.Features.Admin.Comments.Commands.Purge;
 
-/// <summary>
-/// Handles <see cref="PurgeCommentCommand"/> by removing the trashed comment row for good.
-/// </summary>
+/// <summary>Handles <see cref="PurgeCommentCommand"/> by removing the trashed comment row for good.</summary>
 /// <param name="unitOfWork">Provides access to comment persistence.</param>
 public sealed class PurgeCommentCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<PurgeCommentCommand>
 {
+    /// <summary>Handles <see cref="PurgeCommentCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(PurgeCommentCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CommentCommandRepository;

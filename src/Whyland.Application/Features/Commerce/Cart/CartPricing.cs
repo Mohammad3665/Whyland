@@ -6,16 +6,7 @@ using CouponEntity = Whyland.Domain.Model.Commerce.Coupon.Entities.Coupon;
 
 namespace Whyland.Application.Features.Commerce.Cart;
 
-/// <summary>
-/// Prices a stored cart the one way the whole application does: resolve the catalog rows, drop the
-/// lines that can no longer be bought, recompute every total and re-evaluate the applied coupon
-/// (s9.3.3, s9.4).
-/// </summary>
-/// <remarks>
-/// Both the cart page and the checkout summary read through this type, so they can never disagree about
-/// what the customer is going to pay. Nothing is taken from the browser: the cart contributes course ids
-/// and a coupon code, and every amount is recomputed here.
-/// </remarks>
+/// <summary>Prices a stored cart the one way the whole application does: resolve the catalog rows, drop the lines that can no longer be bought, recompute every total and re-evaluate the applied coupon .</summary>
 /// <param name="unitOfWork">Resolves the catalog rows and the coupon behind the stored values.</param>
 /// <param name="cartStore">Holds the account's cart and is pruned when a line or coupon became invalid.</param>
 /// <param name="timeProvider">The clock the coupon window and usage rules are measured against.</param>
@@ -24,12 +15,10 @@ public sealed class CartPricing(
     ICartStore cartStore,
     TimeProvider timeProvider)
 {
-    /// <summary>
-    /// Returns the priced cart, an empty result when nothing is stored, or the failure the store or the
-    /// catalog reported.
-    /// </summary>
+    /// <summary>Returns the priced cart, an empty result when nothing is stored, or the failure the store or the catalog reported.</summary>
     /// <param name="userId">The account whose cart is priced.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<PricedCart>> PriceAsync(UserId userId, CancellationToken ct)
     {
         var stored = await cartStore.GetAsync(userId, ct);
@@ -80,7 +69,7 @@ public sealed class CartPricing(
         if (dropped.Count > 0)
         {
             // A line that cannot be bought is dropped from the stored cart too, so the user is never
-            // offered a checkout that would fail (s9.3.3).
+            // offered a checkout that would fail.
             var updated = await cartStore.UpdateAsync(
                 userId,
                 current => dropped.Aggregate(current, (running, id) => running.Remove(id)),
@@ -109,7 +98,7 @@ public sealed class CartPricing(
 
             // A coupon that lost its eligibility — expired, used up, or now below its minimum — is
             // dropped and reported, so the page never shows a discount that would not be granted
-            // (s9.3.3, s9.4.8).
+            //.
             if (storedCoupon is not null
                 && storedCoupon.IsApplicableAt(utcNow, subtotal)
                 && storedCoupon.CalculateDiscount(subtotal) < subtotal)
@@ -143,10 +132,7 @@ public sealed class CartPricing(
     }
 }
 
-/// <summary>
-/// The result of pricing a cart: its lines, the coupon that survived evaluation and the amounts the
-/// pages render (s13.3).
-/// </summary>
+/// <summary>The result of pricing a cart: its lines, the coupon that survived evaluation and the amounts the pages render.</summary>
 /// <param name="Cart">The cart after pruning.</param>
 /// <param name="Items">The purchasable lines with their effective prices.</param>
 /// <param name="Subtotal">Sum of the line totals after the course-level discounts.</param>
@@ -170,9 +156,11 @@ public sealed record PricedCart(
 
     /// <summary>A cart whose lines are all gone, with the coupon state the caller can render.</summary>
     /// <param name="cart">The pruned cart.</param>
+    /// <returns>The resulting value.</returns>
     public static PricedCart WithRemovedCouponIfNeeded(CartEntity cart) =>
         new(cart, [], 0m, null, null, 0m, 0m, cart.CouponCode is not null);
 
     /// <summary>The cart as the cart page and the checkout summary render it.</summary>
+    /// <returns>The resulting value.</returns>
     public CartDto ToCartDto() => new(Items, Subtotal, Items.Count, CouponCode, CouponDiscount, TotalAmount);
 }

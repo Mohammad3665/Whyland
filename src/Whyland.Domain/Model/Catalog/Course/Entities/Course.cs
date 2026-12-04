@@ -9,126 +9,75 @@ using Whyland.Shared.Enums;
 
 namespace Whyland.Domain.Model.Catalog.Course.Entities;
 
-/// <summary>
-/// A purchasable or free educational product (s7.2).
-/// The pricing model derives free status from a nullable price; no IsFree column exists (s7.3).
-/// </summary>
+/// <summary>A purchasable or free educational product. The pricing model derives free status from a nullable price; no IsFree column exists.</summary>
 public class Course : BaseEntity<CourseId>, ISoftDeletable
 {
     #region Properties
 
-    /// <summary>
-    /// The course display name.
-    /// </summary>
+    /// <summary>The course display name.</summary>
     public string Name { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Latin equivalent of the name, used to generate URL-friendly slugs.
-    /// </summary>
+    /// <summary>Latin equivalent of the name, used to generate URL-friendly slugs.</summary>
     public string LatinName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Short excerpt shown in listings before the full description.
-    /// </summary>
+    /// <summary>Short excerpt shown in listings before the full description.</summary>
     public string ShortDescription { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Full description supporting HTML-editor content. Must be sanitized against an
-    /// explicit allowlist before public display (s7.2.2).
-    /// </summary>
+    /// <summary>Full description supporting HTML-editor content. Must be sanitized against an explicit allowlist before public display.</summary>
     public string? Description { get; private set; }
 
-    /// <summary>
-    /// Unique, URL-safe and stable slug used for public course URLs (s7.2.3).
-    /// </summary>
+    /// <summary>Unique, URL-safe and stable slug used for public course URLs.</summary>
     public string Slug { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Relative path of the main cover image under the image storage root.
-    /// The public URL is built by the read models, so moving the storage never rewrites a row.
-    /// </summary>
+    /// <summary>Relative path of the main cover image under the image storage root. The public URL is built by the read models, so moving the storage never rewrites a row.</summary>
     public string? MainImage { get; private set; }
 
-    /// <summary>
-    /// Null means the course is free; a non-null value greater than zero means it is paid (s7.3).
-    /// A decimal-compatible money type is mandatory; float/double are forbidden (s7.2.4).
-    /// </summary>
+    /// <summary>Null means the course is free; a non-null value greater than zero means it is paid. A decimal-compatible money type is mandatory; float/double are forbidden.</summary>
     public decimal? Price { get; private set; }
 
-    /// <summary>
-    /// The kind of discount applied to the course (s7.2.5).
-    /// </summary>
+    /// <summary>The kind of discount applied to the course.</summary>
     public DiscountType DiscountType { get; private set; } = DiscountType.None;
 
-    /// <summary>
-    /// Required when the discount is active. Percentages: 0..100;
-    /// fixed amounts: must not make the final price negative (s7.2.5).
-    /// </summary>
+    /// <summary>Required when the discount is active. Percentages: 0..100; fixed amounts: must not make the final price negative.</summary>
     public decimal? DiscountValue { get; private set; }
 
-    /// <summary>
-    /// Controls whether the course can currently be purchased; independent of display status (s7.2.6).
-    /// </summary>
+    /// <summary>Controls whether the course can currently be purchased; independent of display status.</summary>
     public bool IsSaleActive { get; private set; }
 
-    /// <summary>
-    /// Public visibility status of the course (s7.2.7). Only published courses are discoverable.
-    /// </summary>
+    /// <summary>Public visibility status of the course. Only published courses are discoverable.</summary>
     public DisplayStatus DisplayStatus { get; private set; } = DisplayStatus.Draft;
 
-    /// <summary>
-    /// Featured courses are promoted in the site's highlighted sections.
-    /// </summary>
+    /// <summary>Featured courses are promoted in the site's highlighted sections.</summary>
     public bool IsFeatured { get; private set; }
 
-    /// <summary>
-    /// Amazing (special-offer) courses appear in the site's promotional deals section.
-    /// </summary>
+    /// <summary>Amazing (special-offer) courses appear in the site's promotional deals section.</summary>
     public bool IsAmazing { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
-    /// <summary>
-    /// The categories the course belongs to (s7.4).
-    /// </summary>
+    /// <summary>The categories the course belongs to.</summary>
     public ICollection<CourseCategoryEntity> CourseCategories { get; } = [];
 
-    /// <summary>
-    /// The instructors assigned to this course (s7.5).
-    /// </summary>
+    /// <summary>The instructors assigned to this course.</summary>
     public ICollection<CourseInstructorEntity> CourseInstructors { get; } = [];
 
-    /// <summary>
-    /// The logical sections grouping the course episodes (s7.6).
-    /// </summary>
+    /// <summary>The logical sections grouping the course episodes.</summary>
     public ICollection<CourseSectionEntity> Sections { get; } = [];
 
-    /// <summary>
-    /// FAQ items attached to this course (s7.10).
-    /// </summary>
+    /// <summary>FAQ items attached to this course.</summary>
     public ICollection<CourseFaqEntity> CourseFaqs { get; } = [];
 
-    /// <summary>
-    /// Domain-derived free status. Captured at run time only; never stored (s7.3.2).
-    /// </summary>
+    /// <summary>Domain-derived free status. Captured at run time only; never stored.</summary>
     public bool IsFree => Price is null;
 
-    /// <summary>
-    /// Domain-derived paid status.
-    /// </summary>
+    /// <summary>Domain-derived paid status.</summary>
     public bool IsPaid => Price is not null;
 
     #endregion
@@ -159,16 +108,11 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
         @"\A[a-z0-9]+(?:-[a-z0-9]+)*\z",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create instances via <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private Course() { }
 
-    /// <summary>
-    /// Creates a new course after trimming and validating the inputs.
-    /// Relations and the uploaded image are attached by the caller once the row exists.
-    /// </summary>
+    /// <summary>Creates a new course after trimming and validating the inputs. Relations and the uploaded image are attached by the caller once the row exists.</summary>
     /// <param name="name">The course display name. Will be trimmed.</param>
     /// <param name="latinName">The Latin name. Will be trimmed.</param>
     /// <param name="shortDescription">The excerpt shown in listings. Will be trimmed.</param>
@@ -218,10 +162,7 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
         return applied.IsFailure ? applied.Error : course;
     }
 
-    /// <summary>
-    /// Updates the editable values of an existing course, leaving the cover image alone:
-    /// the image is its own intent because it is stored before this row is saved.
-    /// </summary>
+    /// <summary>Updates the editable values of an existing course, leaving the cover image alone: the image is its own intent because it is stored before this row is saved.</summary>
     /// <param name="name">The new course display name. Will be trimmed.</param>
     /// <param name="latinName">The new Latin name. Will be trimmed.</param>
     /// <param name="shortDescription">The new excerpt. Will be trimmed.</param>
@@ -265,10 +206,7 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
             isFeatured,
             isAmazing);
 
-    /// <summary>
-    /// Stores the relative path of the cover image, or clears it when <paramref name="mainImage"/>
-    /// is null. The file itself is written and removed by the image storage service.
-    /// </summary>
+    /// <summary>Stores the relative path of the cover image, or clears it when <paramref name="mainImage"/> is null. The file itself is written and removed by the image storage service.</summary>
     /// <param name="mainImage">The relative path returned by the storage service, or null to clear it.</param>
     /// <returns>A successful <see cref="Result"/>, or a failure when the path is too long.</returns>
     public Result SetMainImage(string? mainImage)
@@ -288,9 +226,7 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>
-    /// Replaces the category links with exactly the requested set, keeping the rows that stay.
-    /// </summary>
+    /// <summary>Replaces the category links with exactly the requested set, keeping the rows that stay.</summary>
     /// <param name="categoryIds">The categories the course should belong to.</param>
     public void ReplaceCategories(IEnumerable<CategoryId> categoryIds)
     {
@@ -305,9 +241,7 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
             CourseCategories.Add(CourseCategoryEntity.Create(this, id));
     }
 
-    /// <summary>
-    /// Replaces the instructor links with exactly the requested set, keeping the rows that stay.
-    /// </summary>
+    /// <summary>Replaces the instructor links with exactly the requested set, keeping the rows that stay.</summary>
     /// <param name="instructorProfileIds">The instructor profiles assigned to the course.</param>
     public void ReplaceInstructors(IEnumerable<InstructorProfileId> instructorProfileIds)
     {
@@ -326,21 +260,14 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
             CourseInstructors.Add(CourseInstructorEntity.Create(this, id));
     }
 
-    /// <summary>
-    /// Marks the course as deleted so the global query filter hides it, keeping the row and its
-    /// relationships. The first deletion time wins; re-deleting an already hidden row leaves its
-    /// original stamp intact.
-    /// </summary>
+    /// <summary>Marks the course as deleted so the global query filter hides it, keeping the row and its relationships.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted course back into the live list by clearing every deletion stamp, so
-    /// the row is indistinguishable from one that was never deleted.
-    /// </summary>
+    /// <summary>Brings a soft-deleted course back into the live list by clearing every deletion stamp, so the row is indistinguishable from one that was never deleted.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -348,25 +275,19 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
         DeletedBy = null;
     }
 
-    /// <summary>
-    /// Sets the price directly. Used by the seeding paths; the admin form goes through
-    /// <see cref="Update"/> so the discount is validated against the new price.
-    /// </summary>
+    /// <summary>Sets the price directly. Used by the seeding paths; the admin form goes through <see cref="Update"/> so the discount is validated against the new price.</summary>
     /// <param name="price">The new price; null means the course is free.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when a paid price is not greater than zero.</exception>
     public void SetPrice(decimal? price)
     {
         if (price is not null && price <= 0m)
             throw new ArgumentOutOfRangeException(nameof(price),
-                "A paid product price must be greater than zero; null represents a free product (s7.3.3).");
+                "A paid product price must be greater than zero; null represents a free product.");
 
         Price = price;
     }
 
-    /// <summary>
-    /// Computes the effective unit price after the course-level discount (s7.2.5).
-    /// The final payable price must be computed centrally in the Domain/Application layer.
-    /// </summary>
+    /// <summary>Computes the effective unit price after the course-level discount. The final payable price must be computed centrally in the Domain/Application layer.</summary>
     /// <returns>The payable price in Toman, never below zero.</returns>
     public decimal GetEffectivePrice()
     {
@@ -386,10 +307,7 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
         };
     }
 
-    /// <summary>
-    /// Trims, validates and assigns every editable value. Shared by create and update so both paths
-    /// enforce exactly the same rules; on failure the instance is left unchanged.
-    /// </summary>
+    /// <summary>Trims, validates and assigns every editable value. Shared by create and update so both paths enforce exactly the same rules; on failure the instance is left unchanged.</summary>
     /// <param name="name">The course display name. Will be trimmed.</param>
     /// <param name="latinName">The Latin name. Will be trimmed.</param>
     /// <param name="shortDescription">The excerpt shown in listings. Will be trimmed.</param>

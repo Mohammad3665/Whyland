@@ -2,14 +2,7 @@ using Whyland.Domain.Model.Settings.SiteSetting.Enums;
 
 namespace Whyland.Web.Areas.Admin.Pages.SiteSettings.Home;
 
-/// <summary>
-/// «تنظیمات صفحه اصلی» page:
-/// manages landing-page copy across the Hero banner, Featured Courses header, LMS features, Academy CTA banner and Blog header.
-/// </summary>
-/// <remarks>
-/// Protected by <see cref="Permissions.Settings.View"/> on GET and delegates reads and modal
-/// mutations to <see cref="SiteSettingsPageModel"/>.
-/// </remarks>
+/// <summary>«تنظیمات صفحه اصلی» page: manages landing-page copy across the Hero banner, Featured Courses header, LMS features, Academy CTA banner and Blog header.</summary>
 /// <param name="dispatcher">CQRS dispatcher forwarded to <see cref="SiteSettingsPageModel"/>.</param>
 /// <param name="authorizationService">Authorization service verifying write permissions on save.</param>
 [HasPermission(Permissions.Settings.View)]

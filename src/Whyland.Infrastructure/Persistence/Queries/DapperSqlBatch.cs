@@ -2,22 +2,17 @@ using System.Text;
 
 namespace Whyland.Infrastructure.Persistence.Queries;
 
-/// <summary>
-/// Runs several built statements as one database round-trip and hands the caller the multi-reader
-/// while the connection is still open. A screen that shows one row of an aggregate next to the rows
-/// under it (an account with its roles and its provider links) is one batch, not three hops.
-/// </summary>
+/// <summary>Runs several built statements as one database round-trip and hands the caller the multi-reader while the connection is still open.</summary>
 public static class DapperSqlBatch
 {
-    /// <summary>
-    /// Sends the statements in order and maps the readers in <paramref name="read"/>. The callback
-    /// runs before the connection closes, which is the only moment a grid reader is usable.
-    /// </summary>
+    /// <summary>Sends the statements in order and maps the readers in <paramref name="read"/>. The callback runs before the connection closes, which is the only moment a grid reader is usable.</summary>
     /// <typeparam name="TResult">What the caller builds out of the readers.</typeparam>
     /// <param name="dataSource">The source the connection is opened from.</param>
     /// <param name="read">Maps the readers, in the order the statements were passed.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <param name="builders">The statements, each already carrying its own fixed conditions.</param>
+    /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
+    /// <returns>The resulting value.</returns>
     public static async Task<TResult> RunAsync<TResult>(
         NpgsqlDataSource dataSource,
         Func<SqlMapper.GridReader, TResult> read,

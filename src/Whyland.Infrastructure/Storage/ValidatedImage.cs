@@ -2,14 +2,7 @@ using SkiaSharp;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// A decoded image plus the format proven by the file signature (s8.3.1).
-/// </summary>
-/// <remarks>
-/// The source dimensions are those of the file before decoding and resizing, so the service can
-/// decide whether a resize was needed. The decoded bitmap is owned by this instance until it is
-/// disposed, and it is already rotated to the orientation the EXIF metadata asked for.
-/// </remarks>
+/// <summary>A decoded image plus the format proven by the file signature.</summary>
 /// <param name="image">The decoded, orientation-corrected bitmap.</param>
 /// <param name="format">The format proven by the file signature.</param>
 /// <param name="sourceWidth">Width of the source file before decoding and resizing.</param>

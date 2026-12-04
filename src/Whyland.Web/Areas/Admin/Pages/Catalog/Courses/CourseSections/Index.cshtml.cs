@@ -11,12 +11,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses.CourseSections;
 
-/// <summary>
-/// «سرفصل‌های دوره» page: the sections of one course, ordered by DisplayOrder and managed only from
-/// the course page. Rows are loaded through ?handler=Rows and every mutation runs through the
-/// corresponding command handler; the table itself is a client-side DataTable with RowReorder drag
-/// &amp; drop ordering (see wwwroot/admin/js/course-sections.js).
-/// </summary>
+/// <summary>«سرفصل‌های دوره» page: the sections of one course, ordered by DisplayOrder and managed only from the course page.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
 [HasPermission(Permissions.Courses.View)]
@@ -31,10 +26,9 @@ public class IndexModel(
     /// <summary>The course title shown in the page header.</summary>
     public string CourseTitle { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Loads the page and resolves the course title; an unknown course is a 404.
-    /// </summary>
+    /// <summary>Loads the page and resolves the course title; an unknown course is a 404.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (CourseId <= 0)
@@ -50,10 +44,8 @@ public class IndexModel(
         return Page();
     }
 
-    /// <summary>
-    /// Describes the section properties the generic filter picker can filter on. The table is
-    /// client-side, so these descriptors drive filtering over the rows already loaded.
-    /// </summary>
+    /// <summary>Describes the section properties the generic filter picker can filter on. The table is client-side, so these descriptors drive filtering over the rows already loaded.</summary>
+    /// <returns>The resulting value.</returns>
     public IActionResult OnGetFields()
         => new JsonResult(new
         {
@@ -68,10 +60,7 @@ public class IndexModel(
             },
         });
 
-    /// <summary>
-    /// Returns all live sections of the course, ordered by DisplayOrder, that the client-side
-    /// DataTable and its drag &amp; drop ordering consume.
-    /// </summary>
+    /// <summary>Returns all live sections of the course, ordered by DisplayOrder, that the client-side DataTable and its drag &amp; drop ordering consume.</summary>
     /// <param name="courseId">The course whose sections are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>

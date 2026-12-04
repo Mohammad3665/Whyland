@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.Episodes.Queries.GetForSection;
 
-/// <summary>
-/// Handles <see cref="GetEpisodesQuery"/> by loading the episodes of one section through the
-/// Dapper-backed query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetEpisodesQuery"/> by loading the episodes of one section through the Dapper-backed query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public sealed class GetEpisodesQueryHandler(
@@ -11,11 +8,7 @@ public sealed class GetEpisodesQueryHandler(
     ILogger<GetEpisodesQueryHandler> logger)
     : IQueryHandler<GetEpisodesQuery, IReadOnlyList<EpisodeListItemDto>>
 {
-    /// <summary>
-    /// Returns the episodes ordered by DisplayOrder, or an error when the lookup fails.
-    /// Infrastructure failures are logged and masked behind a generic
-    /// <see cref="ErrorType.Unexpected"/> error instead of bubbling up as exceptions.
-    /// </summary>
+    /// <summary>Returns the episodes ordered by DisplayOrder, or an error when the lookup fails.</summary>
     /// <param name="query">The query selecting the section whose episodes are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The read-only list of episodes, or an error.</returns>

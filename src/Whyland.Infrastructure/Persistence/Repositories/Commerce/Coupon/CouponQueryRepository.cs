@@ -9,20 +9,14 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Coupon;
 
-/// <summary>
-/// Dapper-backed read side of the coupon administration page (s9.4.14).
-/// </summary>
+/// <summary>Dapper-backed read side of the coupon administration page.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class CouponQueryRepository(NpgsqlDataSource dataSource) : ICouponQueryRepository
 {
     private const string commerce = SchemaConstants.Commerce;
     private const string identity = SchemaConstants.Identity;
 
-    /// <summary>
-    /// The state the list filters on, computed here rather than in the browser: the checkout decides
-    /// applicability with the database clock, so a badge derived from a client date could claim a coupon
-    /// works while the checkout refuses it.
-    /// </summary>
+    /// <summary>The state the list filters on, computed here rather than in the browser: the checkout decides applicability with the database clock, so a badge derived from a client date could claim a coupon works while the checkout refuses it.</summary>
     private const string StatusColumn = """
         CASE
             WHEN c."IsActive" = FALSE THEN 'Inactive'
@@ -33,11 +27,7 @@ public sealed class CouponQueryRepository(NpgsqlDataSource dataSource) : ICoupon
         END
         """;
 
-    /// <summary>
-    /// The coupon table with the derived state. The deletion columns stay out of the whitelist: a
-    /// whitelisted column is reachable by name from a request, and a live-row filter is this query's own
-    /// business, not the operator's.
-    /// </summary>
+    /// <summary>The coupon table with the derived state.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {commerce}."Coupons" c

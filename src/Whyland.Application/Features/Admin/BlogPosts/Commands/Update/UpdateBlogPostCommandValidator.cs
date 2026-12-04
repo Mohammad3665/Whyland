@@ -1,11 +1,10 @@
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Update;
 
-/// <summary>
-/// Validates <see cref="UpdateBlogPostCommand"/> fields against the blog post domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="UpdateBlogPostCommand"/> fields against the blog post domain constraints.</summary>
 public sealed class UpdateBlogPostCommandValidator : AbstractValidator<UpdateBlogPostCommand>
 {
     /// <summary>Configures the validation rules for every updatable blog post field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateBlogPostCommandValidator()
     {
         RuleFor(x => x.Id.Value)

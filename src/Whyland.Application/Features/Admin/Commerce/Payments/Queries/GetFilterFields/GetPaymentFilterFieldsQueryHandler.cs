@@ -2,10 +2,7 @@ using Whyland.Application.Common.Helpers;
 
 namespace Whyland.Application.Features.Admin.Commerce.Payments.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetPaymentFilterFieldsQuery"/> by reading the payment's own properties through
-/// the shared <see cref="FilterFieldCatalog"/> and adding the buyer and order columns the row joins to.
-/// </summary>
+/// <summary>Handles <see cref="GetPaymentFilterFieldsQuery"/> by reading the payment's own properties through the shared <see cref="FilterFieldCatalog"/> and adding the buyer and order columns the row joins to.</summary>
 public sealed class GetPaymentFilterFieldsQueryHandler :
     IQueryHandler<GetPaymentFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -26,10 +23,7 @@ public sealed class GetPaymentFilterFieldsQueryHandler :
         ["OrderCreatedAt"] = "تاریخ ثبت سفارش",
     };
 
-    /// <summary>
-    /// Properties that must never be offered: the gateway handle resolves a callback, so it is not a
-    /// column an operator browses rows by.
-    /// </summary>
+    /// <summary>Properties that must never be offered: the gateway handle resolves a callback, so it is not a column an operator browses rows by.</summary>
     private static readonly string[] Hidden =
     [
         "Authority",
@@ -38,6 +32,9 @@ public sealed class GetPaymentFilterFieldsQueryHandler :
     ];
 
     /// <summary>Returns the filterable fields of a payment attempt.</summary>
+    /// <param name="query">The query to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetPaymentFilterFieldsQuery query,
         CancellationToken ct)

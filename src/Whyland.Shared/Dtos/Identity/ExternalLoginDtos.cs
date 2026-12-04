@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Identity;
 
-/// <summary>
-/// The identity an external provider (Google) proved, before any local account is involved (s5.4).
-/// </summary>
+/// <summary>The identity an external provider (Google) proved, before any local account is involved.</summary>
 /// <param name="Provider">Authentication scheme name, e.g. "Google".</param>
 /// <param name="ProviderKey">The provider's stable subject id for this person.</param>
 /// <param name="Email">Email claim when the provider released one; never a verification proof on its own.</param>

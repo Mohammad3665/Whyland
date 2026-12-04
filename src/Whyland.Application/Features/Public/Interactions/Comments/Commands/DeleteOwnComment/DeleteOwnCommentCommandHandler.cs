@@ -4,10 +4,7 @@ using Whyland.Domain.Model.Interactions.Comment.Identifiers;
 
 namespace Whyland.Application.Features.Public.Interactions.Comments.Commands.DeleteOwnComment;
 
-/// <summary>
-/// Handles <see cref="DeleteOwnCommentCommand"/>: only the account that wrote a comment may remove
-/// it, and removal is a soft delete so the thread under it survives.
-/// </summary>
+/// <summary>Handles <see cref="DeleteOwnCommentCommand"/>: only the account that wrote a comment may remove it, and removal is a soft delete so the thread under it survives.</summary>
 /// <param name="unitOfWork">Gives access to the comment repositories.</param>
 public sealed class DeleteOwnCommentCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<DeleteOwnCommentCommand>
 {

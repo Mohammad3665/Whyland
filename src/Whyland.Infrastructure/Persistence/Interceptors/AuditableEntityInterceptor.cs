@@ -4,16 +4,10 @@ using Whyland.Domain.Common.Primitives;
 
 namespace Whyland.Infrastructure.Persistence.Interceptors;
 
-/// <summary>
-/// An EF Core <see cref="SaveChangesInterceptor"/> that applies auditing rules
-/// to <see cref="IAuditable"/> entities and converts hard deletes into soft deletes
-/// for <see cref="ISoftDeletable"/> entities, just before changes are persisted.
-/// </summary>
+/// <summary>An EF Core <see cref="SaveChangesInterceptor"/> that applies auditing rules to <see cref="IAuditable"/> entities and converts hard deletes into soft deletes for <see cref="ISoftDeletable"/> entities, just before changes are persisted.</summary>
 public sealed class AuditableEntityInterceptor(TimeProvider timeProvider, ICurrentUserService currentUser) : SaveChangesInterceptor
 {
-    /// <summary>
-    /// Applies audit rules synchronously before saving changes.
-    /// </summary>
+    /// <summary>Applies audit rules synchronously before saving changes.</summary>
     /// <param name="eventData">Contextual information about the current save operation.</param>
     /// <param name="result">The interception result produced by the previous interceptor.</param>
     /// <returns>The interception result passed through to the next stage.</returns>
@@ -23,9 +17,7 @@ public sealed class AuditableEntityInterceptor(TimeProvider timeProvider, ICurre
         return base.SavingChanges(eventData, result);
     }
 
-    /// <summary>
-    /// Applies audit rules asynchronously before saving changes.
-    /// </summary>
+    /// <summary>Applies audit rules asynchronously before saving changes.</summary>
     /// <param name="eventData">Contextual information about the current save operation.</param>
     /// <param name="result">The interception result produced by the previous interceptor.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
@@ -39,10 +31,7 @@ public sealed class AuditableEntityInterceptor(TimeProvider timeProvider, ICurre
         return base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
-    /// <summary>
-    /// Whether the only modified property of the row is its display order. Renumbering is an
-    /// internal ordering pass, not a business edit, so it must not stamp the update audit.
-    /// </summary>
+    /// <summary>Whether the only modified property of the row is its display order. Renumbering is an internal ordering pass, not a business edit, so it must not stamp the update audit.</summary>
     /// <param name="entry">The tracked auditable entity.</param>
     /// <returns><c>true</c> when no field other than <c>DisplayOrder</c> changed.</returns>
     private static bool IsOrderingOnlyChange(EntityEntry<IAuditable> entry)
@@ -53,10 +42,7 @@ public sealed class AuditableEntityInterceptor(TimeProvider timeProvider, ICurre
                changed.All(property => property.Metadata.Name == "DisplayOrder");
     }
 
-    /// <summary>
-    /// Stamps <see cref="IAuditable"/> entities with creation/update metadata and
-    /// rewrites hard deletes of <see cref="ISoftDeletable"/> entities as soft deletes.
-    /// </summary>
+    /// <summary>Stamps <see cref="IAuditable"/> entities with creation/update metadata and rewrites hard deletes of <see cref="ISoftDeletable"/> entities as soft deletes.</summary>
     /// <param name="context">The <see cref="DbContext"/> whose change tracker is inspected. May be <c>null</c>.</param>
     private void ApplyAuditRules(DbContext? context)
     {

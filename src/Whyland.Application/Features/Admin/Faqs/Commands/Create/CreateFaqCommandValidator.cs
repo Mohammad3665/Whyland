@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Faqs.Commands.Create;
 
-/// <summary>
-/// Validates <see cref="CreateFaqCommand"/> fields against the FAQ domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="CreateFaqCommand"/> fields against the FAQ domain constraints.</summary>
 public sealed class CreateFaqCommandValidator : AbstractValidator<CreateFaqCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every new FAQ field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every new FAQ field.</summary>
+    /// <returns>The resulting value.</returns>
     public CreateFaqCommandValidator()
     {
         RuleFor(x => x.Title)

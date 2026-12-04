@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Catalog;
 
-/// <summary>
-/// Maps the course aggregate root with its display, pricing and publication metadata (s7.2).
-/// </summary>
+/// <summary>Maps the course aggregate root with its display, pricing and publication metadata.</summary>
 public sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
 {
+    /// <summary>Maps <see cref="Course"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Course> builder)
     {
         builder.ToTable("Courses", SchemaConstants.Catalog);
@@ -30,7 +30,7 @@ public sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         builder.Property(x => x.MainImage)
             .HasMaxLength(Course.MaxMainImageLength);
 
-        // Decimal-compatible money type; float/double are forbidden for money (s7.2.4)
+        // Decimal-compatible money type; float/double are forbidden for money
         builder.Property(x => x.Price)
             .HasPrecision(18, 2);
 

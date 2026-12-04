@@ -1,16 +1,10 @@
 ﻿namespace Whyland.Application.Features.Admin.Users.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateUserCommand"/> by rewriting the account's identity fields and
-/// replacing its role assignments.
-/// </summary>
+/// <summary>Handles <see cref="UpdateUserCommand"/> by rewriting the account's identity fields and replacing its role assignments.</summary>
 /// <param name="unitOfWork">The unit of work providing user persistence.</param>
 public sealed class UpdateUserCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<UpdateUserCommand>
 {
-    /// <summary>
-    /// Applies the new values, rejecting a conflict with another account's phone number or
-    /// e-mail and reporting a missing account as not found.
-    /// </summary>
+    /// <summary>Applies the new values, rejecting a conflict with another account's phone number or e-mail and reporting a missing account as not found.</summary>
     /// <param name="command">The values submitted in the edit modal.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

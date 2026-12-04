@@ -1,18 +1,10 @@
 namespace Whyland.Infrastructure.Common.Extensions;
 
-/// <summary>
-/// Provides database migration extension methods.
-/// </summary>
+/// <summary>Provides database migration extension methods.</summary>
 public static class DatabaseExtensions
 {
-    /// <summary>
-    /// Applies pending migrations to the database.
-    /// </summary>
+    /// <summary>Applies pending migrations to the database.</summary>
     /// <param name="services">The service provider.</param>
-    /// <remarks>
-    /// Creates a scoped service, retrieves the database context, and applies any pending migrations.
-    /// Logs success or failure with detailed error information.
-    /// </remarks>
     public static void ApplyMigrations(this IServiceProvider services)
     {
         using var scope = services.CreateScope();

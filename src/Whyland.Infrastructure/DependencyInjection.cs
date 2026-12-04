@@ -21,18 +21,10 @@ using Whyland.Application.Common.Options;
 
 namespace Whyland.Infrastructure;
 
-/// <summary>
-/// Composition root for the Infrastructure layer.
-/// Registers persistence (EF Core + PostgreSQL), the Unit of Work, identity helpers,
-/// authorization handlers, and shared infrastructure services.
-/// </summary>
+/// <summary>Composition root for the Infrastructure layer. Registers persistence (EF Core + PostgreSQL), the Unit of Work, identity helpers, authorization handlers, and shared infrastructure services.</summary>
 public static class DependencyInjection
 {
-    /// <summary>
-    /// Registers the Infrastructure services: PostgreSQL persistence (EF Core),
-    /// the Unit of Work implementation, identity helpers, and the password hasher.
-    /// The connection string must come from configuration and never be hard-coded (s2.9).
-    /// </summary>
+    /// <summary>Registers the Infrastructure services: PostgreSQL persistence (EF Core), the Unit of Work implementation, identity helpers, and the password hasher.</summary>
     /// <param name="services">The service collection to populate.</param>
     /// <param name="configuration">The application configuration used to resolve the connection string.</param>
     /// <returns>The same <see cref="IServiceCollection"/> for chaining.</returns>
@@ -86,20 +78,20 @@ public static class DependencyInjection
         services.AddSingleton<IRemoteImageFetcher, RemoteImageFetcher>();
 
         // Protected media pipeline for episode videos and attachments: both adapters serialize their
-        // writes through a per-process gate, so only the local implementation exists (s8.1.1).
+        // writes through a per-process gate, so only the local implementation exists.
         services.Configure<EpisodeVideoOptions>(
             configuration.GetSection(EpisodeVideoOptions.SectionName));
         services.Configure<EpisodeAttachmentOptions>(
             configuration.GetSection(EpisodeAttachmentOptions.SectionName));
 
-        // The share of a video that counts as a finished episode is configuration driven (s7.7.4.1).
+        // The share of a video that counts as a finished episode is configuration driven.
         services.Configure<LearningOptions>(
             configuration.GetSection(LearningOptions.SectionName));
         services.AddSingleton<IVideoStorageService, LocalVideoStorageService>();
         services.AddSingleton<IAttachmentStorageService, LocalAttachmentStorageService>();
 
         // Slow-call tracking wraps every IHttpClientFactory client (SMS, ZarinPal, external video
-        // metadata and provider avatar downloads) so threshold warnings and metrics cover all outbound calls (s14.4.3).
+        // metadata and provider avatar downloads) so threshold warnings and metrics cover all outbound calls.
         services.AddTransient<SlowExternalCallHandler>();
         services.ConfigureHttpClientDefaults(http =>
             http.AddHttpMessageHandler<SlowExternalCallHandler>());
@@ -124,7 +116,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IExternalVideoMetadataService, ExternalVideoMetadataService>();
 
-        // Slow SQL observer for both EF Core and Dapper via Npgsql's shared ActivitySource (s14.4.3).
+        // Slow SQL observer for both EF Core and Dapper via Npgsql's shared ActivitySource.
         services.AddHostedService<SlowDatabaseTelemetryService>();
 
         // Single-use registration tickets that bridge "verify code" → "complete registration".
@@ -132,7 +124,7 @@ public static class DependencyInjection
 
         services.AddSmsService(configuration);
 
-        // Redis: carts, caching and the request budgets that rely on a shared counter (s2.2.4). One
+        // Redis: carts, caching and the request budgets that rely on a shared counter. One
         // multiplexer serves the whole process. abortConnect=false keeps the site starting when the
         // cache is unreachable — a missing cache costs latency, never availability.
         services.Configure<RedisOptions>(configuration.GetSection(RedisOptions.SectionName));
@@ -148,16 +140,16 @@ public static class DependencyInjection
         services.AddSingleton<ICacheService, RedisCacheService>();
 
         // The cart is a document per account in the same instance, but it is not a cache: its writes
-        // are reported instead of swallowed, so it gets its own adapter (s9.3).
+        // are reported instead of swallowed, so it gets its own adapter.
         services.AddSingleton<ICartStore, RedisCartStore>();
 
-        // Checkout: the pending window, background expiration worker, and the gateway selected by configuration (s9.6.1, s9.8).
+        // Checkout: the pending window, background expiration worker, and the gateway selected by configuration.
         services.Configure<PaymentOptions>(configuration.GetSection(PaymentOptions.SectionName));
         AddPaymentGateway(services, configuration);
         services.AddHostedService<PendingOrderExpirationService>();
 
         // Invoice PDFs: one code-first renderer behind the Application port, so the Domain model stays
-        // free of any reporting library (s10.4.4).
+        // free of any reporting library.
         services.AddSingleton<IInvoiceRenderer, QuestPdfInvoiceRenderer>();
 
         // System clock abstraction (used by the audit interceptor for UTC stamps).
@@ -178,18 +170,16 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>
-    /// Selects the payment gateway from the "Payment:Provider" setting: "ZarinPal" wires the provider's
-    /// v4 API, anything else keeps the in-process simulator that must never run in production (s9.8).
-    /// </summary>
+    /// <summary>Selects the payment gateway from the "Payment:Provider" setting: "ZarinPal" wires the provider's v4 API, anything else keeps the in-process simulator that must never run in production.</summary>
     /// <param name="services">The service collection to populate.</param>
     /// <param name="configuration">Application configuration holding the selected provider.</param>
+    /// <returns>The resulting value.</returns>
     private static IServiceCollection AddPaymentGateway(
         IServiceCollection services,
         IConfiguration configuration)
     {
         // The demo gateway is always available: the bank-gateway and SnappPay methods are displayed but
-        // settled locally, while ZarinPal goes to the configured provider (s9.8).
+        // settled locally, while ZarinPal goes to the configured provider.
         services.AddSingleton<SimulatedPaymentGateway>();
         services.AddSingleton<IPaymentGatewaySelector, PaymentGatewaySelector>();
 
@@ -203,10 +193,10 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>
-    /// Selects the SMS implementation from the "Sms:Provider" setting: "WhylandSms" wires the
-    /// HTTP client for the standalone SMS service, anything else keeps the development stub (s11).
-    /// </summary>
+    /// <summary>Selects the SMS implementation from the "Sms:Provider" setting: "WhylandSms" wires the HTTP client for the standalone SMS service, anything else keeps the development stub.</summary>
+    /// <param name="services">The services.</param>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns>The resulting value.</returns>
     private static IServiceCollection AddSmsService(this IServiceCollection services, IConfiguration configuration)
     {
         if (string.Equals(configuration["Sms:Provider"], "WhylandSms", StringComparison.OrdinalIgnoreCase))

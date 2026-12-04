@@ -5,9 +5,7 @@ using CourseCategoryEntity = Whyland.Domain.Model.Catalog.CourseCategory.Entitie
 
 namespace Whyland.Domain.Model.Catalog.Category.Entities;
 
-/// <summary>
-/// A course category supporting a maximum hierarchy depth of three levels (s7.1).
-/// </summary>
+/// <summary>A course category supporting a maximum hierarchy depth of three levels.</summary>
 public class Category : BaseEntity<CategoryId>, ISoftDeletable
 {
     #region Limits
@@ -22,104 +20,61 @@ public class Category : BaseEntity<CategoryId>, ISoftDeletable
     /// <summary>Maximum allowed length of <see cref="Name"/>; also the database column size.</summary>
     public const int MaxNameLength = 200;
 
-    /// <summary>
-    /// The deepest level a category may sit on: a root is level one, so three means
-    /// root → child → grandchild. The form, the save handlers and the listing all read
-    /// the ceiling from here instead of repeating the number.
-    /// </summary>
+    /// <summary>The deepest level a category may sit on: a root is level one, so three means root → child → grandchild.</summary>
     public const int MaxDepth = 3;
 
-    /// <summary>
-    /// The widest a branch may get: how many children one category can hold. The ceiling
-    /// is about other rows, so the create and the reparent handlers count them; this is the
-    /// number they, the picker and the messages all read.
-    /// </summary>
+    /// <summary>The widest a branch may get: how many children one category can hold.</summary>
     public const int MaxChildren = 3;
 
-    /// <summary>
-    /// The level a root category sits on. The depth ceiling counts from here, so a level
-    /// below it cannot exist and the filter picker refuses to search for one.
-    /// </summary>
+    /// <summary>The level a root category sits on. The depth ceiling counts from here, so a level below it cannot exist and the filter picker refuses to search for one.</summary>
     public const int MinDepth = 1;
 
     #endregion
 
     #region Properties
 
-    /// <summary>
-    /// The category name.
-    /// </summary>
+    /// <summary>The category name.</summary>
     public string Name { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Latin equivalent of the name, used to generate URL-friendly slugs.
-    /// </summary>
+    /// <summary>Latin equivalent of the name, used to generate URL-friendly slugs.</summary>
     public string LatinName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Manual ordering weight; counted between siblings, so the table shows each branch
-    /// in this order.
-    /// </summary>
+    /// <summary>Manual ordering weight; counted between siblings, so the table shows each branch in this order.</summary>
     public int DisplayOrder { get; private set; }
 
-    /// <summary>
-    /// Null for root categories. A category cannot be its own parent,
-    /// and circular parenting is forbidden (s7.1.3).
-    /// </summary>
+    /// <summary>Null for root categories. A category cannot be its own parent, and circular parenting is forbidden.</summary>
     public CategoryId? ParentId { get; private set; }
 
-    /// <summary>
-    /// Inactive categories must not be selectable as the category of new courses (s7.1.3).
-    /// Switching one off also switches off its whole branch, so a disabled parent never
-    /// leaves live children hanging above it.
-    /// </summary>
+    /// <summary>Inactive categories must not be selectable as the category of new courses. Switching one off also switches off its whole branch, so a disabled parent never leaves live children hanging above it.</summary>
     public bool IsActive { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
-    /// <summary>
-    /// The parent category, when this is a nested category.
-    /// </summary>
+    /// <summary>The parent category, when this is a nested category.</summary>
     public Category? Parent { get; private set; }
 
-    /// <summary>
-    /// The child categories nested under this one.
-    /// </summary>
+    /// <summary>The child categories nested under this one.</summary>
     public ICollection<Category> Children { get; } = [];
 
-    /// <summary>
-    /// The categories this course belongs to.
-    /// </summary>
+    /// <summary>The categories this course belongs to.</summary>
     public ICollection<CourseCategoryEntity> CourseCategories { get; } = [];
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create instances via <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private Category() { }
 
-    /// <summary>
-    /// Creates a new <see cref="Category"/> after trimming, validating and assigning the inputs.
-    /// Whether the chosen parent exists, and whether hanging under it stays inside the
-    /// depth ceiling, are questions about other rows — the handlers answer those.
-    /// </summary>
+    /// <summary>Creates a new <see cref="Category"/> after trimming, validating and assigning the inputs.</summary>
     /// <param name="name">The category name. Will be trimmed.</param>
     /// <param name="latinName">The Latin name used for the slug. Will be trimmed.</param>
     /// <param name="displayOrder">The ordering weight inside its sibling group; zero or greater.</param>
@@ -142,11 +97,7 @@ public class Category : BaseEntity<CategoryId>, ISoftDeletable
         return applied.IsFailure ? applied.Error : category;
     }
 
-    /// <summary>
-    /// Updates the mutable fields of an existing category after trimming, validating and assigning them.
-    /// The display order and the parent are not part of this: the first belongs to drag &amp; drop
-    /// (<see cref="SetDisplayOrder"/>) and the second to <see cref="SetParent"/>.
-    /// </summary>
+    /// <summary>Updates the mutable fields of an existing category after trimming, validating and assigning them.</summary>
     /// <param name="name">The new name. Will be trimmed.</param>
     /// <param name="latinName">The new Latin name. Will be trimmed.</param>
     /// <param name="isActive">Whether the category should be visible on the site.</param>
@@ -157,11 +108,9 @@ public class Category : BaseEntity<CategoryId>, ISoftDeletable
     public Result Update(string name, string latinName, bool isActive)
         => Apply(name, latinName, DisplayOrder, ParentId, isActive);
 
-    /// <summary>
-    /// Moves the category to a new position inside its sibling group, as both the form and the
-    /// drag &amp; drop reorder rewrite the weight of every row in the group.
-    /// </summary>
+    /// <summary>Moves the category to a new position inside its sibling group, as both the form and the drag &amp; drop reorder rewrite the weight of every row in the group.</summary>
     /// <param name="displayOrder">The new ordering weight; must be zero or greater.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public Result SetDisplayOrder(int displayOrder)
     {
         if (displayOrder < 0)
@@ -171,35 +120,21 @@ public class Category : BaseEntity<CategoryId>, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>
-    /// Hangs the category under a new parent (null moves it to the root level). The caller has
-    /// already proved the parent exists, is not a descendant of this row, and leaves the branch
-    /// inside <see cref="MaxDepth"/>.
-    /// </summary>
+    /// <summary>Hangs the category under a new parent (null moves it to the root level).</summary>
     /// <param name="parentId">The new parent identifier, or null for the root level.</param>
     public void SetParent(CategoryId? parentId) => ParentId = parentId;
 
-    /// <summary>
-    /// Switches the category off without touching its name — used when a disabled parent
-    /// cascades down to its branch.
-    /// </summary>
+    /// <summary>Switches the category off without touching its name — used when a disabled parent cascades down to its branch.</summary>
     public void Deactivate() => IsActive = false;
 
-    /// <summary>
-    /// Marks the category as deleted so the global query filter hides it, keeping the row for the
-    /// courses still linked to it. The first deletion time wins; re-deleting an already hidden row
-    /// leaves its original stamp intact.
-    /// </summary>
+    /// <summary>Marks the category as deleted so the global query filter hides it, keeping the row for the courses still linked to it.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted category back into the live list by clearing every deletion stamp, so
-    /// the row is indistinguishable from one that was never deleted.
-    /// </summary>
+    /// <summary>Brings a soft-deleted category back into the live list by clearing every deletion stamp, so the row is indistinguishable from one that was never deleted.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -207,11 +142,7 @@ public class Category : BaseEntity<CategoryId>, ISoftDeletable
         DeletedBy = null;
     }
 
-    /// <summary>
-    /// Trims, validates and assigns every editable value. Shared by create and update so both paths
-    /// enforce exactly the same rules; on failure the instance is left unchanged. Update hands in
-    /// the current order and parent, so this method never moves a row on its own.
-    /// </summary>
+    /// <summary>Trims, validates and assigns every editable value.</summary>
     /// <param name="name">The category name. Will be trimmed.</param>
     /// <param name="latinName">The Latin name used for the slug. Will be trimmed.</param>
     /// <param name="displayOrder">The ordering weight inside its sibling group; zero or greater.</param>

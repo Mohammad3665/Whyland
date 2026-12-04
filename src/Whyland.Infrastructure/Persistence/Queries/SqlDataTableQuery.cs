@@ -3,22 +3,12 @@ using System.Text;
 
 namespace Whyland.Infrastructure.Persistence.Queries;
 
-/// <summary>
-/// Everything the data-table engine needs for one list: the FROM clause, the predicate the list
-/// starts from, the whitelist of client-facing columns, the fallback order and whether the rows
-/// are distinct.
-/// <para>
-/// It is produced two ways and read one way: the spec extension wraps a declarative
-/// <see cref="SqlDataTableSpec"/>, and the builder's <c>ToDataTableSource</c> wraps the
-/// registrations of a typed builder. Both go through <see cref="SqlDataTableQuery"/>, so paging,
-/// searching, sorting and value conversion behave identically for every table in the application.
-/// </para>
-/// </summary>
-/// <param name="From">The table plus its alias and any join, without the FROM keyword.</param>
-/// <param name="Where">The predicate the list starts from, plus any condition the code fixed.</param>
-/// <param name="Columns">The whitelist, keyed by property name and matched case-insensitively.</param>
-/// <param name="DefaultOrder">The ORDER BY used when the client did not pick a column.</param>
-/// <param name="Distinct">Whether rows are de-duplicated, which the counts must mirror.</param>
+/// <summary>Everything the data-table engine needs for one list: the FROM clause, the predicate the list starts from, the whitelist of client-facing columns, the fallback order and whether the rows are distinct.</summary>
+/// <param name="from">The table plus its alias and any join, without the FROM keyword.</param>
+/// <param name="where">The predicate the list starts from, plus any condition the code fixed.</param>
+/// <param name="columns">The whitelist, keyed by property name and matched case-insensitively.</param>
+/// <param name="defaultOrder">The ORDER BY used when the client did not pick a column.</param>
+/// <param name="distinct">Whether rows are de-duplicated, which the counts must mirror.</param>
 /// <param name="searchColumns">The ORed group a fieldless free-text search reads.</param>
 public sealed class SqlDataTableSource(
     string from,
@@ -28,6 +18,7 @@ public sealed class SqlDataTableSource(
     bool distinct = false,
     IEnumerable<SqlColumn>? searchColumns = null)
 {
+    #region Fields
     /// <summary>The table and its joins, without the FROM keyword.</summary>
     public string From { get; } = from;
 
@@ -43,26 +34,26 @@ public sealed class SqlDataTableSource(
     /// <summary>Whether the row set is DISTINCT.</summary>
     public bool Distinct { get; } = distinct;
 
-    /// <summary>
-    /// The columns a search is ORed across when the request names no field. Empty means the list
-    /// searches its first text column.
-    /// </summary>
+    /// <summary>The columns a search is ORed across when the request names no field. Empty means the list searches its first text column.</summary>
     public IReadOnlyList<SqlColumn> SearchColumns { get; } = [.. searchColumns ?? []];
+    #endregion
 
     /// <summary>Resolves a client-supplied column name, or null when it is not whitelisted.</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public SqlColumn? Find(string? name)
         => string.IsNullOrWhiteSpace(name)
             ? null
             : Columns.TryGetValue(name, out var column) ? column : null;
 
     /// <summary>First text column, used when the client searches without naming a field.</summary>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public SqlColumn? DefaultSearchColumn()
         => Columns.Values.FirstOrDefault(x => x.ClrType == typeof(string));
 
-    /// <summary>
-    /// Turns the row type's properties into the SELECT list. A member with no whitelisted column
-    /// is a mapping mistake, so it fails with the name instead of returning a silent null.
-    /// </summary>
+    /// <summary>Turns the row type's properties into the SELECT list. A member with no whitelisted column is a mapping mistake, so it fails with the name instead of returning a silent null.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
+    /// <returns>The resulting text.</returns>
     public string BuildSelect<TResult>()
     {
         var columns = new List<string>();
@@ -85,10 +76,9 @@ public sealed class SqlDataTableSource(
         return string.Join(", ", columns);
     }
 
-    /// <summary>
-    /// Builds the ORDER BY from the requested column, falling back to the source default. The key
-    /// column is appended as a tiebreaker so two pages never show the same row twice.
-    /// </summary>
+    /// <summary>Builds the ORDER BY from the requested column, falling back to the source default. The key column is appended as a tiebreaker so two pages never show the same row twice.</summary>
+    /// <param name="filter">Paging, sorting and search parameters.</param>
+    /// <returns>The resulting text.</returns>
     public string BuildOrder(DataTableFilter filter)
     {
         ArgumentNullException.ThrowIfNull(filter);
@@ -113,14 +103,15 @@ public sealed class SqlDataTableSource(
     }
 
     /// <summary>One count statement, de-duplicated the same way the rows are when the list is distinct.</summary>
+    /// <param name="whereSql">The where sql.</param>
+    /// <param name="selectList">The select list.</param>
+    /// <returns>The resulting text.</returns>
     private string BuildCount(string whereSql, string selectList)
         => Distinct
             ? $"SELECT COUNT(*) FROM (SELECT DISTINCT {selectList} FROM {From} WHERE {whereSql}) __distinct_rows;"
             : $"SELECT COUNT(*) FROM {From} WHERE {whereSql};";
 
-    /// <summary>
-    /// The full three-statement batch: the unfiltered total, the filtered total and the page.
-    /// </summary>
+    /// <summary>The full three-statement batch: the unfiltered total, the filtered total and the page.</summary>
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="selectList">The SELECT list of the row statement.</param>
@@ -189,6 +180,7 @@ public static class SqlDataTableQuery
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static async Task<DataTableResult<TResult>> RunAsync<TResult>(
         this SqlDataTableSource source,
         IDbConnection connection,
@@ -221,6 +213,7 @@ public static class SqlDataTableQuery
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static async Task<DataTableResult<TResult>> RunAsync<TResult>(
         this SqlDataTableSource source,
         NpgsqlDataSource dataSource,
@@ -236,10 +229,7 @@ public static class SqlDataTableQuery
     }
 }
 
-/// <summary>
-/// The declarative entry point: a <see cref="SqlDataTableSpec"/> describes the list and this
-/// reads it through the same engine as the typed builder.
-/// </summary>
+/// <summary>The declarative entry point: a <see cref="SqlDataTableSpec"/> describes the list and this reads it through the same engine as the typed builder.</summary>
 public static class SqlDataTableSpecExtensions
 {
     /// <summary>Reads one page of the list the spec describes, with both record counts.</summary>
@@ -249,6 +239,7 @@ public static class SqlDataTableSpecExtensions
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static Task<DataTableResult<TResult>> GetDataTableAsync<TResult>(
         this SqlDataTableSpec spec,
         NpgsqlDataSource dataSource,
@@ -265,6 +256,7 @@ public static class SqlDataTableSpecExtensions
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static Task<DataTableResult<TResult>> GetDataTableAsync<TResult>(
         this SqlDataTableSpec spec,
         IDbConnection connection,
@@ -275,6 +267,8 @@ public static class SqlDataTableSpecExtensions
         => spec.ToDataTableSource().RunAsync<TResult>(connection, filter, conditions, ct);
 
     /// <summary>Wraps the spec as an engine source.</summary>
+    /// <param name="spec">The spec.</param>
+    /// <returns>The same instance, for chaining.</returns>
     private static SqlDataTableSource ToDataTableSource(this SqlDataTableSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);

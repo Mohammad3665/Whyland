@@ -6,6 +6,10 @@ public sealed class GetInstructorProfilesForDataTableQueryHandler(
     ILogger<GetInstructorProfilesForDataTableQueryHandler> logger)
     : IQueryHandler<GetInstructorProfilesForDataTableQuery, DataTableResult<InstructorProfileListItemDto>>
 {
+    /// <summary>Handles <see cref="GetInstructorProfilesForDataTableQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<DataTableResult<InstructorProfileListItemDto>>> Handle(
         GetInstructorProfilesForDataTableQuery query,
         CancellationToken ct)

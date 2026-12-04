@@ -12,11 +12,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Course;
 
-/// <summary>
-/// Query-side repository for the <see cref="CourseEntity"/> aggregate.
-/// Implemented with the shared Dapper query builder, so every statement is assembled from typed
-/// properties and one engine instead of hand-written SQL text.
-/// </summary>
+/// <summary>Query-side repository for the <see cref="CourseEntity"/> aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -31,11 +27,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     /// <summary>Alias of the join that resolves the account that edited the row last.</summary>
     private const string UpdatedByAlias = "uu";
 
-    /// <summary>
-    /// Category names as one cell. The subquery keeps the course row unique even when the course
-    /// has several categories, which a join would not: the table's page and its two counts all read
-    /// the same FROM, so a duplicated row would also corrupt the totals.
-    /// </summary>
+    /// <summary>Category names as one cell.</summary>
     private const string CategoryNamesColumn = """
         COALESCE((
             SELECT string_agg(DISTINCT cat."Name", '، ' ORDER BY cat."Name")
@@ -72,11 +64,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
         )
         """;
 
-    /// <summary>
-    /// Public image URLs are derived in SQL from the one stored relative path. The alternative —
-    /// storing a URL — would make the database own the web root, and a thumbnail directory move
-    /// would need a data migration.
-    /// </summary>
+    /// <summary>Public image URLs are derived in SQL from the one stored relative path.</summary>
     private const string MainImageUrlColumn = """
         CASE WHEN c."MainImage" IS NULL OR c."MainImage" = ''
              THEN NULL
@@ -93,11 +81,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
              ELSE replace('/uploads/images/' || c."MainImage", '/originals/', '/thumbnails/') END
         """;
 
-    /// <summary>
-    /// Enums are stored as their numeric value by EF's default convention, while the row DTOs carry
-    /// the name so the table can dress them without knowing the numbers. The CASE also keeps the
-    /// generic picker working: it sends the name and compares it to the same text expression.
-    /// </summary>
+    /// <summary>Enums are stored as their numeric value by EF's default convention, while the row DTOs carry the name so the table can dress them without knowing the numbers.</summary>
     private const string DiscountTypeColumn = """
         CASE c."DiscountType"
             WHEN 1 THEN 'Percentage'
@@ -112,12 +96,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
             ELSE 'Draft' END
         """;
 
-    /// <summary>
-    /// The admin list. `MainImage` is excluded because the row carries its two public URLs instead;
-    /// `IsFree`/`IsPaid` are domain-derived properties with no column behind them. Category and
-    /// instructor are memberships: they filter rows but are never projected, because one course can
-    /// have several of each.
-    /// </summary>
+    /// <summary>The admin list.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {catalog}."Courses" c
@@ -149,11 +128,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
             nameof(CourseEntity.Slug),
         ]);
 
-    /// <summary>
-    /// Runs one page of the admin listing. The declarative table definition above is the same engine
-    /// the builder uses, so paging, search, sorting and the membership filters stay consistent with
-    /// every other query.
-    /// </summary>
+    /// <summary>Runs one page of the admin listing.</summary>
     /// <param name="filter">Pagination, ordering and search criteria.</param>
     /// <param name="conditions">
     /// Generic field/operator/value conditions from the picker plus the two explicit filters
@@ -161,18 +136,16 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     /// against the spec's whitelist, so an unknown one is dropped instead of reaching the SQL.
     /// </param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The resulting value.</returns>
     public Task<DataTableResult<CourseListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<CourseListItemDto>(dataSource, filter, conditions, ct);
 
-    /// <summary>
-    /// The trash list: the courses the live listing hides, with their deletion stamp and the same
-    /// display columns, newest deletion first. Category and instructor names are correlated
-    /// subqueries for the same reason as in the live spec: one course may have several of each.
-    /// </summary>
+    /// <summary>The trash list: the courses the live listing hides, with their deletion stamp and the same display columns, newest deletion first.</summary>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     public Task<IReadOnlyList<CourseTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
     {
         var idColumn = DapperFluentQueryBuilder<CourseEntity>.RootColumn(nameof(CourseEntity.Id));
@@ -232,12 +205,10 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
             .GetAllAsync<CourseTrashItemDto>(dataSource, ct);
     }
 
-    /// <summary>
-    /// Reads the editable course, its selected category ids and its selected instructor ids over
-    /// one pooled connection. A missing row returns null before the two link lists are read.
-    /// </summary>
+    /// <summary>Reads the editable course, its selected category ids and its selected instructor ids over one pooled connection. A missing row returns null before the two link lists are read.</summary>
     /// <param name="id">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public async Task<CourseDetailsDto?> GetByIdAsync(CourseId id, CancellationToken ct = default)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
@@ -316,11 +287,9 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
             row.UpdatedByName);
     }
 
-    /// <summary>
-    /// Reads the active categories and every instructor whose account is still active, over one
-    /// pooled connection.
-    /// </summary>
+    /// <summary>Reads the active categories and every instructor whose account is still active, over one pooled connection.</summary>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<CourseFormOptionsDto> GetFormOptionsAsync(CancellationToken ct = default)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
@@ -357,6 +326,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     /// <summary>Returns the subset of the ids that are still active and not soft-deleted.</summary>
     /// <param name="ids">Category identifiers sent by the form.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IReadOnlySet<CategoryId>> GetActiveCategoryIdsAsync(
         IReadOnlyCollection<CategoryId> ids,
         CancellationToken ct = default)
@@ -376,6 +346,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     /// <summary>Returns the subset of instructor profiles whose accounts are still active.</summary>
     /// <param name="ids">Instructor profile identifiers sent by the form.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IReadOnlySet<InstructorProfileId>> GetInstructorProfileIdsAsync(
         IReadOnlyCollection<InstructorProfileId> ids,
         CancellationToken ct = default)

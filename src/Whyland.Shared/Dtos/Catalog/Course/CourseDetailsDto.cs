@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Catalog.Course;
 
-/// <summary>
-/// Everything the course edit form needs: the stored values plus the selected category and
-/// instructor ids, and the public URLs built from the stored image path.
-/// </summary>
+/// <summary>Everything the course edit form needs: the stored values plus the selected category and instructor ids, and the public URLs built from the stored image path.</summary>
 /// <param name="Id">The unique identifier of the course.</param>
 /// <param name="Name">The Persian/course display name.</param>
 /// <param name="LatinName">The Latin name used to build the slug.</param>

@@ -2,14 +2,7 @@ using Whyland.Domain.Model.Settings.SiteSetting.Enums;
 
 namespace Whyland.Web.Areas.Admin.Pages.SiteSettings.Contact;
 
-/// <summary>
-/// «اطلاعات تماس» page (sections 12.1 / 12.2 of the UI/UX doc):
-/// manages contact intro text, phone, support hours, email, turnaround note, address, map embed and social links.
-/// </summary>
-/// <remarks>
-/// Protected by <see cref="Permissions.Settings.View"/> on GET and delegates reads and modal
-/// mutations to <see cref="SiteSettingsPageModel"/>.
-/// </remarks>
+/// <summary>«اطلاعات تماس» page (sections 12.1 / 12.2 of the UI/UX doc): manages contact intro text, phone, support hours, email, turnaround note, address, map embed and social links.</summary>
 /// <param name="dispatcher">CQRS dispatcher forwarded to <see cref="SiteSettingsPageModel"/>.</param>
 /// <param name="authorizationService">Authorization service verifying write permissions on save.</param>
 [HasPermission(Permissions.Settings.View)]

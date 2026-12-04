@@ -2,11 +2,7 @@ using CourseSectionEntity = Whyland.Domain.Model.Catalog.CourseSection.Entities.
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.CourseSection;
 
-/// <summary>
-/// The EF Core command repository for the <c>CourseSection</c> aggregate, backed by the shared
-/// scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work. Ordering is
-/// always scoped to one course, so reordering a section never renumbers another course's curriculum.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>CourseSection</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 /// <param name="context">The scoped EF Core context the repository stages changes on.</param>
 public sealed class CourseSectionCommandRepository(WhylandDbContext context) : ICourseSectionCommandRepository
 {
@@ -19,12 +15,14 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     /// <summary>Returns the tracked section, or null if not found.</summary>
     /// <param name="id">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<CourseSectionEntity?> GetByIdAsync(CourseSectionId id, CancellationToken ct = default)
         => context.CourseSections.FirstOrDefaultAsync(x => x.Id == id, ct);
 
     /// <summary>Reads one trashed section, lifting the global soft-delete filter.</summary>
     /// <param name="id">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<CourseSectionEntity?> GetDeletedByIdAsync(CourseSectionId id, CancellationToken ct = default)
         => context.CourseSections.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
@@ -32,6 +30,7 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     /// <summary>Reads the section with every child row, deleted ones included, for a permanent delete.</summary>
     /// <param name="id">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<CourseSectionEntity?> GetForPurgeAsync(
         CourseSectionId id,
         CancellationToken ct = default)
@@ -42,6 +41,7 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     /// <summary>Reads the section with every live episode and its attachments.</summary>
     /// <param name="id">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<CourseSectionEntity?> GetWithEpisodesAsync(
         CourseSectionId id,
         CancellationToken ct = default)
@@ -58,10 +58,7 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     /// <param name="section">The tracked section to soft-delete.</param>
     public void SoftDelete(CourseSectionEntity section) => section.MarkDeleted();
 
-    /// <summary>
-    /// Stages the deletion stamp on the section, its episodes and their attachments. Removing a
-    /// section without its playlist would leave live episodes with no visible section.
-    /// </summary>
+    /// <summary>Stages the deletion stamp on the section, its episodes and their attachments. Removing a section without its playlist would leave live episodes with no visible section.</summary>
     /// <param name="section">The tracked section loaded with its episodes.</param>
     public void SoftDeleteCascade(CourseSectionEntity section)
     {
@@ -87,6 +84,7 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     /// <summary>Checks whether the section still has a live episode.</summary>
     /// <param name="sectionId">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>True when the condition holds.</returns>
     public Task<bool> HasEpisodesAsync(CourseSectionId sectionId, CancellationToken ct = default)
         => context.Episodes.AnyAsync(x => x.SectionId == sectionId, ct);
 
@@ -114,10 +112,7 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
                 section.SetDisplayOrder(i + 1);
     }
 
-    /// <summary>
-    /// Stages a compaction of DisplayOrder to an unbroken 1..n sequence for one course (global query
-    /// filter excludes soft-deleted rows); persisted on SaveAsync.
-    /// </summary>
+    /// <summary>Stages a compaction of DisplayOrder to an unbroken 1..n sequence for one course (global query filter excludes soft-deleted rows); persisted on SaveAsync.</summary>
     /// <param name="courseId">The course whose curriculum is renumbered.</param>
     /// <param name="ct">Cancellation token.</param>
     public async Task RenumberAsync(CourseId courseId, CancellationToken ct = default)

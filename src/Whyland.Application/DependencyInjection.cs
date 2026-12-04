@@ -5,20 +5,12 @@ using Whyland.Application.Features.Commerce.Checkout.Services;
 
 namespace Whyland.Application;
 
-/// <summary>
-/// Registers application layer services with dependency injection.
-/// </summary>
+/// <summary>Registers application layer services with dependency injection.</summary>
 public static class DependencyInjection
 {
-    /// <summary>
-    /// Adds application layer services including mapping, MediatR, and validation.
-    /// </summary>
+    /// <summary>Adds application layer services including mapping, MediatR, and validation.</summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The configured service collection.</returns>
-    /// <remarks>
-    /// Registers Mapster for object mapping, MediatR with logging pipeline behavior,
-    /// and configures FluentValidation for request validation.
-    /// </remarks>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         // Pipeline behaviors. LoggingBehavior is registered exactly once (outermost)
@@ -28,7 +20,7 @@ public static class DependencyInjection
         // ValidationBehavior short-circuits the pipeline, and anything registered below it never runs.
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         // Measures the request behind the log line and reports only what crossed the configured
-        // slow threshold (s14.4.3).
+        // slow threshold.
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ErrorLocalizationBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
@@ -49,7 +41,7 @@ public static class DependencyInjection
         // disagree about a total, and so the order is built from the same numbers the customer saw.
         services.AddScoped<CartPricing>();
 
-        // Sweeps unpaid orders past their expiration deadline and frees their coupon reservations (s9.6.1).
+        // Sweeps unpaid orders past their expiration deadline and frees their coupon reservations.
         services.AddScoped<PendingOrderExpirationProcessor>();
 
         return services;

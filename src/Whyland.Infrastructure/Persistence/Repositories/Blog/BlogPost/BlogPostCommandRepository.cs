@@ -3,27 +3,25 @@ using BlogPostEntity = Whyland.Domain.Model.Blog.BlogPost.Entities.BlogPost;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
 
-/// <summary>
-/// The EF Core command repository for the <c>BlogPost</c> aggregate, backed by the shared scoped
-/// <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>BlogPost</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 public class BlogPostCommandRepository(WhylandDbContext context) : IBlogPostCommandRepository
 {
     /// <summary>The rows the listing and the ordering walk still show.</summary>
     private IQueryable<BlogPostEntity> Live => context.BlogPosts.Where(x => !x.IsDeleted);
 
+    /// <inheritdoc/>
     public Task<BlogPostEntity?> GetByIdAsync(BlogPostId id, CancellationToken ct = default)
         => Live.FirstOrDefaultAsync(x => x.Id == id, ct);
 
-    /// <summary>
-    /// Reads one trashed row. The global soft-delete filter hides every deleted row from an ordinary
-    /// query, so the filter has to be lifted here: without it the lookup always came back empty and
-    /// both restore and the permanent delete answered "not found".
-    /// </summary>
+    /// <summary>Reads one trashed row.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<BlogPostEntity?> GetDeletedByIdAsync(BlogPostId id, CancellationToken ct = default)
         => context.BlogPosts.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
 
+    /// <inheritdoc/>
     public Task<bool> IsSlugTakenAsync(
         string slug,
         BlogPostId? excludeId = null,
@@ -37,18 +35,24 @@ public class BlogPostCommandRepository(WhylandDbContext context) : IBlogPostComm
                 ct);
     }
 
+    /// <inheritdoc/>
     public async Task AddAsync(BlogPostEntity post, CancellationToken ct = default)
         => await context.BlogPosts.AddAsync(post, ct);
 
+    /// <inheritdoc/>
     public void Update(BlogPostEntity post)
         => context.Entry(post).State = EntityState.Modified;
 
+    /// <inheritdoc/>
     public void SoftDelete(BlogPostEntity post) => post.MarkDeleted();
 
+    /// <inheritdoc/>
     public void Restore(BlogPostEntity post) => post.Restore();
 
+    /// <inheritdoc/>
     public void Purge(BlogPostEntity post) => context.BlogPosts.Remove(post);
 
+    /// <inheritdoc/>
     public async Task ReorderAsync(
         IReadOnlyList<BlogPostOrdering> ordering, CancellationToken ct = default)
     {
@@ -65,6 +69,7 @@ public class BlogPostCommandRepository(WhylandDbContext context) : IBlogPostComm
                 post.SetDisplayOrder(item.DisplayOrder);
     }
 
+    /// <inheritdoc/>
     public async Task RenumberAsync(CancellationToken ct = default)
     {
         var posts = await Live

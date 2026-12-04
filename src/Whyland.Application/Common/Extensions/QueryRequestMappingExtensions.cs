@@ -1,20 +1,9 @@
 namespace Whyland.Application.Common.Extensions;
 
-/// <summary>
-/// Provides extension methods for converting DataTableFilter to QueryRequest.
-/// Handles pagination, sorting, and search filtering logic.
-/// </summary>
+/// <summary>Provides extension methods for converting DataTableFilter to QueryRequest. Handles pagination, sorting, and search filtering logic.</summary>
 public static class QueryRequestMappingExtensions
 {
-    /// <summary>
-    /// Converts a <see cref="DataTableFilter"/> object to a <see cref="QueryRequest"/> object
-    /// for database querying. The conversion includes:
-    /// 1. Pagination: calculates the page number from Skip and PageSize.
-    /// 2. Sorting: determines the sort direction (ascending/descending).
-    /// 3. Search: adds a search condition when SearchValue is provided, preferring the
-    ///    specific SearchField when valid and falling back to a default field
-    ///    (Name → Title → first string property → first property).
-    /// </summary>
+    /// <summary>Converts a <see cref="DataTableFilter"/> object to a <see cref="QueryRequest"/> object for database querying.</summary>
     /// <typeparam name="TEntity">The entity type to apply filtering on.</typeparam>
     /// <param name="filter">The DataTableFilter containing client-side filtering parameters.</param>
     /// <returns>A QueryRequest object with pagination, sorting, and filter conditions.</returns>
@@ -61,9 +50,9 @@ public static class QueryRequestMappingExtensions
         return request;
     }
 
-    /// <summary>
-    /// Checks whether a property exists on the specified entity type.
-    /// </summary>
+    /// <summary>Checks whether a property exists on the specified entity type.</summary>
+    /// <param name="propertyName">The property name.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool PropertyExists<TEntity>(string propertyName)
     {
         return typeof(TEntity).GetProperty(
@@ -71,9 +60,8 @@ public static class QueryRequestMappingExtensions
             BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance) != null;
     }
 
-    /// <summary>
-    /// Gets the default search field for the specified entity type.
-    /// </summary>
+    /// <summary>Gets the default search field for the specified entity type.</summary>
+    /// <returns>The resulting text.</returns>
     private static string GetDefaultField<TEntity>()
     {
         var properties = typeof(TEntity).GetProperties(BindingFlags.Public | BindingFlags.Instance);

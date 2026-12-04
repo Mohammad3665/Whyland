@@ -2,22 +2,14 @@
 
 namespace Whyland.Application.Features.Admin.Categories.Commands.Create;
 
-/// <summary>
-/// Handles <see cref="CreateCategoryCommand"/> by checking the rules that span more than the row
-/// being inserted — the parent, the depth it implies and the name of the sibling group — then
-/// creating the category through the domain factory and persisting it via the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="CreateCategoryCommand"/> by checking the hierarchy rules and storing the new category.</summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
 /// <param name="cache">Invalidates cached category views after commit.</param>
 public sealed class CreateCategoryCommandHandler(
     IUnitOfWork unitOfWork,
     ICacheService cache) : ICommandHandler<CreateCategoryCommand, CategoryId>
 {
-    /// <summary>
-    /// Creates a new category, or returns an error when the parent is missing, the branch would grow
-    /// past the allowed depth, the name is already used at that level, the factory rejects the input,
-    /// or persistence fails.
-    /// </summary>
+    /// <summary>Creates a new category, or returns an error when the parent is missing, the branch would grow past the allowed depth, the name is already used at that level, the factory rejects the input, or persistence fails.</summary>
     /// <param name="command">The command with the new category values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The identifier of the created category, or an error describing the failure.</returns>

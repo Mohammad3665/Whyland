@@ -2,22 +2,15 @@ using System.Diagnostics;
 
 namespace Whyland.Application.Common.Behaviors;
 
-/// <summary>
-/// Logs request execution time and results for MediatR pipeline.
-/// </summary>
+/// <summary>Logs request execution time and results for MediatR pipeline.</summary>
 /// <typeparam name="TRequest">The request type (e.g., CreateProductCommand).</typeparam>
 /// <typeparam name="TResponse">The response type inherited from BaseResult.</typeparam>
-/// <remarks>
-/// Logs start/completion with performance metrics, distinguishes business failures from exceptions.
-/// </remarks>
 public class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>
     where TResponse : BaseResult
 {
-    /// <summary>
-    /// Handles request with performance logging and error tracking.
-    /// </summary>
+    /// <summary>Handles request with performance logging and error tracking.</summary>
     /// <param name="request">The incoming request.</param>
     /// <param name="next">Next pipeline handler.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

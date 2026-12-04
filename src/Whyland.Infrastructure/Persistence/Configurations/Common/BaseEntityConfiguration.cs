@@ -2,14 +2,13 @@
 
 namespace Whyland.Infrastructure.Persistence.Configurations.Common;
 
-/// <summary>
-/// Provides the shared base key configuration (primary key and value generation)
-/// inherited by every entity configuration (s3.8).
-/// </summary>
+/// <summary>Provides the shared base key configuration (primary key and value generation) inherited by every entity configuration.</summary>
 public sealed class BaseConfiguration<TEntity, TKey> : IEntityTypeConfiguration<TEntity>
     where TEntity : BaseEntity<TKey>
     where TKey : notnull
 {
+    /// <summary>Maps the entity to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<TEntity> builder)
     {
         builder.HasKey(x => x.Id);

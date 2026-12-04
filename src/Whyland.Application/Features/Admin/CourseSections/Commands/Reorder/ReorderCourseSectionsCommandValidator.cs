@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.CourseSections.Commands.Reorder;
 
-/// <summary>
-/// Validates <see cref="ReorderCourseSectionsCommand"/> before executing the reorder.
-/// </summary>
+/// <summary>Validates <see cref="ReorderCourseSectionsCommand"/> before executing the reorder.</summary>
 public sealed class ReorderCourseSectionsCommandValidator : AbstractValidator<ReorderCourseSectionsCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for the course and the section ids sent by drag &amp; drop.
-    /// </summary>
+    /// <summary>Configures the validation rules for the course and the section ids sent by drag &amp; drop.</summary>
+    /// <returns>The resulting value.</returns>
     public ReorderCourseSectionsCommandValidator()
     {
         RuleFor(x => x.CourseId.Value)

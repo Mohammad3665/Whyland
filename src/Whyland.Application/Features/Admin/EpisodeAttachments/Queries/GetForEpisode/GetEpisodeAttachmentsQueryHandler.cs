@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.EpisodeAttachments.Queries.GetForEpisode;
 
-/// <summary>
-/// Handles <see cref="GetEpisodeAttachmentsQuery"/> by loading the attachments of one episode
-/// through the Dapper-backed query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetEpisodeAttachmentsQuery"/> by loading the attachments of one episode through the Dapper-backed query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to attachment query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public sealed class GetEpisodeAttachmentsQueryHandler(
@@ -11,11 +8,7 @@ public sealed class GetEpisodeAttachmentsQueryHandler(
     ILogger<GetEpisodeAttachmentsQueryHandler> logger)
     : IQueryHandler<GetEpisodeAttachmentsQuery, IReadOnlyList<EpisodeAttachmentListItemDto>>
 {
-    /// <summary>
-    /// Returns the attachments in upload order, or an error when the lookup fails.
-    /// Infrastructure failures are logged and masked behind a generic
-    /// <see cref="ErrorType.Unexpected"/> error instead of bubbling up as exceptions.
-    /// </summary>
+    /// <summary>Returns the attachments in upload order, or an error when the lookup fails.</summary>
     /// <param name="query">The query selecting the episode whose attachments are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The read-only list of attachments, or an error.</returns>

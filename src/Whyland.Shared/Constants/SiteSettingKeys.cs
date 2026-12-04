@@ -1,13 +1,6 @@
 namespace Whyland.Shared.Constants;
 
-/// <summary>
-/// Canonical lookup keys for all seeded <c>SiteSetting</c> entries (s4.11).
-/// </summary>
-/// <remarks>
-/// Keeping every key name in a single shared catalog guarantees that the database seeder,
-/// admin command handlers, invoice PDF renderers and public Razor views always address the
-/// exact same persisted rows without risking string drift across layers.
-/// </remarks>
+/// <summary>Canonical lookup keys for all seeded <c>SiteSetting</c> entries.</summary>
 public static class SiteSettingKeys
 {
     #region Group 0: General

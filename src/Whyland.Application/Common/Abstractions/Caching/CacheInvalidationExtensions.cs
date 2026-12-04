@@ -1,19 +1,9 @@
 namespace Whyland.Application.Common.Abstractions.Caching;
 
-/// <summary>
-/// The invalidation side of <see cref="CacheKeys"/>: a handler names the resource, not its keys.
-/// </summary>
-/// <remarks>
-/// Cache entries live for 24 hours and are refreshed by being dropped when the data behind them changes,
-/// so every mutating handler ends with one of these calls after the unit of work has committed. Calling
-/// them before the commit would let a concurrent read cache the value the transaction has not stored yet.
-/// </remarks>
+/// <summary>The invalidation side of <see cref="CacheKeys"/>: a handler names the resource, not its keys.</summary>
 public static class CacheInvalidationExtensions
 {
-    /// <summary>
-    /// Drops the record and every collection of <typeparamref name="T"/> — the invalidation for a
-    /// create, delete, reorder or any change a list is derived from.
-    /// </summary>
+    /// <summary>Drops the record and every collection of <typeparamref name="T"/> — the invalidation for a create, delete, reorder or any change a list is derived from.</summary>
     /// <typeparam name="T">The domain entity that changed.</typeparam>
     /// <param name="cache">The cache to invalidate.</param>
     /// <param name="ct">A token to cancel the operation.</param>

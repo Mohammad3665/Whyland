@@ -6,11 +6,7 @@ using Whyland.Web.Common.Formatting;
 
 namespace Whyland.Web.ViewModels;
 
-/// <summary>
-/// What every profile page shows about the signed-in account: the identity block of the sidebar and
-/// the shared contact values. The account row is read once per request and passed to the page, so the
-/// sidebar and the content never disagree.
-/// </summary>
+/// <summary>What every profile page shows about the signed-in account: the identity block of the sidebar and the shared contact values.</summary>
 public abstract class ProfilePageViewModel
 {
     /// <summary>The account behind the cookie, as the profile query returned it.</summary>
@@ -30,33 +26,21 @@ public abstract class ProfilePageViewModel
     /// <summary>The membership date as a Jalali date.</summary>
     public string JoinedAt => DisplayFormat.Jalali(Account.CreatedAt);
 
-    /// <summary>
-    /// The role titles the account holds, taken from the database; the badge next to the name shows
-    /// them. An account with no assignment yet falls back to the template's generic label.
-    /// </summary>
+    /// <summary>The role titles the account holds, taken from the database; the badge next to the name shows them. An account with no assignment yet falls back to the template's generic label.</summary>
     public string RoleTitle => string.IsNullOrWhiteSpace(Account.RoleTitles) ? "کاربر" : Account.RoleTitles;
 }
 
 /// <summary>The «اطلاعات کاربری» dashboard.</summary>
 public sealed class ProfileDashboardViewModel : ProfilePageViewModel;
 
-/// <summary>
-/// The edit page: the sidebar of every profile page plus the values the form starts with. The form
-/// fields live in <see cref="Form"/> instead of on this page model, so the object the browser posts
-/// back carries only what it can actually fill in — the account row is read from the cookie, never
-/// bound from the request.
-/// </summary>
+/// <summary>The edit page: the sidebar of every profile page plus the values the form starts with.</summary>
 public sealed class ProfileEditViewModel : ProfilePageViewModel
 {
     /// <summary>The values the edit form is rendered with.</summary>
     public ProfileEditFormModel Form { get; init; } = new();
 }
 
-/// <summary>
-/// The editable fields of the profile, as the form posts them. Every property name matches the
-/// <c>name</c> of its input, and the birth date stays the Jalali text the picker writes; the
-/// controller is the only place that turns it back into a <see cref="DateOnly"/>.
-/// </summary>
+/// <summary>The editable fields of the profile, as the form posts them.</summary>
 public sealed class ProfileEditFormModel
 {
     /// <summary>The given name.</summary>
@@ -101,11 +85,7 @@ public sealed class ProfileFavoritesViewModel : ProfilePageViewModel
     public PagerViewModel Pager => new(Favorites.Page, Favorites.TotalPages, "Favorites", "Profile");
 }
 
-/// <summary>
-/// What the shared pager under a list needs to draw itself: the page it is on, how many there are and
-/// the action that reads another one. It links with a plain <c>?page=</c>, so the pages stay
-/// bookmarkable and work without script.
-/// </summary>
+/// <summary>What the shared pager under a list needs to draw itself: the page it is on, how many there are and the action that reads another one.</summary>
 public sealed class PagerViewModel
 {
     /// <summary>Builds a pager for one list.</summary>
@@ -113,6 +93,7 @@ public sealed class PagerViewModel
     /// <param name="totalPages">How many pages the list fills.</param>
     /// <param name="action">The action that renders the list.</param>
     /// <param name="controller">The controller that action belongs to.</param>
+    /// <returns>The resulting value.</returns>
     public PagerViewModel(int page, int totalPages, string action, string controller)
     {
         Page = page;

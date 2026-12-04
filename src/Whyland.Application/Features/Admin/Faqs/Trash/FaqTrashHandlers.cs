@@ -14,6 +14,10 @@ public sealed class GetDeletedFaqsQueryHandler(
     ILogger<GetDeletedFaqsQueryHandler> logger)
     : IQueryHandler<GetDeletedFaqsQuery, IReadOnlyList<FaqTrashItemDto>>
 {
+    /// <summary>Handles <see cref="GetDeletedFaqsQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<IReadOnlyList<FaqTrashItemDto>>> Handle(
         GetDeletedFaqsQuery query, CancellationToken ct)
     {
@@ -41,6 +45,10 @@ public sealed record RestoreFaqCommand(FaqId Id) : ICommand;
 public sealed class RestoreFaqCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreFaqCommand>
 {
+    /// <summary>Handles <see cref="RestoreFaqCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(RestoreFaqCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.FaqCommandRepository;
@@ -75,6 +83,10 @@ public sealed record PurgeFaqCommand(FaqId Id) : ICommand;
 public sealed class PurgeFaqCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<PurgeFaqCommand>
 {
+    /// <summary>Handles <see cref="PurgeFaqCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(PurgeFaqCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.FaqCommandRepository;

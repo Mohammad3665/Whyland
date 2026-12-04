@@ -1,10 +1,6 @@
 namespace Whyland.Sms.Templates;
 
-/// <summary>
-/// Registers the templates the authentication flows depend on when the simulator starts, so a
-/// fresh process can render OTP messages without manual seeding. Every one-time code — login,
-/// phone binding and password recovery — uses the same template; only its purpose differs.
-/// </summary>
+/// <summary>Registers the templates the authentication flows depend on when the simulator starts, so a fresh process can render OTP messages without manual seeding.</summary>
 /// <param name="store">Template store to seed.</param>
 /// <param name="timeProvider">UTC clock for the audit stamps.</param>
 public sealed class SmsTemplateSeeder(ISmsStore store, TimeProvider timeProvider)
@@ -21,7 +17,7 @@ public sealed class SmsTemplateSeeder(ISmsStore store, TimeProvider timeProvider
         {
             Code = OtpTemplateCode,
             Name = "تأیید شماره تلفن",
-            Description = "کد یک‌بارمصرف ورود/ثبت‌نام و بازیابی رمز (s5.3.1, s5.4).",
+            Description = "کد یک‌بارمصرف ورود/ثبت‌نام و بازیابی رمز.",
             Content = "کد تأیید شما: {{code}}" + Environment.NewLine
                 + "این کد تا {{expirationMinutes}} دقیقه معتبر است.",
             IsActive = true,
@@ -36,6 +32,9 @@ public sealed class SmsTemplateSeeder(ISmsStore store, TimeProvider timeProvider
     }
 
     /// <summary>Inserts one template only when its code is still free, so operator edits survive a restart.</summary>
+    /// <param name="code">The code.</param>
+    /// <param name="now">The now.</param>
+    /// <param name="template">The template.</param>
     private void AddIfMissing(string code, DateTime now, SmsTemplateRecord template)
     {
         if (store.FindTemplate(code) is null)

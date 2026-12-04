@@ -1,23 +1,15 @@
 namespace Whyland.Shared.Text;
 
-/// <summary>
-/// Converts the digits a Persian or Arabic keyboard produces into the Latin digits the system
-/// stores and compares. Applied to every numeric input, because a number is the same number
-/// whichever alphabet it was typed in — and because an unconverted ۰ breaks a digit test
-/// (<c>char.IsDigit('۰')</c> is true), a numeric parse, a hash comparison and a uniqueness
-/// lookup all at once.
-/// </summary>
+/// <summary>Converts the digits a Persian or Arabic keyboard produces into the Latin digits the system stores and compares.</summary>
 public static class Digits
 {
     private const string Persian = "۰۱۲۳۴۵۶۷۸۹";
 
     private const string ArabicIndic = "٠١٢٣٤٥٦٧٨٩";
 
-    /// <summary>
-    /// Returns <paramref name="value"/> with Persian and Arabic-Indic digits replaced by their
-    /// Latin equivalents; every other character is left exactly as it was.
-    /// </summary>
+    /// <summary>Returns <paramref name="value"/> with Persian and Arabic-Indic digits replaced by their Latin equivalents; every other character is left exactly as it was.</summary>
     /// <param name="value">Any text; null becomes an empty string.</param>
+    /// <returns>The resulting text.</returns>
     public static string ToLatin(string? value)
     {
         if (string.IsNullOrEmpty(value))
@@ -41,11 +33,9 @@ public static class Digits
         return new string(chars);
     }
 
-    /// <summary>
-    /// Returns <paramref name="value"/> with Latin digits replaced by their Persian equivalents,
-    /// which is how the interface writes a number back to a Persian reader.
-    /// </summary>
+    /// <summary>Returns <paramref name="value"/> with Latin digits replaced by their Persian equivalents, which is how the interface writes a number back to a Persian reader.</summary>
     /// <param name="value">Any text; null becomes an empty string.</param>
+    /// <returns>The resulting text.</returns>
     public static string ToPersian(string? value)
     {
         if (string.IsNullOrEmpty(value))
@@ -63,15 +53,14 @@ public static class Digits
     }
 
     /// <summary>True when the text holds at least one Persian or Arabic-Indic digit.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool ContainsEasternDigits(string value)
         => value.AsSpan().IndexOfAny(Persian + ArabicIndic) >= 0;
 
-    /// <summary>
-    /// Converts a written-out number into the form a numeric parser understands: Latin digits,
-    /// the Latin decimal separator and no thousands separator. Persian writing uses ٫ for the
-    /// decimal point and ٬ for thousands, so ۱۲۳۴۵۶٫۷۸ becomes 123456.78.
-    /// </summary>
+    /// <summary>Converts a written-out number into the form a numeric parser understands: Latin digits, the Latin decimal separator and no thousands separator.</summary>
     /// <param name="value">Any text; null becomes an empty string.</param>
+    /// <returns>The resulting text.</returns>
     public static string ToLatinNumber(string? value)
     {
         var latin = ToLatin(value);

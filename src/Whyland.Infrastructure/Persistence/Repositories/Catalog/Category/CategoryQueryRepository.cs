@@ -4,9 +4,7 @@ using CategoryEntity = Whyland.Domain.Model.Catalog.Category.Entities.Category;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Category;
 
-/// <summary>
-/// The Dapper query repository for the <c>Category</c> aggregate.
-/// </summary>
+/// <summary>The Dapper query repository for the <c>Category</c> aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -42,15 +40,7 @@ public class CategoryQueryRepository(NpgsqlDataSource dataSource) : ICategoryQue
 
     #endregion
 
-    /// <summary>
-    /// The admin list of categories: one row per live category, joined to its parent for the name
-    /// column and to the two levels above it for the computed ones. Paging, sorting and both record
-    /// counts come from the shared data-table engine, so a new column is one whitelist entry here.
-    /// Rows come out in tree order — a parent immediately followed by its children — because that is
-    /// the only order a drag &amp; drop list of siblings can be read in.
-    /// The audit authors join by their key, so the details modal says who made and who last changed
-    /// the category instead of showing the guid the audit column stores.
-    /// </summary>
+    /// <summary>The admin list of categories: one row per live category, joined to its parent for the name column and to the two levels above it for the computed ones.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {catalog}."Categories" c
@@ -70,13 +60,7 @@ public class CategoryQueryRepository(NpgsqlDataSource dataSource) : ICategoryQue
             ]),
         searchColumns: [nameof(CategoryEntity.Name), nameof(CategoryEntity.LatinName)]);
 
-    /// <summary>
-    /// The trash list: the same rows the live listing hides, with their deletion stamp. Nothing is
-    /// computed here — a deleted row needs no tree order, depth or child count — so the joins are
-    /// only the parent name and the three author names, and the newest deletion comes first.
-    /// Neither the parent join nor the author join filters deleted rows: the parent of a trashed
-    /// category may have been trashed too, and its name is still the one the modal should show.
-    /// </summary>
+    /// <summary>The trash list: the same rows the live listing hides, with their deletion stamp.</summary>
     private static readonly SqlDataTableSpec TrashSpec = new(
         from: $"""
             {catalog}."Categories" c
@@ -96,12 +80,14 @@ public class CategoryQueryRepository(NpgsqlDataSource dataSource) : ICategoryQue
             ]),
         searchColumns: [nameof(CategoryEntity.Name), nameof(CategoryEntity.LatinName)]);
 
+    /// <inheritdoc/>
     public Task<DataTableResult<CategoryListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<CategoryListItemDto>(dataSource, filter, conditions, ct);
 
+    /// <inheritdoc/>
     public Task<DataTableResult<CategoryTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,

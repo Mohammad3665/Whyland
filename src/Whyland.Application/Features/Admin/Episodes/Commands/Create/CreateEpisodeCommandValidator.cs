@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Episodes.Commands.Create;
 
-/// <summary>
-/// Validates <see cref="CreateEpisodeCommand"/> fields against the episode domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="CreateEpisodeCommand"/> fields against the episode domain constraints.</summary>
 public sealed class CreateEpisodeCommandValidator : AbstractValidator<CreateEpisodeCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every new episode field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every new episode field.</summary>
+    /// <returns>The resulting value.</returns>
     public CreateEpisodeCommandValidator()
     {
         RuleFor(x => x.SectionId.Value)

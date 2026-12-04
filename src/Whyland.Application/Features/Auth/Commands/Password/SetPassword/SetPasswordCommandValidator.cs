@@ -1,12 +1,11 @@
 namespace Whyland.Application.Features.Auth.Password.SetPassword;
 
-/// <summary>
-/// Checks the shape of the first password. Whether a phone number and its code are needed depends on
-/// the stored account state, which only the handler can see, so that check lives there instead.
-/// </summary>
+/// <summary>Checks the shape of the first password. Whether a phone number and its code are needed depends on the stored account state, which only the handler can see, so that check lives there instead.</summary>
 public sealed class SetPasswordCommandValidator : AbstractValidator<SetPasswordCommand>
 {
     /// <summary>New password is required and must satisfy the strength rules.</summary>
+    /// <param name="options">The options.</param>
+    /// <returns>The resulting value.</returns>
     public SetPasswordCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.NewPassword)

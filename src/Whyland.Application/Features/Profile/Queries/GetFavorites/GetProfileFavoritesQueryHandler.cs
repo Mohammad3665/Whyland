@@ -2,10 +2,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Application.Features.Profile.Queries.GetFavorites;
 
-/// <summary>
-/// Handles <see cref="GetProfileFavoritesQuery"/> by reading one page of the account's favorite links
-/// through the profile query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetProfileFavoritesQuery"/> by reading one page of the account's favorite links through the profile query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to profile query data.</param>
 public sealed class GetProfileFavoritesQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetProfileFavoritesQuery, PagedResult<ProfileFavoriteItemDto>>

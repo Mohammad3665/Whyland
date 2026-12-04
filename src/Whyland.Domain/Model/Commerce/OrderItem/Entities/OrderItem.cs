@@ -4,68 +4,50 @@ using OrderEntity = Whyland.Domain.Model.Commerce.Order.Entities.Order;
 
 namespace Whyland.Domain.Model.Commerce.OrderItem.Entities;
 
-/// <summary>
-/// A single purchased course line inside an <see cref="OrderEntity"/>, holding the price snapshot.
-/// </summary>
+/// <summary>A single purchased course line inside an <see cref="OrderEntity"/>, holding the price snapshot.</summary>
 public class OrderItem : BaseEntity<OrderItemId>
 {
     #region Properties
 
-    /// <summary>
-    /// The order this line belongs to.
-    /// </summary>
+    /// <summary>The order this line belongs to.</summary>
     public OrderId OrderId { get; private set; }
 
-    /// <summary>
-    /// The purchased course.
-    /// </summary>
+    /// <summary>The purchased course.</summary>
     public CourseId CourseId { get; private set; }
 
-    /// <summary>
-    /// Number of courses purchased on this line (usually 1 for single-seat courses).
-    /// </summary>
+    /// <summary>Number of courses purchased on this line (usually 1 for single-seat courses).</summary>
     public int Quantity { get; private set; }
 
-    /// <summary>
-    /// Price of a single course at purchase time.
-    /// </summary>
+    /// <summary>Price of a single course at purchase time.</summary>
     public decimal UnitPrice { get; private set; }
 
-    /// <summary>
-    /// Line total: <see cref="UnitPrice"/> × <see cref="Quantity"/>.
-    /// </summary>
+    /// <summary>Line total: <see cref="UnitPrice"/> × <see cref="Quantity"/>.</summary>
     public decimal TotalPrice { get; private set; }
 
     #endregion
 
     #region Relations
 
-    /// <summary>
-    /// The parent order.
-    /// </summary>
+    /// <summary>The parent order.</summary>
     public OrderEntity Order { get; private set; } = null!;
 
-    /// <summary>
-    /// The purchased course.
-    /// </summary>
+    /// <summary>The purchased course.</summary>
     public Course Course { get; private set; } = null!;
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
+    /// <returns>The resulting value.</returns>
     private OrderItem() { }
 
-    /// <summary>
-    /// Builds the line and freezes the price it was bought at (s9.5.3).
-    /// </summary>
+    /// <summary>Builds the line and freezes the price it was bought at.</summary>
     /// <param name="orderId">The order the line belongs to.</param>
     /// <param name="courseId">The purchased course.</param>
     /// <param name="unitPrice">Effective price of one seat at purchase time.</param>
     /// <param name="quantity">Seats on the line.</param>
+    /// <returns>The same instance, for chaining.</returns>
     public static OrderItem Create(OrderId orderId, CourseId courseId, decimal unitPrice, int quantity = 1) =>
         new()
         {

@@ -1,11 +1,6 @@
 namespace Whyland.Web.ViewModels;
 
-/// <summary>
-/// A single view model for the whole one-page login/registration flow (s5.1.4, s5.3).
-/// The template presents three steps in one page; <see cref="Step"/> (1/2/3) tells the view
-/// which section to render. Validation is enforced per-step by the Application-layer
-/// validators of each command, so this model carries no cross-step DataAnnotations.
-/// </summary>
+/// <summary>A single view model for the whole one-page login/registration flow.</summary>
 public sealed class LoginViewModel
 {
     /// <summary>The active step: 1 = phone entry, 2 = code entry, 3 = profile completion.</summary>

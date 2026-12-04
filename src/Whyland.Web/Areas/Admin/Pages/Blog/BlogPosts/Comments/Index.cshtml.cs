@@ -3,11 +3,7 @@ using BlogPostIdentifier = Whyland.Domain.Model.Blog.BlogPost.Identifiers.BlogPo
 
 namespace Whyland.Web.Areas.Admin.Pages.Blog.BlogPosts.Comments;
 
-/// <summary>
-/// «دیدگاه‌های مقاله» admin page: moderates comments belonging to one blog post.
-/// Rows load server-side via ?handler=Rows, filterable fields via ?handler=Fields,
-/// details via ?handler=Details and soft-deletion via ?handler=Delete.
-/// </summary>
+/// <summary>«دیدگاه‌های مقاله» admin page: moderates comments belonging to one blog post.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks permission keys on write handlers.</param>
 [HasPermission(Permissions.Comments.View)]
@@ -31,6 +27,7 @@ public class IndexModel(
 
     /// <summary>Resolves the article title and slug; returns 404 when the post does not exist.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (BlogPostId <= 0)

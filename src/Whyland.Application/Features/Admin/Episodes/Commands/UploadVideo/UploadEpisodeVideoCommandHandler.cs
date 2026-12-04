@@ -2,11 +2,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Admin.Episodes.Commands.UploadVideo;
 
-/// <summary>
-/// Handles <see cref="UploadEpisodeVideoCommand"/> by storing the file in protected storage, linking
-/// the server-generated key and the probed duration to the episode, and removing the previous file
-/// once the new one is safely persisted.
-/// </summary>
+/// <summary>Handles <see cref="UploadEpisodeVideoCommand"/> by storing the file in protected storage, linking the server-generated key and the probed duration to the episode, and removing the previous file once the new one is safely persisted.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode persistence.</param>
 /// <param name="videoStorage">The protected storage that validates and owns the video file.</param>
 /// <param name="logger">The logger used to record a previous file that could not be removed.</param>
@@ -16,11 +12,7 @@ public sealed class UploadEpisodeVideoCommandHandler(
     ILogger<UploadEpisodeVideoCommandHandler> logger)
     : ICommandHandler<UploadEpisodeVideoCommand>
 {
-    /// <summary>
-    /// Stores and attaches the video, or returns the storage rejection, the domain error or a
-    /// persistence failure. A file written before a later step fails is removed again, so a failed
-    /// save never leaves an orphan behind.
-    /// </summary>
+    /// <summary>Stores and attaches the video, or returns the storage rejection, the domain error or a persistence failure.</summary>
     /// <param name="command">The episode identifier and the uploaded file.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

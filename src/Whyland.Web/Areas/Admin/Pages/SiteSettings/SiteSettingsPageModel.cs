@@ -7,15 +7,7 @@ using Whyland.Shared.Text;
 
 namespace Whyland.Web.Areas.Admin.Pages.SiteSettings;
 
-/// <summary>
-/// Shared Razor Page base for the Admin «تنظیمات سایت» pages (<see cref="SettingGroup"/>).
-/// </summary>
-/// <remarks>
-/// Every settings page renders its current persisted values read-only first, opens a single edit
-/// modal, and submits multipart changes to <see cref="OnPostSaveGroupAsync"/> gated by
-/// <see cref="Permissions.Settings.Edit"/>. Centralizing load and save here keeps all four
-/// sections consistent in permission checks, audit stamps and JSON response envelopes.
-/// </remarks>
+/// <summary>Shared Razor Page base for the Admin «تنظیمات سایت» pages (<see cref="SettingGroup"/>).</summary>
 /// <param name="dispatcher">CQRS dispatcher used to query and save settings groups.</param>
 /// <param name="authorizationService">Checks the write permission key on <c>OnPostSaveGroupAsync</c>.</param>
 public abstract class SiteSettingsPageModel(
@@ -44,9 +36,7 @@ public abstract class SiteSettingsPageModel(
 
     #region View Helpers
 
-    /// <summary>
-    /// Returns the persisted non-empty setting value for <paramref name="key"/>, or <paramref name="fallback"/>.
-    /// </summary>
+    /// <summary>Returns the persisted non-empty setting value for <paramref name="key"/>, or <paramref name="fallback"/>.</summary>
     /// <param name="key">Canonical dot-delimited setting key.</param>
     /// <param name="fallback">Default value used when the key is missing or whitespace.</param>
     /// <returns>Trimmed setting value or <paramref name="fallback"/>.</returns>
@@ -55,9 +45,7 @@ public abstract class SiteSettingsPageModel(
             ? raw.Trim()
             : fallback;
 
-    /// <summary>
-    /// Returns the raw stored string for <paramref name="key"/> without fallback substitution.
-    /// </summary>
+    /// <summary>Returns the raw stored string for <paramref name="key"/> without fallback substitution.</summary>
     /// <param name="key">Canonical dot-delimited setting key.</param>
     /// <returns>Stored value when present, or <see cref="string.Empty"/>.</returns>
     public string RawValue(string key)
@@ -69,9 +57,7 @@ public abstract class SiteSettingsPageModel(
 
     #region Handlers
 
-    /// <summary>
-    /// Loads the current values and formatted audit footer fields for <see cref="Group"/>.
-    /// </summary>
+    /// <summary>Loads the current values and formatted audit footer fields for <see cref="Group"/>.</summary>
     /// <param name="ct">A token to cancel the asynchronous query.</param>
     /// <returns>A task representing completion of the page data load.</returns>
     protected async Task LoadGroupAsync(CancellationToken ct = default)
@@ -85,14 +71,7 @@ public abstract class SiteSettingsPageModel(
         LastUpdatedBy = ResolveAuthor(result.Data.LastUpdatedByName);
     }
 
-    /// <summary>
-    /// Persists multipart text entries, uploaded image files, and cleared image markers submitted
-    /// by the admin modal (<c>?handler=SaveGroup</c>).
-    /// </summary>
-    /// <remarks>
-    /// Requires <see cref="Permissions.Settings.Edit"/>; reading the group via page load alone never
-    /// permits mutation.
-    /// </remarks>
+    /// <summary>Persists multipart text entries, uploaded image files, and cleared image markers submitted by the admin modal (<c>?handler=SaveGroup</c>).</summary>
     /// <param name="ct">A token to cancel the asynchronous form processing and save command.</param>
     /// <returns>
     /// JSON <c>{isSuccess, message, data}</c> envelope carrying the saved values and updated audit stamp,
@@ -185,9 +164,7 @@ public abstract class SiteSettingsPageModel(
     private static string ResolveAuthor(string? authorName)
         => string.IsNullOrWhiteSpace(authorName) ? "سیستم (مقدار اولیه)" : authorName.Trim();
 
-    /// <summary>
-    /// Formats a UTC audit timestamp as a Persian-digit Tehran (<c>UTC+03:30</c>) Jalali stamp.
-    /// </summary>
+    /// <summary>Formats a UTC audit timestamp as a Persian-digit Tehran (<c>UTC+03:30</c>) Jalali stamp.</summary>
     /// <param name="utc">UTC timestamp stored in <c>CreatedAt</c> / <c>UpdatedAt</c>, or null.</param>
     /// <returns>Formatted timestamp like <c>۱۴۰۵/۰۹/۱۰ - ۱۹:۳۰</c>, or <c>—</c> when <paramref name="utc"/> is null.</returns>
     private static string FormatPersianTimestamp(DateTime? utc)

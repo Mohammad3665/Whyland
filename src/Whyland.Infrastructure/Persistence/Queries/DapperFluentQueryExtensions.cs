@@ -2,13 +2,7 @@ using System.Data;
 
 namespace Whyland.Infrastructure.Persistence.Queries;
 
-/// <summary>
-/// Runs what <see cref="DapperFluentQueryBuilder{TEntity}"/> built, so a repository reads
-/// <c>builder.GetAllAsync&lt;Dto&gt;(dataSource, ct)</c> instead of assembling a
-/// <see cref="CommandDefinition"/> itself. Connections are opened and closed here when the caller
-/// hands over a data source; a caller that already owns a connection passes that instead, which is
-/// what a transactional read needs.
-/// </summary>
+/// <summary>Runs what <see cref="DapperFluentQueryBuilder{TEntity}"/> built, so a repository reads <c>builder.GetAllAsync&lt;Dto&gt;(dataSource, ct)</c> instead of assembling a <see cref="CommandDefinition"/> itself.</summary>
 public static class DapperFluentQueryExtensions
 {
     /// <summary>Reads every matching row.</summary>
@@ -16,6 +10,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="builder">Finished builder.</param>
     /// <param name="connection">Open connection to run on.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The requested rows.</returns>
     public static async Task<IReadOnlyList<T>> GetAllAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -31,6 +26,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="builder">Finished builder.</param>
     /// <param name="connection">Open connection to run on.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static async Task<T?> GetFirstOrDefaultAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -46,6 +42,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="builder">Finished builder.</param>
     /// <param name="connection">Open connection to run on.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static async Task<T?> GetSingleOrDefaultAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -63,6 +60,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="request">Page, page size and requested sort.</param>
     /// <param name="defaultSort">Sort key used when the request names none or an unregistered one.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static async Task<PagedResult<T>> GetPagedAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -90,6 +88,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="builder">Finished builder.</param>
     /// <param name="dataSource">Source the connection is opened from.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The requested rows.</returns>
     public static async Task<IReadOnlyList<T>> GetAllAsync<T>(
         this IDapperFluentQueryBuilder builder,
         NpgsqlDataSource dataSource,
@@ -104,6 +103,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="builder">Finished builder.</param>
     /// <param name="dataSource">Source the connection is opened from.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static async Task<T?> GetFirstOrDefaultAsync<T>(
         this IDapperFluentQueryBuilder builder,
         NpgsqlDataSource dataSource,
@@ -121,6 +121,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="request">Page, page size and requested sort.</param>
     /// <param name="defaultSort">Sort key used when the request names none or an unregistered one.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static async Task<PagedResult<T>> GetPagedAsync<T>(
         this IDapperFluentQueryBuilder builder,
         NpgsqlDataSource dataSource,
@@ -132,17 +133,14 @@ public static class DapperFluentQueryExtensions
         return await builder.GetPagedAsync<T>(connection, request, defaultSort, ct);
     }
 
-    /// <summary>
-    /// Reads one page of a server-side data table: the unfiltered total, the filtered total and
-    /// the rows, with the search, the sort and the field conditions resolved by the shared engine
-    /// against the columns this builder registered.
-    /// </summary>
+    /// <summary>Reads one page of a server-side data table: the unfiltered total, the filtered total and the rows, with the search, the sort and the field conditions resolved by the shared engine against the columns this builder registered.</summary>
     /// <typeparam name="T">Row type; every one of its properties must be a registered column.</typeparam>
     /// <param name="builder">Builder carrying the list definition.</param>
     /// <param name="connection">Open connection to run on.</param>
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static Task<DataTableResult<T>> GetDataTableAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -163,6 +161,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">Token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public static Task<DataTableResult<T>> GetDataTableAsync<T>(
         this IDapperFluentQueryBuilder builder,
         NpgsqlDataSource dataSource,

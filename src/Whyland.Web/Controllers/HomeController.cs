@@ -4,19 +4,13 @@ using Whyland.Web.ViewModels;
 
 namespace Whyland.Web.Controllers;
 
-/// <summary>
-/// The public landing page (anonymous) and the pages the error pipeline falls back to (s13.7).
-/// </summary>
+/// <summary>The public landing page (anonymous) and the pages the error pipeline falls back to.</summary>
 public class HomeController : Controller
 {
     /// <summary>Renders the public home page.</summary>
-    /// <remarks>
-    /// The featured courses and the latest articles come from the database.
-    /// A failed read leaves those two strips empty instead of failing the whole landing page,
-    /// because the rest of it is static content a visitor can still use.
-    /// </remarks>
     /// <param name="dispatcher">Sends the home page query.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Index([FromServices] IDispatcher dispatcher, CancellationToken ct)
     {
@@ -30,14 +24,8 @@ public class HomeController : Controller
         });
     }
 
-    /// <summary>
-    /// The 500 page an unhandled exception is re-executed into outside development.
-    /// </summary>
-    /// <remarks>
-    /// Nothing about the exception is put in the view: only a correlation id, which is enough to find
-    /// the log entry and useless to anyone probing. The response is never cached, because the next
-    /// request may well succeed.
-    /// </remarks>
+    /// <summary>The 500 page an unhandled exception is re-executed into outside development.</summary>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
@@ -47,10 +35,9 @@ public class HomeController : Controller
         return View();
     }
 
-    /// <summary>
-    /// Renders the page for a status code no endpoint answered (400, 403, 404, ...).
-    /// </summary>
+    /// <summary>Renders the page for a status code no endpoint answered (400, 403, 404, ...).</summary>
     /// <param name="code">The original status code supplied by the re-execution.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     [ActionName("StatusCode")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

@@ -2,24 +2,16 @@ using SkiaSharp;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// The SKia encode/resize primitives the image pipeline is built from (s8.3.2).
-/// </summary>
-/// <remarks>
-/// Kept in one place so the size-limit ladder in <see cref="LocalImageStorageService"/> reads as
-/// policy rather than as codec code. Skia's encoders never copy EXIF or IPTC metadata from the
-/// decoded bitmap, which is exactly what the pipeline wants: the stored file carries pixels only.
-/// </remarks>
+/// <summary>The SKia encode/resize primitives the image pipeline is built from.</summary>
 internal static class SkiaImageEncoder
 {
-    /// <summary>
-    /// Encodes a bitmap to a file and returns the bytes written.
-    /// </summary>
+    /// <summary>Encodes a bitmap to a file and returns the bytes written.</summary>
     /// <param name="bitmap">The image to encode.</param>
     /// <param name="format">The output format.</param>
     /// <param name="quality">Encoder quality for lossy formats (0–100).</param>
     /// <param name="path">Destination path; the caller has already chosen it.</param>
     /// <returns>The size of the written file in bytes.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
     public static long EncodeToFile(SKBitmap bitmap, ImageFileFormat format, int quality, string path)
     {
         using var image = SKImage.FromBitmap(bitmap);
@@ -49,13 +41,11 @@ internal static class SkiaImageEncoder
         return stream.Position;
     }
 
-    /// <summary>
-    /// Returns a copy of the bitmap scaled so its longer edge is at most
-    /// <paramref name="maxDimension"/>; never upscales. The source is left untouched, so the original
-    /// image can still be used for the thumbnail and for a later attempt at a larger size.
-    /// </summary>
+    /// <summary>Returns a copy of the bitmap scaled so its longer edge is at most <paramref name="maxDimension"/>; never upscales.</summary>
     /// <param name="source">The image to scale.</param>
     /// <param name="maxDimension">Longest allowed edge, in pixels.</param>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
+    /// <returns>The resulting value.</returns>
     public static SKBitmap ResizeDown(SKBitmap source, int maxDimension)
     {
         var longestEdge = Math.Max(source.Width, source.Height);

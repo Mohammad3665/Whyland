@@ -1,15 +1,10 @@
 namespace Whyland.Application.Features.Admin.Episodes.Commands.SetVideoLink;
 
-/// <summary>
-/// Validates <see cref="SetEpisodeVideoLinkCommand"/> before the link is stored. The URL scheme and
-/// length are also enforced by the aggregate, so a value that bypasses validation still cannot land
-/// in the column.
-/// </summary>
+/// <summary>Validates <see cref="SetEpisodeVideoLinkCommand"/> before the link is stored.</summary>
 public sealed class SetEpisodeVideoLinkCommandValidator : AbstractValidator<SetEpisodeVideoLinkCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for the episode identifier and the external link.
-    /// </summary>
+    /// <summary>Configures the validation rules for the episode identifier and the external link.</summary>
+    /// <returns>The resulting value.</returns>
     public SetEpisodeVideoLinkCommandValidator()
     {
         RuleFor(x => x.Id.Value)
@@ -31,6 +26,8 @@ public sealed class SetEpisodeVideoLinkCommandValidator : AbstractValidator<SetE
     }
 
     /// <summary>Whether the text is an absolute http(s) URL.</summary>
+    /// <param name="url">The url.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool BeAnAbsoluteHttpUrl(string? url)
         => Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri)
             && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);

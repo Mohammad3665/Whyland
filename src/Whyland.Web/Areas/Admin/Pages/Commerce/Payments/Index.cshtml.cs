@@ -4,12 +4,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Commerce.Payments;
 
-/// <summary>
-/// «پرداخت‌ها» admin page (sections 8.1 / 8.2 of the UI/UX doc): the read-only list of payment attempts,
-/// wired to the payment query through <see cref="IDispatcher"/>.
-/// Rows are loaded through ?handler=Rows; payments are opened by the payment flow, so the page ships no
-/// mutation and the details modal reads the row it was opened from.
-/// </summary>
+/// <summary>«پرداخت‌ها» admin page (sections 8.1 / 8.2 of the UI/UX doc): the read-only list of payment attempts, wired to the payment query through <see cref="IDispatcher"/>.</summary>
 /// <param name="dispatcher">The interface used to dispatch queries.</param>
 /// <param name="authorizationService">The base page's permission check.</param>
 [HasPermission(Permissions.Payments.View)]
@@ -26,6 +21,7 @@ public class PaymentsModel(
     /// <param name="filter">Paging, ordering and search parameters sent by the table.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
     {
@@ -47,6 +43,7 @@ public class PaymentsModel(
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetPaymentFilterFieldsQuery(), ct);

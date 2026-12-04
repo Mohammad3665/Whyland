@@ -11,31 +11,17 @@ using Whyland.Shared.Constants;
 
 namespace Whyland.Infrastructure.Persistence.Seeders;
 
-/// <summary>
-/// Reads realistic sample data from the configured JSON file and populates every business entity
-/// idempotently when <see cref="DataSeedingOptions.Enabled"/> is <see langword="true"/>.
-/// </summary>
-/// <remarks>
-/// Seeding strictly delegates entity creation and state transitions to Domain factory methods so every
-/// invariant enforced by the application holds equally on seeded data. Entities are flushed per
-/// dependency tier so database-generated identifiers are available to child aggregates and join tables.
-/// </remarks>
+/// <summary>Reads realistic sample data from the configured JSON file and populates every business entity idempotently when <see cref="DataSeedingOptions.Enabled"/> is <see langword="true"/>.</summary>
 public static class SampleDataSeeder
 {
-    /// <summary>
-    /// JSON serializer options supporting case-insensitive property names and string-serialized enums.
-    /// </summary>
+    /// <summary>JSON serializer options supporting case-insensitive property names and string-serialized enums.</summary>
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         PropertyNameCaseInsensitive = true,
         Converters = { new JsonStringEnumConverter() },
     };
 
-    /// <summary>
-    /// Seeds all sample entities from JSON when <see cref="DataSeedingOptions.Enabled"/> is enabled.
-    /// Safe to execute repeatedly on every startup: existing rows matched by natural unique keys are
-    /// reused rather than duplicated.
-    /// </summary>
+    /// <summary>Seeds all sample entities from JSON when <see cref="DataSeedingOptions.Enabled"/> is enabled.</summary>
     /// <param name="context">The application EF Core database context.</param>
     /// <param name="options">Configuration controlling whether and from which JSON file to seed.</param>
     /// <param name="passwordHasher">Password hashing service used for seeded user accounts.</param>
@@ -43,6 +29,7 @@ public static class SampleDataSeeder
     /// <param name="logger">Logger reporting seeding progress and missing-file warnings.</param>
     /// <param name="ct">A token to cancel the asynchronous database operations.</param>
     /// <returns>A task representing the asynchronous seeding operation.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
     public static async Task SeedSampleDataAsync(
         this WhylandDbContext context,
         DataSeedingOptions options,
@@ -119,9 +106,7 @@ public static class SampleDataSeeder
 
     #region Tier seeders
 
-    /// <summary>
-    /// Seeds user accounts, one-to-one user profiles, and base <see cref="RoleNames.User"/> memberships.
-    /// </summary>
+    /// <summary>Seeds user accounts, one-to-one user profiles, and base <see cref="RoleNames.User"/> memberships.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">User seed definitions.</param>
     /// <param name="passwordHash">Pre-computed password hash applied to newly created accounts.</param>
@@ -218,9 +203,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds instructor profiles and assigns the <see cref="RoleNames.Instructor"/> role to their users.
-    /// </summary>
+    /// <summary>Seeds instructor profiles and assigns the <see cref="RoleNames.Instructor"/> role to their users.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Instructor profile seed definitions.</param>
     /// <param name="usersByKey">Previously resolved users keyed by JSON symbolic key.</param>
@@ -293,9 +276,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds course categories iteratively by hierarchy level so parent identifiers exist prior to children.
-    /// </summary>
+    /// <summary>Seeds course categories iteratively by hierarchy level so parent identifiers exist prior to children.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Category seed definitions.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -339,9 +320,7 @@ public static class SampleDataSeeder
             ct);
     }
 
-    /// <summary>
-    /// Seeds courses together with their cover images, category links, and instructor assignments.
-    /// </summary>
+    /// <summary>Seeds courses together with their cover images, category links, and instructor assignments.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Course seed definitions.</param>
     /// <param name="categoriesByKey">Previously resolved catalog categories keyed by symbolic key.</param>
@@ -410,9 +389,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds course curriculum sections under their owning courses.
-    /// </summary>
+    /// <summary>Seeds course curriculum sections under their owning courses.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Section seed definitions.</param>
     /// <param name="coursesByKey">Previously resolved courses keyed by symbolic key.</param>
@@ -462,9 +439,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds curriculum episodes configured with external Aparat video URLs and durations.
-    /// </summary>
+    /// <summary>Seeds curriculum episodes configured with external Aparat video URLs and durations.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Episode seed definitions.</param>
     /// <param name="sectionsByKey">Previously resolved course sections keyed by symbolic key.</param>
@@ -517,9 +492,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds downloadable episode attachment metadata records.
-    /// </summary>
+    /// <summary>Seeds downloadable episode attachment metadata records.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Attachment seed definitions.</param>
     /// <param name="episodesByKey">Previously resolved episodes keyed by symbolic key.</param>
@@ -560,9 +533,7 @@ public static class SampleDataSeeder
             await context.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// Seeds course-specific frequently asked questions.
-    /// </summary>
+    /// <summary>Seeds course-specific frequently asked questions.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Course FAQ seed definitions.</param>
     /// <param name="coursesByKey">Previously resolved courses keyed by symbolic key.</param>
@@ -604,9 +575,7 @@ public static class SampleDataSeeder
             await context.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// Seeds blog categories iteratively by hierarchy level so parent identifiers exist before children.
-    /// </summary>
+    /// <summary>Seeds blog categories iteratively by hierarchy level so parent identifiers exist before children.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Blog category seed definitions.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -645,9 +614,7 @@ public static class SampleDataSeeder
             ct);
     }
 
-    /// <summary>
-    /// Seeds blog posts with cover images and category/author associations.
-    /// </summary>
+    /// <summary>Seeds blog posts with cover images and category/author associations.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Blog post seed definitions.</param>
     /// <param name="usersByKey">Previously resolved authors keyed by symbolic key.</param>
@@ -706,9 +673,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds global platform FAQs shown on public pages.
-    /// </summary>
+    /// <summary>Seeds global platform FAQs shown on public pages.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">FAQ seed definitions.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -745,9 +710,7 @@ public static class SampleDataSeeder
             await context.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// Seeds promotional discount coupons with normalized uppercase codes.
-    /// </summary>
+    /// <summary>Seeds promotional discount coupons with normalized uppercase codes.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Coupon seed definitions.</param>
     /// <param name="utcNow">Current UTC timestamp used as baseline for relative validity dates.</param>
@@ -801,9 +764,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds customer orders and their <see cref="OrderItem"/> lines, settling paid orders cleanly.
-    /// </summary>
+    /// <summary>Seeds customer orders and their <see cref="OrderItem"/> lines, settling paid orders cleanly.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Order seed definitions.</param>
     /// <param name="usersByKey">Previously resolved users keyed by symbolic key.</param>
@@ -889,9 +850,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds gateway payment attempts linked to their corresponding orders.
-    /// </summary>
+    /// <summary>Seeds gateway payment attempts linked to their corresponding orders.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Payment seed definitions.</param>
     /// <param name="ordersByKey">Previously resolved orders keyed by symbolic key.</param>
@@ -956,9 +915,7 @@ public static class SampleDataSeeder
         return map;
     }
 
-    /// <summary>
-    /// Seeds immutable purchase invoices and their line snapshots for paid orders.
-    /// </summary>
+    /// <summary>Seeds immutable purchase invoices and their line snapshots for paid orders.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Invoice seed definitions.</param>
     /// <param name="ordersByKey">Previously resolved orders keyed by symbolic key.</param>
@@ -1029,9 +986,7 @@ public static class SampleDataSeeder
             await context.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// Seeds user course ownership grants corresponding to settled orders.
-    /// </summary>
+    /// <summary>Seeds user course ownership grants corresponding to settled orders.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Enrollment seed definitions.</param>
     /// <param name="usersByKey">Previously resolved users keyed by symbolic key.</param>
@@ -1077,9 +1032,7 @@ public static class SampleDataSeeder
             await context.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// Seeds per-episode playback progress records for students.
-    /// </summary>
+    /// <summary>Seeds per-episode playback progress records for students.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Watch progress seed definitions.</param>
     /// <param name="usersByKey">Previously resolved users keyed by symbolic key.</param>
@@ -1130,9 +1083,7 @@ public static class SampleDataSeeder
             await context.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// Seeds wishlist / favorite course links for sample users.
-    /// </summary>
+    /// <summary>Seeds wishlist / favorite course links for sample users.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Favorite course seed definitions.</param>
     /// <param name="usersByKey">Previously resolved users keyed by symbolic key.</param>
@@ -1172,9 +1123,7 @@ public static class SampleDataSeeder
             await context.SaveChangesAsync(ct);
     }
 
-    /// <summary>
-    /// Seeds course and blog post comments iteratively so parent identifiers exist before replies.
-    /// </summary>
+    /// <summary>Seeds course and blog post comments iteratively so parent identifiers exist before replies.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="items">Comment seed definitions.</param>
     /// <param name="usersByKey">Previously resolved authors keyed by symbolic key.</param>
@@ -1234,9 +1183,7 @@ public static class SampleDataSeeder
 
     #region Helpers
 
-    /// <summary>
-    /// Resolves the physical path to the configured sample data JSON file across output and content roots.
-    /// </summary>
+    /// <summary>Resolves the physical path to the configured sample data JSON file across output and content roots.</summary>
     /// <param name="configuredPath">Configured absolute or relative JSON path.</param>
     /// <param name="environment">Host environment providing the web content root.</param>
     /// <returns>The full path to the first matching file, or <see langword="null"/> when absent.</returns>
@@ -1262,9 +1209,7 @@ public static class SampleDataSeeder
             .FirstOrDefault(File.Exists);
     }
 
-    /// <summary>
-    /// Reads and deserializes the JSON seed dataset asynchronously from disk.
-    /// </summary>
+    /// <summary>Reads and deserializes the JSON seed dataset asynchronously from disk.</summary>
     /// <param name="jsonPath">Full file path to the UTF-8 JSON file.</param>
     /// <param name="ct">A token to cancel the read operation.</param>
     /// <returns>The parsed <see cref="SampleSeedDataModel"/> instance, or <see langword="null"/>.</returns>
@@ -1274,11 +1219,7 @@ public static class SampleDataSeeder
         return await JsonSerializer.DeserializeAsync<SampleSeedDataModel>(stream, SerializerOptions, ct);
     }
 
-    /// <summary>
-    /// Seeds a self-referencing parent-child hierarchy one depth wave at a time, persisting each wave
-    /// via <see cref="DbContext.SaveChangesAsync(CancellationToken)"/> so database-generated identifiers
-    /// are assigned before any child reads its parent identifier.
-    /// </summary>
+    /// <summary>Seeds a self-referencing parent-child hierarchy one depth wave at a time, persisting each wave via <see cref="DbContext.SaveChangesAsync(CancellationToken)"/> so database-generated identifiers are assigned before any child reads its parent identifier.</summary>
     /// <typeparam name="TItem">The JSON seed item model type.</typeparam>
     /// <typeparam name="TEntity">The domain entity type.</typeparam>
     /// <param name="context">The database context.</param>
@@ -1344,9 +1285,7 @@ public static class SampleDataSeeder
         return savedMap;
     }
 
-    /// <summary>
-    /// Unwraps a successful entity creation result or throws an explicit configuration/seed diagnostic error.
-    /// </summary>
+    /// <summary>Unwraps a successful entity creation result or throws an explicit configuration/seed diagnostic error.</summary>
     /// <typeparam name="TEntity">Aggregate or entity type being created.</typeparam>
     /// <param name="result">Domain factory execution result.</param>
     /// <param name="entityName">Friendly entity type name for error diagnostics.</param>
@@ -1362,9 +1301,7 @@ public static class SampleDataSeeder
         return result.Data!;
     }
 
-    /// <summary>
-    /// Asserts that a domain mutation succeeded on a seeded entity.
-    /// </summary>
+    /// <summary>Asserts that a domain mutation succeeded on a seeded entity.</summary>
     /// <param name="result">Domain mutation execution result.</param>
     /// <param name="entityName">Friendly entity type name for error diagnostics.</param>
     /// <param name="key">Symbolic record identifier from the JSON document.</param>

@@ -1,19 +1,6 @@
 namespace Whyland.Application.Common.Authorization;
 
-/// <summary>
-///     Contains all system permission keys used throughout the application
-///     for authorization.
-/// </summary>
-/// <remarks>
-///     These keys are used with the <see cref="HasPermissionAttribute"/>
-///     to secure controllers and actions. Each key follows the pattern:
-///     "{resource}.{action}" (e.g., "course.view").
-///     <para>
-///         This class is the single source of truth for permission keys.
-///         Always reference these constants instead of using raw strings,
-///         so typos are caught at compile time.
-///     </para>
-/// </remarks>
+/// <summary>Contains all system permission keys used throughout the application for authorization.</summary>
 public static class Permissions
 {
     /// <summary>Course management permissions.</summary>
@@ -95,10 +82,7 @@ public static class Permissions
         public const string View = "payment.view";
     }
 
-    /// <summary>
-    ///     Invoice permissions. An issued invoice is immutable (s10), so the panel only reads it:
-    ///     browse, filter, inspect and download the PDF, never rewrite a snapshot.
-    /// </summary>
+    /// <summary>Invoice permissions. An issued invoice is immutable, so the panel only reads it: browse, filter, inspect and download the PDF, never rewrite a snapshot.</summary>
     public static class Invoices
     {
         /// <summary>Permission to view invoices.</summary>
@@ -131,11 +115,7 @@ public static class Permissions
         public const string Delete = "blog.delete";
     }
 
-    /// <summary>
-    ///     Blog category permissions (Blog/BlogCategories). Deliberately separate from
-    ///     <see cref="Blogs"/>, which manages the posts themselves: the taxonomy and the articles
-    ///     are two pages with two jobs, so an editor may hold one set of keys without the other.
-    /// </summary>
+    /// <summary>Blog category permissions (Blog/BlogCategories).</summary>
     public static class BlogCategories
     {
         /// <summary>Permission to view blog categories.</summary>
@@ -148,10 +128,7 @@ public static class Permissions
         public const string Delete = "blogcategory.delete";
     }
 
-    /// <summary>
-    ///     Site FAQ permissions (Content/Faqs). Deliberately separate from the course FAQ module,
-    ///     which manages the questions attached to one course and keeps its own keys.
-    /// </summary>
+    /// <summary>Site FAQ permissions (Content/Faqs). Deliberately separate from the course FAQ module, which manages the questions attached to one course and keeps its own keys.</summary>
     public static class Faqs
     {
         /// <summary>Permission to view site FAQs.</summary>
@@ -164,10 +141,7 @@ public static class Permissions
         public const string Delete = "faq.delete";
     }
 
-    /// <summary>
-    /// Comment moderation permissions on per-course and per-article admin pages. Comments are written
-    /// by customers on the public site, so the panel only reads and removes them.
-    /// </summary>
+    /// <summary>Comment moderation permissions on per-course and per-article admin pages. Comments are written by customers on the public site, so the panel only reads and removes them.</summary>
     public static class Comments
     {
         /// <summary>Permission to view comments.</summary>

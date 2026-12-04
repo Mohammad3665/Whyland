@@ -2,10 +2,7 @@ using Whyland.Application.Common.Helpers;
 
 namespace Whyland.Application.Features.Admin.Commerce.Invoices.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetInvoiceFilterFieldsQuery"/> by reading the invoice's own properties through
-/// the shared <see cref="FilterFieldCatalog"/> and adding the line count the list shows.
-/// </summary>
+/// <summary>Handles <see cref="GetInvoiceFilterFieldsQuery"/> by reading the invoice's own properties through the shared <see cref="FilterFieldCatalog"/> and adding the line count the list shows.</summary>
 public sealed class GetInvoiceFilterFieldsQueryHandler :
     IQueryHandler<GetInvoiceFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -33,10 +30,7 @@ public sealed class GetInvoiceFilterFieldsQueryHandler :
         ["UpdatedAt"] = "تاریخ ویرایش",
     };
 
-    /// <summary>
-    /// Properties that must never be offered: soft-delete bookkeeping is not a column an operator
-    /// browses invoices by.
-    /// </summary>
+    /// <summary>Properties that must never be offered: soft-delete bookkeeping is not a column an operator browses invoices by.</summary>
     private static readonly string[] Hidden =
     [
         "IsDeleted",
@@ -45,6 +39,9 @@ public sealed class GetInvoiceFilterFieldsQueryHandler :
     ];
 
     /// <summary>Returns the filterable fields of an invoice.</summary>
+    /// <param name="query">The query to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetInvoiceFilterFieldsQuery query,
         CancellationToken ct)

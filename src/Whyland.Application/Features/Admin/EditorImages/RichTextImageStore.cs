@@ -4,19 +4,10 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Admin.EditorImages;
 
-/// <summary>
-/// The one place that knows where images uploaded from the admin rich-text editor live and which
-/// stored files a piece of HTML still references.
-/// <para>
-/// Editor images go through the same storage service as every other upload: the bytes are validated,
-/// re-encoded and written under a server-generated name. The HTML stores a public URL rather than a
-/// data URL, so a course description stays small and the picture keeps the browser cache. Because
-/// TinyMCE cannot tell the server when an image is deleted from the text, the owning row compares
-/// the stored HTML with the submitted one and removes the files that are no longer referenced.
-/// </para>
-/// </summary>
+/// <summary>The one place that knows where images uploaded from the admin rich-text editor live and which stored files a piece of HTML still references.</summary>
 public static class RichTextImageStore
 {
+    #region Fields
     /// <summary>Logical area configured for editor images under <c>FileStorage:Areas</c>.</summary>
     public const string AreaKey = "Content";
 
@@ -25,22 +16,22 @@ public static class RichTextImageStore
 
     /// <summary>Directory segment that separates editor images from the other storage areas.</summary>
     private const string AreaSegment = "content/originals/";
+    #endregion
 
+    #region Helpers
     /// <summary>Matches the <c>src</c> of every image tag, single- or double-quoted.</summary>
     private static readonly Regex ImageSourceRegex = new(
         "<img\\b[^>]*\\bsrc\\s*=\\s*(?:\"(?<src>[^\"]*)\"|'(?<src>[^']*)')",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    /// <summary>
-    /// Stores one image inserted in the editor. The storage service owns validation, resizing and
-    /// encoding, so its error is returned unchanged.
-    /// </summary>
+    /// <summary>Stores one image inserted in the editor. The storage service owns validation, resizing and encoding, so its error is returned unchanged.</summary>
     /// <param name="storage">The image storage service.</param>
     /// <param name="content">The uploaded bytes.</param>
     /// <param name="fileName">Original file name, used to check the extension.</param>
     /// <param name="contentType">Declared content type, when the transport provides one.</param>
     /// <param name="length">Declared length, re-checked against the bytes actually read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public static Task<Result<StoredImage>> SaveAsync(
         IImageStorageService storage,
         Stream content,
@@ -64,12 +55,11 @@ public static class RichTextImageStore
 
     /// <summary>Builds the URL an editor image is inserted with.</summary>
     /// <param name="relativePath">The stored path returned by <see cref="SaveAsync"/>.</param>
+    /// <returns>The resulting text.</returns>
     public static string ToPublicUrl(string relativePath)
         => PublicRoot + relativePath.Trim().TrimStart('/');
 
-    /// <summary>
-    /// Deletes the editor images the previous HTML referenced but the new HTML no longer does.
-    /// </summary>
+    /// <summary>Deletes the editor images the previous HTML referenced but the new HTML no longer does.</summary>
     /// <param name="storage">The image storage service.</param>
     /// <param name="previousHtml">The HTML the row held before the edit.</param>
     /// <param name="currentHtml">The HTML that was just stored.</param>
@@ -100,12 +90,9 @@ public static class RichTextImageStore
         CancellationToken ct = default)
         => DeleteFilesAsync(storage, ExtractFileNames(html), ct);
 
-    /// <summary>
-    /// Returns the stored file names of the editor images the HTML references. A URL from another
-    /// origin, another storage area or with a non-generated name is ignored, so a hand-edited value
-    /// can never reach an unrelated file.
-    /// </summary>
+    /// <summary>Returns the stored file names of the editor images the HTML references.</summary>
     /// <param name="html">Rich HTML stored in a column or submitted by the editor.</param>
+    /// <returns>The requested rows.</returns>
     public static IReadOnlyList<string> ExtractFileNames(string? html)
     {
         if (string.IsNullOrWhiteSpace(html))
@@ -124,6 +111,10 @@ public static class RichTextImageStore
     }
 
     /// <summary>Deletes the given files one by one, collecting the failures instead of stopping.</summary>
+    /// <param name="storage">The storage.</param>
+    /// <param name="fileNames">The file names.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested rows.</returns>
     private static async Task<IReadOnlyList<string>> DeleteFilesAsync(
         IImageStorageService storage,
         IEnumerable<string> fileNames,
@@ -142,6 +133,8 @@ public static class RichTextImageStore
     }
 
     /// <summary>Returns the generated file name when the URL belongs to the editor image area.</summary>
+    /// <param name="source">The source.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static string? FileNameOf(string? source)
     {
         if (string.IsNullOrWhiteSpace(source))
@@ -168,4 +161,5 @@ public static class RichTextImageStore
             ? fileName
             : null;
     }
+    #endregion
 }

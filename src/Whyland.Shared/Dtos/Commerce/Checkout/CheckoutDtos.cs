@@ -2,18 +2,13 @@ using Whyland.Shared.Dtos.Commerce.Cart;
 
 namespace Whyland.Shared.Dtos.Commerce.Checkout;
 
-/// <summary>
-/// The customer values an order and its invoice are stamped with (s10.1).
-/// </summary>
+/// <summary>The customer values an order and its invoice are stamped with.</summary>
 /// <param name="FullName">Full name built from the account names.</param>
 /// <param name="PhoneNumber">The number the checkout requires, or null when the account has none.</param>
 /// <param name="Email">E-mail address, or null when the account has none.</param>
 public sealed record CheckoutCustomerDto(string FullName, string? PhoneNumber, string? Email);
 
-/// <summary>
-/// The customer as the checkout page shows it in its (read-only) fields. The name is split because the
-/// page has a field per part; <see cref="CheckoutCustomerDto.FullName"/> is what the invoice snapshots.
-/// </summary>
+/// <summary>The customer as the checkout page shows it in its (read-only) fields. The name is split because the page has a field per part; <see cref="CheckoutCustomerDto.FullName"/> is what the invoice snapshots.</summary>
 /// <param name="FirstName">Given name as stored.</param>
 /// <param name="LastName">Family name as stored.</param>
 /// <param name="PhoneNumber">The required number, or null when the account has none.</param>
@@ -24,9 +19,7 @@ public sealed record CheckoutCustomerFieldsDto(
     string? PhoneNumber,
     string? Email);
 
-/// <summary>
-/// Step one of the checkout: the cart priced by the server, the coupon state and who is buying (s13.4.1).
-/// </summary>
+/// <summary>Step one of the checkout: the cart priced by the server, the coupon state and who is buying.</summary>
 /// <param name="Items">The purchasable lines with their effective prices.</param>
 /// <param name="Subtotal">Sum of the line totals after the course-level discounts.</param>
 /// <param name="CouponCode">The applied coupon code, or null when none is applied.</param>
@@ -49,17 +42,12 @@ public sealed record CheckoutSummaryDto(
     string? CustomerEmail,
     bool CouponRemoved);
 
-/// <summary>
-/// The answer to «start the payment»: the order that was opened and where the customer is sent (s13.4.2).
-/// </summary>
+/// <summary>The answer to «start the payment»: the order that was opened and where the customer is sent.</summary>
 /// <param name="OrderId">The pending order.</param>
 /// <param name="RedirectUrl">The gateway address the browser is redirected to.</param>
 public sealed record CheckoutPaymentRequestDto(Guid OrderId, string RedirectUrl);
 
-/// <summary>
-/// The order as the payment result page renders it: what was bought, what was discounted and how the
-/// payment ended (s13.4.3).
-/// </summary>
+/// <summary>The order as the payment result page renders it: what was bought, what was discounted and how the payment ended.</summary>
 /// <param name="Id">The order identifier.</param>
 /// <param name="Status">Stored numeric value of the order state.</param>
 /// <param name="TotalAmount">The payable amount that was charged.</param>

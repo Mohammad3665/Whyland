@@ -5,9 +5,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Content.Faq;
 
-/// <summary>
-/// Represents a Dapper-based query repository for the <c>Faq</c> aggregate.
-/// </summary>
+/// <summary>Represents a Dapper-based query repository for the <c>Faq</c> aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -15,12 +13,7 @@ public class FaqQueryRepository(NpgsqlDataSource dataSource) : IFaqQueryReposito
 {
     const string content = SchemaConstants.Content;
 
-    /// <summary>
-    /// The admin list of FAQs. Paging, sorting and both record counts are produced by the shared
-    /// data-table engine, so a new column is one whitelist entry here and never a new query.
-    /// A free-text search is matched across the title and the answer, which is what the box
-    /// under the table promises.
-    /// </summary>
+    /// <summary>The admin list of FAQs.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {content}."Faqs" f
@@ -30,6 +23,7 @@ public class FaqQueryRepository(NpgsqlDataSource dataSource) : IFaqQueryReposito
         columns: SqlDataTableSpec.ColumnsOf<FaqEntity>("f"),
         searchColumns: ["Title", "Description"]);
 
+    /// <inheritdoc/>
     public Task<IReadOnlyList<FaqPublicItemDto>> GetActiveListAsync(CancellationToken ct = default)
         => DapperFluentQueryBuilder<FaqEntity>.Create(
                 $"{content}.Faqs", x => x.Title, x => x.Description)
@@ -39,6 +33,7 @@ public class FaqQueryRepository(NpgsqlDataSource dataSource) : IFaqQueryReposito
             .TieBreakBy(x => x.Id)
             .GetAllAsync<FaqPublicItemDto>(dataSource, ct);
 
+    /// <inheritdoc/>
     public Task<FaqDto?> GetByIdAsync(FaqId id, CancellationToken ct = default)
         => DapperFluentQueryBuilder<FaqEntity>.Create(
                 $"{content}.Faqs", x => x.Id, x => x.Title, x => x.Description,
@@ -46,6 +41,7 @@ public class FaqQueryRepository(NpgsqlDataSource dataSource) : IFaqQueryReposito
             .Where(x => x.Id, id.Value)
             .GetFirstOrDefaultAsync<FaqDto>(dataSource, ct);
 
+    /// <inheritdoc/>
     public Task<DataTableResult<FaqListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         CancellationToken ct = default)
@@ -53,6 +49,7 @@ public class FaqQueryRepository(NpgsqlDataSource dataSource) : IFaqQueryReposito
 
     /// <summary>Returns the soft-deleted FAQs, newest deletion first.</summary>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     public Task<IReadOnlyList<FaqTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
         => DapperFluentQueryBuilder<FaqEntity>.Create(
                 $"{content}.Faqs",

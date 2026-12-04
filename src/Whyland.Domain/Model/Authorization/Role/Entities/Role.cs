@@ -7,11 +7,7 @@ using UserRoleEntity = Whyland.Domain.Model.Authorization.UserRole.Entities.User
 
 namespace Whyland.Domain.Model.Authorization.Role.Entities;
 
-/// <summary>
-/// A dynamic, manageable collection of permissions (s6.1).
-/// Roles must never be hard-coded as the authorization mechanism;
-/// authorization is evaluated through permission keys (s6.5).
-/// </summary>
+/// <summary>A dynamic, manageable collection of permissions. Roles must never be hard-coded as the authorization mechanism; authorization is evaluated through permission keys.</summary>
 public class Role : BaseEntity<RoleId>, ISoftDeletable
 {
     #region Limits
@@ -31,15 +27,13 @@ public class Role : BaseEntity<RoleId>, ISoftDeletable
     #region Construction
 
     /// <summary>ORM constructor. New records are built through <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private Role() { }
 
-    /// <summary>
-    /// Creates a role after trimming, validating and assigning the inputs. The identifier comes from the
-    /// database sequence and the audit columns from the interceptor, so neither is set here.
-    /// </summary>
+    /// <summary>Creates a role after trimming, validating and assigning the inputs. The identifier comes from the database sequence and the audit columns from the interceptor, so neither is set here.</summary>
     /// <param name="name">Unique role name (e.g. "SuperAdmin"). Will be trimmed.</param>
     /// <param name="title">Human-readable display title (e.g. "System Administrator"). Will be trimmed.</param>
-    /// <param name="isSystem">Whether the role is required by the application and protected against unrestricted deletion (s6.1.3).</param>
+    /// <param name="isSystem">Whether the role is required by the application and protected against unrestricted deletion.</param>
     /// <returns>
     /// A successful <see cref="Result{T}"/> containing the new role,
     /// or a failure describing the first violated invariant.
@@ -52,12 +46,7 @@ public class Role : BaseEntity<RoleId>, ISoftDeletable
         return applied.IsFailure ? applied.Error : role;
     }
 
-    /// <summary>
-    /// Trims, validates and assigns every editable value. Shared by create and update so both paths
-    /// enforce exactly the same rules; on failure the instance is left unchanged. Update hands in the
-    /// current system flag, so this method never changes it. Uniqueness of the name belongs to the
-    /// store, not here — an entity cannot see the other rows.
-    /// </summary>
+    /// <summary>Trims, validates and assigns every editable value.</summary>
     /// <param name="name">Unique role name. Will be trimmed.</param>
     /// <param name="title">Human-readable display title. Will be trimmed.</param>
     /// <param name="isSystem">Whether the role is required by the application.</param>
@@ -90,50 +79,29 @@ public class Role : BaseEntity<RoleId>, ISoftDeletable
 
     #region Properties
 
-    /// <summary>
-    /// Unique role name (e.g. "SuperAdmin").
-    /// </summary>
+    /// <summary>Unique role name (e.g. "SuperAdmin").</summary>
     public string Name { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Human-readable display title (e.g. "System Administrator").
-    /// </summary>
+    /// <summary>Human-readable display title (e.g. "System Administrator").</summary>
     public string Title { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// System roles are required by the application and protected against unrestricted
-    /// deletion/modification (s6.1.3).
-    /// </summary>
+    /// <summary>System roles are required by the application and protected against unrestricted deletion/modification.</summary>
     public bool IsSystem { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
     #endregion
 
     #region Behaviour
 
-    /// <summary>
-    /// Renames the role and gives it a new display title, through the same <see cref="Apply"/>
-    /// the factory uses so an edit cannot loosen an invariant a create refused.
-    /// <para>
-    /// A system role is excluded: its name is the string the seeders and the code refer to, so
-    /// letting the panel rename it would break the very assignment it exists for. System roles are
-    /// read-only in the panel altogether — only the roles an operator created are editable.
-    /// </para>
-    /// </summary>
+    /// <summary>Renames the role and gives it a new display title, through the same <see cref="Apply"/> the factory uses so an edit cannot loosen an invariant a create refused.</summary>
     /// <param name="name">Unique role name. Will be trimmed.</param>
     /// <param name="title">Human-readable display title. Will be trimmed.</param>
     /// <returns>
@@ -148,23 +116,14 @@ public class Role : BaseEntity<RoleId>, ISoftDeletable
         return Apply(name, title, IsSystem);
     }
 
-    /// <summary>
-    /// Marks the role as deleted so the global query filter hides it. The row itself survives for
-    /// the audit trail, but the handler that calls this also clears the role's grants and detaches
-    /// it from every user: a hidden role whose rows still joined would still hand its permissions
-    /// out through <c>GetPermissionKeysAsync</c>, which reads the joins and not the flag.
-    /// </summary>
+    /// <summary>Marks the role as deleted so the global query filter hides it.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted role back into the live list by clearing every deletion stamp. The
-    /// grants and user assignments that the delete handler stripped are not recreated; the operator
-    /// assigns them again from the permissions dialog.
-    /// </summary>
+    /// <summary>Brings a soft-deleted role back into the live list by clearing every deletion stamp.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -176,14 +135,10 @@ public class Role : BaseEntity<RoleId>, ISoftDeletable
 
     #region Relations
 
-    /// <summary>
-    /// The role assignments made to users through this role.
-    /// </summary>
+    /// <summary>The role assignments made to users through this role.</summary>
     public ICollection<UserRoleEntity> UserRoles { get; } = [];
 
-    /// <summary>
-    /// The permissions granted to this role.
-    /// </summary>
+    /// <summary>The permissions granted to this role.</summary>
     public ICollection<RolePermissionEntity> RolePermissions { get; } = [];
 
     #endregion

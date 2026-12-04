@@ -1,11 +1,10 @@
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Reorder;
 
-/// <summary>
-/// Validates the payload produced by dragging article rows.
-/// </summary>
+/// <summary>Validates the payload produced by dragging article rows.</summary>
 public sealed class ReorderBlogPostsCommandValidator : AbstractValidator<ReorderBlogPostsCommand>
 {
     /// <summary>Configures the rules for the reorder payload.</summary>
+    /// <returns>The resulting value.</returns>
     public ReorderBlogPostsCommandValidator()
     {
         RuleFor(x => x.Ordering)

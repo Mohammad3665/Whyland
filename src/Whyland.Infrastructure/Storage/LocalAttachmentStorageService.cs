@@ -9,28 +9,21 @@ using Whyland.Domain.Common.Errors;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Local disk storage for episode attachment documents (s7.8, s8.3.1). Files are written into the
-/// protected media root under names the server generates; the browser reaches them only over the
-/// permission-checked download endpoint, never over static serving.
-/// <para>
-/// Where the format has a recognizable magic number (PDF, archives) it is verified against the
-/// declared file kind; everything else is bounded by the extension allow-list and the size limit.
-/// Internal failures are translation points, not user-facing text: this adapter turns them into
-/// the application's error codes so the boundary resolves the wording.
-/// </para>
-/// </summary>
+/// <summary>Local disk storage for episode attachment documents.</summary>
 public sealed class LocalAttachmentStorageService(
     IOptions<EpisodeAttachmentOptions> options,
     IHostEnvironment environment,
     ILogger<LocalAttachmentStorageService> logger) : IAttachmentStorageService
 {
+    #region Fields
     private const int BufferSize = 81920;
 
     /// <summary>Directory segment the attachment files live in, inside the protected root.</summary>
     private const string AttachmentDirectory = "files";
 
     private readonly EpisodeAttachmentOptions _options = options.Value;
+    #endregion
+    #region Helpers
     private readonly SemaphoreSlim _processingGate = new(1, 1);
 
     /// <inheritdoc />
@@ -183,10 +176,10 @@ public sealed class LocalAttachmentStorageService(
         }
     }
 
-    /// <summary>
-    /// Prefers the transport's declared media type when one was sent and falls back to the
-    /// canonical type of the extension; an empty or opaque declaration is never recorded as-is.
-    /// </summary>
+    /// <summary>Prefers the transport's declared media type when one was sent and falls back to the canonical type of the extension; an empty or opaque declaration is never recorded as-is.</summary>
+    /// <param name="extension">The extension.</param>
+    /// <param name="contentType">The content type.</param>
+    /// <returns>The resulting text.</returns>
     private static string ResolveContentType(string extension, string? contentType)
     {
         var mediaType = string.IsNullOrWhiteSpace(contentType)
@@ -219,10 +212,11 @@ public sealed class LocalAttachmentStorageService(
         [".mp3"] = "audio/mpeg",
     };
 
-    /// <summary>
-    /// Reads just enough of the file to confirm the signature of the formats the platform accepts
-    /// and can cheaply recognize; a mismatch makes the whole upload unacceptable.
-    /// </summary>
+    /// <summary>Reads just enough of the file to confirm the signature of the formats the platform accepts and can cheaply recognize; a mismatch makes the whole upload unacceptable.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="extension">The extension.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
     private static async Task ValidateSignatureAsync(string path, string extension, CancellationToken ct)
     {
         byte[] expectedSignatures = extension switch
@@ -260,10 +254,14 @@ public sealed class LocalAttachmentStorageService(
             throw new InvalidDataException("The file signature does not match the declared file kind.");
     }
 
-    /// <summary>
-    /// Copies the upload to the target file, refusing anything beyond the configured ceiling or
-    /// inconsistent with the declared length, and returns the number of bytes actually read.
-    /// </summary>
+    /// <summary>Copies the upload to the target file, refusing anything beyond the configured ceiling or inconsistent with the declared length, and returns the number of bytes actually read.</summary>
+    /// <param name="source">The source.</param>
+    /// <param name="destinationPath">The destination path.</param>
+    /// <param name="expectedLength">The expected length.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <exception cref="ImageStorageFileTooLargeException">Thrown when the uploaded image exceeds the allowed size.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
+    /// <returns>The resulting number.</returns>
     private async Task<long> CopyToBoundedFileAsync(
         Stream source,
         string destinationPath,
@@ -336,4 +334,5 @@ public sealed class LocalAttachmentStorageService(
         {
         }
     }
+    #endregion
 }

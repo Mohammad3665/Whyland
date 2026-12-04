@@ -2,22 +2,11 @@ using Whyland.Domain.Model.Catalog.Course.Errors;
 
 namespace Whyland.Application.Features.Admin.Courses.Commands.Delete;
 
-/// <summary>
-/// Handles <see cref="DeleteCourseCommand"/> by soft-deleting the course through the command
-/// repository and saving the change via the unit of work.
-/// </summary>
-/// <remarks>
-/// The cover image stays on disk. A soft delete only hides the row, so the course can be brought back
-/// and still find its image; the file is removed by a hard delete, which is the only step after which
-/// no row points at it.
-/// </remarks>
+/// <summary>Handles <see cref="DeleteCourseCommand"/> by soft-deleting the course through the command repository and saving the change via the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing access to course persistence.</param>
 public sealed class DeleteCourseCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<DeleteCourseCommand>
 {
-    /// <summary>
-    /// Soft-deletes the requested course, or returns an error when it does not exist or persistence
-    /// fails.
-    /// </summary>
+    /// <summary>Soft-deletes the requested course, or returns an error when it does not exist or persistence fails.</summary>
     /// <param name="command">The command containing the course identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

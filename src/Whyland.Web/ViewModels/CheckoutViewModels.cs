@@ -4,10 +4,7 @@ using Whyland.Shared.Dtos.Commerce.Checkout;
 
 namespace Whyland.Web.ViewModels;
 
-/// <summary>
-/// Step one of the checkout («تسویه حساب - اطلاعات»): the customer fields, the coupon card and the
-/// priced order summary (s13.4.1).
-/// </summary>
+/// <summary>Step one of the checkout («تسویه حساب - اطلاعات»): the customer fields, the coupon card and the priced order summary.</summary>
 public sealed class CheckoutViewModel
 {
     /// <summary>The summary the application layer computed; never a total from the browser.</summary>
@@ -15,10 +12,7 @@ public sealed class CheckoutViewModel
         new([], 0m, null, 0m, 0m, string.Empty, string.Empty, null, null, false);
 }
 
-/// <summary>
-/// Step two of the checkout («تسویه حساب - پرداخت»): the payment methods this deployment can settle and
-/// the same order summary (s13.4.2).
-/// </summary>
+/// <summary>Step two of the checkout («تسویه حساب - پرداخت»): the payment methods this deployment can settle and the same order summary.</summary>
 public sealed class CheckoutPaymentViewModel
 {
     /// <summary>The summary the application layer computed.</summary>
@@ -32,10 +26,7 @@ public sealed class CheckoutPaymentViewModel
     public PaymentMethod DefaultMethod { get; init; }
 }
 
-/// <summary>
-/// Step three of the checkout («نتیجه پرداخت»): the order as it stands and the invoice it produced, if
-/// any (s13.4.3).
-/// </summary>
+/// <summary>Step three of the checkout («نتیجه پرداخت»): the order as it stands and the invoice it produced, if any.</summary>
 public sealed class PaymentResultViewModel
 {
     /// <summary>The order summary read back through the checkout query.</summary>
@@ -51,6 +42,6 @@ public sealed class PaymentResultViewModel
     public bool IsFailed => !IsPaid && !IsPending;
 }
 
-/// <summary>The local stand-in of a gateway page: the handle and the two outcomes (s9.8).</summary>
+/// <summary>The local stand-in of a gateway page: the handle and the two outcomes.</summary>
 /// <param name="Authority">The attempt the page belongs to.</param>
 public sealed record SimulatedGatewayViewModel(string Authority);

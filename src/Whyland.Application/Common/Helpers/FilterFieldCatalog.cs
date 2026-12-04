@@ -1,18 +1,6 @@
 namespace Whyland.Application.Common.Helpers;
 
-/// <summary>
-/// The single definition of "which fields can a list page be filtered on, and how".
-/// <para>
-/// Every admin table builds its filter picker from the entity that backs it, so an operator can
-/// filter on any column the model has without a page writing its own field list. That makes the
-/// mapping from a CLR property to a picker entry logic that must exist exactly once: a per-page copy
-/// would let the users picker and the roles picker drift apart in what the same operator name means.
-/// </para>
-/// <para>
-/// A page contributes only what is genuinely its own — the Persian labels and the fields it refuses
-/// to expose — and gets the rest from here.
-/// </para>
-/// </summary>
+/// <summary>The single definition of "which fields can a list page be filtered on, and how".</summary>
 public static class FilterFieldCatalog
 {
     #region Operator sets
@@ -45,14 +33,11 @@ public static class FilterFieldCatalog
 
     #region Discovery
 
-    /// <summary>
-    /// Describes every readable property of the entity that a single value can filter on, in
-    /// declaration order. Navigations and collections are skipped, not failed: a page that offers
-    /// them would send a condition the shared engine cannot resolve.
-    /// </summary>
+    /// <summary>Describes every readable property of the entity that a single value can filter on, in declaration order.</summary>
     /// <param name="entityType">The entity whose properties build the picker.</param>
     /// <param name="labels">Persian labels; anything missing keeps its property name.</param>
     /// <param name="hidden">Properties that must never be offered (secrets, soft-delete bookkeeping).</param>
+    /// <returns>The requested rows.</returns>
     public static IReadOnlyList<FilterFieldDto> Describe(
         Type entityType,
         IReadOnlyDictionary<string, string> labels,
@@ -69,12 +54,10 @@ public static class FilterFieldCatalog
             .ToList();
     }
 
-    /// <summary>
-    /// Maps one property to its picker entry, or null when it cannot be filtered by a single
-    /// value (navigations and collections such as the assigned roles).
-    /// </summary>
+    /// <summary>Maps one property to its picker entry, or null when it cannot be filtered by a single value (navigations and collections such as the assigned roles).</summary>
     /// <param name="property">The entity property.</param>
     /// <param name="labels">Persian labels; anything missing keeps its property name.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static FilterFieldDto? Describe(PropertyInfo property, IReadOnlyDictionary<string, string> labels)
     {
         var label = labels.TryGetValue(property.Name, out var text) ? text : property.Name;

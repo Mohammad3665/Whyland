@@ -2,11 +2,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Admin.Episodes.Commands.RemoveVideo;
 
-/// <summary>
-/// Handles <see cref="RemoveEpisodeVideoCommand"/> by clearing the video key and duration on the
-/// episode, persisting that first, and only then deleting the file: a database failure must never
-/// leave a row pointing at a file that is already gone.
-/// </summary>
+/// <summary>Handles <see cref="RemoveEpisodeVideoCommand"/> by clearing the video key and duration on the episode, persisting that first, and only then deleting the file: a database failure must never leave a row pointing at a file that is already gone.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode persistence.</param>
 /// <param name="videoStorage">The protected storage that owns the video file.</param>
 /// <param name="logger">The logger used to record a file that could not be removed.</param>
@@ -16,10 +12,7 @@ public sealed class RemoveEpisodeVideoCommandHandler(
     ILogger<RemoveEpisodeVideoCommandHandler> logger)
     : ICommandHandler<RemoveEpisodeVideoCommand>
 {
-    /// <summary>
-    /// Clears the video of the requested episode and deletes its file, or returns an error when the
-    /// episode does not exist or persistence fails.
-    /// </summary>
+    /// <summary>Clears the video of the requested episode and deletes its file, or returns an error when the episode does not exist or persistence fails.</summary>
     /// <param name="command">The command containing the episode identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

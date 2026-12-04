@@ -4,16 +4,17 @@ using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.Use
 
 namespace Whyland.Application.Features.Admin.InstructorProfiles.Commands.Create;
 
-/// <summary>
-/// Creates an instructor profile after checking the account, storing the optional image and
-/// persisting the aggregate.
-/// </summary>
+/// <summary>Creates an instructor profile after checking the account, storing the optional image and persisting the aggregate.</summary>
 public sealed class CreateInstructorProfileCommandHandler(
     IUnitOfWork unitOfWork,
     IImageStorageService imageStorageService,
     ILogger<CreateInstructorProfileCommandHandler> logger)
     : ICommandHandler<CreateInstructorProfileCommand, InstructorProfileId>
 {
+    /// <summary>Handles <see cref="CreateInstructorProfileCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<InstructorProfileId>> Handle(
         CreateInstructorProfileCommand command,
         CancellationToken ct)

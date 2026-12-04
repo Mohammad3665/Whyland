@@ -1,9 +1,6 @@
 namespace Whyland.Sms.Provider;
 
-/// <summary>
-/// Connection settings for the SMS service, bound from configuration (s11.3.8.1).
-/// The base address and API key are never hard-coded.
-/// </summary>
+/// <summary>Connection settings for the SMS service, bound from configuration. The base address and API key are never hard-coded.</summary>
 public sealed class SmsProviderOptions
 {
     /// <summary>Default configuration section name.</summary>

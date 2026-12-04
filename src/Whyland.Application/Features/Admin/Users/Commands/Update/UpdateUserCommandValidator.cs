@@ -1,11 +1,10 @@
 namespace Whyland.Application.Features.Admin.Users.Commands.Update;
 
-/// <summary>
-/// Validates the edit-user modal; the same field rules as creation, without a password.
-/// </summary>
+/// <summary>Validates the edit-user modal; the same field rules as creation, without a password.</summary>
 public sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
     /// <summary>Configures the validation rules for every editable account field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateUserCommandValidator()
     {
         RuleFor(x => x.FirstName)

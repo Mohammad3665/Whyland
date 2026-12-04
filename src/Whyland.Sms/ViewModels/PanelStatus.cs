@@ -1,10 +1,6 @@
 namespace Whyland.Sms.ViewModels;
 
-/// <summary>
-/// The single place a status becomes a colored badge. Both the Razor partial and the live
-/// SignalR payload read it, so a row pushed to the browser can never disagree with a row the
-/// server rendered.
-/// </summary>
+/// <summary>The single place a status becomes a colored badge. Both the Razor partial and the live SignalR payload read it, so a row pushed to the browser can never disagree with a row the server rendered.</summary>
 public static class PanelStatus
 {
     /// <param name="Label">Persian text shown inside the badge.</param>
@@ -19,6 +15,8 @@ public static class PanelStatus
     };
 
     /// <summary>Badge for any stored status string, falling back to the raw value.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The resulting value.</returns>
     public static Badge BadgeOf(string? status) =>
         status is not null && Badges.TryGetValue(status, out var badge)
             ? badge

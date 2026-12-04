@@ -4,19 +4,13 @@ using Whyland.Application.Common.Authorization;
 
 namespace Whyland.Web.Areas.Admin.Pages.SystemHealth;
 
-/// <summary>
-/// «سلامت سیستم» page: the same probes the orchestrator uses, rendered for the people on call.
-/// </summary>
-/// <remarks>
-/// It exists because a 503 from a probe tells an operator that something is wrong but not what, and
-/// reaching the JSON endpoint from a browser is not a workflow. The page runs the registered checks
-/// on every load — nothing is cached, so what it shows is what a probe would see right now.
-/// </remarks>
+/// <summary>«سلامت سیستم» page: the same probes the orchestrator uses, rendered for the people on call.</summary>
 /// <param name="healthCheckService">Runs the registered probes.</param>
 [HasPermission(Permissions.Dashboard.View)]
 public class IndexModel(HealthCheckService healthCheckService) : PageModel
 {
     /// <summary>The aggregated report the view renders, one row per check.</summary>
+    /// <returns>The resulting value.</returns>
     public HealthReport Report { get; private set; } = new(new Dictionary<string, HealthReportEntry>(), TimeSpan.Zero);
 
     /// <summary>Runs every registered check and keeps the report for the view.</summary>
@@ -28,6 +22,7 @@ public class IndexModel(HealthCheckService healthCheckService) : PageModel
 
     /// <summary>Bootstrap badge class for one check status.</summary>
     /// <param name="status">The status of the check.</param>
+    /// <returns>The resulting text.</returns>
     public static string BadgeClass(HealthStatus status) => status switch
     {
         HealthStatus.Healthy => "badge-light-success",
@@ -37,6 +32,7 @@ public class IndexModel(HealthCheckService healthCheckService) : PageModel
 
     /// <summary>Persian label for one check status.</summary>
     /// <param name="status">The status of the check.</param>
+    /// <returns>The resulting text.</returns>
     public static string StatusLabel(HealthStatus status) => status switch
     {
         HealthStatus.Healthy => "سالم",

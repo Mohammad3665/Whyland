@@ -4,11 +4,7 @@ using System.Text;
 
 namespace Whyland.Sms.Security;
 
-/// <summary>
-/// Human-facing sign-in for the dashboard. Deliberately separate from
-/// <see cref="SmsAuthentication"/>: the API key authenticates services, this cookie
-/// authenticates a person sitting in a browser, and neither can borrow the other's policy.
-/// </summary>
+/// <summary>Human-facing sign-in for the dashboard.</summary>
 public static class PanelAuthentication
 {
     /// <summary>Cookie authentication scheme name.</summary>
@@ -27,19 +23,24 @@ public static class PanelAuthentication
     public static readonly TimeSpan SessionLength = TimeSpan.FromHours(8);
 
     /// <summary>True when both dashboard credentials are configured.</summary>
+    /// <param name="options">The options.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool IsConfigured(SmsServiceOptions options) =>
         !string.IsNullOrWhiteSpace(options.PanelUsername) && !string.IsNullOrWhiteSpace(options.PanelPassword);
 
-    /// <summary>
-    /// Verifies the submitted pair against configuration. Unconfigured credentials always
-    /// fail: an anonymous visitor must never read stored OTP text.
-    /// </summary>
+    /// <summary>Verifies the submitted pair against configuration. Unconfigured credentials always fail: an anonymous visitor must never read stored OTP text.</summary>
+    /// <param name="options">The options.</param>
+    /// <param name="username">The username.</param>
+    /// <param name="password">The password.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool TryVerify(SmsServiceOptions options, string? username, string? password) =>
         IsConfigured(options)
         && FixedTimeEquals(options.PanelUsername!, username)
         && FixedTimeEquals(options.PanelPassword!, password);
 
     /// <summary>Builds the principal stored in the auth cookie (identity only, no secrets).</summary>
+    /// <param name="username">The username.</param>
+    /// <returns>The resulting value.</returns>
     public static ClaimsPrincipal CreatePrincipal(string username)
     {
         var identity = new ClaimsIdentity(

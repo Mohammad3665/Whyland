@@ -1,14 +1,10 @@
 namespace Whyland.Application.Features.Admin.CourseSections.Commands.Update;
 
-/// <summary>
-/// Validates <see cref="UpdateCourseSectionCommand"/> fields against the section domain
-/// constraints.
-/// </summary>
+/// <summary>Validates <see cref="UpdateCourseSectionCommand"/> fields against the section domain constraints.</summary>
 public sealed class UpdateCourseSectionCommandValidator : AbstractValidator<UpdateCourseSectionCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every updatable section field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every updatable section field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateCourseSectionCommandValidator()
     {
         RuleFor(x => x.Id.Value)

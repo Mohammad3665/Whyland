@@ -1,19 +1,13 @@
 ﻿namespace Whyland.Application.Features.Admin.Users.Commands.Create;
 
-/// <summary>
-/// Handles <see cref="CreateUserCommand"/>: keeps the phone number and e-mail unique, stores
-/// only a hashed password, and assigns the selected roles.
-/// </summary>
+/// <summary>Handles <see cref="CreateUserCommand"/>: keeps the phone number and e-mail unique, stores only a hashed password, and assigns the selected roles.</summary>
 /// <param name="unitOfWork">The unit of work providing user persistence.</param>
 /// <param name="passwordHasher">Hashes the initial password; it is never stored in plaintext.</param>
 public sealed class CreateUserCommandHandler(
     IUnitOfWork unitOfWork,
     IPasswordHashService passwordHasher) : ICommandHandler<CreateUserCommand, UserId>
 {
-    /// <summary>
-    /// Creates the account, or returns a uniqueness error when its identifier is already taken
-    /// and a generic error when persistence fails.
-    /// </summary>
+    /// <summary>Creates the account, or returns a uniqueness error when its identifier is already taken and a generic error when persistence fails.</summary>
     /// <param name="command">The values submitted in the create modal.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The new account identifier, or an error.</returns>

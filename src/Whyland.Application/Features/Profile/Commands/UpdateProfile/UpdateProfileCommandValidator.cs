@@ -2,13 +2,11 @@ using Whyland.Domain.Model.Identity.UserProfile.Errors;
 
 namespace Whyland.Application.Features.Profile.Commands.UpdateProfile;
 
-/// <summary>
-/// Validates the edit-profile form against the same field rules the admin account form uses, so one
-/// account cannot store a value through its own page that the panel would refuse.
-/// </summary>
+/// <summary>Validates the edit-profile form against the same field rules the admin account form uses, so one account cannot store a value through its own page that the panel would refuse.</summary>
 public sealed class UpdateProfileCommandValidator : AbstractValidator<UpdateProfileCommand>
 {
     /// <summary>Configures the validation rules for every editable profile field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateProfileCommandValidator()
     {
         RuleFor(x => x.FirstName)

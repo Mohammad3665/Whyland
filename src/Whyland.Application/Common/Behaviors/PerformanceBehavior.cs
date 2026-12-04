@@ -5,16 +5,7 @@ using Whyland.Application.Common.Options;
 
 namespace Whyland.Application.Common.Behaviors;
 
-/// <summary>
-/// Measures every request that reaches a handler and reports the ones over the configured threshold
-/// (s14.4.3).
-/// </summary>
-/// <remarks>
-/// The logging behavior already writes the duration of each request, so this behavior deliberately
-/// stays quiet for the normal case: it only speaks when an operation is slow, which is what an
-/// operator alerts on. Kept separate from <see cref="LoggingBehavior{TRequest,TResponse}"/> so the
-/// threshold, and the metric it feeds, can change without touching the request log.
-/// </remarks>
+/// <summary>Measures every request that reaches a handler and reports the ones over the configured threshold .</summary>
 /// <typeparam name="TRequest">The request type.</typeparam>
 /// <typeparam name="TResponse">The response type.</typeparam>
 /// <param name="logger">The logger the warning is written to.</param>

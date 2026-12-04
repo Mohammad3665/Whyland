@@ -1,18 +1,12 @@
 namespace Whyland.Application.Common.Options;
 
-/// <summary>
-/// Limits and layout of the protected episode-video storage (s7.7, s8.3.2).
-/// Bound from the <c>EpisodeVideo</c> configuration section.
-/// </summary>
+/// <summary>Limits and layout of the protected episode-video storage. Bound from the <c>EpisodeVideo</c> configuration section.</summary>
 public sealed class EpisodeVideoOptions
 {
     /// <summary>Configuration section this class binds from.</summary>
     public const string SectionName = "EpisodeVideo";
 
-    /// <summary>
-    /// Root of the protected media storage, relative to the content root. Static serving of this
-    /// root is blocked, so a file can only be reached through the checked endpoints (s8.1.1).
-    /// </summary>
+    /// <summary>Root of the protected media storage, relative to the content root. Static serving of this root is blocked, so a file can only be reached through the checked endpoints.</summary>
     public string RootPath { get; set; } = "wwwroot/uploads/media";
 
     /// <summary>Directory segment the episode videos are stored in, inside the root.</summary>

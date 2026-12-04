@@ -2,13 +2,7 @@ using Whyland.Shared.Dtos.Public.Search;
 
 namespace Whyland.Application.Features.Public.Content.Queries.PublicSearch;
 
-/// <summary>
-/// Handles <see cref="GetPublicSearchQuery"/> by validating minimum keyword length,
-/// normalizing the search scope, and delegating to <see cref="IUnitOfWork.PublicSearchQueryRepository"/>.
-/// </summary>
-/// <remarks>
-/// Short queries under <see cref="MinQueryLength"/> short-circuit immediately without issuing database round-trips.
-/// </remarks>
+/// <summary>Handles <see cref="GetPublicSearchQuery"/> by validating minimum keyword length, normalizing the search scope, and delegating to <see cref="IUnitOfWork.PublicSearchQueryRepository"/>.</summary>
 /// <param name="unitOfWork">Unit of work exposing <see cref="IUnitOfWork.PublicSearchQueryRepository"/>.</param>
 public sealed class GetPublicSearchQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetPublicSearchQuery, PublicSearchResultDto>
@@ -25,9 +19,7 @@ public sealed class GetPublicSearchQueryHandler(IUnitOfWork unitOfWork)
 
     #region Handling
 
-    /// <summary>
-    /// Validates query inputs and fetches matching published suggestions from the search repository.
-    /// </summary>
+    /// <summary>Validates query inputs and fetches matching published suggestions from the search repository.</summary>
     /// <param name="query">Incoming public autocomplete search request.</param>
     /// <param name="ct">A token to cancel the asynchronous query.</param>
     /// <returns>Grouped autocomplete matches wrapped in a successful <see cref="Result{TData}"/>.</returns>
@@ -53,9 +45,7 @@ public sealed class GetPublicSearchQueryHandler(IUnitOfWork unitOfWork)
 
     #region Helpers
 
-    /// <summary>
-    /// Normalizes arbitrary scope text into one of the canonical values declared on <see cref="PublicSearchScopes"/>.
-    /// </summary>
+    /// <summary>Normalizes arbitrary scope text into one of the canonical values declared on <see cref="PublicSearchScopes"/>.</summary>
     /// <param name="rawScope">Requested scope value from query string or caller.</param>
     /// <returns>Canonical lowercase scope key defaulting to <see cref="PublicSearchScopes.All"/>.</returns>
     private static string NormalizeScope(string? rawScope) =>

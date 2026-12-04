@@ -10,20 +10,14 @@ using Whyland.Infrastructure.Observability;
 
 namespace Whyland.Infrastructure.Video;
 
-/// <summary>
-/// Resolves external video durations from the public metadata of Aparat, YouTube and Vimeo.
-/// <para>
-/// Only a provider id parsed from an allow-listed host is used to build the request. The original
-/// URL is never fetched, so this service cannot be turned into an SSRF probe by entering an
-/// arbitrary address in the episode form.
-/// </para>
-/// </summary>
+/// <summary>Resolves external video durations from the public metadata of Aparat, YouTube and Vimeo.</summary>
 public sealed class ExternalVideoMetadataService(
     IHttpClientFactory httpClientFactory,
     ILogger<ExternalVideoMetadataService> logger) : IExternalVideoMetadataService
 {
     private const int MaxResponseBytes = 2 * 1024 * 1024;
 
+    #region Helpers
     private static readonly Regex YouTubeDuration = new(
         "\"lengthSeconds\"\\s*:\\s*\"?(?<seconds>\\d+)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
@@ -186,6 +180,9 @@ public sealed class ExternalVideoMetadataService(
         id is { Length: 11 } && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
     /// <summary>Reads a bounded response body so a hostile or broken host cannot exhaust memory.</summary>
+    /// <param name="url">The url.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private async Task<string?> GetStringAsync(string url, CancellationToken ct)
     {
         using var httpClient = httpClientFactory.CreateClient(HttpClientNames.ExternalVideo);
@@ -225,4 +222,5 @@ public sealed class ExternalVideoMetadataService(
             ArrayPool<byte>.Shared.Return(rented, clearArray: true);
         }
     }
+    #endregion
 }

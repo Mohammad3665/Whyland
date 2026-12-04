@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.Courses.Commands.Create;
 
-/// <summary>
-/// Command that creates a new course and returns the identifier of the created row.
-/// A cover image is optional; when present it is stored before the row is saved.
-/// </summary>
+/// <summary>Command that creates a new course and returns the identifier of the created row. A cover image is optional; when present it is stored before the row is saved.</summary>
 /// <param name="Name">The course display name.</param>
 /// <param name="LatinName">The Latin name used to generate the slug.</param>
 /// <param name="ShortDescription">The excerpt shown in listings.</param>

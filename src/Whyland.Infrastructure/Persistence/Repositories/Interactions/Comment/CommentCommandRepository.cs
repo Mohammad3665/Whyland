@@ -4,21 +4,22 @@ using CommentEntity = Whyland.Domain.Model.Interactions.Comment.Entities.Comment
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Interactions.Comment;
 
-/// <summary>
-/// The EF Core command repository for the <c>Comment</c> aggregate, backed by the shared
-/// scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Comment</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 public class CommentCommandRepository(WhylandDbContext context) : ICommentCommandRepository
 {
+    /// <inheritdoc/>
     public Task<CommentEntity?> GetByIdAsync(CommentId id, CancellationToken ct = default)
         => context.Comments.FirstOrDefaultAsync(x => x.Id == id, ct);
 
+    /// <inheritdoc/>
     public Task<CommentEntity?> GetDeletedByIdAsync(CommentId id, CancellationToken ct = default)
         => context.Comments.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
 
+    /// <inheritdoc/>
     public async Task AddAsync(CommentEntity comment, CancellationToken ct = default)
         => await context.Comments.AddAsync(comment, ct);
 
+    /// <inheritdoc/>
     public void SoftDelete(CommentEntity comment) => comment.MarkDeleted();
 
     /// <inheritdoc />
@@ -31,8 +32,10 @@ public class CommentCommandRepository(WhylandDbContext context) : ICommentComman
             child.MarkDeleted();
     }
 
+    /// <inheritdoc/>
     public void Restore(CommentEntity comment) => comment.Restore();
 
+    /// <inheritdoc/>
     public void Purge(CommentEntity comment) => context.Comments.Remove(comment);
 
     /// <inheritdoc />
@@ -47,6 +50,10 @@ public class CommentCommandRepository(WhylandDbContext context) : ICommentComman
     }
 
     /// <summary>Collects descendants breadth-first (shallowest first) with cycle protection.</summary>
+    /// <param name="rootId">The root id.</param>
+    /// <param name="includeDeleted">The include deleted.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested rows.</returns>
     private async Task<List<CommentEntity>> CollectDescendantsAsync(
         CommentId rootId,
         bool includeDeleted,

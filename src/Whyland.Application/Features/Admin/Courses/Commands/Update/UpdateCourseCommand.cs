@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.Courses.Commands.Update;
 
-/// <summary>
-/// Command that updates an existing course: every editable value, its category and instructor
-/// links, and optionally its cover image.
-/// </summary>
+/// <summary>Command that updates an existing course: every editable value, its category and instructor links, and optionally its cover image.</summary>
 /// <param name="Id">The identifier of the course to update.</param>
 /// <param name="Name">The course display name.</param>
 /// <param name="LatinName">The Latin name used to generate the slug.</param>

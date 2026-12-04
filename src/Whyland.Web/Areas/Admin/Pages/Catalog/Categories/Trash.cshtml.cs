@@ -8,11 +8,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Categories;
 
-/// <summary>
-/// «سطل اشغال دسته‌بندی‌ها» page: the same table, filter picker and details modal as the live
-/// listing, restricted to the categories that were soft-deleted. Each row can be restored (which
-/// clears the deletion stamp and returns it to the live list) or permanently deleted.
-/// </summary>
+/// <summary>«سطل اشغال دسته‌بندی‌ها» page: the same table, filter picker and details modal as the live listing, restricted to the categories that were soft-deleted.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler.</param>
 [HasPermission(Permissions.Categories.View)]
@@ -25,10 +21,7 @@ public class TrashModel(
     {
     }
 
-    /// <summary>
-    /// Returns the soft-deleted categories in one page. The rows carry the deletion stamp the live
-    /// listing no longer returns, so the details modal can say when and by whom the row was removed.
-    /// </summary>
+    /// <summary>Returns the soft-deleted categories in one page. The rows carry the deletion stamp the live listing no longer returns, so the details modal can say when and by whom the row was removed.</summary>
     /// <param name="filter">Paging, ordering and search parameters.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -55,6 +48,7 @@ public class TrashModel(
 
     /// <summary>Returns the fields the trash table can be filtered or sorted on.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCategoryFilterFieldsQuery(), ct);
@@ -69,6 +63,7 @@ public class TrashModel(
     /// <summary>Returns the accounts the author filters pick from.</summary>
     /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);

@@ -21,16 +21,7 @@ using UserEpisodeProgressEntity = Whyland.Domain.Model.Learning.UserEpisodeProgr
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Course;
 
-/// <summary>
-/// Dapper-backed read side of the public catalog (s7.2, s13.2).
-/// </summary>
-/// <remarks>
-/// Every statement starts from the published, non-deleted rows and is assembled by the shared query
-/// builder. The generic filter names a whitelisted public column - a property of the course, a
-/// membership through its categories or instructors, or the free/paid flag - so a browser can never
-/// reach an identifier, an audit column or the visibility status. A condition for a name that was
-/// never registered is dropped by the engine instead of reaching the SQL.
-/// </remarks>
+/// <summary>Dapper-backed read side of the public catalog.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : IPublicCourseQueryRepository
 {
@@ -86,10 +77,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
              ELSE '{UploadsRoot}' || t0."MainImage" END
         """;
 
-    /// <summary>
-    /// The price after the course-level discount, computed exactly like <c>Course.GetEffectivePrice</c>
-    /// so the card, the course page and the cart all quote the same number (s7.2.5).
-    /// </summary>
+    /// <summary>The price after the course-level discount, computed exactly like <c>Course.GetEffectivePrice</c> so the card, the course page and the cart all quote the same number.</summary>
     private static readonly string FinalPriceColumn = """
         CASE
             WHEN t0."Price" IS NULL THEN NULL
@@ -364,7 +352,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
             .GetAllAsync<EpisodeRow>(dataSource, ct);
 
         // The attachments of the whole course are read in one statement and grouped, so the
-        // curriculum lists every file under its own episode without a query per row (s7.8).
+        // curriculum lists every file under its own episode without a query per row.
         var episodeIds = episodes.Select(x => (object?)x.Id).ToList();
 
         var attachments = episodeIds.Count == 0
@@ -596,7 +584,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
             .Select(x => x.EpisodeId)
             // A finished row carries a completion stamp; a position within three seconds of the end
             // also counts, which is how a viewing recorded before the threshold existed still draws
-            // as watched in the curriculum (s7.7.4.1).
+            // as watched in the curriculum.
             .SelectExpression(
                 "(t0.\"CompletedAt\" IS NOT NULL OR (COALESCE(EXTRACT(EPOCH FROM ep.\"Duration\"), 0) > 0 " +
                 "AND COALESCE(EXTRACT(EPOCH FROM t0.\"LastWatchedPosition\"), 0) " +
@@ -634,6 +622,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
 
     /// <summary>Formats a number for a condition value without depending on the host culture.</summary>
     /// <param name="value">The number.</param>
+    /// <returns>The resulting text.</returns>
     private static string Text(long value) => value.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>One section header read before its episodes.</summary>

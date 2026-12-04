@@ -1,18 +1,12 @@
 namespace Whyland.Shared.Enums;
 
-/// <summary>
-/// Defines the available sort directions.
-/// </summary>
+/// <summary>Defines the available sort directions.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum SortType
 {
-    /// <summary>
-    /// Sort in ascending order (A to Z, 0 to 9).
-    /// </summary>
+    /// <summary>Sort in ascending order (A to Z, 0 to 9).</summary>
     Asc = 0,
 
-    /// <summary>
-    /// Sort in descending order (Z to A, 9 to 0).
-    /// </summary>
+    /// <summary>Sort in descending order (Z to A, 9 to 0).</summary>
     Desc = 1
 }

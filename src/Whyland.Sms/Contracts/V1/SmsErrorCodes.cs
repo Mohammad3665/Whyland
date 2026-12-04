@@ -1,9 +1,6 @@
 namespace Whyland.Sms.Contracts.V1;
 
-/// <summary>
-/// Every error code the v1 contract may return. Callers branch on these values, so the
-/// strings are part of the published API contract and must not change without a version bump.
-/// </summary>
+/// <summary>Every error code the v1 contract may return. Callers branch on these values, so the strings are part of the published API contract and must not change without a version bump.</summary>
 public static class SmsErrorCodes
 {
     /// <summary>Header X-Sms-Api-Key is missing or does not match the configured key.</summary>

@@ -1,11 +1,11 @@
 namespace Whyland.Application.Features.Auth.Registration.CompleteRegistration;
 
-/// <summary>
-/// Validates the registration-completion fields before any work happens.
-/// </summary>
+/// <summary>Validates the registration-completion fields before any work happens.</summary>
 public sealed class CompleteRegistrationCommandValidator : AbstractValidator<CompleteRegistrationCommand>
 {
     /// <summary>Configures rules: ticket required, first/last name required, password optional but strong when set.</summary>
+    /// <param name="options">The options.</param>
+    /// <returns>The resulting value.</returns>
     public CompleteRegistrationCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.Ticket)

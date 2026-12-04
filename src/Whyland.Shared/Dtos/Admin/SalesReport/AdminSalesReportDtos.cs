@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Admin.SalesReport;
 
-/// <summary>
-/// Aggregate financial and order volume metrics for the selected admin sales report date range.
-/// </summary>
+/// <summary>Aggregate financial and order volume metrics for the selected admin sales report date range.</summary>
 /// <param name="GrossRevenue">Total order value before coupon discounts (<see cref="NetRevenue"/> + <see cref="TotalDiscounts"/>).</param>
 /// <param name="TotalDiscounts">Sum of coupon discount amounts applied across paid orders.</param>
 /// <param name="NetRevenue">Actual collected net revenue from paid orders in Toman.</param>
@@ -23,9 +21,7 @@ public sealed record AdminSalesReportKpiDto(
     int CancelledOrders,
     decimal AverageOrderValue);
 
-/// <summary>
-/// Single Jalali calendar bucket (day or month) rendered on the sales report timeline chart.
-/// </summary>
+/// <summary>Single Jalali calendar bucket (day or month) rendered on the sales report timeline chart.</summary>
 /// <param name="Label">Localized Jalali date or month label plotted along the horizontal axis.</param>
 /// <param name="NetRevenue">Paid net revenue collected during the bucket in Toman.</param>
 /// <param name="DiscountAmount">Total coupon discounts granted on paid orders during the bucket in Toman.</param>
@@ -36,9 +32,7 @@ public sealed record AdminSalesReportPointDto(
     decimal DiscountAmount,
     int PaidOrdersCount);
 
-/// <summary>
-/// Per-course sales performance summary ranked by gross item revenue.
-/// </summary>
+/// <summary>Per-course sales performance summary ranked by gross item revenue.</summary>
 /// <param name="CourseId">Unique catalog course identifier.</param>
 /// <param name="CourseName">Course display title.</param>
 /// <param name="CourseSlug">Course URL slug.</param>
@@ -51,9 +45,7 @@ public sealed record AdminSalesReportCourseDto(
     int UnitsSold,
     decimal TotalRevenue);
 
-/// <summary>
-/// Promotional coupon usage and revenue impact breakdown for paid orders.
-/// </summary>
+/// <summary>Promotional coupon usage and revenue impact breakdown for paid orders.</summary>
 /// <param name="CouponId">Coupon identifier when still present.</param>
 /// <param name="CouponCode">Promotional coupon code.</param>
 /// <param name="UsesCount">Number of paid orders that redeemed this coupon inside the period.</param>
@@ -66,9 +58,7 @@ public sealed record AdminSalesReportCouponDto(
     decimal TotalDiscount,
     decimal AttributedRevenue);
 
-/// <summary>
-/// Payment channel breakdown aggregating transaction counts and settled totals per gateway.
-/// </summary>
+/// <summary>Payment channel breakdown aggregating transaction counts and settled totals per gateway.</summary>
 /// <param name="MethodValue">Numeric <c>PaymentMethod</c> enumeration value.</param>
 /// <param name="MethodLabel">Localized Persian payment gateway name.</param>
 /// <param name="SuccessfulCount">Count of successful payment attempts on this method.</param>
@@ -81,9 +71,7 @@ public sealed record AdminSalesReportPaymentMethodDto(
     int FailedCount,
     decimal TotalAmount);
 
-/// <summary>
-/// Individual order line item displayed in the sales report ledger table and CSV export.
-/// </summary>
+/// <summary>Individual order line item displayed in the sales report ledger table and CSV export.</summary>
 /// <param name="OrderId">Unique order identifier.</param>
 /// <param name="OrderNumber">Short reference code formatted as <c>ORD-XXXXXXXX</c>.</param>
 /// <param name="CustomerName">Full display name of the purchasing account.</param>
@@ -108,9 +96,7 @@ public sealed record AdminSalesReportOrderRowDto(
     int StatusValue,
     string StatusLabel);
 
-/// <summary>
-/// Complete analytical snapshot backing the Admin Sales Report page and CSV export handler.
-/// </summary>
+/// <summary>Complete analytical snapshot backing the Admin Sales Report page and CSV export handler.</summary>
 /// <param name="FromDate">Inclusive start date (UTC calendar date).</param>
 /// <param name="ToDate">Inclusive end date (UTC calendar date).</param>
 /// <param name="IsDailyGranularity"><see langword="true"/> when timeline buckets represent individual Jalali days; <see langword="false"/> for Jalali months.</param>

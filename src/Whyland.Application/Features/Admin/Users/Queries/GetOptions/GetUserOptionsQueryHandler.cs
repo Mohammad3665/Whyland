@@ -2,11 +2,7 @@ using Whyland.Application.Common.Authorization;
 
 namespace Whyland.Application.Features.Admin.Users.Queries.GetOptions;
 
-/// <summary>
-/// Handles <see cref="GetUserOptionsQuery"/> by reading the accounts that hold the permission
-/// behind the requested author field. The mapping lives here so a client can only ever ask for
-/// one of the three known fields and cannot enumerate the holders of an arbitrary permission.
-/// </summary>
+/// <summary>Handles <see cref="GetUserOptionsQuery"/> by reading the accounts that hold the permission behind the requested author field.</summary>
 /// <param name="unitOfWork">The unit of work providing access to user query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public sealed class GetUserOptionsQueryHandler(
@@ -14,10 +10,7 @@ public sealed class GetUserOptionsQueryHandler(
     ILogger<GetUserOptionsQueryHandler> logger) :
     IQueryHandler<GetUserOptionsQuery, IReadOnlyList<UserOptionDto>>
 {
-    /// <summary>
-    /// The permission each audit-author filter implies. An account is never soft-deleted — disabling
-    /// is the supported state change — so there is no «حذف شده توسط» column to fill.
-    /// </summary>
+    /// <summary>The permission each audit-author filter implies. An account is never soft-deleted — disabling is the supported state change — so there is no «حذف شده توسط» column to fill.</summary>
     private static readonly Dictionary<string, string> FieldPermissions =
         new(StringComparer.OrdinalIgnoreCase)
         {
@@ -28,12 +21,10 @@ public sealed class GetUserOptionsQueryHandler(
             [nameof(BlogPost.AuthorId)] = Permissions.Blogs.Create,
         };
 
-    /// <summary>
-    /// Returns the accounts able to perform the action named by the field, or a masked error
-    /// when the read fails. An unknown field yields an empty list rather than the whole table.
-    /// </summary>
+    /// <summary>Returns the accounts able to perform the action named by the field, or a masked error when the read fails. An unknown field yields an empty list rather than the whole table.</summary>
     /// <param name="query">The query, carrying the filter field name.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<IReadOnlyList<UserOptionDto>>> Handle(
         GetUserOptionsQuery query, CancellationToken ct)
     {

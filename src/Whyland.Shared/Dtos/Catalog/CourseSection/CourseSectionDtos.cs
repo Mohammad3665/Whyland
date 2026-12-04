@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Catalog.CourseSection;
 
-/// <summary>
-/// Read model representing one section of a course's curriculum in the admin list.
-/// </summary>
+/// <summary>Read model representing one section of a course's curriculum in the admin list.</summary>
 /// <param name="Id">The unique identifier of the section.</param>
 /// <param name="CourseId">The course the section belongs to.</param>
 /// <param name="Title">The section title.</param>

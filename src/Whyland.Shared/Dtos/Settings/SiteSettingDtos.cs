@@ -2,13 +2,7 @@ using Whyland.Shared.Constants;
 
 namespace Whyland.Shared.Dtos.Settings;
 
-/// <summary>
-/// Full admin read row for one <c>SiteSetting</c> record inside a group.
-/// </summary>
-/// <remarks>
-/// Includes audit timestamps and the resolved actor display name so admin cards can show when and
-/// by whom each settings group was last updated.
-/// </remarks>
+/// <summary>Full admin read row for one <c>SiteSetting</c> record inside a group.</summary>
 /// <param name="Id">Unique persisted identifier of the setting entry.</param>
 /// <param name="Key">Unique dot-delimited setting lookup key.</param>
 /// <param name="Value">Current persisted value, or null when cleared/empty.</param>
@@ -31,13 +25,7 @@ public sealed record SiteSettingItemDto(
     DateTime? UpdatedAt,
     string? LastModifiedByName);
 
-/// <summary>
-/// Minimal public read row returned for cached site configuration reads.
-/// </summary>
-/// <remarks>
-/// Excludes internal admin audit fields so only lightweight public keys and values enter the
-/// application cache snapshot.
-/// </remarks>
+/// <summary>Minimal public read row returned for cached site configuration reads.</summary>
 /// <param name="Key">Unique dot-delimited setting lookup key.</param>
 /// <param name="Value">Configured string value, or null when unset.</param>
 /// <param name="Group">Numeric identifier of the owning setting group.</param>
@@ -48,25 +36,14 @@ public sealed record SiteSettingPublicItemDto(
     int Group,
     int DataType);
 
-/// <summary>
-/// Represents one active root-level category displayed in the public footer navigation.
-/// </summary>
-/// <remarks>
-/// Mapped straight to <c>/courses?category={Id}</c> links in the public layout footer column.
-/// </remarks>
+/// <summary>Represents one active root-level category displayed in the public footer navigation.</summary>
 /// <param name="Id">Identifier of the root category passed as the <c>category</c> filter query.</param>
 /// <param name="Name">Localized display title of the category.</param>
 public sealed record FooterCategoryLinkDto(
     long Id,
     string Name);
 
-/// <summary>
-/// Admin view payload for one setting group, carrying its key/value dictionary and resolved audit stamp.
-/// </summary>
-/// <remarks>
-/// Returned both when initially rendering an admin settings page and immediately after saving a
-/// modal update via AJAX so the view can refresh in place without a full reload.
-/// </remarks>
+/// <summary>Admin view payload for one setting group, carrying its key/value dictionary and resolved audit stamp.</summary>
 /// <param name="Group">Numeric identifier of the loaded setting group.</param>
 /// <param name="Values">Dictionary mapping each key in the group to its current stored value.</param>
 /// <param name="LastUpdatedAt">UTC timestamp of the newest update or seed in the group, if any.</param>
@@ -77,14 +54,7 @@ public sealed record SiteSettingGroupViewDto(
     DateTime? LastUpdatedAt,
     string? LastUpdatedByName);
 
-/// <summary>
-/// Strongly-typed snapshot of every public setting with shipped defaults as fallback when a key is empty or missing.
-/// </summary>
-/// <remarks>
-/// Cached in distributed/in-memory cache via <c>SiteSettingsSnapshotReader</c> and invalidated on every
-/// admin setting mutation so public layouts, landing pages, SEO metadata and invoice PDFs share a single
-/// consistent view of site configuration.
-/// </remarks>
+/// <summary>Strongly-typed snapshot of every public setting with shipped defaults as fallback when a key is empty or missing.</summary>
 public sealed class SiteSettingsSnapshotDto
 {
     #region Shipped Default Constants
@@ -328,15 +298,7 @@ public sealed class SiteSettingsSnapshotDto
 
     #region Mapping
 
-    /// <summary>
-    /// Materializes a strongly-typed <see cref="SiteSettingsSnapshotDto"/> from raw key/value pairs.
-    /// </summary>
-    /// <remarks>
-    /// Required branding and copy properties transparently fall back to their shipped template defaults
-    /// whenever the corresponding row is missing or cleared (e.g. resetting an uploaded logo back to the
-    /// built-in logo), whereas strictly optional settings (such as map embed or social links) yield <c>null</c>
-    /// when blank so the UI omits their widgets cleanly.
-    /// </remarks>
+    /// <summary>Materializes a strongly-typed <see cref="SiteSettingsSnapshotDto"/> from raw key/value pairs.</summary>
     /// <param name="map">Read-only lookup dictionary of persisted public site setting keys and values.</param>
     /// <returns>A populated <see cref="SiteSettingsSnapshotDto"/> ready for layout, view and PDF rendering.</returns>
     public static SiteSettingsSnapshotDto FromValues(IReadOnlyDictionary<string, string?> map)

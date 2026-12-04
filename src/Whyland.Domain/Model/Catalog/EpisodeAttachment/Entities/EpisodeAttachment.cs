@@ -4,11 +4,7 @@ using Whyland.Shared.Results;
 
 namespace Whyland.Domain.Model.Catalog.EpisodeAttachment.Entities;
 
-/// <summary>
-/// A downloadable attachment of an episode (s7.8).
-/// Count/size/extension limits are configuration-driven and enforced server-side;
-/// file metadata is persisted while the binary lives in protected wwwroot storage (s7.8, s8.1).
-/// </summary>
+/// <summary>A downloadable attachment of an episode. Count/size/extension limits are configuration-driven and enforced server-side; file metadata is persisted while the binary lives in protected wwwroot storage.</summary>
 public class EpisodeAttachment : BaseEntity<EpisodeAttachmentId>, ISoftDeletable
 {
     #region Limits
@@ -30,66 +26,42 @@ public class EpisodeAttachment : BaseEntity<EpisodeAttachmentId>, ISoftDeletable
 
     #region Properties
 
-    /// <summary>
-    /// The episode the attachment belongs to.
-    /// </summary>
+    /// <summary>The episode the attachment belongs to.</summary>
     public EpisodeId EpisodeId { get; private set; }
 
-    /// <summary>
-    /// The episode the attachment belongs to.
-    /// </summary>
+    /// <summary>The episode the attachment belongs to.</summary>
     public EpisodeEntity Episode { get; private set; } = null!;
 
-    /// <summary>
-    /// The display/download file name shown to the user.
-    /// </summary>
+    /// <summary>The display/download file name shown to the user.</summary>
     public string FileName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Server-managed storage reference under protected wwwroot. Must never expose
-    /// physical paths or allow arbitrary path traversal (s8.1.1, s8.5).
-    /// </summary>
+    /// <summary>Server-managed storage reference under protected wwwroot. Must never expose physical paths or allow arbitrary path traversal.</summary>
     public string StoragePath { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The MIME content type used when serving the download.
-    /// </summary>
+    /// <summary>The MIME content type used when serving the download.</summary>
     public string ContentType { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Size in bytes; validated against the configured maximum.
-    /// </summary>
+    /// <summary>Size in bytes; validated against the configured maximum.</summary>
     public long Size { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create instances via <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private EpisodeAttachment() { }
 
-    /// <summary>
-    /// Creates a new attachment after validating the metadata produced by the storage layer.
-    /// The storage key is generated server-side and is never the browser's file name.
-    /// </summary>
+    /// <summary>Creates a new attachment after validating the metadata produced by the storage layer. The storage key is generated server-side and is never the browser's file name.</summary>
     /// <param name="episodeId">The episode the attachment belongs to.</param>
     /// <param name="fileName">The sanitized display name of the file.</param>
     /// <param name="storagePath">The server-generated storage key.</param>
@@ -116,20 +88,14 @@ public class EpisodeAttachment : BaseEntity<EpisodeAttachmentId>, ISoftDeletable
 
     #region Behaviour
 
-    /// <summary>
-    /// Marks the attachment as deleted so the global query filter hides it. The file itself is removed
-    /// by the storage layer before this is called.
-    /// </summary>
+    /// <summary>Marks the attachment as deleted so the global query filter hides it. The file itself is removed by the storage layer before this is called.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted attachment back into the live list by clearing every deletion stamp.
-    /// The file itself was never removed by the soft delete, so the download works again.
-    /// </summary>
+    /// <summary>Brings a soft-deleted attachment back into the live list by clearing every deletion stamp. The file itself was never removed by the soft delete, so the download works again.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -137,10 +103,7 @@ public class EpisodeAttachment : BaseEntity<EpisodeAttachmentId>, ISoftDeletable
         DeletedBy = null;
     }
 
-    /// <summary>
-    /// Validates and assigns the file metadata. Shared with create so the rules live in one place;
-    /// on failure the instance is left unchanged.
-    /// </summary>
+    /// <summary>Validates and assigns the file metadata. Shared with create so the rules live in one place; on failure the instance is left unchanged.</summary>
     /// <param name="fileName">The sanitized display name of the file.</param>
     /// <param name="storagePath">The server-generated storage key.</param>
     /// <param name="contentType">The MIME type resolved from the validated file.</param>

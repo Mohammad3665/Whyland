@@ -1,8 +1,6 @@
 namespace Whyland.Web.Areas.Admin.Models;
 
-/// <summary>
-/// A single breadcrumb node rendered by the admin breadcrumb trail.
-/// </summary>
+/// <summary>A single breadcrumb node rendered by the admin breadcrumb trail.</summary>
 public class BreadcrumbItem
 {
     /// <summary>Display text of the breadcrumb node.</summary>

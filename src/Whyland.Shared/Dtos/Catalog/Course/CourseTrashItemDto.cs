@@ -1,10 +1,6 @@
 namespace Whyland.Shared.Dtos.Catalog.Course;
 
-/// <summary>
-/// One row of the course trash: the live listing columns plus the deletion stamp. The enum columns
-/// stay numeric, exactly as the live read model stores them, so the page maps them to its badges.
-/// The parameter order mirrors the SQL select order; Dapper binds a positional record in that order.
-/// </summary>
+/// <summary>One row of the course trash: the live listing columns plus the deletion stamp.</summary>
 public sealed record CourseTrashItemDto(
     long Id,
     string Name,

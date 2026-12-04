@@ -1,11 +1,10 @@
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Create;
 
-/// <summary>
-/// Validates <see cref="CreateBlogPostCommand"/> fields against the blog post domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="CreateBlogPostCommand"/> fields against the blog post domain constraints.</summary>
 public sealed class CreateBlogPostCommandValidator : AbstractValidator<CreateBlogPostCommand>
 {
     /// <summary>Configures the validation rules for every new blog post field.</summary>
+    /// <returns>The resulting value.</returns>
     public CreateBlogPostCommandValidator()
     {
         RuleFor(x => x.Title)

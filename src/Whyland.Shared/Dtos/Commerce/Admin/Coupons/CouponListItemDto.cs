@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Commerce.Admin.Coupons;
 
-/// <summary>
-/// One row of the admin coupon table, and at the same time everything the edit form shows: the coupon
-/// definition plus the usage counter and the derived state, so opening the modal needs no second call.
-/// </summary>
+/// <summary>One row of the admin coupon table, and at the same time everything the edit form shows: the coupon definition plus the usage counter and the derived state, so opening the modal needs no second call.</summary>
 /// <param name="Id">The coupon identifier.</param>
 /// <param name="Code">The normalized code the customer types.</param>
 /// <param name="Type">Stored numeric value of <c>CouponType</c> (0 = percentage, 1 = fixed amount).</param>

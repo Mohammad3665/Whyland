@@ -1,10 +1,6 @@
 namespace Whyland.Shared.Dtos.Identity.User;
 
-/// <summary>
-/// Everything the admin details modal shows about one account: identity fields, the
-/// password state, the assigned roles, the profile data and the login-security counters.
-/// Dates stay UTC and are rendered as Persian dates by the page script.
-/// </summary>
+/// <summary>Everything the admin details modal shows about one account: identity fields, the password state, the assigned roles, the profile data and the login-security counters.</summary>
 /// <param name="Id">The user identifier.</param>
 /// <param name="FirstName">Given name.</param>
 /// <param name="LastName">Family name.</param>
@@ -19,7 +15,7 @@ namespace Whyland.Shared.Dtos.Identity.User;
 /// <param name="Gender">Profile gender as the enum name ("Male"/"Female"), when set.</param>
 /// <param name="Providers">External login providers linked to the account (e.g. "Google").</param>
 /// <param name="LastLoginAt">UTC time of the last successful login, when any.</param>
-/// <param name="FailedLoginAttempts">Consecutive failed password logins (s15.1.4).</param>
+/// <param name="FailedLoginAttempts">Consecutive failed password logins.</param>
 /// <param name="LockoutUntil">UTC time until password login is blocked, when locked.</param>
 /// <param name="CreatedAt">UTC time the account was created.</param>
 /// <param name="UpdatedAt">UTC time of the last modification, when any.</param>

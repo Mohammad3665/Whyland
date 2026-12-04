@@ -1,9 +1,6 @@
 namespace Whyland.Infrastructure.Persistence.Context;
 
-/// <summary>
-/// Constants for the logical schema groups used to organize tables in PostgreSQL.
-/// Each bounded area of the system owns exactly one schema (s3.8 of the SRS).
-/// </summary>
+/// <summary>Constants for the PostgreSQL schema groups; each bounded area of the system owns one schema.</summary>
 public static class SchemaConstants
 {
     /// <summary>Authentication, profiles, roles and permissions.</summary>

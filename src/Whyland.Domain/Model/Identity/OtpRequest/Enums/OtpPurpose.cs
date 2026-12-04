@@ -1,9 +1,6 @@
 ﻿namespace Whyland.Domain.Model.Identity.OtpRequest.Enums;
 
-/// <summary>
-/// Why a one-time code was sent. A code of one purpose must never be accepted for another, so the
-/// purpose is stored on the row and every lookup filters on it (s5.1.4, s5.4).
-/// </summary>
+/// <summary>Why a one-time code was sent. A code of one purpose must never be accepted for another, so the purpose is stored on the row and every lookup filters on it.</summary>
 public enum OtpPurpose
 {
     /// <summary>Signing in with a phone number — also the purpose of codes issued before this existed.</summary>

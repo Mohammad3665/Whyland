@@ -2,14 +2,7 @@ using Whyland.Domain.Model.Settings.SiteSetting.Enums;
 
 namespace Whyland.Web.Areas.Admin.Pages.SiteSettings.Seo;
 
-/// <summary>
-/// «تنظیمات سئو» page (sections 12.1 / 12.2 of the UI/UX doc):
-/// manages default meta title, meta description, meta keywords and Open Graph sharing image.
-/// </summary>
-/// <remarks>
-/// Protected by <see cref="Permissions.Settings.View"/> on GET and delegates reads and modal
-/// mutations to <see cref="SiteSettingsPageModel"/>.
-/// </remarks>
+/// <summary>«تنظیمات سئو» page (sections 12.1 / 12.2 of the UI/UX doc): manages default meta title, meta description, meta keywords and Open Graph sharing image.</summary>
 /// <param name="dispatcher">CQRS dispatcher forwarded to <see cref="SiteSettingsPageModel"/>.</param>
 /// <param name="authorizationService">Authorization service verifying write permissions on save.</param>
 [HasPermission(Permissions.Settings.View)]

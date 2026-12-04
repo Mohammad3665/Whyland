@@ -4,10 +4,7 @@ using CouponEntity = Whyland.Domain.Model.Commerce.Coupon.Entities.Coupon;
 
 namespace Whyland.Application.Features.Admin.Commerce.Coupons.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetCouponFilterFieldsQuery"/> by describing the coupon's own properties through
-/// the shared <see cref="FilterFieldCatalog"/>.
-/// </summary>
+/// <summary>Handles <see cref="GetCouponFilterFieldsQuery"/> by describing the coupon's own properties through the shared <see cref="FilterFieldCatalog"/>.</summary>
 public sealed class GetCouponFilterFieldsQueryHandler :
     IQueryHandler<GetCouponFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -25,11 +22,7 @@ public sealed class GetCouponFilterFieldsQueryHandler :
         ["IsActive"] = "فعال",
     };
 
-    /// <summary>
-    /// Properties that must never be offered: the identifier and the soft-delete/audit columns are
-    /// bookkeeping, and a deleted coupon never appears in the list. <c>HasUsageLeft</c> is derived in
-    /// memory, so it has no column to filter on — the usage fields next to it do.
-    /// </summary>
+    /// <summary>Properties that must never be offered: the identifier and the soft-delete/audit columns are bookkeeping, and a deleted coupon never appears in the list.</summary>
     private static readonly string[] Hidden =
     [
         "Id",
@@ -43,12 +36,10 @@ public sealed class GetCouponFilterFieldsQueryHandler :
         "UpdatedBy",
     ];
 
-    /// <summary>
-    /// Returns the filterable fields of a coupon: the entity's own properties, the type dressed with
-    /// the page's Persian wording and the status the query repository derives in SQL.
-    /// </summary>
+    /// <summary>Returns the filterable fields of a coupon: the entity's own properties, the type dressed with the page's Persian wording and the status the query repository derives in SQL.</summary>
     /// <param name="query">The query being handled.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetCouponFilterFieldsQuery query,
         CancellationToken ct)

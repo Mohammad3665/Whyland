@@ -2,10 +2,7 @@ using Whyland.Domain.Model.Interactions.Comment.Errors;
 
 namespace Whyland.Application.Features.Admin.Comments.Commands.Delete;
 
-/// <summary>
-/// Handles <see cref="DeleteCommentCommand"/> by soft-deleting the row, so the moderation action
-/// keeps the audit trail and the thread under it stays readable.
-/// </summary>
+/// <summary>Handles <see cref="DeleteCommentCommand"/> by soft-deleting the row, so the moderation action keeps the audit trail and the thread under it stays readable.</summary>
 /// <param name="unitOfWork">Gives access to the comment repositories.</param>
 public sealed class DeleteCommentCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<DeleteCommentCommand>
 {

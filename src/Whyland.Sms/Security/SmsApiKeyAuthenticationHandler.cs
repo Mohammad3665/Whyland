@@ -5,14 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 
 namespace Whyland.Sms.Security;
 
-/// <summary>
-/// Validates the X-Sms-Api-Key header against SmsService:ApiKey. The comparison is
-/// constant-time and the key is never written to logs or responses.
-/// <para>
-/// With no key configured every request is rejected, so an accidentally unconfigured
-/// simulator cannot serve traffic even in development.
-/// </para>
-/// </summary>
+/// <summary>Validates the X-Sms-Api-Key header against SmsService:ApiKey. The comparison is constant-time and the key is never written to logs or responses.</summary>
 public sealed class SmsApiKeyAuthenticationHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> schemeOptions,
     IOptionsMonitor<SmsServiceOptions> settings,

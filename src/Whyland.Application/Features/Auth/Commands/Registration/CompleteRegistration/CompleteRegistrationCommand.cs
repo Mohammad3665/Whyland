@@ -1,10 +1,6 @@
 namespace Whyland.Application.Features.Auth.Registration.CompleteRegistration;
 
-/// <summary>
-/// Completes registration for a phone that was verified by a login code but has no account yet (s5.3).
-/// The <paramref name="Ticket"/> proves the phone was verified; it is single-use and short-lived.
-/// The account is created and the user is signed in in one step.
-/// </summary>
+/// <summary>Completes registration for a phone that was verified by a login code but has no account yet.</summary>
 /// <param name="Ticket">The single-use registration ticket returned by the verify step.</param>
 /// <param name="FirstName">The user's first name.</param>
 /// <param name="LastName">The user's last name.</param>

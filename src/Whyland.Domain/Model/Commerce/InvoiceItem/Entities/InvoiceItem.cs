@@ -2,9 +2,7 @@
 
 namespace Whyland.Domain.Model.Commerce.InvoiceItem.Entities;
 
-/// <summary>
-/// A single invoiced course line with its price snapshot, frozen at issue time (s5.8).
-/// </summary>
+/// <summary>A single invoiced course line with its price snapshot, frozen at issue time.</summary>
 public class InvoiceItem : BaseEntity<InvoiceItemId>
 {
     #region Limits
@@ -20,55 +18,39 @@ public class InvoiceItem : BaseEntity<InvoiceItemId>
 
     #region Properties
 
-    /// <summary>
-    /// The parent invoice.
-    /// </summary>
+    /// <summary>The parent invoice.</summary>
     public InvoiceId InvoiceId { get; private set; }
 
-    /// <summary>
-    /// Snapshot of the invoiced course identifier.
-    /// </summary>
+    /// <summary>Snapshot of the invoiced course identifier.</summary>
     public CourseId CourseId { get; private set; }
 
-    /// <summary>
-    /// Snapshot of the course name at issue time.
-    /// </summary>
+    /// <summary>Snapshot of the course name at issue time.</summary>
     public string ProductName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Number of courses invoiced on this line.
-    /// </summary>
+    /// <summary>Number of courses invoiced on this line.</summary>
     public int Quantity { get; private set; }
 
-    /// <summary>
-    /// Snapshot of the single-course price.
-    /// </summary>
+    /// <summary>Snapshot of the single-course price.</summary>
     public decimal UnitPrice { get; private set; }
 
-    /// <summary>
-    /// Discount applied to this line.
-    /// </summary>
+    /// <summary>Discount applied to this line.</summary>
     public decimal Discount { get; private set; }
 
-    /// <summary>
-    /// Line total after the discount.
-    /// </summary>
+    /// <summary>Line total after the discount.</summary>
     public decimal TotalPrice { get; private set; }
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
+    /// <returns>The resulting value.</returns>
     private InvoiceItem() { }
 
-    /// <summary>
-    /// Freezes one invoice line from the values that were true at issue time (s10.2).
-    /// </summary>
+    /// <summary>Freezes one invoice line from the values that were true at issue time.</summary>
     /// <param name="invoiceId">The invoice the line belongs to.</param>
     /// <param name="line">The priced line.</param>
+    /// <returns>The same instance, for chaining.</returns>
     public static InvoiceItem Create(InvoiceId invoiceId, InvoiceLine line) =>
         new()
         {

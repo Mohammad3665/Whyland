@@ -3,11 +3,7 @@ using Whyland.Domain.Model.Blog.BlogPost.Errors;
 
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateBlogPostCommand"/> by loading the tracked post, checking the references
-/// and slug, applying the domain update, storing a replacement cover image when one was uploaded,
-/// and persisting the result.
-/// </summary>
+/// <summary>Handles <see cref="UpdateBlogPostCommand"/> by loading the tracked post, checking the references and slug, applying the domain update, storing a replacement cover image when one was uploaded, and persisting the result.</summary>
 /// <param name="unitOfWork">The unit of work providing access to blog post persistence.</param>
 /// <param name="imageStorageService">Stores and removes the optional cover image.</param>
 /// <param name="logger">The logger used to record cleanup failures and masked persistence failures.</param>
@@ -16,11 +12,7 @@ public sealed class UpdateBlogPostCommandHandler(
     IImageStorageService imageStorageService,
     ILogger<UpdateBlogPostCommandHandler> logger) : ICommandHandler<UpdateBlogPostCommand>
 {
-    /// <summary>
-    /// Updates the requested post, or returns an error when it no longer exists, a reference is
-    /// unavailable, the slug is taken, the domain rejects the values, the image cannot be stored,
-    /// or persistence fails.
-    /// </summary>
+    /// <summary>Updates the requested post, or returns an error when it no longer exists, a reference is unavailable, the slug is taken, the domain rejects the values, the image cannot be stored, or persistence fails.</summary>
     /// <param name="command">The command with the updated post values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

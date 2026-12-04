@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Identity;
 
-/// <summary>
-/// Maps the external (social) login link between a user account and an external provider.
-/// </summary>
+/// <summary>Maps the external (social) login link between a user account and an external provider.</summary>
 public sealed class ExternalLoginConfiguration : IEntityTypeConfiguration<ExternalLogin>
 {
+    /// <summary>Maps <see cref="ExternalLogin"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<ExternalLogin> builder)
     {
         builder.ToTable("ExternalLogins", SchemaConstants.Identity);
@@ -29,7 +29,7 @@ public sealed class ExternalLoginConfiguration : IEntityTypeConfiguration<Extern
 
         #region Indexes
 
-        // A provider must never hand out the same subject twice (s5.3)
+        // A provider must never hand out the same subject twice
         builder.HasIndex(x => new { x.Provider, x.ProviderKey })
             .IsUnique();
 

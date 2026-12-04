@@ -10,15 +10,7 @@ using Whyland.Web.ViewModels;
 
 namespace Whyland.Web.Controllers;
 
-/// <summary>
-/// The signed-in user's cart (s13.3): the stored courses with the prices and subtotal the server
-/// computed, a remove button per line and a clear button for the whole basket.
-/// </summary>
-/// <remarks>
-/// The account id always comes from the cookie; the page never accepts one from the browser. Every
-/// action that changes the cart is a form post with the antiforgery token, and every one of them
-/// answers by returning to this page with a toast, so the totals on screen are never a stale guess.
-/// </remarks>
+/// <summary>The signed-in user's cart: the stored courses with the prices and subtotal the server computed, a remove button per line and a clear button for the whole basket.</summary>
 /// <param name="dispatcher">Sends the cart commands and queries to the application layer.</param>
 /// <param name="currentUser">Supplies the signed-in user id for every action.</param>
 [Authorize]
@@ -28,6 +20,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Renders the cart, or its empty state.</summary>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -50,13 +43,11 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
     #region Mutations
 
-    /// <summary>
-    /// Adds one course to the cart. The quantity is accepted because the button posts it, but a
-    /// course is a one-seat entitlement, so the domain normalizes it (s9.3.1).
-    /// </summary>
+    /// <summary>Adds one course to the cart. The quantity is accepted because the button posts it, but a course is a one-seat entitlement, so the domain normalizes it.</summary>
     /// <param name="courseId">The course the button belonged to.</param>
     /// <param name="quantity">Seats requested; normalized to one.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(long courseId, int quantity = 1, CancellationToken ct = default)
@@ -79,6 +70,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
     /// <summary>Removes one course from the cart.</summary>
     /// <param name="courseId">The course the remove button belonged to.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Remove(long courseId, CancellationToken ct)
@@ -98,12 +90,10 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>
-    /// Applies a discount code to the cart. The discount itself is never stored or accepted from the
-    /// browser: only the code is kept and the amount is recomputed by the server (s9.3.3).
-    /// </summary>
+    /// <summary>Applies a discount code to the cart. The discount itself is never stored or accepted from the browser: only the code is kept and the amount is recomputed by the server.</summary>
     /// <param name="code">The code the customer typed.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimitingExtensions.CouponPolicy)]
@@ -125,6 +115,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Removes the applied discount code; the totals go back to the undiscounted amount.</summary>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveCoupon(CancellationToken ct)
@@ -145,6 +136,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Empties the cart.</summary>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Clear(CancellationToken ct)
@@ -166,6 +158,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
     #endregion
 
     /// <summary>Sends a request without a usable session back to the sign-in page.</summary>
+    /// <returns>The resulting value.</returns>
     private IActionResult SignInAgain() =>
         RedirectToAction(nameof(AccountController.Login), "Account");
 }

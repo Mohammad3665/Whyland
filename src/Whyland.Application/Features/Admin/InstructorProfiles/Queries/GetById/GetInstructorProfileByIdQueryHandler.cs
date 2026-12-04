@@ -6,6 +6,10 @@ public sealed class GetInstructorProfileByIdQueryHandler(
     ILogger<GetInstructorProfileByIdQueryHandler> logger)
     : IQueryHandler<GetInstructorProfileByIdQuery, InstructorProfileDetailsDto>
 {
+    /// <summary>Handles <see cref="GetInstructorProfileByIdQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<InstructorProfileDetailsDto>> Handle(
         GetInstructorProfileByIdQuery query,
         CancellationToken ct)

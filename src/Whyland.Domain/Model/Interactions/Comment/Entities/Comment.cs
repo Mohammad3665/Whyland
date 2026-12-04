@@ -7,10 +7,7 @@ using Whyland.Shared.Results;
 
 namespace Whyland.Domain.Model.Interactions.Comment.Entities;
 
-/// <summary>
-/// One comment written by an account, attached either to a course or to a blog post (never both),
-/// and optionally written as a reply to another comment on the same target.
-/// </summary>
+/// <summary>One comment written by an account, attached either to a course or to a blog post (never both), and optionally written as a reply to another comment on the same target.</summary>
 public class Comment : BaseEntity<CommentId>, ISoftDeletable
 {
     #region Limits
@@ -66,18 +63,11 @@ public class Comment : BaseEntity<CommentId>, ISoftDeletable
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create instances via <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private Comment() { }
 
-    /// <summary>
-    /// Creates a comment on one target after validating the body and the target. Exactly one of
-    /// <paramref name="courseId"/> and <paramref name="blogPostId"/> must be supplied; whether the
-    /// target exists, and whether a parent belongs to the same target, are questions about other
-    /// rows the handler answers before calling this factory.
-    /// </summary>
+    /// <summary>Creates a comment on one target after validating the body and the target.</summary>
     /// <param name="body">The comment text. Will be trimmed.</param>
     /// <param name="courseId">The course the comment belongs to, or null.</param>
     /// <param name="blogPostId">The blog post the comment belongs to, or null.</param>
@@ -96,19 +86,14 @@ public class Comment : BaseEntity<CommentId>, ISoftDeletable
         return applied.IsFailure ? applied.Error : comment;
     }
 
-    /// <summary>
-    /// Marks the comment as deleted so the global query filter hides it. The first deletion time
-    /// wins; re-deleting an already hidden row leaves its original stamp intact.
-    /// </summary>
+    /// <summary>Marks the comment as deleted so the global query filter hides it. The first deletion time wins; re-deleting an already hidden row leaves its original stamp intact.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted comment back into the live list by clearing every deletion stamp.
-    /// </summary>
+    /// <summary>Brings a soft-deleted comment back into the live list by clearing every deletion stamp.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -117,6 +102,12 @@ public class Comment : BaseEntity<CommentId>, ISoftDeletable
     }
 
     /// <summary>Trims, validates and assigns every value. On failure the instance is left unchanged.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="courseId">The course id.</param>
+    /// <param name="blogPostId">The blog post id.</param>
+    /// <param name="authorId">The author id.</param>
+    /// <param name="parentId">The parent id.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     private Result Apply(
         string body,
         CourseId? courseId,

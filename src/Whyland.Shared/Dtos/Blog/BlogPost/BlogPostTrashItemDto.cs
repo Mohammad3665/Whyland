@@ -1,12 +1,6 @@
 namespace Whyland.Shared.Dtos.Blog.BlogPost;
 
-/// <summary>
-/// One row of the blog post trash («سطل اشغال»): a soft-deleted post with the deletion stamp the
-/// normal listing no longer carries.
-/// <para>
-/// It carries the same fields as the live row, so the trash table, its details modal and the
-/// restore confirmation all read one object and need no second request.
-/// </para>
+/// <summary>One row of the blog post trash («سطل اشغال»): a soft-deleted post with the deletion stamp the normal listing no longer carries.</summary>
 /// <param name="Id">The unique identifier of the post.</param>
 /// <param name="Title">The post title.</param>
 /// <param name="ShortDescription">The excerpt shown in listings.</param>

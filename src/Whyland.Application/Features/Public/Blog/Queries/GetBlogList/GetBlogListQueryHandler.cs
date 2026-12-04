@@ -3,11 +3,7 @@ using Whyland.Shared.Dtos.Blog.PublicBlog;
 
 namespace Whyland.Application.Features.Public.Blog.Queries.GetBlogList;
 
-/// <summary>
-/// Handles <see cref="GetBlogListQuery"/> by reading a page of published posts, the categories the
-/// sidebar lists and the recent posts it shows.
-/// </summary>
-/// <remarks>A page past the end is answered with the last real page instead of an empty list.</remarks>
+/// <summary>Handles <see cref="GetBlogListQuery"/> by reading a page of published posts, the categories the sidebar lists and the recent posts it shows.</summary>
 /// <param name="unitOfWork">Gives access to the public blog read repository.</param>
 public sealed class GetBlogListQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetBlogListQuery, PublicBlogListDto>

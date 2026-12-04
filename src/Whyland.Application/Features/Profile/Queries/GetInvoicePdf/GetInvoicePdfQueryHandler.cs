@@ -5,14 +5,7 @@ using Whyland.Application.Features.Settings.Queries.GetPublicSnapshot;
 
 namespace Whyland.Application.Features.Profile.Queries.GetInvoicePdf;
 
-/// <summary>
-/// Handles <see cref="GetInvoicePdfQuery"/>: reads the invoice through the account-scoped profile
-/// repository and hands its snapshot to the configured renderer (s10.4).
-/// </summary>
-/// <remarks>
-/// The ownership check happens in the read itself, so an invoice that belongs to somebody else is
-/// answered exactly like one that does not exist.
-/// </remarks>
+/// <summary>Handles <see cref="GetInvoicePdfQuery"/>: reads the invoice through the account-scoped profile repository and hands its snapshot to the configured renderer.</summary>
 /// <param name="unitOfWork">The unit of work providing access to profile query data.</param>
 /// <param name="renderer">Turns the invoice snapshot into a PDF.</param>
 /// <param name="cache">Resolves the cached site branding snapshot.</param>
@@ -22,9 +15,7 @@ public sealed class GetInvoicePdfQueryHandler(
     ICacheService cache)
     : IQueryHandler<GetInvoicePdfQuery, InvoicePdfFile>
 {
-    /// <summary>
-    /// Renders the invoice when it belongs to the account, or reports not-found otherwise.
-    /// </summary>
+    /// <summary>Renders the invoice when it belongs to the account, or reports not-found otherwise.</summary>
     /// <param name="query">The query naming the account and the invoice.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The PDF file, or an error.</returns>

@@ -1,23 +1,11 @@
 namespace Whyland.Application.Features.Admin.Episodes.Commands.Delete;
 
-/// <summary>
-/// Handles <see cref="DeleteEpisodeCommand"/> by soft-deleting an episode that no longer carries
-/// attachments and compacting the section order. An episode with attachments is refused: deleting it
-/// would orphan the files and their metadata (s7.8).
-/// </summary>
-/// <remarks>
-/// The protected video file stays where it is. A soft delete only hides the row, so the episode can be
-/// brought back with its video intact; the file is removed by a hard delete, which is the only step
-/// after which no row points at it.
-/// </remarks>
+/// <summary>Handles <see cref="DeleteEpisodeCommand"/> by soft-deleting an episode that no longer carries attachments and compacting the section order.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode persistence.</param>
 public sealed class DeleteEpisodeCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<DeleteEpisodeCommand>
 {
-    /// <summary>
-    /// Soft-deletes the requested episode, or returns an error when it does not exist, still has
-    /// attachments, or persistence fails.
-    /// </summary>
+    /// <summary>Soft-deletes the requested episode, or returns an error when it does not exist, still has attachments, or persistence fails.</summary>
     /// <param name="command">The command containing the episode identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

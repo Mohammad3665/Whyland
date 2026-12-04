@@ -5,14 +5,7 @@ using CourseEntity = Whyland.Domain.Model.Catalog.Course.Entities.Course;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Cart;
 
-/// <summary>
-/// Dapper-backed read side of the cart: turns the stored course ids into the catalog rows the cart page
-/// and the checkout summary need.
-/// </summary>
-/// <remarks>
-/// The ownership flag is a second statement over <c>UserCourses</c> rather than a join, because a join
-/// on the course id alone would multiply a row by every other account that owns the course.
-/// </remarks>
+/// <summary>Dapper-backed read side of the cart: turns the stored course ids into the catalog rows the cart page and the checkout summary need.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class CartQueryRepository(NpgsqlDataSource dataSource) : ICartQueryRepository
 {
@@ -39,10 +32,7 @@ public sealed class CartQueryRepository(NpgsqlDataSource dataSource) : ICartQuer
              ELSE '{UploadsRoot}' || t0."MainImage" END
         """;
 
-    /// <summary>
-    /// The price after the course-level discount, computed the same way the domain does (s7.2.5):
-    /// the cart shows what the checkout would charge, not the list price.
-    /// </summary>
+    /// <summary>The price after the course-level discount, computed the same way the domain does: the cart shows what the checkout would charge, not the list price.</summary>
     private const string FinalPriceColumn = """
         CASE
             WHEN t0."Price" IS NULL THEN NULL

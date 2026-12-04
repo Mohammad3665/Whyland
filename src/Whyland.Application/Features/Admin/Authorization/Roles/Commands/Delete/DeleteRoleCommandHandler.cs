@@ -1,17 +1,11 @@
 namespace Whyland.Application.Features.Admin.Authorization.Roles.Commands.Delete;
 
-/// <summary>
-/// Handles <see cref="DeleteRoleCommand"/> by clearing the role's joins and soft-deleting the row in a
-/// single unit of work, so no save can land between the two and leave a hidden role still granting.
-/// </summary>
+/// <summary>Handles <see cref="DeleteRoleCommand"/> by clearing the role's joins and soft-deleting the row in a single unit of work, so no save can land between the two and leave a hidden role still granting.</summary>
 /// <param name="unitOfWork">The unit of work providing role persistence.</param>
 public sealed class DeleteRoleCommandHandler(
     IUnitOfWork unitOfWork) : ICommandHandler<DeleteRoleCommand>
 {
-    /// <summary>
-    /// Soft-deletes the requested role, or returns an error when it does not exist, is a system role,
-    /// or persistence fails.
-    /// </summary>
+    /// <summary>Soft-deletes the requested role, or returns an error when it does not exist, is a system role, or persistence fails.</summary>
     /// <param name="command">The command containing the role identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

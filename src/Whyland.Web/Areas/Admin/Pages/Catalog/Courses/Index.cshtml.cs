@@ -17,17 +17,7 @@ using Whyland.Web.Common.Sanitization;
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses;
 
-/// <summary>
-/// «دوره‌ها» admin page (section 7.2 of the SRS): wired to the course feature commands and queries
-/// through <see cref="IDispatcher"/>.
-/// <para>
-/// Rows are loaded through <c>?handler=Rows</c> by the server-side DataTable, the generic filter
-/// picker through <c>?handler=Fields</c>, the form and filter value lists through
-/// <c>?handler=FormOptions</c> and the edit/details form through <c>?handler=Details</c>. The
-/// category and instructor filters are entries of that same generic picker, so all filtering is
-/// resolved by the one shared data-table engine.
-/// </para>
-/// </summary>
+/// <summary>«دوره‌ها» admin page: wired to the course feature commands and queries through <see cref="IDispatcher"/>.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
 [HasPermission(Permissions.Courses.View)]
@@ -40,11 +30,7 @@ public class CoursesModel(
     {
     }
 
-    /// <summary>
-    /// Returns one page of courses for the server-side DataTable. The table sends its paging,
-    /// ordering and search parameters, and the generic picker sends its conditions; the query
-    /// repository resolves them against its whitelist.
-    /// </summary>
+    /// <summary>Returns one page of courses for the server-side DataTable.</summary>
     /// <param name="filter">Paging, ordering and search parameters.</param>
     /// <param name="filters">
     /// Conditions built by the generic picker, including its category and instructor entries. A
@@ -52,6 +38,7 @@ public class CoursesModel(
     /// engine.
     /// </param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter,
         List<FilterCondition>? filters,
@@ -68,6 +55,7 @@ public class CoursesModel(
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCourseFilterFieldsQuery(), ct);
@@ -79,11 +67,9 @@ public class CoursesModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the active categories and the instructors the form edits and the generic filter
-    /// picker selects from.
-    /// </summary>
+    /// <summary>Returns the active categories and the instructors the form edits and the generic filter picker selects from.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCourseFormOptionsQuery(), ct);
@@ -98,6 +84,7 @@ public class CoursesModel(
     /// <summary>Returns the editable course with its selected category and instructor ids.</summary>
     /// <param name="id">The course identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetDetailsAsync(long id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCourseByIdQuery(CourseId.From(id)), ct);
@@ -115,6 +102,7 @@ public class CoursesModel(
     /// <summary>Creates a course from the full-screen form (<c>?handler=Create</c>).</summary>
     /// <param name="input">The multipart form fields, including the optional cover image.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnPostCreateAsync([FromForm] CourseFormInput input, CancellationToken ct)
     {
         var denied = await DenyUnlessAsync(Permissions.Courses.Create);
@@ -166,6 +154,7 @@ public class CoursesModel(
     /// <summary>Updates a course from the full-screen form (<c>?handler=Update</c>).</summary>
     /// <param name="input">The multipart form fields, including the optional replacement image.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnPostUpdateAsync([FromForm] CourseFormInput input, CancellationToken ct)
     {
         var denied = await DenyUnlessAsync(Permissions.Courses.Edit);
@@ -218,13 +207,10 @@ public class CoursesModel(
         }
     }
 
-    /// <summary>
-    /// Stores an image inserted in the description editor and returns its public URL
-    /// (<c>?handler=UploadImage</c>). The editor posts one file per request, so a large description
-    /// never carries its pictures inside the HTML.
-    /// </summary>
+    /// <summary>Stores an image inserted in the description editor and returns its public URL (<c>?handler=UploadImage</c>).</summary>
     /// <param name="file">The image chosen or pasted in the editor.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnPostUploadImageAsync(IFormFile? file, CancellationToken ct)
     {
         // The same editor is used by the create and the edit form, so either key allows the upload.
@@ -257,17 +243,14 @@ public class CoursesModel(
     /// <summary>Soft-deletes a course from the confirmation modal (<c>?handler=Delete</c>).</summary>
     /// <param name="id">The identifier of the course to delete.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnPostDeleteAsync([FromForm] long id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Courses.Delete)
             ?? ToJson(await dispatcher.Send(new DeleteCourseCommand(CourseId.From(id)), ct));
 
     #endregion
 
-    /// <summary>
-    /// The multipart shape the full-screen course form posts. It keeps the page out of the
-    /// application command: the command carries an <see cref="CourseImageUpload"/> stream, while
-    /// this model carries the ASP.NET <see cref="IFormFile"/> whose lifetime ends with the request.
-    /// </summary>
+    /// <summary>The multipart shape the full-screen course form posts.</summary>
     public sealed class CourseFormInput
     {
         /// <summary>The course identifier; zero or absent when creating.</summary>

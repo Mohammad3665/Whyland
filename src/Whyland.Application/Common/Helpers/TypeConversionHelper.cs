@@ -3,16 +3,10 @@ using System.Globalization;
 
 namespace Whyland.Application.Common.Helpers;
 
-/// <summary>
-/// Converts string filter values coming from the client to the target property type
-/// safely, using invariant culture. Unconvertible values report failure so the caller
-/// can skip the filter condition instead of throwing.
-/// </summary>
+/// <summary>Converts string filter values coming from the client to the target property type safely, using invariant culture.</summary>
 public static class TypeConversionHelper
 {
-    /// <summary>
-    /// Attempts to convert the provided string value to the target type.
-    /// </summary>
+    /// <summary>Attempts to convert the provided string value to the target type.</summary>
     /// <param name="value">The raw string value (e.g. from a filter request).</param>
     /// <param name="targetType">The property type to convert to; nullable types are unwrapped.</param>
     /// <param name="converted">The converted value when the method returns true.</param>

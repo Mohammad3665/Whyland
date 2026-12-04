@@ -1,21 +1,12 @@
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Strongly-typed options for local image storage, bound from the "FileStorage" section.
-/// <para>
-/// Every limit lives here rather than in the validator so a deployment can tighten them without a
-/// code change (s8.3.1, s15.1.6).
-/// </para>
-/// </summary>
+/// <summary>Strongly-typed options for local image storage, bound from the "FileStorage" section.</summary>
 public sealed class LocalImageStorageOptions
 {
     /// <summary>Configuration section name.</summary>
     public const string SectionName = "FileStorage";
 
-    /// <summary>
-    /// Storage root. Relative paths resolve against the host content root, so the default keeps the
-    /// files under the served wwwroot folder (s8.3.2).
-    /// </summary>
+    /// <summary>Storage root. Relative paths resolve against the host content root, so the default keeps the files under the served wwwroot folder.</summary>
     public string RootPath { get; set; } = "wwwroot/uploads/images";
 
     /// <summary>Sub-directory holding the full-size images.</summary>
@@ -24,10 +15,7 @@ public sealed class LocalImageStorageOptions
     /// <summary>Sub-directory holding the generated thumbnails.</summary>
     public string ThumbnailDirectory { get; set; } = "thumbnails";
 
-    /// <summary>
-    /// Maps the logical area key used by callers to its directory name. An area that is not listed
-    /// here is refused, so a caller can never choose an arbitrary path.
-    /// </summary>
+    /// <summary>Maps the logical area key used by callers to its directory name. An area that is not listed here is refused, so a caller can never choose an arbitrary path.</summary>
     public Dictionary<string, string> Areas { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Largest upload accepted, in bytes.</summary>

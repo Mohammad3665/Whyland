@@ -5,14 +5,7 @@ using Whyland.Web.Common.Options;
 
 namespace Whyland.Web.Common.Extensions;
 
-/// <summary>
-/// Request throttling for the endpoints an attacker can afford to loop (s8.4.4).
-/// </summary>
-/// <remarks>
-/// The limits are fixed windows per caller, not per endpoint: someone refreshing a course page should
-/// not consume the budget that belongs to their sign-in attempts, so the policies are separate and
-/// each endpoint family picks one with <c>[EnableRateLimiting]</c>.
-/// </remarks>
+/// <summary>Request throttling for the endpoints an attacker can afford to loop.</summary>
 public static class RateLimitingExtensions
 {
     /// <summary>Policy name for the sign-in, registration and password endpoints.</summary>
@@ -21,14 +14,13 @@ public static class RateLimitingExtensions
     /// <summary>Policy name for playback and protected downloads.</summary>
     public const string MediaPolicy = "media";
 
-    /// <summary>Policy name for the coupon attempts at checkout (s9.4.14, s13.3).</summary>
+    /// <summary>Policy name for the coupon attempts at checkout.</summary>
     public const string CouponPolicy = "coupon";
 
-    /// <summary>
-    /// Registers the limiter and its two named policies, reading the ceilings from configuration.
-    /// </summary>
+    /// <summary>Registers the limiter and its two named policies, reading the ceilings from configuration.</summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configuration">Source of the <c>RateLimiting</c> section.</param>
+    /// <returns>The resulting value.</returns>
     public static IServiceCollection AddWhylandRateLimiting(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -71,12 +63,10 @@ public static class RateLimitingExtensions
         return services;
     }
 
-    /// <summary>
-    /// Builds one fixed-window partition, keyed by the signed-in user when there is one and by the
-    /// client address otherwise.
-    /// </summary>
+    /// <summary>Builds one fixed-window partition, keyed by the signed-in user when there is one and by the client address otherwise.</summary>
     /// <param name="context">The request being limited.</param>
     /// <param name="options">Ceiling and window for this policy.</param>
+    /// <returns>The resulting value.</returns>
     private static RateLimitPartition<string> Partition(HttpContext context, RateLimitPolicyOptions options)
     {
         // The user id is stable across devices, so a signed-in caller cannot multiply the budget by

@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Commerce.Admin.Invoices;
 
-/// <summary>
-/// One row of the admin invoice table: the issued snapshot itself, plus the order it documents.
-/// </summary>
+/// <summary>One row of the admin invoice table: the issued snapshot itself, plus the order it documents.</summary>
 /// <param name="Id">The invoice identifier.</param>
 /// <param name="InvoiceNumber">The unique, human-readable invoice number.</param>
 /// <param name="InvoiceDate">UTC time the invoice was issued.</param>

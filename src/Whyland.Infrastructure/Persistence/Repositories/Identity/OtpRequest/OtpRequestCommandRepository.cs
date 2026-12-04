@@ -2,15 +2,14 @@
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Identity.OtpRequest;
 
-/// <summary>
-/// EF Core command repository for the OtpRequest aggregate, on the shared scoped
-/// WhylandDbContext; persistence happens through the Unit of Work (s5.1.4).
-/// </summary>
+/// <summary>EF Core command repository for the OtpRequest aggregate, on the shared scoped WhylandDbContext; persistence happens through the Unit of Work.</summary>
 public sealed class OtpRequestCommandRepository(WhylandDbContext context) : IOtpRequestCommandRepository
 {
+    /// <inheritdoc/>
     public async Task AddAsync(Domain.Model.Identity.OtpRequest.Entities.OtpRequest request, CancellationToken ct = default)
         => await context.OtpRequests.AddAsync(request, ct);
 
+    /// <inheritdoc/>
     public Task<Domain.Model.Identity.OtpRequest.Entities.OtpRequest?> GetLatestUsableAsync(
         string phoneNumber,
         OtpPurpose purpose,
@@ -24,6 +23,7 @@ public sealed class OtpRequestCommandRepository(WhylandDbContext context) : IOtp
             .OrderByDescending(x => x.CreatedAt)
             .FirstOrDefaultAsync(x => x.Id != default, ct);
 
+    /// <inheritdoc/>
     public Task<Domain.Model.Identity.OtpRequest.Entities.OtpRequest?> GetLatestAsync(
         string phoneNumber,
         OtpPurpose purpose,

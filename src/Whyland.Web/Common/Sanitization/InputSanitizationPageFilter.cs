@@ -2,14 +2,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Whyland.Web.Common.Sanitization;
 
-/// <summary>
-/// Sanitizes the bound properties of the admin page models before their handler runs (s7.2.2).
-/// </summary>
-/// <remarks>
-/// The admin forms post a form object (for example <c>Input.Description</c>) rather than action
-/// arguments, so nothing in the MVC filter would see them. The page model is walked in place instead,
-/// which is why marking an editor field with <see cref="RichTextAttribute"/> is all a page has to do.
-/// </remarks>
+/// <summary>Sanitizes the bound properties of the admin page models before their handler runs.</summary>
 /// <param name="sanitizer">The helper that cleans the values.</param>
 public sealed class InputSanitizationPageFilter(InputSanitizer sanitizer) : IAsyncPageFilter
 {

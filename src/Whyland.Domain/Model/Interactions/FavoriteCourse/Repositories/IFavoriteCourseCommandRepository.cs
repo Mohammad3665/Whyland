@@ -2,11 +2,7 @@ using FavoriteCourseEntity = Whyland.Domain.Model.Interactions.FavoriteCourse.En
 
 namespace Whyland.Domain.Model.Interactions.FavoriteCourse.Repositories;
 
-/// <summary>
-/// Command-side repository for the favorite (wishlist) link.
-/// Implemented with EF Core (change tracking); persistence goes through
-/// <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.
-/// </summary>
+/// <summary>Command-side repository for the favorite (wishlist) link. Implemented with EF Core (change tracking); persistence goes through <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.</summary>
 public interface IFavoriteCourseCommandRepository
 {
     /// <summary>Returns the tracked link, or null when the account never favorited that course.</summary>

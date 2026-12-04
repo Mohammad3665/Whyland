@@ -7,32 +7,17 @@ using Whyland.Shared.Dtos.Settings;
 
 namespace Whyland.Infrastructure.Persistence.Seeders;
 
-/// <summary>
-/// Seeds initial system data required for first operation (s6.6):
-/// system roles, system permissions, permission-role assignments and a super admin user.
-/// Seeded roles/permissions remain dynamic database records; authorization must never
-/// rely on hard-coded role names (s6.6).
-/// Seed values are development defaults and must be rotated in real deployments.
-/// </summary>
+/// <summary>Seeds initial system data required for first operation: system roles, system permissions, permission-role assignments and a super admin user.</summary>
 public static class InfrastructureSeeder
 {
+    #region Fields
     private const string SuperAdminRoleName = RoleNames.SuperAdmin;
     private const string AdminRoleName = RoleNames.Admin;
     private const string InstructorRoleName = RoleNames.Instructor;
+    #endregion
 
-    /// <summary>
-    ///     The permissions each seeded staff role holds.
-    ///     <para>
-    ///     SuperAdmin is absent on purpose — it is granted every key there is, including the ones a
-    ///     later module adds. The ordinary user is absent for the opposite reason: the public site is
-    ///     not an admin panel, and nothing a customer does is guarded by a permission key.
-    ///     </para>
-    ///     <para>
-    ///     Every entry names the constant a page checks instead of re-typing the key text, so renaming
-    ///     a key in <see cref="Permissions"/> is a compile error here rather than a role that quietly
-    ///     stops being able to do its job.
-    ///     </para>
-    /// </summary>
+    #region Helpers
+    /// <summary>The permissions each seeded staff role holds.</summary>
     private static readonly Dictionary<string, string[]> RolePermissionBaseline = new(StringComparer.Ordinal)
     {
         // Runs the panel end to end, except the two modules that hand out authority: a manager who
@@ -65,9 +50,7 @@ public static class InfrastructureSeeder
         ],
     };
 
-    /// <summary>
-    /// Seeds the database with default roles, permissions, and a super admin user.
-    /// </summary>
+    /// <summary>Seeds the database with default roles, permissions, and a super admin user.</summary>
     /// <param name="context">The database context.</param>
     /// <param name="admin">The account the seeder creates or keeps, read from configuration.</param>
     /// <param name="logger">Reports the cases where the configured admin cannot be used.</param>
@@ -84,11 +67,8 @@ public static class InfrastructureSeeder
         await SeedSiteSettingsAsync(context);
     }
 
-    /// <summary>
-    /// Gives the ordinary-user role to every live account that does not hold it (s6.4). The creation
-    /// paths enforce the same floor in the repository; this repairs the accounts that predate it, so
-    /// the rule "every user has the User role" holds for rows already in the database too.
-    /// </summary>
+    /// <summary>Gives the ordinary-user role to every live account that does not hold it.</summary>
+    /// <param name="context">The context.</param>
     private static async Task BackfillDefaultRoleAsync(WhylandDbContext context)
     {
         var defaultRole = await context.Roles.FirstOrDefaultAsync(x => x.Name == RoleNames.User);
@@ -111,9 +91,8 @@ public static class InfrastructureSeeder
         await context.SaveChangesAsync();
     }
 
-    /// <summary>
-    /// Seeds the default system roles if none exist (s6.6).
-    /// </summary>
+    /// <summary>Seeds the default system roles if none exist.</summary>
+    /// <param name="context">The context.</param>
     private static async Task SeedRolesAsync(WhylandDbContext context)
     {
         if (await context.Roles.IgnoreQueryFilters().AnyAsync())
@@ -131,11 +110,8 @@ public static class InfrastructureSeeder
         await context.SaveChangesAsync();
     }
 
-    /// <summary>
-    /// Seeds the system permissions (key list from s6.2). The insert is keyed on the permission key
-    /// rather than on an empty table, so a database created before a module existed still receives the
-    /// keys added later — otherwise a new [HasPermission] would deny everyone, including the admin.
-    /// </summary>
+    /// <summary>Seeds the system permissions, keyed on the permission key so keys added later reach existing databases.</summary>
+    /// <param name="context">The context.</param>
     private static async Task SeedPermissionsAsync(WhylandDbContext context)
     {
         var wanted = GetPermissionsList();
@@ -153,12 +129,10 @@ public static class InfrastructureSeeder
         await context.SaveChangesAsync();
     }
 
-    /// <summary>
-    /// Creates or keeps the super admin account. It is recognised by the role it holds rather than by
-    /// any hard-coded handle, because the account has no username any more and password sign-in
-    /// resolves it by phone number alone (s5.1.1). Moving the admin to a new number is therefore a
-    /// settings change, not a code change.
-    /// </summary>
+    /// <summary>Creates or keeps the super admin account.</summary>
+    /// <param name="context">The context.</param>
+    /// <param name="admin">The admin.</param>
+    /// <param name="logger">The logger.</param>
     private static async Task SeedSuperAdminAsync(
         WhylandDbContext context,
         AdminAccountOptions admin,
@@ -269,19 +243,9 @@ public static class InfrastructureSeeder
         await context.SaveChangesAsync();
     }
 
-    /// <summary>
-    /// Grants the seeded roles their permissions (permission-role assignment, s6.3).
-    /// <para>
-    /// Both rules are declarative, and they have to be: every role seeded here is a system role, whose
-    /// grants the panel shows but refuses to edit, so this file — not an operator — is what decides
-    /// them. Editing <see cref="RolePermissionBaseline"/> and restarting is the supported way to change
-    /// a staff role; a key a later module adds reaches its role at the next start on its own.
-    /// </para>
-    /// <para>
-    /// Only grants are added, never removed, so a permission taken away in the database by hand is not
-    /// silently handed back every restart beyond what the baseline still asks for.
-    /// </para>
-    /// </summary>
+    /// <summary>Grants the seeded roles their permissions (permission-role assignment).</summary>
+    /// <param name="context">The context.</param>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
     private static async Task SeedRolePermissionsAsync(WhylandDbContext context)
     {
         var roles = await context.Roles
@@ -343,10 +307,8 @@ public static class InfrastructureSeeder
         await context.SaveChangesAsync();
     }
 
-    /// <summary>
-    ///     The initial system permission list from s6.2 of the SRS.
-    ///     The list will evolve together with the admin panel modules.
-    /// </summary>
+    /// <summary>The initial system permission list, which evolves with the admin panel modules.</summary>
+    /// <returns>The requested rows.</returns>
     private static List<Permission> GetPermissionsList() =>
         [
             // Course
@@ -411,27 +373,18 @@ public static class InfrastructureSeeder
             Created(Permission.Create("مشاهده داشبورد", Permissions.Dashboard.View)),
         ];
 
-    /// <summary>
-    /// Reads the entity out of a factory result. A seeded definition that breaks the invariants of its
-    /// own aggregate is a mistake in this file rather than user input, so the seeder stops the startup
-    /// with the rejected code instead of inserting a row the domain refuses to build.
-    /// </summary>
+    /// <summary>Reads the entity out of a factory result.</summary>
     /// <typeparam name="TEntity">The entity the factory was building.</typeparam>
     /// <param name="result">The result of the entity factory.</param>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
+    /// <returns>The resulting value.</returns>
     private static TEntity Created<TEntity>(Result<TEntity> result) =>
         result.IsFailure
             ? throw new InvalidOperationException(
                 $"The seeded {typeof(TEntity).Name} is refused by its own invariants ({result.Error?.Code}).")
             : result.Data!;
 
-    /// <summary>
-    /// Seeds every default <see cref="SiteSetting"/> entry (General, SEO, Contact, Home) if absent.
-    /// </summary>
-    /// <remarks>
-    /// Uses <see cref="EntityFrameworkQueryableExtensions.IgnoreQueryFilters{TEntity}"/> when reading
-    /// existing keys so already seeded, edited or soft-deleted entries are never overwritten or
-    /// duplicated across restarts; only missing keys from the catalog are inserted.
-    /// </remarks>
+    /// <summary>Seeds every default <see cref="SiteSetting"/> entry (General, SEO, Contact, Home) if absent.</summary>
     /// <param name="context">The scoped <see cref="WhylandDbContext"/> to insert missing settings into.</param>
     /// <returns>A task representing the idempotent site-settings seeding pass.</returns>
     private static async Task SeedSiteSettingsAsync(WhylandDbContext context)
@@ -453,13 +406,7 @@ public static class InfrastructureSeeder
         await context.SaveChangesAsync();
     }
 
-    /// <summary>
-    /// Builds the shipped default catalog of <see cref="SiteSetting"/> entities across all four groups.
-    /// </summary>
-    /// <remarks>
-    /// Initial values mirror <see cref="SiteSettingsSnapshotDto"/> defaults so first-run rendering matches
-    /// the original template copy identically before any administrator edits a setting.
-    /// </remarks>
+    /// <summary>Builds the shipped default catalog of <see cref="SiteSetting"/> entities across all four groups.</summary>
     /// <returns>Read-only list of validated default <see cref="SiteSetting"/> instances.</returns>
     private static IReadOnlyList<SiteSetting> CreateSeedSiteSettings() =>
     [
@@ -509,4 +456,5 @@ public static class InfrastructureSeeder
         Created(SiteSetting.Create(SiteSettingKeys.BlogTitle, SiteSettingsSnapshotDto.DefaultBlogTitle, SettingGroup.Home, SettingDataType.String, true, "عنوان بخش آخرین مقالات")),
         Created(SiteSetting.Create(SiteSettingKeys.BlogSubtitle, SiteSettingsSnapshotDto.DefaultBlogSubtitle, SettingGroup.Home, SettingDataType.String, true, "زیرعنوان بخش آخرین مقالات")),
     ];
+    #endregion
 }

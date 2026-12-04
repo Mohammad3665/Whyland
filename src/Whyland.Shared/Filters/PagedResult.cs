@@ -1,10 +1,6 @@
 namespace Whyland.Shared.Filters;
 
-/// <summary>
-/// One page of rows plus the number of rows the same filters match in total. This is the
-/// envelope for ordinary paged reads; the DataTables envelope is <see cref="DataTableResult{T}"/>,
-/// which additionally carries the draw counter and the unfiltered record count.
-/// </summary>
+/// <summary>One page of rows plus the number of rows the same filters match in total.</summary>
 /// <typeparam name="T">The row type.</typeparam>
 /// <param name="Items">The rows of this page, in the requested order.</param>
 /// <param name="Page">The one-based page that was read.</param>

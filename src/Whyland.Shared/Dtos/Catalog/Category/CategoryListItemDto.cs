@@ -1,13 +1,6 @@
 namespace Whyland.Shared.Dtos.Catalog.Category;
 
-/// <summary>
-/// One row of the admin category table, and at the same time everything the details modal shows:
-/// the category's own fields plus the audit columns, so opening the modal is a lookup in the rows
-/// the table already holds and never a second round-trip.
-/// <para>
-/// The soft-delete columns are deliberately absent: a deleted row never reaches this list, and a
-/// live one has nothing to show there. They live on <see cref="CategoryTrashItemDto"/> instead.
-/// </para>
+/// <summary>One row of the admin category table, and at the same time everything the details modal shows: the category's own fields plus the audit columns, so opening the modal is a lookup in the rows the table already holds and never a second round-trip.</summary>
 /// <param name="Id">The unique identifier of the category.</param>
 /// <param name="Name">The Persian name shown in the catalogue.</param>
 /// <param name="LatinName">The Latin equivalent, used for slugs.</param>

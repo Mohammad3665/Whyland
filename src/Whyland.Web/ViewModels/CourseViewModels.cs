@@ -7,10 +7,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.ViewModels;
 
-/// <summary>
-/// Composes the query string of the public listing from one state, so the sidebar, the sort box, the
-/// pager and the controller's redirects all produce the same URL for the same filters.
-/// </summary>
+/// <summary>Composes the query string of the public listing from one state, so the sidebar, the sort box, the pager and the controller's redirects all produce the same URL for the same filters.</summary>
 public static class CourseCatalogUrl
 {
     /// <summary>Builds the listing URL for one state.</summary>
@@ -21,6 +18,7 @@ public static class CourseCatalogUrl
     /// <param name="instructorProfileId">Selected instructor, when any.</param>
     /// <param name="price">Price mode; all is left out of the URL.</param>
     /// <param name="filters">Generic conditions currently applied.</param>
+    /// <returns>The resulting text.</returns>
     public static string Build(
         int page = 1,
         string? search = null,
@@ -61,11 +59,7 @@ public static class CourseCatalogUrl
     }
 }
 
-/// <summary>
-/// The public course listing page: the catalog the server read plus every value the sidebar, the
-/// search box, the sort box and the generic filter picker currently hold. The links are built from
-/// that state, so a filter survives switching page and nothing on the page is a dead control.
-/// </summary>
+/// <summary>The public course listing page: the catalog the server read plus every value the sidebar, the search box, the sort box and the generic filter picker currently hold.</summary>
 public sealed class CourseCatalogViewModel
 {
     /// <summary>The page of courses, the sidebars and the filter fields.</summary>
@@ -105,39 +99,56 @@ public sealed class CourseCatalogViewModel
 
     /// <summary>The URL of one page of this exact listing.</summary>
     /// <param name="page">The page to link to.</param>
+    /// <returns>The resulting text.</returns>
     public string PageUrl(int page) => Build(page: page);
 
     /// <summary>The URL of the unfiltered first page.</summary>
+    /// <returns>The resulting text.</returns>
     public string AllUrl() => CourseCatalogUrl.Build();
 
     /// <summary>The URL with a category selected.</summary>
     /// <param name="categoryId">The category to keep.</param>
+    /// <returns>The resulting text.</returns>
     public string CategoryUrl(long categoryId) => Build(categoryId: categoryId, page: 1);
 
     /// <summary>The URL with the category filter removed.</summary>
+    /// <returns>The resulting text.</returns>
     public string ClearCategoryUrl() => Build(clearCategory: true, page: 1);
 
     /// <summary>The URL with an instructor selected.</summary>
     /// <param name="instructorProfileId">The instructor to keep.</param>
+    /// <returns>The resulting text.</returns>
     public string InstructorUrl(Guid instructorProfileId) =>
         Build(instructorProfileId: instructorProfileId, page: 1);
 
     /// <summary>The URL with the instructor filter removed.</summary>
+    /// <returns>The resulting text.</returns>
     public string ClearInstructorUrl() => Build(clearInstructor: true, page: 1);
 
     /// <summary>The URL with a price mode selected.</summary>
     /// <param name="price">free or paid.</param>
+    /// <returns>The resulting text.</returns>
     public string PriceUrl(string price) => Build(price: price, page: 1);
 
     /// <summary>The URL with all generic conditions removed.</summary>
+    /// <returns>The resulting text.</returns>
     public string ClearFiltersUrl() => Build(filters: [], page: 1);
 
     /// <summary>The URL without one generic condition.</summary>
     /// <param name="index">Position of the condition to drop.</param>
+    /// <returns>The resulting text.</returns>
     public string RemoveFilterUrl(int index) =>
         Build(filters: [.. Filters.Where((_, position) => position != index)], page: 1);
 
     /// <summary>Composes the query string of the listing from the current state and the overrides.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="categoryId">The category id.</param>
+    /// <param name="instructorProfileId">The instructor profile id.</param>
+    /// <param name="price">The price.</param>
+    /// <param name="filters">Conditions built by the filter picker.</param>
+    /// <param name="clearCategory">The clear category.</param>
+    /// <param name="clearInstructor">The clear instructor.</param>
+    /// <returns>The resulting text.</returns>
     private string Build(
         int page = 1,
         long? categoryId = null,

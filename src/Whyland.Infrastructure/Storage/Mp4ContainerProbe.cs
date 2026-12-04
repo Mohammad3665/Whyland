@@ -1,24 +1,15 @@
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Reads structural information out of an MP4 container without decoding it: the file start is
-/// checked for the <c>ftyp</c> box and the <c>mvhd</c> header inside <c>moov</c> carries the real
-/// playback duration (s8.3.2). Only box headers are read, so the probe works cheaply even for
-/// very large files.
-/// </summary>
+/// <summary>Reads structural information out of an MP4 container without decoding it: the file start is checked for the <c>ftyp</c> box and the <c>mvhd</c> header inside <c>moov</c> carries the real playback duration.</summary>
 internal static class Mp4ContainerProbe
 {
     private const int BoxHeaderSize = 8;
     private const int ExtendedSizeSize = 8;
 
-    /// <summary>
-    /// Whether the stream carries an MP4 <c>ftyp</c> box near its start. Some encoders put a
-    /// <c>free</c>, <c>skip</c> or <c>wide</c> box before it, so the leading top-level boxes are
-    /// walked instead of assuming the file starts with <c>ftyp</c>; the magic check is still what
-    /// the extension and declared content type cannot fake.
-    /// </summary>
+    /// <summary>Whether the stream carries an MP4 <c>ftyp</c> box near its start.</summary>
     /// <param name="stream">The stream positioned at the start of the file.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>True when the condition holds.</returns>
     public static async Task<bool> HasFtypAsync(Stream stream, CancellationToken ct)
     {
         // A file whose ftyp is farther away than this is not a layout any supported encoder emits;
@@ -90,13 +81,10 @@ internal static class Mp4ContainerProbe
         return false;
     }
 
-    /// <summary>
-    /// Reads the media duration from the first <c>mvhd</c> header found inside the <c>moov</c>
-    /// container. Returns null when the container is malformed, incomplete or has no usable
-    /// duration; probe failures make the upload unacceptable rather than guessed around.
-    /// </summary>
+    /// <summary>Reads the media duration from the first <c>mvhd</c> header found inside the <c>moov</c> container.</summary>
     /// <param name="stream">The stream positioned at the start of the file.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static async Task<TimeSpan?> ReadDurationAsync(Stream stream, CancellationToken ct)
     {
         stream.Position = 0;
@@ -114,13 +102,16 @@ internal static class Mp4ContainerProbe
         return await ReadMovieHeaderAsync(stream, mvhd.Value, ct);
     }
 
+    #region Helpers
     private readonly record struct Box(long ContentStart, long ContentEnd);
 
-    /// <summary>
-    /// Walks the box list of one level of the container and returns the box with
-    /// <paramref name="type"/>. <paramref name="end"/> bounds the walk; when scanning the top level
-    /// it is the file length, directly inside a container it is that container's payload end.
-    /// </summary>
+    /// <summary>Walks the box list of one level of the container and returns the box with <paramref name="type"/>.</summary>
+    /// <param name="stream">The stream.</param>
+    /// <param name="type">The type.</param>
+    /// <param name="end">The end.</param>
+    /// <param name="start">The start.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static async Task<Box?> FindBoxAsync(
         Stream stream,
         string type,
@@ -196,6 +187,10 @@ internal static class Mp4ContainerProbe
     }
 
     /// <summary>Parses the <c>mvhd</c> payload: version decides the width of the timestamp fields.</summary>
+    /// <param name="stream">The stream.</param>
+    /// <param name="mvhd">The mvhd.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static async Task<TimeSpan?> ReadMovieHeaderAsync(Stream stream, Box mvhd, CancellationToken ct)
     {
         var payload = new byte[36];
@@ -273,4 +268,5 @@ internal static class Mp4ContainerProbe
 
         return total;
     }
+    #endregion
 }

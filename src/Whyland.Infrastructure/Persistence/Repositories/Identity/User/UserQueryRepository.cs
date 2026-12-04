@@ -10,13 +10,7 @@ using RoleEntity = Whyland.Domain.Model.Authorization.Role.Entities.Role;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Identity.User;
 
-/// <summary>
-/// Query repository for the User aggregate. Every read is Dapper over
-/// <paramref name="dataSource"/>: the statements are written as builder calls and the admin
-/// catalog runs on the generic data-table engine, so no field has its own query here and the
-/// EF Core context never appears in this class. <see cref="GetDetailsAsync"/> sends its three
-/// statements as one <see cref="DapperSqlBatch"/>, which keeps that read at one round-trip.
-/// </summary>
+/// <summary>Query repository for the User aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -27,35 +21,23 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
     /// <summary>Public prefix every stored image path is served under.</summary>
     private const string UploadsRoot = "/uploads/images/";
 
-    /// <summary>
-    /// The accounts that hold one role, written as a test on the row rather than as a column:
-    /// the assignment table is what says so, and a retired role is excluded the way every other
-    /// read of this graph does. The engine fills <c>{value}</c> with a parameter.
-    /// </summary>
+    /// <summary>The accounts that hold one role, written as a test on the row rather than as a column: the assignment table is what says so, and a retired role is excluded the way every other read of this graph does.</summary>
     private static readonly string RoleMembership = $$"""
         EXISTS (SELECT 1 FROM {{identity}}."UserRoles" ur
                 JOIN {{identity}}."Roles" ro ON ro."Id" = ur."RoleId" AND ro."IsDeleted" = FALSE
                 WHERE ur."UserId" = u."Id" AND ur."RoleId" = {value})
         """;
 
-    /// <summary>
-    /// The profile avatar is stored as a relative path, while the table renders an image source:
-    /// the expression owns that conversion so the browser receives a usable URL. A value that
-    /// already is an absolute URL - the picture a provider published for the account - is passed
-    /// through unchanged, because prefixing the upload root would never resolve.
-    /// </summary>
+    /// <summary>The profile avatar is stored as a relative path, while the table renders an image source: the expression owns that conversion so the browser receives a usable URL.</summary>
+    /// <returns>The resulting value.</returns>
     private static readonly string ProfileAvatarColumn = $$"""
         CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
              WHEN TRIM(p."Avatar") LIKE '/%' OR TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
              ELSE '{{UploadsRoot}}' || TRIM(p."Avatar") END
         """;
 
-    /// <summary>
-    /// The instructor image and the profile avatar, both resolved to a public URL; the expression
-    /// owns that conversion so the browser receives a usable source. An instructor image wins over
-    /// the ordinary profile avatar, because it is the picture the account chose for the public
-    /// instructor profile.
-    /// </summary>
+    /// <summary>The instructor image and the profile avatar, both resolved to a public URL; the expression owns that conversion so the browser receives a usable source.</summary>
+    /// <returns>The resulting value.</returns>
     private static readonly string AvatarColumn = $$"""
         COALESCE(
             CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL
@@ -64,10 +46,8 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
             {{ProfileAvatarColumn}})
         """;
 
-    /// <summary>
-    /// The user's password hash stays out of the whitelist: a listed column is reachable by name
-    /// from a request, so it must never contain secret material.
-    /// </summary>
+    #region Helpers
+    /// <summary>The user's password hash stays out of the whitelist: a listed column is reachable by name from a request, so it must never contain secret material.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {identity}."Users" u
@@ -83,6 +63,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
             // before it is bound and a non-numeric value costs the condition, not a query error.
             [("Role", RoleMembership, typeof(long))]));
 
+    /// <inheritdoc/>
     public Task<UserEntity?> GetByPhoneAsync(string phoneNumber, CancellationToken ct = default)
         => DapperFluentQueryBuilder<UserEntity>.Create($"{identity}.Users")
             .Where(x => x.PhoneNumber, phoneNumber)
@@ -90,6 +71,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
             .Limit(1)
             .GetFirstOrDefaultAsync<UserEntity>(dataSource, ct);
 
+    /// <inheritdoc/>
     public Task<UserEntity?> GetByIdAsync(UserId userId, CancellationToken ct = default)
         => DapperFluentQueryBuilder<UserEntity>.Create($"{identity}.Users")
             .Where(x => x.Id, userId.Value)
@@ -99,6 +81,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
     // The assignment table has no soft-delete column of its own - the builder only guards a table
     // whose entity really is soft-deletable - so the live-row filter is written on the role and the
     // permission instead, which is what the statement used to say.
+    /// <inheritdoc/>
     public Task<IReadOnlyList<string>> GetPermissionKeysAsync(UserId userId, CancellationToken ct = default)
         => DapperFluentQueryBuilder<UserRole>.Create($"{identity}.UserRoles", x => x.UserId)
             .Where(x => x.UserId, userId.Value)
@@ -114,6 +97,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
 
     // The dropdown only ever needs the three identifying columns, so they are listed instead of
     // letting the builder emit every scalar column of the entity.
+    /// <inheritdoc/>
     public Task<IReadOnlyList<RoleOptionDto>> GetAssignableRolesAsync(CancellationToken ct = default)
         => DapperFluentQueryBuilder<RoleEntity>.Create(
                 $"{identity}.Roles", x => x.Id, x => x.Name, x => x.Title)
@@ -124,6 +108,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
     // Only the accounts that really can do the action behind the picker: the key resolves through
     // the same role graph that issues the "permissions" claims at login, and a revoked role or a
     // retired key stays out because both tables are guarded here (Dapper applies no filter itself).
+    /// <inheritdoc/>
     public Task<IReadOnlyList<UserOptionDto>> GetUserOptionsAsync(
         string permissionKey,
         CancellationToken ct = default)
@@ -150,6 +135,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
             .GetAllAsync<UserOptionDto>(dataSource, ct);
     }
 
+    /// <inheritdoc/>
     public Task<DataTableResult<UserListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -160,6 +146,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
         return TableSpec.GetDataTableAsync<UserListItemDto>(dataSource, filter, conditions, ct);
     }
 
+    /// <inheritdoc/>
     public Task<UserDetailsDto?> GetDetailsAsync(UserId userId, CancellationToken ct = default)
     {
         // One round-trip, three readers: the account row (with its joined profile), the assigned
@@ -250,6 +237,7 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
     // no avatar.
     // The columns are listed in the order UserMenuDto declares them - Dapper binds a result set onto
     // that constructor and reports the mismatch when the shapes disagree.
+    /// <inheritdoc/>
     public Task<UserMenuDto?> GetMenuAsync(UserId userId, CancellationToken ct = default)
         => DapperFluentQueryBuilder<UserEntity>.Create($"{identity}.Users", x => x.Id)
             .LeftJoin<UserProfile>($"{identity}.UserProfiles", u => u.Id, p => p.UserId)
@@ -282,4 +270,5 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
 
     /// <summary>A role assigned to the account, with its id so the edit form can preselect it.</summary>
     private sealed record UserRoleRow(long Id, string Title);
+    #endregion
 }

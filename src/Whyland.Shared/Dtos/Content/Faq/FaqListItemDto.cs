@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Content.Faq;
 
-/// <summary>
-/// Lightweight read model representing a single FAQ item in admin list views.
-/// </summary>
+/// <summary>Lightweight read model representing a single FAQ item in admin list views.</summary>
 /// <param name="Id">The unique identifier of the FAQ.</param>
 /// <param name="Title">The question text.</param>
 /// <param name="Description">The answer text.</param>

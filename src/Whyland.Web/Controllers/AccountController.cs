@@ -13,30 +13,15 @@ using Whyland.Web.ViewModels;
 
 namespace Whyland.Web.Controllers;
 
-/// <summary>
-/// The public, anonymous sign-in / registration flow (s5.1.4, s5.3).
-/// <para>
-/// <b>One page, three steps, one URL.</b> The browser stays on <c>/Account/Login</c> for the whole
-/// flow: the page's JavaScript calls the three JSON endpoints below and toggles the steps
-/// client-side, exactly like the raw template. No round-trip ever navigates away from the page
-/// (the only navigation is the final redirect to the public index after a successful sign-in).
-/// </para>
-/// <list type="number">
-///   <item><description><c>SendCode</c> — step 1: request a login code for the phone number.</description></item>
-///   <item><description><c>VerifyCode</c> — step 2: verify it. Existing account → cookie + redirect to
-///   index; new phone → a single-use registration ticket for step 3.</description></item>
-///   <item><description><c>CompleteRegistration</c> — step 3: create the account from the ticket → cookie + redirect.</description></item>
-/// </list>
-/// The endpoints carry no antiforgery token (the page has none by design), so CSRF is enforced
-/// with a same-origin check on Origin/Referer; the auth cookie itself is SameSite=Lax.
-/// </summary>
+/// <summary>The public, anonymous sign-in / registration flow.</summary>
 [AllowAnonymous]
 // Every step of this flow sends an SMS or checks a password, so the whole controller shares one
-// per-caller budget instead of each action trusting the page's own cooldown (s8.4.4).
+// per-caller budget instead of each action trusting the page's own cooldown.
 [EnableRateLimiting(RateLimitingExtensions.AuthPolicy)]
 public class AccountController(IDispatcher dispatcher, ILogger<AccountController> logger) : Controller
 {
-    /// <summary>The only external provider wired so far (s5.4).</summary>
+    #region Fields
+    /// <summary>The only external provider wired so far.</summary>
     private const string GoogleProvider = "Google";
 
     /// <summary>Claim the Google handler fills with the account's public profile picture.</summary>
@@ -50,7 +35,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
 
     /// <summary>Claim the Google handler fills with the published gender, when the project reads it.</summary>
     private const string GoogleGenderClaim = "gender";
+    #endregion
     /// <summary>Renders the single login page (step 1 shown; steps 2 and 3 are toggled by JS).</summary>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public IActionResult Login()
     {
@@ -62,16 +49,15 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
         return View(new LoginViewModel());
     }
 
-    /// <summary>
-    /// The page the cookie handler sends a signed-in request to when a policy rejects it
-    /// (AccessDeniedPath). Deliberately separate from <see cref="Login"/>: the session is valid and
-    /// re-entering a password cannot grant a missing permission.
-    /// </summary>
+    /// <summary>The page the cookie handler sends a signed-in request to when a policy rejects it (AccessDeniedPath).</summary>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public IActionResult AccessDenied() => View();
 
-    /// <summary>Step 1 — issues and sends a login code. Returns the normalized phone so every
-    /// later step talks about the exact value stored in the database.</summary>
+    /// <summary>Step 1 — issues and sends a login code. Returns the normalized phone so every later step talks about the exact value stored in the database.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     public async Task<IActionResult> SendCode([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -89,8 +75,10 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
         return Json(new { success = true, phoneNumber = phone });
     }
 
-    /// <summary>Step 2 — verifies the code. Existing, active account → signs in and returns the
-    /// index as redirect target; brand-new phone → returns a registration ticket (no navigation).</summary>
+    /// <summary>Step 2 — verifies the code. Existing, active account → signs in and returns the index as redirect target; brand-new phone → returns a registration ticket (no navigation).</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     public async Task<IActionResult> VerifyCode([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -122,6 +110,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>Step 3 — creates the account from the ticket and signs the user in.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     public async Task<IActionResult> CompleteRegistration([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -155,7 +146,10 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
         return Json(new { success = true, redirectUrl = "/" });
     }
 
-    /// <summary>Password tab — signs in with the locally stored password, by phone number only (s5.1.1).</summary>
+    /// <summary>Password tab — signs in with the locally stored password, by phone number only.</summary>
+    /// <param name="model">The model.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     public async Task<IActionResult> LoginWithPassword([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -175,12 +169,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
         return Json(new { success = true, redirectUrl = "/" });
     }
 
-    /// <summary>
-    /// Starts the Google round trip. The provider never signs anyone in directly: it produces a
-    /// temporary external principal that <see cref="ExternalCallback"/> resolves to a local account
-    /// (s5.4).
-    /// </summary>
+    /// <summary>Starts the Google round trip. The provider never signs anyone in directly: it produces a temporary external principal that <see cref="ExternalCallback"/> resolves to a local account .</summary>
     /// <param name="provider">Authentication scheme to challenge, currently always "Google".</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public IActionResult ExternalChallenge(string provider = GoogleProvider)
     {
@@ -190,10 +181,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
         return Challenge(new AuthenticationProperties { RedirectUri = "/Account/ExternalCallback" }, provider);
     }
 
-    /// <summary>
-    /// Receives the external principal after Google redirected back and signs in the account it
-    /// resolves to — an existing link, or a fresh phone-less one created on this first visit (s5.4).
-    /// </summary>
+    /// <summary>Receives the external principal after Google redirected back and signs in the account it resolves to — an existing link, or a fresh phone-less one created on this first visit.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> ExternalCallback(CancellationToken ct)
     {
@@ -255,7 +245,8 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
         return RedirectToAction("Index", "Home");
     }
 
-    /// <summary>Signs the user out and returns to the public index (s5.3).</summary>
+    /// <summary>Signs the user out and returns to the public index.</summary>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -264,7 +255,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
         return RedirectToAction("Index", "Home");
     }
 
+    #region Helpers
     /// <summary>Issues the auth cookie from a successful login result.</summary>
+    /// <param name="user">The user.</param>
     private async Task SignInAsync(AuthenticatedUserDto user)
     {
         var principal = ClaimsPrincipalFactory.Create(user);
@@ -274,10 +267,8 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
             new AuthenticationProperties { IsPersistent = true });
     }
 
-    /// <summary>
-    /// CSRF guard for the token-less JSON endpoints: the Origin header (or Referer as
-    /// fallback) must point back at this same host. Requests carrying neither are rejected.
-    /// </summary>
+    /// <summary>CSRF guard for the token-less JSON endpoints: the Origin header (or Referer as fallback) must point back at this same host. Requests carrying neither are rejected.</summary>
+    /// <returns>True when the condition holds.</returns>
     private bool IsSameOriginRequest()
     {
         var origin = Request.Headers.Origin.FirstOrDefault();
@@ -292,15 +283,21 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>True when the given absolute URL targets the host serving this request.</summary>
+    /// <param name="url">The url.</param>
+    /// <returns>True when the condition holds.</returns>
     private bool IsThisHost(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
         string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The claim as a calendar date; a missing or malformed value simply means "not released".</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static DateOnly? ParseBirthDate(string? value) =>
         DateOnly.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
-    /// <summary>Normalizes Persian/international formats to 09xxxxxxxxx (idempotent; the same
-    /// helper the command handlers use, so one number has exactly one spelling everywhere).</summary>
+    /// <summary>Normalizes Persian/international formats to 09xxxxxxxxx (idempotent; the same helper the command handlers use, so one number has exactly one spelling everywhere).</summary>
+    /// <param name="phone">The phone.</param>
+    /// <returns>The resulting text.</returns>
     private static string Normalize(string phone) => PhoneNormalizer.Normalize(phone);
+    #endregion
 }

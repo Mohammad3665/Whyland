@@ -1,39 +1,24 @@
 namespace Whyland.Application.Common.Interfaces.Services;
 
-/// <summary>
-/// The payment provider boundary (s9.8): the application starts a payment and verifies its result
-/// through this port, so the order and payment rules never depend on a concrete gateway.
-/// </summary>
-/// <remarks>
-/// <para>
-/// A request opens an attempt and returns the handle its callback will arrive with, plus the address
-/// the browser must be sent to. A verification asks the provider whether the money was actually taken;
-/// the application acts on that answer, never on the query string the browser returns (s9.6).
-/// </para>
-/// <para>
-/// Both calls answer with <see cref="Result"/> failures instead of throwing, because an unreachable
-/// provider is an expected outcome of a checkout and must end as a failed payment, not a 500.
-/// </para>
-/// </remarks>
+/// <summary>The payment provider boundary: the application starts a payment and verifies its result through this port, so the order and payment rules never depend on a concrete gateway.</summary>
+/// <remarks>A callback is always verified through the gateway that opened the attempt.</remarks>
 public interface IPaymentGateway
 {
     /// <summary>The gateway's display name, recorded in logs and used to label metrics.</summary>
     string Name { get; }
 
-    /// <summary>
-    /// Opens a payment attempt for the amount and returns its handle and redirect address.
-    /// </summary>
+    /// <summary>Opens a payment attempt for the amount and returns its handle and redirect address.</summary>
     /// <param name="request">The amount, description, callback address and customer contact.</param>
     /// <param name="ct">A token to cancel the round trip.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     Task<Result<PaymentGatewayRequest>> RequestAsync(
         PaymentGatewayRequestInput request,
         CancellationToken ct = default);
 
-    /// <summary>
-    /// Asks the provider whether the attempt was paid. The amount must match the one that was requested.
-    /// </summary>
+    /// <summary>Asks the provider whether the attempt was paid. The amount must match the one that was requested.</summary>
     /// <param name="request">The handle and the amount to verify.</param>
     /// <param name="ct">A token to cancel the round trip.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     Task<Result<PaymentGatewayVerification>> VerifyAsync(
         PaymentGatewayVerificationInput request,
         CancellationToken ct = default);

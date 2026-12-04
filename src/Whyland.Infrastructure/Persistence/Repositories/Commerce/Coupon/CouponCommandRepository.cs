@@ -3,15 +3,7 @@ using CouponEntity = Whyland.Domain.Model.Commerce.Coupon.Entities.Coupon;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Coupon;
 
-/// <summary>
-/// The coupon repository: reads are untracked, and the usage counter moves only through the two
-/// conditional statements below (s9.4.12).
-/// </summary>
-/// <remarks>
-/// The reads are deliberately untracked. A checkout reads the coupon to price it, then reserves the use
-/// with SQL; if the entity were tracked, a later save could write the stale counter back and undo the
-/// reservation.
-/// </remarks>
+/// <summary>The coupon repository: reads are untracked, and the usage counter moves only through the two conditional statements below.</summary>
 public sealed class CouponCommandRepository(WhylandDbContext context) : ICouponCommandRepository
 {
     /// <inheritdoc />
@@ -27,10 +19,6 @@ public sealed class CouponCommandRepository(WhylandDbContext context) : ICouponC
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
     /// <inheritdoc />
-    /// <remarks>
-    /// One statement, so two simultaneous checkouts serialize on the row and only the one that still
-    /// finds room increments the counter. The affected-row count is the answer: zero means used up.
-    /// </remarks>
     public async Task<bool> TryReserveAsync(CouponId id, CancellationToken ct = default) =>
         await context.Coupons
             // The reservation belongs to the checkout that priced the coupon, so the soft-delete
@@ -43,10 +31,6 @@ public sealed class CouponCommandRepository(WhylandDbContext context) : ICouponC
                 ct) == 1;
 
     /// <inheritdoc />
-    /// <remarks>
-    /// Guarded by <c>"UsedCount" &gt; 0</c>, so releasing an order twice — or releasing one that never
-    /// reserved — cannot push the counter below zero.
-    /// </remarks>
     public async Task<bool> ReleaseAsync(CouponId id, CancellationToken ct = default) =>
         await context.Coupons
             // A coupon can be soft-deleted after an order took it, and that order still has to give
@@ -62,10 +46,6 @@ public sealed class CouponCommandRepository(WhylandDbContext context) : ICouponC
         await context.Coupons.AddAsync(coupon, ct);
 
     /// <inheritdoc />
-    /// <remarks>
-    /// Tracked on purpose — this is the read an admin edit and a soft delete start from — while the reads
-    /// above stay untracked so a checkout cannot write a stale usage counter back.
-    /// </remarks>
     public Task<CouponEntity?> GetForUpdateAsync(CouponId id, CancellationToken ct = default) =>
         context.Coupons.FirstOrDefaultAsync(x => x.Id == id, ct);
 

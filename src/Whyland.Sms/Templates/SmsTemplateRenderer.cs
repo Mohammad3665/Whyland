@@ -2,10 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Whyland.Sms.Templates;
 
-/// <summary>
-/// Outcome of rendering a template: either the final text or the documented reason it
-/// could not be produced (s11.3.4.2).
-/// </summary>
+/// <summary>Outcome of rendering a template: either the final text or the documented reason it could not be produced.</summary>
 /// <param name="IsSuccess">True when every placeholder was resolved.</param>
 /// <param name="Content">Rendered message text on success.</param>
 /// <param name="ErrorCode">One of <see cref="SmsErrorCodes"/> on failure.</param>
@@ -19,19 +16,26 @@ public sealed record RenderOutcome(
     string? Field)
 {
     /// <summary>A rendered body.</summary>
+    /// <param name="content">The content.</param>
+    /// <returns>The same instance, for chaining.</returns>
     public static RenderOutcome Success(string content) => new(true, content, null, null, null);
 
     /// <summary>A rejected render.</summary>
+    /// <param name="errorCode">The error code.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="field">The field.</param>
+    /// <returns>The same instance, for chaining.</returns>
     public static RenderOutcome Failure(string errorCode, string message, string? field = null) =>
         new(false, null, errorCode, message, field);
 }
 
-/// <summary>
-/// Replaces <c>{{name}}</c> tokens in a template body with validated values (s11.3.4.3).
-/// </summary>
+/// <summary>Replaces <c>{{name}}</c> tokens in a template body with validated values.</summary>
 public sealed partial class SmsTemplateRenderer
 {
     /// <summary>Substitutes every declared placeholder, rejecting missing or mistyped values.</summary>
+    /// <param name="template">The template.</param>
+    /// <param name="values">The values.</param>
+    /// <returns>The same instance, for chaining.</returns>
     public RenderOutcome Render(
         SmsTemplateRecord template,
         IReadOnlyDictionary<string, JsonElement>? values)
@@ -150,6 +154,8 @@ public sealed partial class SmsTemplateRenderer
     internal static partial Regex TokenPattern();
 
     /// <summary>Lists the distinct placeholder names a template body uses.</summary>
+    /// <param name="content">The content.</param>
+    /// <returns>The requested rows.</returns>
     public static IReadOnlyList<string> TokensIn(string content) =>
         TokenPattern().Matches(content)
             .Select(match => match.Groups["name"].Value)

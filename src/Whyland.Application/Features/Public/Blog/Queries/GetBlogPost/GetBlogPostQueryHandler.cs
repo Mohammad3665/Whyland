@@ -3,10 +3,7 @@ using Whyland.Shared.Dtos.Blog.PublicBlog;
 
 namespace Whyland.Application.Features.Public.Blog.Queries.GetBlogPost;
 
-/// <summary>
-/// Handles <see cref="GetBlogPostQuery"/> by reading one published post, its older and newer
-/// neighbours and the sidebar the page draws.
-/// </summary>
+/// <summary>Handles <see cref="GetBlogPostQuery"/> by reading one published post, its older and newer neighbours and the sidebar the page draws.</summary>
 /// <param name="unitOfWork">Gives access to the public blog read repository.</param>
 public sealed class GetBlogPostQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetBlogPostQuery, PublicBlogPageDto>

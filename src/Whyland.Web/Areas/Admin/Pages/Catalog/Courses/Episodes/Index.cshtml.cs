@@ -20,15 +20,10 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses.Episodes;
 
-/// <summary>
-/// «اپیزودها» page: the episodes of one course section, ordered by DisplayOrder and reached from
-/// the sections page. Rows are loaded through ?handler=Rows; offsets, deletes, drag &amp; drop
-/// ordering and the protected video upload all run through their command handlers. The table is a
-/// client-side DataTable with RowReorder (see wwwroot/admin/js/episodes.js).
-/// </summary>
+/// <summary>«اپیزودها» page: the episodes of one course section, ordered by DisplayOrder and reached from the sections page.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
-/// <param name="videoOptions">The configured video ceiling shown in the upload modal (s8.3.2).</param>
+/// <param name="videoOptions">The configured video ceiling shown in the upload modal.</param>
 [HasPermission(Permissions.Courses.View)]
 public class IndexModel(
     IDispatcher dispatcher,
@@ -58,11 +53,9 @@ public class IndexModel(
     public string MaxVideoSizeDisplay =>
         $"{Math.Max(1, MaxVideoSizeBytes / (1024 * 1024))} مگابایت";
 
-    /// <summary>
-    /// Loads the page and resolves the course and section titles; an unknown section, a section of a
-    /// different course, or an unknown course is a 404.
-    /// </summary>
+    /// <summary>Loads the page and resolves the course and section titles; an unknown section, a section of a different course, or an unknown course is a 404.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (CourseId <= 0 || SectionId <= 0)
@@ -84,10 +77,7 @@ public class IndexModel(
         return Page();
     }
 
-    /// <summary>
-    /// Returns the live attachments of one episode for the details modal, which renders them as
-    /// protected download links.
-    /// </summary>
+    /// <summary>Returns the live attachments of one episode for the details modal, which renders them as protected download links.</summary>
     /// <param name="id">The episode whose attachments are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The attachment rows as JSON, or a 500 status with an error message.</returns>
@@ -102,10 +92,8 @@ public class IndexModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Describes the episode properties the generic filter picker can filter on. The table is
-    /// client-side, so these descriptors drive filtering over the rows already loaded.
-    /// </summary>
+    /// <summary>Describes the episode properties the generic filter picker can filter on. The table is client-side, so these descriptors drive filtering over the rows already loaded.</summary>
+    /// <returns>The resulting value.</returns>
     public IActionResult OnGetFields()
         => new JsonResult(new
         {
@@ -123,10 +111,7 @@ public class IndexModel(
             },
         });
 
-    /// <summary>
-    /// Returns all live episodes of the section, ordered by DisplayOrder, that the client-side
-    /// DataTable and its drag &amp; drop ordering consume.
-    /// </summary>
+    /// <summary>Returns all live episodes of the section, ordered by DisplayOrder, that the client-side DataTable and its drag &amp; drop ordering consume.</summary>
     /// <param name="sectionId">The section whose episodes are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The episode rows as JSON, or a 500 status with an error message.</returns>
@@ -228,10 +213,7 @@ public class IndexModel(
                     rows.Select(r => EpisodeId.From(r.Id)).ToList()),
                 ct));
 
-    /// <summary>
-    /// Stores the uploaded MP4 as the episode's protected video (?handler=UploadVideo). The
-    /// multipart shape is read here; the application command only sees the stream.
-    /// </summary>
+    /// <summary>Stores the uploaded MP4 as the episode's protected video (?handler=UploadVideo). The multipart shape is read here; the application command only sees the stream.</summary>
     /// <param name="id">The episode identifier.</param>
     /// <param name="file">The uploaded MP4 file.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -262,10 +244,7 @@ public class IndexModel(
             ct));
     }
 
-    /// <summary>
-    /// Points the episode at an externally hosted video instead of an uploaded file
-    /// (?handler=SetVideoLink).
-    /// </summary>
+    /// <summary>Points the episode at an externally hosted video instead of an uploaded file (?handler=SetVideoLink).</summary>
     /// <param name="id">The episode identifier.</param>
     /// <param name="url">The absolute http(s) link to the video.</param>
     /// <param name="ct">A token to cancel the operation.</param>

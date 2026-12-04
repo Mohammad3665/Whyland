@@ -6,21 +6,12 @@ using Whyland.Domain.Model.Authorization.UserRole.Entities;
 
 namespace Whyland.Application.Features.Admin.Users.Commands.ToggleStatus;
 
-/// <summary>
-/// Handles <see cref="ToggleUserStatusCommand"/>.
-/// <para>
-/// Disabling is the supported way to withdraw an account: the User aggregate is intentionally
-/// not soft-deletable, so its rows (orders, enrollments, logs) must stay joinable.
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="ToggleUserStatusCommand"/>.</summary>
 /// <param name="unitOfWork">The unit of work providing user persistence.</param>
 public sealed class ToggleUserStatusCommandHandler(
     IUnitOfWork unitOfWork) : ICommandHandler<ToggleUserStatusCommand, bool>
 {
-    /// <summary>
-    /// Flips <c>IsActive</c> and returns the new state, refusing to disable the seeded
-    /// super admin — the only account that can always reach the panel.
-    /// </summary>
+    /// <summary>Flips <c>IsActive</c> and returns the new state, refusing to disable the seeded super admin — the only account that can always reach the panel.</summary>
     /// <param name="command">The command naming the account.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The state the account is in now, or an error.</returns>

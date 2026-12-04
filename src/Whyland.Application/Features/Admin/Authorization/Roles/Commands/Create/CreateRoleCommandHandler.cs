@@ -1,17 +1,11 @@
 namespace Whyland.Application.Features.Admin.Authorization.Roles.Commands.Create;
 
-/// <summary>
-/// Handles <see cref="CreateRoleCommand"/>: keeps the role name unique, builds the row through the
-/// entity's own factory and persists it through the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="CreateRoleCommand"/>: keeps the role name unique, builds the row through the entity's own factory and persists it through the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing role persistence.</param>
 public sealed class CreateRoleCommandHandler(
     IUnitOfWork unitOfWork) : ICommandHandler<CreateRoleCommand, RoleId>
 {
-    /// <summary>
-    /// Creates the role, or returns a uniqueness error when its name is already taken and a generic
-    /// error when persistence fails.
-    /// </summary>
+    /// <summary>Creates the role, or returns a uniqueness error when its name is already taken and a generic error when persistence fails.</summary>
     /// <param name="command">The values submitted in the create modal.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The new role identifier, or an error.</returns>

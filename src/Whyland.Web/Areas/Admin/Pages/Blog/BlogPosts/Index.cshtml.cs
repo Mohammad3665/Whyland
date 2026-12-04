@@ -19,16 +19,10 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Blog.BlogPosts;
 
-/// <summary>
-/// «مقالات» admin page (section 12.1.2 of the SRS): wired to the blog post feature commands and
-/// queries through <see cref="IDispatcher"/>.
-/// Rows are loaded through ?handler=Rows, the generic filter picker through ?handler=Fields and the
-/// category/author selects through ?handler=FormOptions. Every mutation runs through the
-/// corresponding command handler. The table is the same server-side DataTable engine the courses
-/// page uses, so search, sorting and the picker conditions all resolve in SQL.
-/// </summary>
+/// <summary>«مقالات» admin page: wired to the blog post feature commands and queries through <see cref="IDispatcher"/>.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
+/// <param name="currentUserService">Identifies the signed-in author of a new post.</param>
 [HasPermission(Permissions.Blogs.View)]
 public class BlogPostsModel(
     IDispatcher dispatcher,
@@ -40,14 +34,11 @@ public class BlogPostsModel(
     {
     }
 
-    /// <summary>
-    /// Returns one page of blog posts for the server-side DataTable, carrying every active picker
-    /// condition. Each row includes the article body, the resolved author/category, both image URLs
-    /// and the audit columns, so opening the edit or details modal costs no extra request.
-    /// </summary>
+    /// <summary>Returns one page of blog posts for the server-side DataTable, carrying every active picker condition.</summary>
     /// <param name="filter">Paging, sorting and free-text search parameters.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
     {
@@ -61,11 +52,9 @@ public class BlogPostsModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the fields the table can be filtered or sorted on, with the operators each of them
-    /// accepts, so the picker is built from the model instead of from markup.
-    /// </summary>
+    /// <summary>Returns the fields the table can be filtered or sorted on, with the operators each of them accepts, so the picker is built from the model instead of from markup.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogPostFilterFieldsQuery(), ct);
@@ -77,13 +66,9 @@ public class BlogPostsModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the two option lists the category form field and the category/author filter kinds
-    /// need: the blog taxonomy in display order (with its level) and the accounts that may author
-    /// a post. The author list is only used by the listing filter now; the form never changes who
-    /// wrote an existing post.
-    /// </summary>
+    /// <summary>Returns the two option lists the category form field and the category/author filter kinds need: the blog taxonomy in display order (with its level) and the accounts that may author a post.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         // The taxonomy is uncapped and small; a single big page keeps the tree order the form shows.
@@ -217,11 +202,7 @@ public class BlogPostsModel(
         }
     }
 
-    /// <summary>
-    /// Stores an image inserted in the article editor and returns its public URL
-    /// (?handler=UploadImage). The editor posts one file per request, so the article body keeps
-    /// short URLs instead of base64 payloads.
-    /// </summary>
+    /// <summary>Stores an image inserted in the article editor and returns its public URL (?handler=UploadImage).</summary>
     /// <param name="file">The image chosen or pasted in the editor.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The URL to insert, or a flat failure envelope.</returns>
@@ -281,11 +262,7 @@ public class BlogPostsModel(
     /// <param name="DisplayOrder">The display-order slot the row now occupies.</param>
     public sealed record ReorderBlogPostRow(long Id, int DisplayOrder);
 
-    /// <summary>
-    /// The multipart shape the full-screen post form posts. It keeps ASP.NET's <see cref="IFormFile"/>
-    /// lifetime out of the application command: the command carries a <see cref="BlogPostImageUpload"/>
-    /// stream while the request is alive.
-    /// </summary>
+    /// <summary>The multipart shape the full-screen post form posts.</summary>
     public sealed class BlogPostFormInput
     {
         /// <summary>The post identifier; zero or absent when creating.</summary>

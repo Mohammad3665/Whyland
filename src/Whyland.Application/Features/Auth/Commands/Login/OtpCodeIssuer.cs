@@ -1,16 +1,18 @@
 namespace Whyland.Application.Features.Auth.Otp;
 
-/// <summary>
-/// Issues and sends a one-time code of a given purpose. Both OTP paths need the identical,
-/// security-critical sequence — cooldown, hash-only storage, fail-closed on a delivery failure —
-/// so it lives here once (s5.1.4, s11.3.11).
-/// </summary>
+/// <summary>Issues and sends a one-time code of a given purpose.</summary>
 internal static class OtpCodeIssuer
 {
-    /// <summary>
-    /// Sends a fresh code for <paramref name="phoneNumber"/> under <paramref name="purpose"/>,
-    /// or returns the cooldown/send failure. The plaintext code is never logged or persisted.
-    /// </summary>
+    /// <summary>Sends a fresh code for <paramref name="phoneNumber"/> under <paramref name="purpose"/>, or returns the cooldown/send failure. The plaintext code is never logged or persisted.</summary>
+    /// <param name="unitOfWork">The unit of work.</param>
+    /// <param name="codeGenerator">The code generator.</param>
+    /// <param name="sms">The sms.</param>
+    /// <param name="passwordHasher">The password hasher.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="phoneNumber">The phone number.</param>
+    /// <param name="purpose">The purpose.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     internal static async Task<Result> SendAsync(
         IUnitOfWork unitOfWork,
         ICodeGeneratorService codeGenerator,
@@ -61,7 +63,7 @@ internal static class OtpCodeIssuer
         {
             // Fail closed: a code the user may never have received must not authenticate.
             // An indeterminate delivery can still mean the SMS arrived, but the sender cannot
-            // prove it, so the row is burned and the user requests a fresh code (s11.3.11).
+            // prove it, so the row is burned and the user requests a fresh code.
             request.MarkUsed();
             await unitOfWork.SaveAsync(ct);
 

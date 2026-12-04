@@ -2,11 +2,7 @@ using UserEpisodeProgressEntity = Whyland.Domain.Model.Learning.UserEpisodeProgr
 
 namespace Whyland.Domain.Model.Learning.UserEpisodeProgress.Repositories;
 
-/// <summary>
-/// Command-side repository for the per-user playback progress of an episode (s4.7).
-/// Implemented with EF Core (change tracking); persistence goes through
-/// <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.
-/// </summary>
+/// <summary>Command-side repository for the per-user playback progress of an episode.</summary>
 public interface IUserEpisodeProgressCommandRepository
 {
     /// <summary>Returns the tracked progress row, or null when the account never opened the episode.</summary>

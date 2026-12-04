@@ -1,8 +1,6 @@
 namespace Whyland.Application.Features.Admin.Faqs.Commands.Update;
 
-/// <summary>
-/// Command that updates an existing FAQ with new content and state.
-/// </summary>
+/// <summary>Command that updates an existing FAQ with new content and state.</summary>
 /// <param name="Id">The identifier of the FAQ to update.</param>
 /// <param name="Title">The new title of the FAQ.</param>
 /// <param name="Description">The new answer/description of the FAQ.</param>

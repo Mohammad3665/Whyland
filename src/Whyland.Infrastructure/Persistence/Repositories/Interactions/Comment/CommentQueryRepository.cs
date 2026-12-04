@@ -15,18 +15,16 @@ using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.Use
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Interactions.Comment;
 
-/// <summary>
-/// Dapper reads for comments: the thread under a course, the admin table and one row in full.
-/// Implemented with the shared Dapper query builder, so statements are assembled from typed
-/// properties and the shared engine instead of hand-written SQL strings.
-/// </summary>
+/// <summary>Dapper reads for comments: the thread under a course, the admin table and one row in full.</summary>
 /// <param name="dataSource">The pooled PostgreSQL data source.</param>
 public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQueryRepository
 {
+    #region Fields
     private const string interactions = SchemaConstants.Interactions;
     private const string catalog = SchemaConstants.Catalog;
     private const string blog = SchemaConstants.Blog;
     private const string identity = SchemaConstants.Identity;
+    #endregion
 
     /// <summary>The joined row shape every read here starts from.</summary>
     private static readonly string From = $"""
@@ -46,6 +44,7 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
     private const string AuthorNameColumn = """u."FirstName" || ' ' || u."LastName" """;
     private const string DeletedByNameColumn = """du."FirstName" || ' ' || du."LastName" """;
     private const string TargetTypeColumn = """CASE WHEN c."CourseId" IS NOT NULL THEN 'Course' ELSE 'Blog' END""";
+    #region Helpers
     private const string TargetTitleColumn = """COALESCE(co."Name", bp."Title")""";
 
     private static readonly IReadOnlyDictionary<string, SqlColumn> Columns = SqlDataTableSpec.WithExtras(
@@ -97,6 +96,9 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
         GetThreadAsync(builder => builder.Where(x => x.BlogPostId, blogPostId), ct);
 
     /// <summary>Executes the shared public comment-thread query filtered to one target entity.</summary>
+    /// <param name="applyTargetFilter">The apply target filter.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested rows.</returns>
     private Task<IReadOnlyList<PublicCommentDto>> GetThreadAsync(
         Action<DapperFluentQueryBuilder<CommentEntity>> applyTargetFilter,
         CancellationToken ct)
@@ -152,6 +154,10 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
             .RunAsync<CommentTrashItemDto>(dataSource, filter, conditions, ct);
 
     /// <summary>Builds a DataTable source constrained to a single course or blog post when scoped.</summary>
+    /// <param name="spec">The spec.</param>
+    /// <param name="courseId">The course id.</param>
+    /// <param name="blogPostId">The blog post id.</param>
+    /// <returns>The resulting value.</returns>
     private static SqlDataTableSource CreateScopedSource(
         SqlDataTableSpec spec,
         long? courseId,
@@ -179,6 +185,7 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
             searchColumns: spec.SearchColumns);
     }
 
+    /// <inheritdoc/>
     public Task<CommentDto?> GetByIdAsync(CommentId id, CancellationToken ct = default)
     {
         return DapperFluentQueryBuilder<CommentEntity>.Create($"{interactions}.Comments", x => x.Id)
@@ -206,6 +213,7 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
             .GetFirstOrDefaultAsync<CommentDto>(dataSource, ct);
     }
 
+    /// <inheritdoc/>
     public async Task<bool> CourseExistsAsync(long courseId, CancellationToken ct = default)
     {
         var row = await DapperFluentQueryBuilder<CourseEntity>.Create($"{catalog}.Courses", x => x.Id)
@@ -230,4 +238,5 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
     }
 
     private sealed record IdRow(long Id);
+    #endregion
 }

@@ -2,14 +2,7 @@ using Whyland.Shared.Dtos.Catalog.PublicCourse;
 
 namespace Whyland.Application.Features.Public.Catalog.Queries.GetCourseCatalog;
 
-/// <summary>
-/// Handles <see cref="GetCourseCatalogQuery"/> by reading a page of published courses and the
-/// sidebars the same page draws, then describing the filter fields from those entries.
-/// </summary>
-/// <remarks>
-/// A page past the end is answered with the last real page instead of an empty grid, which is what a
-/// stale bookmark or a removed filter would otherwise produce.
-/// </remarks>
+/// <summary>Handles <see cref="GetCourseCatalogQuery"/> by reading a page of published courses and the sidebars the same page draws, then describing the filter fields from those entries.</summary>
 /// <param name="unitOfWork">Gives access to the public catalog read repository.</param>
 public sealed class GetCourseCatalogQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetCourseCatalogQuery, PublicCourseCatalogDto>

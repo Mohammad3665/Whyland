@@ -2,19 +2,7 @@ using Whyland.Application.Features.Auth.Otp;
 
 namespace Whyland.Application.Features.Auth.Password.ForgotPassword;
 
-/// <summary>
-/// Handles <see cref="ForgotPasswordCommand"/> (s5.4): sends a six-digit code instead of a reset link.
-/// <para>
-/// The code is issued under <see cref="OtpPurpose.PasswordReset"/>, so it can neither sign anyone in
-/// nor be confused with a login or phone-binding code. A number that matches no active account gets
-/// the same neutral answer as a delivered code, which keeps this endpoint unusable for enumeration.
-/// </para>
-/// <para>
-/// A delivery failure also answers neutrally: the code row is already burned by the issuer (fail
-/// closed), so the caller simply requests a fresh one after the cooldown. The code itself never
-/// reaches the log.
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="ForgotPasswordCommand"/>: sends a six-digit code instead of a reset link.</summary>
 /// <param name="unitOfWork">Provides the tracked user row and OTP persistence.</param>
 /// <param name="codeGenerator">Generates the random numeric code.</param>
 /// <param name="sms">Delivers the code to the account's number.</param>
@@ -31,6 +19,9 @@ public sealed class ForgotPasswordCommandHandler(
 ) : ICommandHandler<ForgotPasswordCommand>
 {
     /// <summary>Issues and delivers the recovery code, always reporting success to the caller.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(ForgotPasswordCommand command, CancellationToken ct)
     {
         var phone = PhoneNormalizer.Normalize(command.PhoneNumber);
@@ -52,7 +43,7 @@ public sealed class ForgotPasswordCommandHandler(
                 user.Id,
                 sent.Error.Code);
 
-        // Cooldown or a failed send changes nothing for the caller (s15.1.3).
+        // Cooldown or a failed send changes nothing for the caller.
         return Result.Success();
     }
 }

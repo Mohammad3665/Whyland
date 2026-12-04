@@ -1,24 +1,6 @@
 namespace Whyland.Web.Common.Middleware;
 
-/// <summary>
-/// Renders the error pages of s13.7 for both rooms of the application, and logs the failures that
-/// would otherwise leave a bare status code (s14.2).
-/// </summary>
-/// <remarks>
-/// <para>
-/// It replaces the built-in <c>UseExceptionHandler</c>/<c>UseStatusCodePagesWithReExecute</c> pair for
-/// one reason: the target page depends on the original path, and the built-in status-code middleware
-/// takes its path at startup. A <c>UseWhen</c> branch cannot do it either — the branch's terminal is
-/// not the main pipeline, so a re-execution started inside the branch never reaches routing and the
-/// admin error page would answer 404 instead of rendering.
-/// </para>
-/// <para>
-/// Re-execution is done by invoking the rest of the pipeline again with a new path, so the page is a
-/// normal Razor Page/MVC action with its own layout, and the response keeps the original status
-/// code. The original path is what decides the target; that is why the decision happens here and not
-/// in the page.
-/// </para>
-/// </remarks>
+/// <summary>Renders the error pages for both rooms of the application and logs the failures behind them.</summary>
 /// <param name="next">The remainder of the pipeline.</param>
 /// <param name="logger">Records the exception that produced the 500.</param>
 /// <param name="environment">Exceptions are only swallowed outside development.</param>
@@ -27,11 +9,13 @@ public sealed class ErrorPagesMiddleware(
     ILogger<ErrorPagesMiddleware> logger,
     IWebHostEnvironment environment)
 {
+    #region Fields
     private const string AdminPrefix = "/Admin";
     private const string PublicErrorPath = "/Home/Error";
     private const string AdminErrorPath = "/Admin/Error";
     private const string PublicStatusCodePath = "/Home/StatusCode";
     private const string AdminStatusCodePath = "/Admin/StatusCode";
+    #endregion
 
     /// <summary>Runs the pipeline and, on an error nobody handled, re-executes it into an error page.</summary>
     /// <param name="context">The current request.</param>
@@ -82,8 +66,10 @@ public sealed class ErrorPagesMiddleware(
             new QueryString($"?code={statusCode}"));
     }
 
+    #region Helpers
     /// <summary>Whether the failed response deserves an HTML page rather than staying empty.</summary>
     /// <param name="context">The request that produced the status code.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool ShouldRenderStatusPage(HttpContext context)
     {
         var response = context.Response;
@@ -122,12 +108,11 @@ public sealed class ErrorPagesMiddleware(
 
     /// <summary>Whether the original request belonged to the admin panel.</summary>
     /// <param name="path">The path that failed.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool IsAdmin(PathString path) =>
         path.StartsWithSegments(AdminPrefix, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// Re-runs the rest of the pipeline for an error page while keeping the original status code.
-    /// </summary>
+    /// <summary>Re-runs the rest of the pipeline for an error page while keeping the original status code.</summary>
     /// <param name="context">The current request.</param>
     /// <param name="path">The error page to render.</param>
     /// <param name="statusCode">The status code the response must keep.</param>
@@ -153,4 +138,5 @@ public sealed class ErrorPagesMiddleware(
         // Serilog enricher) so the log names the URL the caller actually asked for.
         context.Request.Path = originalPath;
     }
+    #endregion
 }

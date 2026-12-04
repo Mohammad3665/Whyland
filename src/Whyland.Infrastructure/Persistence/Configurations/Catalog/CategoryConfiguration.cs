@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Catalog;
 
-/// <summary>
-/// Maps the hierarchical course category entity (s7.1).
-/// </summary>
+/// <summary>Maps the hierarchical course category entity.</summary>
 public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
+    /// <summary>Maps <see cref="Category"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Category> builder)
     {
         builder.ToTable("Categories", SchemaConstants.Catalog);
@@ -26,7 +26,7 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         #region Relations
 
-        // Deleting a category referenced as a parent must not orphan its children (s7.1.3)
+        // Deleting a category referenced as a parent must not orphan its children
         builder.HasOne(x => x.Parent)
             .WithMany(x => x.Children)
             .HasForeignKey(x => x.ParentId)

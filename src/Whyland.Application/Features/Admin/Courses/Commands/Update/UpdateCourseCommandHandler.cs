@@ -4,21 +4,16 @@ using Whyland.Domain.Model.Catalog.Course.Errors;
 
 namespace Whyland.Application.Features.Admin.Courses.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateCourseCommand"/> by loading the tracked course, checking the
-/// cross-row references and slug, applying the domain update and the link replacement, storing a
-/// new cover image when one was uploaded, and persisting the result.
-/// </summary>
+/// <summary>Handles <see cref="UpdateCourseCommand"/> by loading the tracked course, checking the cross-row references and slug, applying the domain update and the link replacement, storing a new cover image when one was uploaded, and persisting the result.</summary>
 public sealed class UpdateCourseCommandHandler(
     IUnitOfWork unitOfWork,
     IImageStorageService imageStorageService,
     ILogger<UpdateCourseCommandHandler> logger) : ICommandHandler<UpdateCourseCommand>
 {
-    /// <summary>
-    /// Updates the requested course, or returns an error when it no longer exists, a reference is
-    /// unavailable, the slug is taken, the domain rejects the values, the image cannot be stored,
-    /// or persistence fails.
-    /// </summary>
+    /// <summary>Updates the requested course, or returns an error when it no longer exists, a reference is unavailable, the slug is taken, the domain rejects the values, the image cannot be stored, or persistence fails.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(UpdateCourseCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CourseCommandRepository;

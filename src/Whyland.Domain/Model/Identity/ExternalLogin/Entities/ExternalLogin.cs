@@ -6,11 +6,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Domain.Model.Identity.ExternalLogin.Entities;
 
-/// <summary>
-/// The link between a user account and an external identity provider (s5.3).
-/// Kept separate from <see cref="BaseEntity"/>-style entities because it has no
-/// soft-delete requirement; deleting the link simply removes the login option.
-/// </summary>
+/// <summary>The link between a user account and an external identity provider.</summary>
 public class ExternalLogin
 {
     #region Limits
@@ -29,55 +25,37 @@ public class ExternalLogin
 
     #region Properties
 
-    /// <summary>
-    /// The unique identifier of the login link.
-    /// </summary>
+    /// <summary>The unique identifier of the login link.</summary>
     public ExternalLoginId Id { get; private set; }
 
-    /// <summary>
-    /// The locally registered user this provider account maps to.
-    /// </summary>
+    /// <summary>The locally registered user this provider account maps to.</summary>
     public UserId UserId { get; private set; }
 
-    /// <summary>
-    /// Name of the authentication scheme (e.g. "Google").
-    /// </summary>
+    /// <summary>Name of the authentication scheme (e.g. "Google").</summary>
     public string Provider { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The external provider's unique user identifier.
-    /// </summary>
+    /// <summary>The external provider's unique user identifier.</summary>
     public string ProviderKey { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// UTC time the external login was first linked.
-    /// </summary>
+    /// <summary>UTC time the external login was first linked.</summary>
     public DateTime CreatedAt { get; private set; }
 
     #endregion
 
     #region Relations
 
-    /// <summary>
-    /// The locally registered user this provider account maps to.
-    /// </summary>
+    /// <summary>The locally registered user this provider account maps to.</summary>
     public UserEntity User { get; private set; } = null!;
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — link accounts through <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — link accounts through <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private ExternalLogin() { }
 
-    /// <summary>
-    /// Links one provider identity to a local account, after trimming and validating the two claims
-    /// the provider released. The timestamp is stamped here rather than by the audit interceptor: this
-    /// row is not an <c>IAuditable</c>, so nothing else would ever fill <see cref="CreatedAt"/> in.
-    /// </summary>
+    /// <summary>Links one provider identity to a local account, after trimming and validating the two claims the provider released.</summary>
     /// <param name="userId">The local account the provider identity maps to.</param>
     /// <param name="provider">The authentication scheme name, e.g. "Google". Will be trimmed.</param>
     /// <param name="providerKey">The identifier the provider gave to this user. Will be trimmed.</param>
@@ -98,10 +76,7 @@ public class ExternalLogin
         return applied.IsFailure ? applied.Error : login;
     }
 
-    /// <summary>
-    /// Trims, validates and assigns the two provider claims. Uniqueness of the pair belongs to the
-    /// store; on failure the instance is left unchanged.
-    /// </summary>
+    /// <summary>Trims, validates and assigns the two provider claims. Uniqueness of the pair belongs to the store; on failure the instance is left unchanged.</summary>
     /// <param name="provider">The authentication scheme name, e.g. "Google". Will be trimmed.</param>
     /// <param name="providerKey">The identifier the provider gave to this user. Will be trimmed.</param>
     /// <returns>A successful <see cref="Result"/> if all rules pass; otherwise a validation failure.</returns>

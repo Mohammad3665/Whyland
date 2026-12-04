@@ -3,9 +3,7 @@ using BlogPostIdentifier = Whyland.Domain.Model.Blog.BlogPost.Identifiers.BlogPo
 
 namespace Whyland.Web.Areas.Admin.Pages.Blog.BlogPosts.Comments;
 
-/// <summary>
-/// «سطل اشغال دیدگاه‌های مقاله» admin page: soft-deleted comments belonging to one blog post.
-/// </summary>
+/// <summary>«سطل اشغال دیدگاه‌های مقاله» admin page: soft-deleted comments belonging to one blog post.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks permission keys on write handlers.</param>
 [HasPermission(Permissions.Comments.View)]
@@ -26,6 +24,7 @@ public class TrashModel(
 
     /// <summary>Resolves the article title; returns 404 when the post does not exist.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (BlogPostId <= 0)

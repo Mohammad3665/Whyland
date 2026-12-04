@@ -11,11 +11,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Blog.BlogPosts;
 
-/// <summary>
-/// «سطل اشغال مقالات» page: the same table, filter picker and details modal as the live listing,
-/// restricted to the soft-deleted posts. Each row can be restored (returning to the live list) or
-/// permanently deleted, which also removes its stored cover image.
-/// </summary>
+/// <summary>«سطل اشغال مقالات» page: the same table, filter picker and details modal as the live listing, restricted to the soft-deleted posts.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler.</param>
 [HasPermission(Permissions.Blogs.View)]
@@ -54,6 +50,7 @@ public class TrashModel(
 
     /// <summary>Returns the fields the trash table can be filtered or sorted on.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogPostFilterFieldsQuery(), ct);
@@ -65,11 +62,9 @@ public class TrashModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the two option lists the category/author filter kinds need. The trash picker is the
-    /// same widget as the live page's, so it reads the same lists.
-    /// </summary>
+    /// <summary>Returns the two option lists the category/author filter kinds need. The trash picker is the same widget as the live page's, so it reads the same lists.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         var categoryFilter = new DataTableFilter { Length = "10000", Start = "0" };

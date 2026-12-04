@@ -1,12 +1,11 @@
 namespace Whyland.Application.Features.Auth.Password.ForgotPassword;
 
-/// <summary>
-/// Requires the code and a password that satisfies the shared strength rules: this path writes a
-/// password, so the rules must hold here (unlike password login, which only ever verifies).
-/// </summary>
+/// <summary>Requires the code and a password that satisfies the shared strength rules: this path writes a password, so the rules must hold here (unlike password login, which only ever verifies).</summary>
 public sealed class ForgotPasswordConfirmCommandValidator : AbstractValidator<ForgotPasswordConfirmCommand>
 {
     /// <summary>Number, code and a strong new password are required.</summary>
+    /// <param name="options">The options.</param>
+    /// <returns>The resulting value.</returns>
     public ForgotPasswordConfirmCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.PhoneNumber).WhylandRequired().WithName("شماره موبایل");

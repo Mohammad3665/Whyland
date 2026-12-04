@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Blog;
 
-/// <summary>
-/// Maps the blog post entity with author and display metadata.
-/// </summary>
+/// <summary>Maps the blog post entity with author and display metadata.</summary>
 public sealed class BlogPostConfiguration : IEntityTypeConfiguration<BlogPost>
 {
+    /// <summary>Maps <see cref="BlogPost"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<BlogPost> builder)
     {
         builder.ToTable("BlogPosts", SchemaConstants.Blog);

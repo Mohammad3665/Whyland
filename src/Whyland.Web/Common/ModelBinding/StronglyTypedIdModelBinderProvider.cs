@@ -4,16 +4,7 @@ using Whyland.Domain.Abstractions;
 
 namespace Whyland.Web.Common.ModelBinding;
 
-/// <summary>
-/// Binds a wrapped key (<c>CategoryId</c>, <c>BlogCategoryId</c>, <c>UserId</c>, …) from a single
-/// submitted value — <c>id=7</c> in a form, a query string or a route segment.
-/// <para>
-/// Without this the framework treats the identifier struct as a complex object and looks for
-/// <c>Id.Value</c>, which no client sends: the property stays at its default and every update
-/// command fails its «شناسه باید بزرگ‌تر از 0 باشد» rule. Registered before the numeric binders so
-/// it also covers the nullable form (<c>BlogCategoryId?</c>) used for an optional parent.
-/// </para>
-/// </summary>
+/// <summary>Binds a wrapped key (<c>CategoryId</c>, <c>BlogCategoryId</c>, <c>UserId</c>, …) from a single submitted value — <c>id=7</c> in a form, a query string or a route segment.</summary>
 public sealed class StronglyTypedIdModelBinderProvider : IModelBinderProvider
 {
     /// <inheritdoc />
@@ -29,11 +20,7 @@ public sealed class StronglyTypedIdModelBinderProvider : IModelBinderProvider
     }
 }
 
-/// <summary>
-/// Reads one submitted value, parses it as the key type the identifier wraps and hands back the
-/// wrapped value. Persian and Arabic-Indic digits are converted first, so an id typed — or pasted
-/// — with Eastern digits binds like the same id written in Latin ones.
-/// </summary>
+/// <summary>Reads one submitted value, parses it as the key type the identifier wraps and hands back the wrapped value.</summary>
 public sealed class StronglyTypedIdModelBinder : IModelBinder
 {
     /// <inheritdoc />

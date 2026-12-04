@@ -1,8 +1,6 @@
 namespace Whyland.Application.Common.Abstractions.Storage;
 
-/// <summary>
-/// Per-upload choices; the size, format and concurrency limits stay in configuration.
-/// </summary>
+/// <summary>Per-upload choices; the size, format and concurrency limits stay in configuration.</summary>
 public sealed record ImageStorageSaveOptions
 {
     /// <summary>When true, a smaller thumbnail is written next to the image.</summary>

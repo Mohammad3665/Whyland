@@ -4,9 +4,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Application.Features.Admin.Comments.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetCommentFilterFieldsQuery"/> by reading comment properties and adding computed/joined fields.
-/// </summary>
+/// <summary>Handles <see cref="GetCommentFilterFieldsQuery"/> by reading comment properties and adding computed/joined fields.</summary>
 public sealed class GetCommentFilterFieldsQueryHandler :
     IQueryHandler<GetCommentFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -50,6 +48,7 @@ public sealed class GetCommentFilterFieldsQueryHandler :
     /// <summary>Returns the filterable fields for scoped comment moderation tables.</summary>
     /// <param name="query">Empty filter-fields query.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetCommentFilterFieldsQuery query, CancellationToken ct)
     {

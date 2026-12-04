@@ -11,9 +11,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Order;
 
-/// <summary>
-/// Dapper-backed read side of the order administration pages (s7.1, s7.2).
-/// </summary>
+/// <summary>Dapper-backed read side of the order administration pages.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class OrderQueryRepository(NpgsqlDataSource dataSource) : IOrderQueryRepository
 {
@@ -46,11 +44,7 @@ public sealed class OrderQueryRepository(NpgsqlDataSource dataSource) : IOrderQu
 
     private const string CustomerNameColumn = """u."FirstName" || ' ' || u."LastName" """;
 
-    /// <summary>
-    /// The order table with the buyer, the coupon code and the latest attempt. The payment columns are
-    /// correlated subqueries rather than a join: an order has many attempts and the row must stay one,
-    /// because the table engine has no distinct to undo a multiplication.
-    /// </summary>
+    /// <summary>The order table with the buyer, the coupon code and the latest attempt.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {commerce}."Orders" o

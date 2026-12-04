@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Public.Search;
 
-/// <summary>
-/// Canonical search scopes supported by the public autocomplete search endpoint.
-/// </summary>
+/// <summary>Canonical search scopes supported by the public autocomplete search endpoint.</summary>
 public static class PublicSearchScopes
 {
     /// <summary>Search across both published courses and published blog posts (used in the site header).</summary>
@@ -15,9 +13,7 @@ public static class PublicSearchScopes
     public const string Blogs = "blogs";
 }
 
-/// <summary>
-/// Lightweight published course projection rendered inside public search autocomplete dropdowns.
-/// </summary>
+/// <summary>Lightweight published course projection rendered inside public search autocomplete dropdowns.</summary>
 /// <param name="Id">Unique course identifier.</param>
 /// <param name="Name">Published Persian course title.</param>
 /// <param name="Slug">URL slug targeting the public course detail page.</param>
@@ -38,9 +34,7 @@ public sealed record PublicSearchCourseItemDto(
     string PriceText = "",
     string Url = "");
 
-/// <summary>
-/// Lightweight published blog post projection rendered inside public search autocomplete dropdowns.
-/// </summary>
+/// <summary>Lightweight published blog post projection rendered inside public search autocomplete dropdowns.</summary>
 /// <param name="Id">Unique blog post identifier.</param>
 /// <param name="Title">Published article headline.</param>
 /// <param name="Slug">URL slug targeting the public article detail page.</param>
@@ -59,9 +53,7 @@ public sealed record PublicSearchBlogItemDto(
     string PublishedDateText = "",
     string Url = "");
 
-/// <summary>
-/// Consolidated response payload returned by the public autocomplete search endpoint.
-/// </summary>
+/// <summary>Consolidated response payload returned by the public autocomplete search endpoint.</summary>
 /// <param name="Query">Trimmed query keyword entered by the visitor.</param>
 /// <param name="Courses">Matching published courses (empty when omitted or no match found).</param>
 /// <param name="BlogPosts">Matching published blog posts (empty when omitted or no match found).</param>

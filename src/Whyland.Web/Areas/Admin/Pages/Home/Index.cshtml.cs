@@ -11,10 +11,7 @@ using Whyland.Web.Common.Formatting;
 
 namespace Whyland.Web.Areas.Admin.Pages.Home;
 
-/// <summary>
-/// Admin dashboard home page rendering live database KPIs, trailing six-month Jalali revenue chart,
-/// quick navigation shortcuts, latest orders and users, and the global header search JSON endpoint.
-/// </summary>
+/// <summary>Admin dashboard home page rendering live database KPIs, trailing six-month Jalali revenue chart, quick navigation shortcuts, latest orders and users, and the global header search JSON endpoint.</summary>
 /// <param name="dispatcher">CQRS dispatcher used to load dashboard metrics, feeds, and global search results.</param>
 /// <param name="timeProvider">Clock abstraction used to render relative registration timestamps.</param>
 /// <param name="authorizationService">Permission evaluator used to scope header search categories to user grants.</param>
@@ -38,9 +35,7 @@ public class IndexModel(
     /// <summary>Bootstrap/Metronic soft badge palette rotated across avatar placeholders.</summary>
     private static readonly string[] AccentVariants = ["primary", "info", "warning", "danger", "success"];
 
-    /// <summary>
-    /// Maps each canonical global search category key to the authorization permission required to query that module.
-    /// </summary>
+    /// <summary>Maps each canonical global search category key to the authorization permission required to query that module.</summary>
     private static readonly (string Key, string Permission)[] SearchCategoryPermissions =
     [
         (AdminGlobalSearchCategoryKeys.Courses, Permissions.Courses.View),
@@ -56,9 +51,8 @@ public class IndexModel(
 
     #region Properties
 
-    /// <summary>
-    /// Loaded dashboard snapshot consumed by the Razor view.
-    /// </summary>
+    /// <summary>Loaded dashboard snapshot consumed by the Razor view.</summary>
+    /// <returns>The resulting value.</returns>
     public AdminDashboardDto Dashboard { get; private set; } = new(
         new AdminDashboardStatsDto(0, 0, 0, 0, 0, 0, 0m, 0, 0),
         [],
@@ -69,9 +63,7 @@ public class IndexModel(
 
     #region Handlers
 
-    /// <summary>
-    /// Dispatches <see cref="GetAdminDashboardQuery"/> and populates <see cref="Dashboard"/>.
-    /// </summary>
+    /// <summary>Dispatches <see cref="GetAdminDashboardQuery"/> and populates <see cref="Dashboard"/>.</summary>
     /// <param name="ct">A token to cancel the asynchronous query.</param>
     /// <returns>A task representing the page load operation.</returns>
     public async Task OnGetAsync(CancellationToken ct)
@@ -81,9 +73,7 @@ public class IndexModel(
             Dashboard = result.Data;
     }
 
-    /// <summary>
-    /// Executes a permission-scoped live search across enabled admin entities for the header search dropdown.
-    /// </summary>
+    /// <summary>Executes a permission-scoped live search across enabled admin entities for the header search dropdown.</summary>
     /// <param name="q">Search text typed by the signed-in staff user.</param>
     /// <param name="categories">Optional comma-separated category keys enabled in user search preferences.</param>
     /// <param name="ct">A token to cancel the asynchronous query.</param>
@@ -124,17 +114,13 @@ public class IndexModel(
 
     #region Display helpers
 
-    /// <summary>
-    /// Formats a whole integer count with thousands grouping and Persian digits.
-    /// </summary>
+    /// <summary>Formats a whole integer count with thousands grouping and Persian digits.</summary>
     /// <param name="value">Count value to format.</param>
     /// <returns>Persian-digit formatted count string.</returns>
     public static string FormatCount(int value)
         => Digits.ToPersian(value.ToString("N0", CultureInfo.InvariantCulture));
 
-    /// <summary>
-    /// Formats cumulative revenue concisely for KPI card display while keeping smaller sums exact.
-    /// </summary>
+    /// <summary>Formats cumulative revenue concisely for KPI card display while keeping smaller sums exact.</summary>
     /// <param name="amount">Revenue amount in Toman.</param>
     /// <returns>Compact Persian label such as «۱۲٫۵ میلیون» or full Toman amount.</returns>
     public static string FormatCompactRevenue(decimal amount)
@@ -154,17 +140,13 @@ public class IndexModel(
         return DisplayFormat.Toman(amount);
     }
 
-    /// <summary>
-    /// Produces the short order reference code shared with the admin orders table (<c>ORD-XXXXXXXX</c>).
-    /// </summary>
+    /// <summary>Produces the short order reference code shared with the admin orders table (<c>ORD-XXXXXXXX</c>).</summary>
     /// <param name="orderId">Unique order GUID identifier.</param>
     /// <returns>Short uppercase order reference handle.</returns>
     public static string FormatOrderNumber(Guid orderId)
         => "ORD-" + orderId.ToString("N")[..8].ToUpperInvariant();
 
-    /// <summary>
-    /// Maps an order's stored status integer to a localized Persian badge label and Metronic color modifier.
-    /// </summary>
+    /// <summary>Maps an order's stored status integer to a localized Persian badge label and Metronic color modifier.</summary>
     /// <param name="statusValue">Stored numeric <see cref="OrderStatus"/> value.</param>
     /// <returns>A tuple containing the localized label and CSS badge modifier suffix.</returns>
     public static (string Label, string BadgeVariant) GetOrderStatusBadge(int statusValue) => (OrderStatus)statusValue switch
@@ -176,9 +158,7 @@ public class IndexModel(
         _ => ("نامشخص", "secondary"),
     };
 
-    /// <summary>
-    /// Extracts the initial character of a person's display name for fallback avatar circles.
-    /// </summary>
+    /// <summary>Extracts the initial character of a person's display name for fallback avatar circles.</summary>
     /// <param name="fullName">Full name string.</param>
     /// <returns>Single leading character or <c>«؟»</c> when empty.</returns>
     public static string GetInitial(string? fullName)
@@ -190,17 +170,13 @@ public class IndexModel(
         return trimmed == DisplayFormat.Empty ? "؟" : trimmed[0].ToString();
     }
 
-    /// <summary>
-    /// Selects a consistent soft accent color modifier by list index for fallback avatar badges.
-    /// </summary>
+    /// <summary>Selects a consistent soft accent color modifier by list index for fallback avatar badges.</summary>
     /// <param name="index">Zero-based item index.</param>
     /// <returns>A Metronic color suffix such as <c>primary</c> or <c>info</c>.</returns>
     public static string GetAccentVariant(int index)
         => AccentVariants[Math.Abs(index) % AccentVariants.Length];
 
-    /// <summary>
-    /// Formats a historical UTC timestamp into a concise Persian relative string or Jalali date.
-    /// </summary>
+    /// <summary>Formats a historical UTC timestamp into a concise Persian relative string or Jalali date.</summary>
     /// <param name="utcTimestamp">UTC timestamp stored in the database.</param>
     /// <returns>Relative phrase (e.g. «۵ دقیقه پیش») or Jalali date when older than one week.</returns>
     public string FormatRelativeTime(DateTime utcTimestamp)
@@ -229,14 +205,7 @@ public class IndexModel(
 
     #region Search helpers
 
-    /// <summary>
-    /// Evaluates which global search categories the signed-in staff user is authorized to inspect, intersected with
-    /// any client-selected category filter.
-    /// </summary>
-    /// <remarks>
-    /// Category keys without matching policy authorization are silently excluded to enforce server-side least privilege
-    /// regardless of client-side <c>categories</c> query tampering.
-    /// </remarks>
+    /// <summary>Evaluates which global search categories the signed-in staff user is authorized to inspect, intersected with any client-selected category filter.</summary>
     /// <param name="requestedCsv">Optional comma-separated list of category keys enabled in user preferences.</param>
     /// <returns>Case-insensitive set of permitted canonical category keys.</returns>
     private async Task<HashSet<string>> ResolveAllowedCategoriesAsync(string? requestedCsv)
@@ -266,13 +235,7 @@ public class IndexModel(
         return allowed;
     }
 
-    /// <summary>
-    /// Clones a global search result and populates each matched item's navigation URL.
-    /// </summary>
-    /// <remarks>
-    /// Keeps route generation strictly in the Razor presentation layer so infrastructure query repositories stay
-    /// decoupled from ASP.NET Core endpoint metadata.
-    /// </remarks>
+    /// <summary>Clones a global search result and populates each matched item's navigation URL.</summary>
     /// <param name="source">Raw search response returned from the application layer.</param>
     /// <returns>Hydrated copy of <paramref name="source"/> with resolved page links.</returns>
     private AdminGlobalSearchResultDto HydrateUrls(AdminGlobalSearchResultDto source)
@@ -292,9 +255,7 @@ public class IndexModel(
         return source with { Groups = groups };
     }
 
-    /// <summary>
-    /// Generates an Admin area Razor Page link carrying table filter and detail-modal auto-open query parameters.
-    /// </summary>
+    /// <summary>Generates an Admin area Razor Page link carrying table filter and detail-modal auto-open query parameters.</summary>
     /// <param name="item">Matched search record containing the target page, filter column, term, and entity ID.</param>
     /// <returns>Area-qualified Razor Page URL or <c>"#"</c> if route generation yields null.</returns>
     private string BuildItemUrl(AdminGlobalSearchItemDto item)

@@ -1,10 +1,10 @@
 namespace Whyland.Application.Features.Admin.Faqs.Commands.Reorder;
 
-/// <summary>
-/// Validates <see cref="ReorderFaqsCommand"/> before executing the reorder.
-/// </summary>
+/// <summary>Validates <see cref="ReorderFaqsCommand"/> before executing the reorder.</summary>
 public sealed class ReorderFaqsCommandValidator : AbstractValidator<ReorderFaqsCommand>
 {
+    /// <summary>Defines the validation rules for <see cref="ReorderFaqsCommand"/>.</summary>
+    /// <returns>The resulting value.</returns>
     public ReorderFaqsCommandValidator()
     {
         RuleFor(x => x.OrderedIds.Select(id => id.Value))

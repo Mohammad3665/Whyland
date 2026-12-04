@@ -6,14 +6,7 @@ using Whyland.Shared.Errors;
 
 namespace Whyland.Infrastructure.Localization;
 
-/// <summary>
-/// Resolves error text from the <c>*.localization.json</c> files embedded in this assembly.
-/// <para>
-/// Every file is a flat map of error code to message template; placeholders such as <c>{Max}</c> are filled
-/// from the error's arguments, <c>{Field}</c> from the field it is bound to. The whole catalog is read once,
-/// at startup, so a missing or duplicated key fails the build of the dictionary rather than a request.
-/// </para>
-/// </summary>
+/// <summary>Resolves error text from the <c>*.localization.json</c> files embedded in this assembly.</summary>
 public sealed partial class JsonErrorLocalizer(ILogger<JsonErrorLocalizer> logger) : IErrorLocalizer
 {
     /// <summary>Shown when a code has no entry; the detail stays in the log, never in the response.</summary>
@@ -79,10 +72,9 @@ public sealed partial class JsonErrorLocalizer(ILogger<JsonErrorLocalizer> logge
         _ => value.ToString() ?? string.Empty
     };
 
-    /// <summary>
-    /// Reads every embedded <c>*.localization.json</c> into one map. A code defined twice is a bug that would
-    /// otherwise pick a winner by file order, so it is raised instead of silently resolved.
-    /// </summary>
+    /// <summary>Reads every embedded <c>*.localization.json</c> into one map. A code defined twice is a bug that would otherwise pick a winner by file order, so it is raised instead of silently resolved.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
+    /// <returns>The resulting value.</returns>
     private static IReadOnlyDictionary<string, string> LoadTemplates()
     {
         var assembly = typeof(JsonErrorLocalizer).Assembly;

@@ -2,18 +2,10 @@ using SkiaSharp;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Reduces an image to a limited palette, with optional Floyd–Steinberg dithering (s8.3.2).
-/// </summary>
-/// <remarks>
-/// Skia can write JPEG, PNG and WebP but has no indexed-PNG encoder, and PNG's size depends on how
-/// few distinct colours the pixels use. This is the replacement for the palette step of the previous
-/// image pipeline: colours are sampled into a histogram, split with median cut into the requested
-/// number of boxes, and every pixel is mapped to its nearest box colour. Alpha is left untouched so
-/// transparency survives quantization.
-/// </remarks>
+/// <summary>Reduces an image to a limited palette, with optional Floyd–Steinberg dithering.</summary>
 internal static class ImageQuantizer
 {
+    #region Fields
     /// <summary>Bits per channel kept in the nearest-colour cache key (5 bits = 32768 buckets).</summary>
     private const int BucketBits = 5;
 
@@ -22,14 +14,14 @@ internal static class ImageQuantizer
 
     /// <summary>Only every third pixel feeds the palette, which is plenty for a colour histogram.</summary>
     private const int HistogramSampleStep = 3;
+    #endregion
 
-    /// <summary>
-    /// Quantizes a bitmap to at most <paramref name="maxColors"/> colours.
-    /// </summary>
+    /// <summary>Quantizes a bitmap to at most <paramref name="maxColors"/> colours.</summary>
     /// <param name="source">The image to reduce.</param>
     /// <param name="maxColors">Palette size; the previous pipeline used 256 down to 16.</param>
     /// <param name="dither">Whether to diffuse quantization error with Floyd–Steinberg.</param>
     /// <returns>A new bitmap; the caller owns it.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
     public static SKBitmap Quantize(SKBitmap source, int maxColors, bool dither)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxColors, 2);
@@ -119,10 +111,14 @@ internal static class ImageQuantizer
         return quantized;
     }
 
-    /// <summary>
-    /// Finds the closest palette colour, memoizing the answer per 5-bit colour bucket so a
-    /// multi-megapixel image does not run millions of full palette scans.
-    /// </summary>
+    #region Helpers
+    /// <summary>Finds the closest palette colour, memoizing the answer per 5-bit colour bucket so a multi-megapixel image does not run millions of full palette scans.</summary>
+    /// <param name="palette">The palette.</param>
+    /// <param name="lookup">The lookup.</param>
+    /// <param name="red">The red.</param>
+    /// <param name="green">The green.</param>
+    /// <param name="blue">The blue.</param>
+    /// <returns>The resulting number.</returns>
     private static int NearestIndex(SKColor[] palette, int[] lookup, int red, int green, int blue)
     {
         var shift = 8 - BucketBits;
@@ -157,10 +153,10 @@ internal static class ImageQuantizer
         return bestIndex;
     }
 
-    /// <summary>
-    /// Builds at most <paramref name="maxColors"/> representative colours with median cut: repeatedly
-    /// split the box with the widest channel at its weighted median.
-    /// </summary>
+    /// <summary>Builds at most <paramref name="maxColors"/> representative colours with median cut: repeatedly split the box with the widest channel at its weighted median.</summary>
+    /// <param name="pixels">The pixels.</param>
+    /// <param name="maxColors">The max colors.</param>
+    /// <returns>The resulting value.</returns>
     private static SKColor[] BuildPalette(SKColor[] pixels, int maxColors)
     {
         var histogram = new Dictionary<uint, int>();
@@ -244,6 +240,11 @@ internal static class ImageQuantizer
     }
 
     /// <summary>Returns the widest channel range of one box and names that channel in <paramref name="channel"/>.</summary>
+    /// <param name="entries">The entries.</param>
+    /// <param name="start">The start.</param>
+    /// <param name="length">The length.</param>
+    /// <param name="channel">The channel.</param>
+    /// <returns>The resulting number.</returns>
     private static int GetChannels(ColorCount[] entries, int start, int length, out int channel)
     {
         int minRed = 255, maxRed = 0;
@@ -284,6 +285,10 @@ internal static class ImageQuantizer
     }
 
     /// <summary>Weighted average colour of one box, so a large flat area dominates its palette entry.</summary>
+    /// <param name="entries">The entries.</param>
+    /// <param name="start">The start.</param>
+    /// <param name="length">The length.</param>
+    /// <returns>The resulting value.</returns>
     private static SKColor AverageColor(ColorCount[] entries, int start, int length)
     {
         long red = 0, green = 0, blue = 0, weight = 0;
@@ -308,6 +313,9 @@ internal static class ImageQuantizer
     }
 
     /// <summary>Pulls one 8-bit channel out of the packed RGB key.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="channel">The channel.</param>
+    /// <returns>The resulting number.</returns>
     private static int GetChannel(uint key, int channel) => channel switch
     {
         0 => (int)((key >> 16) & 0xFF),
@@ -319,4 +327,5 @@ internal static class ImageQuantizer
         new((byte)GetChannel(key, 0), (byte)GetChannel(key, 1), (byte)GetChannel(key, 2));
 
     private readonly record struct ColorCount(uint Key, int Count);
+    #endregion
 }

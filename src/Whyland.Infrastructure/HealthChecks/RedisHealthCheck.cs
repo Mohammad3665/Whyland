@@ -3,14 +3,7 @@ using StackExchange.Redis;
 
 namespace Whyland.Infrastructure.HealthChecks;
 
-/// <summary>
-/// Readiness probe for Redis (s14).
-/// </summary>
-/// <remarks>
-/// A PING is the cheapest proof that the connection is usable; the measured latency is reported so a
-/// slow cache is visible before it starts timing requests out. The probe never opens its own
-/// connection: it asks the multiplexer the application already shares.
-/// </remarks>
+/// <summary>Readiness probe for Redis.</summary>
 /// <param name="connection">The shared Redis multiplexer.</param>
 public sealed class RedisHealthCheck(IConnectionMultiplexer connection) : IHealthCheck
 {

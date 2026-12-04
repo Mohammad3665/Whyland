@@ -2,16 +2,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Whyland.Web.Common.Sanitization;
 
-/// <summary>
-/// Wraps the framework binder for every value that carries user text, so a page handler argument is
-/// cleaned exactly like an action argument (s7.2.2, s15.1.5).
-/// </summary>
-/// <remarks>
-/// Only two shapes are wrapped: a <see cref="string"/>, and a class that belongs to this application
-/// (a form object, a command). Files, collections of files, services, cancellation tokens and every
-/// framework type keep their own binder, because sanitizing them would mean nothing at best and could
-/// corrupt an upload at worst.
-/// </remarks>
+/// <summary>Wraps the framework binder for every value that carries user text, so a page handler argument is cleaned exactly like an action argument.</summary>
 /// <param name="providers">
 /// The full binder list this provider belongs to; the wrapper delegates to the other entries instead of
 /// resolving a binder itself, which would call back into this provider forever.
@@ -39,6 +30,7 @@ public sealed class SanitizingModelBinderProvider(IList<IModelBinderProvider> pr
 
     /// <summary>True when the model is text the browser sent, rather than infrastructure.</summary>
     /// <param name="context">The provider context for one model type.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool CarriesUserText(ModelBinderProviderContext context)
     {
         var type = context.Metadata.ModelType;
@@ -62,6 +54,7 @@ public sealed class SanitizingModelBinderProvider(IList<IModelBinderProvider> pr
 
     /// <summary>Asks every other registered provider, in order, for the binder of this model.</summary>
     /// <param name="context">The provider context for one model type.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private IModelBinder? FindInnerBinder(ModelBinderProviderContext context)
     {
         for (var i = 0; i < providers.Count; i++)

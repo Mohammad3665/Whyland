@@ -2,10 +2,7 @@ using Whyland.Application.Common.Options;
 
 namespace Whyland.Application.Features.Commerce.Checkout.Services;
 
-/// <summary>
-/// Cancels unpaid orders whose pending payment window has closed, cancels their pending payment
-/// attempts, and returns any reserved coupon use exactly once (s9.6.1).
-/// </summary>
+/// <summary>Cancels unpaid orders whose pending payment window has closed, cancels their pending payment attempts, and returns any reserved coupon use exactly once.</summary>
 /// <param name="unitOfWork">Reads expired pending orders.</param>
 /// <param name="transactions">Commits each expired order, its payment cancellation and its coupon release together.</param>
 /// <param name="options">Provides batch sizing limits for each sweep.</param>
@@ -21,10 +18,7 @@ public sealed class PendingOrderExpirationProcessor(
     /// <summary>Caps how many batches one periodic sweep drains before yielding to the next tick.</summary>
     private const int MaxBatchesPerSweep = 10;
 
-    /// <summary>
-    /// Sweeps pending orders whose <c>ExpiresAt</c> has passed and transitions them out of
-    /// <see cref="OrderStatus.Pending"/> atomically.
-    /// </summary>
+    /// <summary>Sweeps pending orders whose <c>ExpiresAt</c> has passed and transitions them out of <see cref="OrderStatus.Pending"/> atomically.</summary>
     /// <param name="ct">A token to cancel the sweep.</param>
     /// <returns>The total number of orders transitioned to <see cref="OrderStatus.Cancelled"/>.</returns>
     public async Task<int> ProcessExpiredOrdersAsync(CancellationToken ct = default)

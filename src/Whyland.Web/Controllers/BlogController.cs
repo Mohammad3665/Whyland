@@ -9,10 +9,7 @@ using Whyland.Web.ViewModels;
 
 namespace Whyland.Web.Controllers;
 
-/// <summary>
-/// The public blog (s13.1.5): the listing with its category sidebar, its search box and its pager,
-/// and one published article with the posts written around it and its comments.
-/// </summary>
+/// <summary>The public blog: the listing with its category sidebar, its search box and its pager, and one published article with the posts written around it and its comments.</summary>
 /// <param name="dispatcher">Sends the blog queries and comment commands.</param>
 /// <param name="currentUser">Supplies the signed-in user id, or null for an anonymous visitor.</param>
 [Route("blog")]
@@ -24,6 +21,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
     /// <param name="category">Category selected in the sidebar.</param>
     /// <param name="sort">Sort order: <c>newest</c>, <c>popular</c> or <c>oldest</c>.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet("")]
     public async Task<IActionResult> Index(
         [FromQuery] int page = 1,
@@ -51,6 +49,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
     /// <summary>Renders one published article along with its comment thread.</summary>
     /// <param name="slug">The URL segment of the post.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet("{slug}")]
     public async Task<IActionResult> Details(string slug, CancellationToken ct)
     {
@@ -73,15 +72,13 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
         });
     }
 
-    /// <summary>
-    /// Writes a comment on the blog article, or a reply to one of its comments. The author always
-    /// comes from the cookie; the form only carries the text and, for a reply, the parent comment.
-    /// </summary>
+    /// <summary>Writes a comment on the blog article, or a reply to one of its comments. The author always comes from the cookie; the form only carries the text and, for a reply, the parent comment.</summary>
     /// <param name="blogPostId">The blog post being commented on.</param>
     /// <param name="slug">The article page to return to.</param>
     /// <param name="body">The comment text.</param>
     /// <param name="parentId">The comment being answered, when this is a reply.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost("{blogPostId:long}/comments")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(
@@ -108,14 +105,12 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
         return RedirectToPostComments(slug);
     }
 
-    /// <summary>
-    /// Removes one of the signed-in account's own comments. The handler re-checks the ownership, so
-    /// a crafted id cannot delete someone else's comment.
-    /// </summary>
+    /// <summary>Removes one of the signed-in account's own comments. The handler re-checks the ownership, so a crafted id cannot delete someone else's comment.</summary>
     /// <param name="blogPostId">The blog post the comment belongs to.</param>
     /// <param name="commentId">The comment to remove.</param>
     /// <param name="slug">The article page to return to.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost("{blogPostId:long}/comments/{commentId:long}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteComment(
@@ -141,6 +136,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Redirects back to the article's comment section when the slug resolves.</summary>
     /// <param name="slug">The article URL slug carried by the form.</param>
+    /// <returns>The resulting value.</returns>
     private IActionResult RedirectToPostComments(string? slug)
     {
         var destination = !string.IsNullOrWhiteSpace(slug)

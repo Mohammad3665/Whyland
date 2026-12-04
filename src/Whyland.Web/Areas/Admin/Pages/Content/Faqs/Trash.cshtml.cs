@@ -11,10 +11,14 @@ public class TrashModel(
     IDispatcher dispatcher,
     IAuthorizationService authorizationService) : AdminPageModel(authorizationService)
 {
+    /// <summary>Renders the page; the table is filled by <see cref="OnGetRowsAsync"/>.</summary>
     public void OnGet()
     {
     }
 
+    /// <summary>Returns one page of rows for the server-side table.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The action result..</returns>
     public async Task<IActionResult> OnGetRowsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetDeletedFaqsQuery(), ct);
@@ -26,6 +30,8 @@ public class TrashModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
+    /// <summary>Returns the fields the filter picker can use.</summary>
+    /// <returns>The action result..</returns>
     public IActionResult OnGetFields()
         => new JsonResult(new
         {
@@ -43,10 +49,18 @@ public class TrashModel(
 
     #region Mutations
 
+    /// <summary>Restores the row with the given identifier.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The action result..</returns>
     public async Task<IActionResult> OnPostRestoreAsync([FromForm] FaqId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Faqs.Delete)
             ?? ToJson(await dispatcher.Send(new RestoreFaqCommand(id), ct));
 
+    /// <summary>Permanently deletes the row with the given identifier.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The action result..</returns>
     public async Task<IActionResult> OnPostPurgeAsync([FromForm] FaqId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Faqs.Delete)
             ?? ToJson(await dispatcher.Send(new PurgeFaqCommand(id), ct));

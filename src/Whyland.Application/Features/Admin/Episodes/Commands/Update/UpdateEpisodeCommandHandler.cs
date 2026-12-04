@@ -1,18 +1,11 @@
 namespace Whyland.Application.Features.Admin.Episodes.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateEpisodeCommand"/> by loading the episode, applying the domain
-/// <c>Update</c> method, persisting the change via the unit of work, and compacting the order of its
-/// section.
-/// </summary>
+/// <summary>Handles <see cref="UpdateEpisodeCommand"/> by loading the episode, applying the domain <c>Update</c> method, persisting the change via the unit of work, and compacting the order of its section.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode persistence.</param>
 public sealed class UpdateEpisodeCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<UpdateEpisodeCommand>
 {
-    /// <summary>
-    /// Updates the requested episode, or returns an error when it does not exist, the domain update
-    /// is rejected, or persistence fails.
-    /// </summary>
+    /// <summary>Updates the requested episode, or returns an error when it does not exist, the domain update is rejected, or persistence fails.</summary>
     /// <param name="command">The command with the updated episode values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

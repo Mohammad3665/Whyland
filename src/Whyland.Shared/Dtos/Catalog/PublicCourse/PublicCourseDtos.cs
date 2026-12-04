@@ -5,14 +5,11 @@ namespace Whyland.Shared.Dtos.Catalog.PublicCourse;
 
 #region Filters
 
-/// <summary>
-/// The names a generic condition on the public listing may target: the properties a visitor
-/// actually filters by. Identifiers, slugs, audit columns and the visibility status are absent on
-/// purpose, and the repository drops any condition that names something outside this set.
-/// </summary>
+/// <summary>The names a generic condition on the public listing may target: the properties a visitor actually filters by.</summary>
 public static class PublicCourseFilterProperties
 {
     /// <summary>The full set of filterable public properties.</summary>
+    /// <returns>The resulting value.</returns>
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "Name", "ShortDescription", "Price", "IsFree", "IsFeatured", "IsAmazing",
@@ -24,10 +21,7 @@ public static class PublicCourseFilterProperties
 
 #region Listing
 
-/// <summary>
-/// One course as the public listing card shows it: the cover, the names, the price the checkout would
-/// charge and the counts the card prints.
-/// </summary>
+/// <summary>One course as the public listing card shows it: the cover, the names, the price the checkout would charge and the counts the card prints.</summary>
 /// <param name="Id">Course identifier.</param>
 /// <param name="Name">Course name.</param>
 /// <param name="ShortDescription">The excerpt shown under the name.</param>
@@ -76,10 +70,7 @@ public sealed record PublicCourseInstructorDto(Guid Id, string Name, int CourseC
 /// <param name="Label">The text the reader sees.</param>
 public sealed record PublicCourseFilterOptionDto(string Value, string Label);
 
-/// <summary>
-/// One field the public listing can be filtered on: only the properties a visitor actually uses,
-/// never identifiers, audit columns or the visibility status.
-/// </summary>
+/// <summary>One field the public listing can be filtered on: only the properties a visitor actually uses, never identifiers, audit columns or the visibility status.</summary>
 /// <param name="Property">Name the repository resolves against its whitelist.</param>
 /// <param name="Label">Persian label shown in the picker.</param>
 /// <param name="Kind">Input kind: text, number or select.</param>
@@ -92,10 +83,7 @@ public sealed record PublicCourseFilterFieldDto(
     IReadOnlyList<string> Operators,
     IReadOnlyList<PublicCourseFilterOptionDto>? Options = null);
 
-/// <summary>
-/// Everything the listing page renders in one answer: the page of cards, the two sidebars, the price
-/// counts and the fields the generic picker offers.
-/// </summary>
+/// <summary>Everything the listing page renders in one answer: the page of cards, the two sidebars, the price counts and the fields the generic picker offers.</summary>
 /// <param name="Courses">The requested page of courses.</param>
 /// <param name="Categories">Categories with their published course counts.</param>
 /// <param name="Instructors">Instructors with their published course counts.</param>
@@ -112,10 +100,7 @@ public sealed record PublicCourseCatalogDto(
     int TotalCount,
     IReadOnlyList<PublicCourseFilterFieldDto> FilterFields);
 
-/// <summary>
-/// The criteria one read of the public listing applies. The repository resolves every name against
-/// its public whitelist, so an unknown property or sort key is dropped instead of reaching the SQL.
-/// </summary>
+/// <summary>The criteria one read of the public listing applies. The repository resolves every name against its public whitelist, so an unknown property or sort key is dropped instead of reaching the SQL.</summary>
 /// <param name="Page">One-based page number, already normalized.</param>
 /// <param name="PageSize">Rows per page, already normalized.</param>
 /// <param name="Search">Free text matched against the name and the excerpt.</param>
@@ -175,7 +160,7 @@ public sealed record PublicCourseHeaderDto(
     int DurationMinutes,
     int FreeEpisodeCount);
 
-/// <summary>One downloadable attachment of an episode, as the curriculum lists it (s7.8).</summary>
+/// <summary>One downloadable attachment of an episode, as the curriculum lists it.</summary>
 /// <param name="Id">Attachment identifier; the download endpoint takes it.</param>
 /// <param name="FileName">The stored display name of the file.</param>
 /// <param name="Size">The file size in bytes.</param>
@@ -190,9 +175,9 @@ public sealed record PublicCourseAttachmentDto(long Id, string FileName, long Si
 /// <param name="HasVideo">Whether a video is attached; the key itself never leaves the server.</param>
 /// <param name="WatchState">
 /// How far the signed-in account got with this episode, so the curriculum can draw its watched,
-/// half-watched and unseen marks (s7.7.4).
+/// half-watched and unseen marks.
 /// </param>
-/// <param name="Attachments">The live attachments of the episode, in upload order (s7.8).</param>
+/// <param name="Attachments">The live attachments of the episode, in upload order.</param>
 /// <param name="ExternalVideoUrl">
 /// Authorized external video link (e.g. an Aparat video URL) populated only when the viewer is permitted
 /// to watch the episode so locked lessons never leak video links to unauthorized callers.
@@ -254,10 +239,7 @@ public sealed record PublicCourseViewerStateDto(
     bool IsInWishlist,
     bool IsStaff);
 
-/// <summary>
-/// What is needed to decide whether an account may record playback progress for an episode: the
-/// course it belongs to and whether it is a free preview.
-/// </summary>
+/// <summary>What is needed to decide whether an account may record playback progress for an episode: the course it belongs to and whether it is a free preview.</summary>
 /// <param name="EpisodeId">The episode being checked.</param>
 /// <param name="CourseId">The course the episode belongs to.</param>
 /// <param name="IsFree">Whether the episode is a free preview.</param>
@@ -276,7 +258,7 @@ public sealed record PublicEpisodeAccessDto(long EpisodeId, long CourseId, bool 
 /// The player seeks here on load, so a closed tab or a navigation away does not cost the position.
 /// </param>
 /// <param name="LastWatchedEpisodeId">
-/// The episode this account touched most recently, which «ادامه یادگیری» opens (s4.7.3); null when
+/// The episode this account touched most recently, which «ادامه یادگیری» opens; null when
 /// the account has not started the course.
 /// </param>
 public sealed record PublicCoursePageDto(

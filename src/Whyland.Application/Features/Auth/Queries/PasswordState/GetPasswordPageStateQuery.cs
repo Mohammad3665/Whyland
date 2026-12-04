@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Auth.Queries.PasswordState;
 
-/// <summary>
-/// Which of the two signed-in password pages an account belongs to, decided by the account itself
-/// rather than by the link the user clicked (s5.4, s13.2.3).
-/// </summary>
+/// <summary>Which of the two signed-in password pages an account belongs to, decided by the account itself rather than by the link the user clicked.</summary>
 /// <param name="RequiresPhoneNumber">True when the account has no phone number yet, so one must be
 /// entered and proved by SMS before a first password can be stored.</param>
 /// <param name="HasPassword">True when a password already exists, so the change page applies and the

@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Identity;
 
-/// <summary>
-/// Maps an authorization permission with its unique key (s6.2).
-/// </summary>
+/// <summary>Maps an authorization permission with its unique key.</summary>
 public sealed class PermissionConfiguration : IEntityTypeConfiguration<Permission>
 {
+    /// <summary>Maps <see cref="Permission"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Permission> builder)
     {
         builder.ToTable("Permissions", SchemaConstants.Identity);

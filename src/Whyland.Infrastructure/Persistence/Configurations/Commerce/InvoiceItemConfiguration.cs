@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Commerce;
 
-/// <summary>
-/// Maps a single invoiced course line with its price snapshot.
-/// </summary>
+/// <summary>Maps a single invoiced course line with its price snapshot.</summary>
 public sealed class InvoiceItemConfiguration : IEntityTypeConfiguration<InvoiceItem>
 {
+    /// <summary>Maps <see cref="InvoiceItem"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<InvoiceItem> builder)
     {
         builder.ToTable("InvoiceItems", SchemaConstants.Commerce);
@@ -18,7 +18,7 @@ public sealed class InvoiceItemConfiguration : IEntityTypeConfiguration<InvoiceI
         builder.Property(x => x.Quantity)
             .HasDefaultValue(1);
 
-        // Money columns must be decimal-compatible, never float/double (s7.2.4)
+        // Money columns must be decimal-compatible, never float/double
         builder.Property(x => x.UnitPrice)
             .HasPrecision(18, 2);
 

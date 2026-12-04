@@ -1,8 +1,6 @@
 namespace Whyland.Sms.Storage;
 
-/// <summary>
-/// One message the simulator accepted, held only for the lifetime of the process (s11.1.4).
-/// </summary>
+/// <summary>One message the simulator accepted, held only for the lifetime of the process.</summary>
 /// <param name="MessageId">Public identifier returned to callers.</param>
 /// <param name="Recipient">Normalized destination number.</param>
 /// <param name="Message">Final rendered text.</param>
@@ -23,11 +21,7 @@ public sealed record SmsMessageRecord(
     string? ErrorCode = null,
     string? ErrorMessage = null);
 
-/// <summary>
-/// Audit row for a single inbound API call, used by the dashboard to inspect traffic (s11.3.5.2).
-/// The payload keeps the message text because reading it is the purpose of the simulator;
-/// it is never written to logs.
-/// </summary>
+/// <summary>Audit row for a single inbound API call, used by the dashboard to inspect traffic. The payload keeps the message text because reading it is the purpose of the simulator; it is never written to logs.</summary>
 /// <param name="RequestId">Correlation id for the inbound call.</param>
 /// <param name="Endpoint">Versioned route that handled the call.</param>
 /// <param name="Recipient">Normalized recipient when the call carried one.</param>

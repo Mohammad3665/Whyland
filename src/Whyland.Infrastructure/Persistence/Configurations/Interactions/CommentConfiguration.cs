@@ -2,12 +2,11 @@ using Whyland.Domain.Model.Interactions.Comment.Entities;
 
 namespace Whyland.Infrastructure.Persistence.Configurations.Interactions;
 
-/// <summary>
-/// Maps a comment and enforces the rule the whole feature rests on: a row belongs to exactly one
-/// target, a course or a blog post.
-/// </summary>
+/// <summary>Maps a comment and enforces the rule the whole feature rests on: a row belongs to exactly one target, a course or a blog post.</summary>
 public sealed class CommentConfiguration : IEntityTypeConfiguration<Comment>
 {
+    /// <summary>Maps <see cref="Comment"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Comment> builder)
     {
         builder.ToTable("Comments", SchemaConstants.Interactions, table =>

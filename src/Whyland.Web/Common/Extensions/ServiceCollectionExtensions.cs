@@ -16,17 +16,11 @@ using Whyland.Web.Common.Sanitization;
 
 namespace Whyland.Web.Common.Extensions;
 
-/// <summary>
-/// DI registration helpers for the web layer, shared by the host and
-/// the MVC/Razor Pages endpoints.
-/// </summary>
+/// <summary>DI registration helpers for the web layer, shared by the host and the MVC/Razor Pages endpoints.</summary>
 public static class ServiceCollectionExtensions
 {
-    /// <summary>
-    /// Scheme of the short-lived cookie that holds an external (Google) result while the person
-    /// proves a local account. It is deliberately separate from the auth cookie: an external
-    /// identity alone must never sign anyone in (s5.4).
-    /// </summary>
+    #region Fields
+    /// <summary>Scheme of the short-lived cookie that holds an external (Google) result while the person proves a local account.</summary>
     public const string ExternalAuthenticationScheme = "Whyland.External";
 
     /// <summary>Configuration keys holding the Google OAuth client credentials.</summary>
@@ -35,11 +29,7 @@ public static class ServiceCollectionExtensions
     /// <summary>Configuration keys holding the Google OAuth client credentials.</summary>
     private const string GoogleClientSecretKey = "Auth:GoogleClientSecret";
 
-    /// <summary>
-    /// Turns on reading the birthday and gender the Google account publishes. Off by default: both
-    /// scopes are restricted, and a consent screen that has not approved them refuses the whole
-    /// sign-in, so the picture and names keep working while this stays off.
-    /// </summary>
+    /// <summary>Turns on reading the birthday and gender the Google account publishes.</summary>
     private const string GooglePersonalDetailsKey = "Auth:GoogleReadPersonalDetails";
 
     /// <summary>Claim type the callback reads the published picture from.</summary>
@@ -57,21 +47,16 @@ public static class ServiceCollectionExtensions
     /// <summary>People API call returning those two fields for the signed-in account.</summary>
     private const string GooglePeopleEndpoint =
         "https://people.googleapis.com/v1/people/me?personFields=birthdays,genders";
+    #endregion
 
-    /// <summary>
-    /// Single source of truth for "may we offer Google sign-in". Registration below and the login
-    /// page both ask this, so a deployment without keys renders no button instead of an error page.
-    /// </summary>
+    /// <summary>Single source of truth for "may we offer Google sign-in". Registration below and the login page both ask this, so a deployment without keys renders no button instead of an error page.</summary>
     /// <param name="configuration">The application configuration.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool HasGoogleCredentials(IConfiguration configuration) =>
         !string.IsNullOrWhiteSpace(configuration[GoogleClientIdKey]) &&
         !string.IsNullOrWhiteSpace(configuration[GoogleClientSecretKey]);
 
-    /// <summary>
-    /// The largest request body the host accepts: the bigger of the configured video and attachment
-    /// ceilings, plus one megabyte of multipart framing. Bound from the same configuration sections
-    /// as the storage adapters, so raising a limit in configuration also raises the transport limit.
-    /// </summary>
+    /// <summary>The largest request body the host accepts: the bigger of the configured video and attachment ceilings, plus one megabyte of multipart framing.</summary>
     /// <param name="configuration">The application configuration.</param>
     /// <returns>The maximum accepted request body in bytes.</returns>
     public static long MaxUploadBytes(IConfiguration configuration)
@@ -82,15 +67,12 @@ public static class ServiceCollectionExtensions
         return Math.Max(video, attachment) + (1024 * 1024);
     }
 
-    /// <summary>
-    /// Registers infrastructure and application services, MVC, the HTTP
-    /// context accessor, problem details and the AdminPanelAccess
-    /// authorization policy (requires the Dashboard.View permission).
-    /// </summary>
+    /// <summary>Registers infrastructure and application services, MVC, the HTTP context accessor, problem details and the AdminPanelAccess authorization policy (requires the Dashboard.View permission).</summary>
     /// <param name="services">The service collection being configured.</param>
     /// <param name="configuration">Application configuration used by the infrastructure registration.</param>
     /// <param name="environment">The hosting environment, used to decide whether the auth cookie should require HTTPS (production) or not (development).
     /// </param>
+    /// <returns>The resulting value.</returns>
     public static IServiceCollection AddApplicationServices(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -108,7 +90,7 @@ public static class ServiceCollectionExtensions
         services.Configure<MvcOptions>(options =>
         {
             // First: every string and every form object is cleaned as it is bound, which is what
-            // reaches Razor Pages handler arguments as well as controller parameters (s7.2.2).
+            // reaches Razor Pages handler arguments as well as controller parameters.
             options.ModelBinderProviders.Insert(0, new SanitizingModelBinderProvider(options.ModelBinderProviders));
             // Then: a wrapped key is a single value on the wire, not the complex object the default
             // binder would look for under "Id.Value".
@@ -130,7 +112,7 @@ public static class ServiceCollectionExtensions
 
         services.Configure<AuthOptions>(configuration.GetSection(AuthOptions.SectionName));
         // The slow-handler threshold shares the Observability section with the HTTP one, so both
-        // "slow request" and "slow query" are configured in the same place (s14.4.3).
+        // "slow request" and "slow query" are configured in the same place.
         services.Configure<PerformanceOptions>(configuration.GetSection(PerformanceOptions.SectionName));
         services.Configure<AdminAccountOptions>(configuration.GetSection(AdminAccountOptions.SectionName));
         services.Configure<DataSeedingOptions>(configuration.GetSection(DataSeedingOptions.SectionName));
@@ -182,13 +164,12 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>
-    /// Registers Google as an external login provider, but only when its keys are configured —
-    /// a deployment without them keeps working and simply renders no Google button (s5.4).
-    /// </summary>
+    #region Helpers
+    /// <summary>Registers Google as an external login provider, but only when its keys are configured — a deployment without them keeps working and simply renders no Google button.</summary>
     /// <param name="builder">The authentication builder already holding the cookie scheme.</param>
     /// <param name="configuration">Reads Auth:GoogleClientId and Auth:GoogleClientSecret.</param>
     /// <param name="environment">Decides whether the temporary external cookie may run over plain http.</param>
+    /// <returns>The resulting value.</returns>
     private static AuthenticationBuilder AddGoogleExternalLogin(
         this AuthenticationBuilder builder,
         IConfiguration configuration,
@@ -296,11 +277,7 @@ public static class ServiceCollectionExtensions
         return builder;
     }
 
-    /// <summary>
-    /// Adds the birthday and gender the Google account publishes to the temporary principal, so the
-    /// profile row a first sign-in opens can start with them. Everything here is best-effort: a detail
-    /// the account did not publish must never keep it out of a sign-in that already succeeded.
-    /// </summary>
+    /// <summary>Adds the birthday and gender the Google account publishes to the temporary principal, so the profile row a first sign-in opens can start with them.</summary>
     /// <param name="context">The ticket being built, holding the access token and its identity.</param>
     /// <param name="ct">A token to cancel the request.</param>
     private static async Task AddPersonalDetailsAsync(OAuthCreatingTicketContext context, CancellationToken ct)
@@ -325,11 +302,9 @@ public static class ServiceCollectionExtensions
             context.Identity?.AddClaim(new Claim("gender", gender));
     }
 
-    /// <summary>
-    /// The first birthday on the person that names a real year. A yearless one — Google answers
-    /// <c>0000</c> when the account hides it — is not a calendar date the profile can store.
-    /// </summary>
+    /// <summary>The first birthday on the person that names a real year. A yearless one — Google answers <c>0000</c> when the account hides it — is not a calendar date the profile can store.</summary>
     /// <param name="person">The People API response body.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static DateOnly? FirstBirthday(JsonElement person)
     {
         if (!person.TryGetProperty("birthdays", out var birthdays) || birthdays.ValueKind != JsonValueKind.Array)
@@ -363,6 +338,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>The first gender value on the person, e.g. "male", or null when none is set.</summary>
     /// <param name="person">The People API response body.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static string? FirstGender(JsonElement person)
     {
         if (!person.TryGetProperty("genders", out var genders) || genders.ValueKind != JsonValueKind.Array)
@@ -381,6 +357,10 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>Reads an optional integer property of a People API date object.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="property">The property.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static int? Integer(JsonElement element, string property) =>
         element.TryGetProperty(property, out var value) && value.TryGetInt32(out var number) ? number : null;
+    #endregion
 }

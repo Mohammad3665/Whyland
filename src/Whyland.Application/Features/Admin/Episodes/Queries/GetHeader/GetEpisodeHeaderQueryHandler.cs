@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.Episodes.Queries.GetHeader;
 
-/// <summary>
-/// Handles <see cref="GetEpisodeHeaderQuery"/> by loading the episode header through the
-/// Dapper-backed query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetEpisodeHeaderQuery"/> by loading the episode header through the Dapper-backed query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public sealed class GetEpisodeHeaderQueryHandler(
@@ -11,10 +8,7 @@ public sealed class GetEpisodeHeaderQueryHandler(
     ILogger<GetEpisodeHeaderQueryHandler> logger)
     : IQueryHandler<GetEpisodeHeaderQuery, EpisodeHeaderInfoDto>
 {
-    /// <summary>
-    /// Returns the episode header, or a not-found error when the episode does not exist.
-    /// Infrastructure failures are logged and masked behind a generic error.
-    /// </summary>
+    /// <summary>Returns the episode header, or a not-found error when the episode does not exist. Infrastructure failures are logged and masked behind a generic error.</summary>
     /// <param name="query">The query selecting the episode.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The episode header, or an error.</returns>

@@ -1,11 +1,6 @@
 namespace Whyland.Shared.Filters;
 
-/// <summary>
-/// Describes one field a list page can be filtered or sorted on, so the picker is built
-/// from the model instead of being hand-written per page. The property name is the same
-/// one <see cref="FilterCondition"/> uses, which the generic filter resolver matches
-/// case-insensitively against the entity.
-/// </summary>
+/// <summary>Describes one field a list page can be filtered or sorted on, so the picker is built from the model instead of being hand-written per page.</summary>
 /// <param name="Property">Entity property name, e.g. "PhoneNumber".</param>
 /// <param name="Label">Persian label shown in the picker.</param>
 /// <param name="Kind">Input kind: string, bool, number, date, guid, enum, or one of the lists the

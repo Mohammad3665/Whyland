@@ -5,15 +5,8 @@ using Whyland.Application.Common.Options;
 
 namespace Whyland.Infrastructure.Observability;
 
-/// <summary>
-/// Outbound <see cref="DelegatingHandler"/> that warns and emits <c>whyland.slow.operations</c> with
-/// <c>source="external"</c> when a downstream HTTP service call exceeds
-/// <see cref="PerformanceOptions.SlowExternalCallThresholdMs"/> (s14.4.3).
-/// </summary>
-/// <remarks>
-/// Only the HTTP method and destination host are logged or attached as metric labels — paths,
-/// query strings, authorization headers and API keys never leave the handler (s14.2).
-/// </remarks>
+/// <summary>Outbound <see cref="DelegatingHandler"/> that warns and emits <c>whyland.slow.operations</c> with <c>source="external"</c> when a downstream HTTP service call exceeds <see cref="PerformanceOptions.SlowExternalCallThresholdMs"/>.</summary>
+/// <remarks>Only the method and destination host are recorded; paths, query strings and keys never leave the process.</remarks>
 /// <param name="logger">Reports slow external HTTP calls.</param>
 /// <param name="options">Threshold configuration read from <c>Observability</c>.</param>
 public sealed class SlowExternalCallHandler(
@@ -21,6 +14,9 @@ public sealed class SlowExternalCallHandler(
     IOptions<PerformanceOptions> options) : DelegatingHandler
 {
     /// <summary>Forwards the request and records slow calls once it finishes or times out.</summary>
+    /// <param name="request">The request.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)

@@ -7,10 +7,7 @@ using OrderEntity = Whyland.Domain.Model.Commerce.Order.Entities.Order;
 
 namespace Whyland.Domain.Model.Commerce.Invoice.Entities;
 
-/// <summary>
-/// A printable purchase invoice holding immutable snapshots of customer, money and coupon data (s5.8).
-/// Properties are deliberately settable only by the entity itself so snapshots stay unmodifiable.
-/// </summary>
+/// <summary>A printable purchase invoice holding immutable snapshots of customer, money and coupon data. Properties are deliberately settable only by the entity itself so snapshots stay unmodifiable.</summary>
 public class Invoice : BaseEntity<InvoiceId>, ISoftDeletable
 {
     #region Limits
@@ -38,94 +35,58 @@ public class Invoice : BaseEntity<InvoiceId>, ISoftDeletable
 
     #region Properties
 
-    /// <summary>
-    /// The system-wide unique, human-readable invoice number.
-    /// </summary>
+    /// <summary>The system-wide unique, human-readable invoice number.</summary>
     public string InvoiceNumber { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// UTC date the invoice was generated.
-    /// </summary>
+    /// <summary>UTC date the invoice was generated.</summary>
     public DateTime InvoiceDate { get; private set; }
 
-    /// <summary>
-    /// The order the invoice was issued for.
-    /// </summary>
+    /// <summary>The order the invoice was issued for.</summary>
     public OrderId OrderId { get; private set; }
 
-    /// <summary>
-    /// The successful payment that triggered the invoice.
-    /// </summary>
+    /// <summary>The successful payment that triggered the invoice.</summary>
     public PaymentId PaymentId { get; private set; }
 
-    /// <summary>
-    /// The customer the invoice was issued to.
-    /// </summary>
+    /// <summary>The customer the invoice was issued to.</summary>
     public UserId UserId { get; private set; }
 
-    /// <summary>
-    /// Snapshot of the customer's full name at issue time.
-    /// </summary>
+    /// <summary>Snapshot of the customer's full name at issue time.</summary>
     public string CustomerName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Snapshot of the customer's phone number at issue time.
-    /// </summary>
+    /// <summary>Snapshot of the customer's phone number at issue time.</summary>
     public string CustomerPhone { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Snapshot of the customer's email at issue time.
-    /// </summary>
+    /// <summary>Snapshot of the customer's email at issue time.</summary>
     public string CustomerEmail { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Sum of line totals before any discounts.
-    /// </summary>
+    /// <summary>Sum of line totals before any discounts.</summary>
     public decimal Subtotal { get; private set; }
 
-    /// <summary>
-    /// Total discount applied, including the coupon discount.
-    /// </summary>
+    /// <summary>Total discount applied, including the coupon discount.</summary>
     public decimal Discount { get; private set; }
 
-    /// <summary>
-    /// Snapshot of the coupon code; null when no coupon was used.
-    /// </summary>
+    /// <summary>Snapshot of the coupon code; null when no coupon was used.</summary>
     public string? CouponCode { get; private set; }
 
-    /// <summary>
-    /// Snapshot of the coupon discount; 0 when no coupon was used.
-    /// </summary>
+    /// <summary>Snapshot of the coupon discount; 0 when no coupon was used.</summary>
     public decimal CouponDiscount { get; private set; }
 
-    /// <summary>
-    /// Tax amount applied to the invoice.
-    /// </summary>
+    /// <summary>Tax amount applied to the invoice.</summary>
     public decimal Tax { get; private set; }
 
-    /// <summary>
-    /// Final payable amount after discounts and tax.
-    /// </summary>
+    /// <summary>Final payable amount after discounts and tax.</summary>
     public decimal FinalAmount { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
-    /// <summary>
-    /// The payment status reflected by the invoice (Paid, Refunded, ...).
-    /// </summary>
+    /// <summary>The payment status reflected by the invoice (Paid, Refunded, ...).</summary>
     public PaymentStatus PaymentStatus { get; private set; }
 
     #endregion
@@ -134,40 +95,25 @@ public class Invoice : BaseEntity<InvoiceId>, ISoftDeletable
 
     private readonly List<InvoiceItemEntity> _items = new();
 
-    /// <summary>
-    /// The immutable line items of the invoice.
-    /// </summary>
+    /// <summary>The immutable line items of the invoice.</summary>
     public IReadOnlyCollection<InvoiceItemEntity> Items => _items.AsReadOnly();
 
-    /// <summary>
-    /// The parent order.
-    /// </summary>
+    /// <summary>The parent order.</summary>
     public OrderEntity Order { get; private set; } = null!;
 
-    /// <summary>
-    /// The invoiced customer.
-    /// </summary>
+    /// <summary>The invoiced customer.</summary>
     public User User { get; private set; } = null!;
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — issue invoices through <see cref="Issue"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — issue invoices through <see cref="Issue"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private Invoice() { }
 
-    /// <summary>
-    /// Issues the invoice for a confirmed payment, freezing the customer, money and coupon values it
-    /// is given (s10.1, s10.2).
-    /// </summary>
-    /// <remarks>
-    /// Everything is a snapshot: the handler resolves the name, phone and e-mail once, and no later
-    /// change to the account, the course or the coupon can rewrite them (s10.3). The totals are derived
-    /// here from the lines so a caller cannot pass a final amount that disagrees with them.
-    /// </remarks>
+    /// <summary>Issues the invoice for a confirmed payment, freezing the customer, money and coupon values it is given.</summary>
+    /// <remarks>Every value is a snapshot, so later changes to the account, course or coupon cannot rewrite an issued invoice.</remarks>
     /// <param name="orderId">The settled order.</param>
     /// <param name="paymentId">The payment that confirmed it.</param>
     /// <param name="userId">The invoiced customer.</param>
@@ -231,7 +177,7 @@ public class Invoice : BaseEntity<InvoiceId>, ISoftDeletable
             CustomerPhone = (customerPhone ?? string.Empty).Trim(),
             CustomerEmail = (customerEmail ?? string.Empty).Trim(),
             Subtotal = subtotal,
-            // The single discount total includes the coupon, so a reader never adds them twice (s10.1).
+            // The single discount total includes the coupon, so a reader never adds them twice.
             Discount = lineDiscounts + couponDiscount,
             CouponCode = string.IsNullOrWhiteSpace(couponCode) ? null : couponCode.Trim(),
             CouponDiscount = couponDiscount,

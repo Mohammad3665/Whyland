@@ -5,21 +5,20 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses;
 
-/// <summary>
-/// «سطل اشغال دوره‌ها»: the course table restricted to soft-deleted rows, with restore and a
-/// permanent delete. Deleting a course moved its whole curriculum to the trash as well, so each of
-/// those rows can be handled from its own trash page.
-/// </summary>
+/// <summary>«سطل اشغال دوره‌ها»: the course table restricted to soft-deleted rows, with restore and a permanent delete.</summary>
 [HasPermission(Permissions.Courses.View)]
 public class TrashModel(
     IDispatcher dispatcher,
     IAuthorizationService authorizationService) : AdminPageModel(authorizationService)
 {
+    /// <summary>Renders the page; the table is filled by <see cref="OnGetRowsAsync"/>.</summary>
     public void OnGet()
     {
     }
 
     /// <summary>Returns every soft-deleted course for the client-side table.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetRowsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetDeletedCoursesQuery(), ct);
@@ -32,6 +31,7 @@ public class TrashModel(
     }
 
     /// <summary>Describes the columns the trash picker filters on.</summary>
+    /// <returns>The resulting value.</returns>
     public IActionResult OnGetFields()
         => new JsonResult(new
         {
@@ -52,10 +52,18 @@ public class TrashModel(
 
     #region Mutations
 
+    /// <summary>Restores the row with the given identifier.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The action result..</returns>
     public async Task<IActionResult> OnPostRestoreAsync([FromForm] CourseId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Courses.Delete)
             ?? ToJson(await dispatcher.Send(new RestoreCourseCommand(id), ct));
 
+    /// <summary>Permanently deletes the row with the given identifier.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The action result..</returns>
     public async Task<IActionResult> OnPostPurgeAsync([FromForm] CourseId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Courses.Delete)
             ?? ToJson(await dispatcher.Send(new PurgeCourseCommand(id), ct));

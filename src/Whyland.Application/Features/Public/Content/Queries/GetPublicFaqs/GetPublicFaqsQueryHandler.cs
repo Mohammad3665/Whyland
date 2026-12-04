@@ -2,10 +2,7 @@ using Whyland.Application.Common.Abstractions.UnitOfWork;
 
 namespace Whyland.Application.Features.Public.Content.Queries.GetPublicFaqs;
 
-/// <summary>
-/// Handles <see cref="GetPublicFaqsQuery"/> by reading the active FAQs the admin manages, already
-/// ordered by their display weight.
-/// </summary>
+/// <summary>Handles <see cref="GetPublicFaqsQuery"/> by reading the active FAQs the admin manages, already ordered by their display weight.</summary>
 /// <param name="unitOfWork">Gives access to the FAQ read repository.</param>
 public sealed class GetPublicFaqsQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetPublicFaqsQuery, IReadOnlyList<FaqPublicItemDto>>

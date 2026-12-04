@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Identity;
 
-/// <summary>
-/// Maps the application user with its unique credentials and authentication relations (s5.1).
-/// </summary>
+/// <summary>Maps the application user with its unique credentials and authentication relations.</summary>
 public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
+    /// <summary>Maps <see cref="User"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("Users", SchemaConstants.Identity);
@@ -35,7 +35,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         #region Indexes
 
-        // Unique when present (s5.1.1) - partial unique indexes for nullable columns in PostgreSQL.
+        // Unique when present - partial unique indexes for nullable columns in PostgreSQL.
         // An account is never soft-deleted (disabling is the supported state change), so unlike the
         // other aggregates there is no deletion flag to keep out of the uniqueness check.
         builder.HasIndex(x => x.PhoneNumber)

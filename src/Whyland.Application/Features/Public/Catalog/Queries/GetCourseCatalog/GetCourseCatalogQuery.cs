@@ -3,10 +3,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Application.Features.Public.Catalog.Queries.GetCourseCatalog;
 
-/// <summary>
-/// Reads one page of the public course listing: the filters the sidebar and the sort box set, the
-/// free text of the search box and the conditions the generic picker built.
-/// </summary>
+/// <summary>Reads one page of the public course listing: the filters the sidebar and the sort box set, the free text of the search box and the conditions the generic picker built.</summary>
 /// <param name="Page">One-based page number; out-of-range numbers settle on the last real page.</param>
 /// <param name="Search">Text matched against the course name and the short description.</param>
 /// <param name="Sort">newest, oldest, cheapest, expensive or popular.</param>

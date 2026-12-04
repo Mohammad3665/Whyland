@@ -1,17 +1,17 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Learning;
 
-/// <summary>
-/// Maps the purchase record that grants a user permanent access to a course (s4.9).
-/// </summary>
+/// <summary>Maps the purchase record that grants a user permanent access to a course.</summary>
 public sealed class UserCourseConfiguration : IEntityTypeConfiguration<UserCourse>
 {
+    /// <summary>Maps <see cref="UserCourse"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<UserCourse> builder)
     {
         builder.ToTable("UserCourses", SchemaConstants.Learning);
 
         #region Keys
 
-        // A user owns each course exactly once; re-purchasing is rejected (s4.9)
+        // A user owns each course exactly once; re-purchasing is rejected
         builder.HasKey(x => new { x.UserId, x.CourseId });
 
         #endregion
@@ -35,7 +35,7 @@ public sealed class UserCourseConfiguration : IEntityTypeConfiguration<UserCours
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // The course must remain available while purchase records reference it (s4.9)
+        // The course must remain available while purchase records reference it
         builder.HasOne(x => x.Course)
             .WithMany()
             .HasForeignKey(x => x.CourseId)

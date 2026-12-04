@@ -3,10 +3,7 @@ using Whyland.Application.Common.Abstractions.Video;
 
 namespace Whyland.Application.Features.Admin.Episodes.Commands.SetVideoLink;
 
-/// <summary>
-/// Handles <see cref="SetEpisodeVideoLinkCommand"/> by validating the link on the aggregate,
-/// persisting it, and removing a previously uploaded file once the new link is safely saved.
-/// </summary>
+/// <summary>Handles <see cref="SetEpisodeVideoLinkCommand"/> by validating the link on the aggregate, persisting it, and removing a previously uploaded file once the new link is safely saved.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode persistence.</param>
 /// <param name="videoStorage">The protected storage that owns previously uploaded files.</param>
 /// <param name="videoMetadata">Reads the duration from a supported external provider.</param>
@@ -18,10 +15,7 @@ public sealed class SetEpisodeVideoLinkCommandHandler(
     ILogger<SetEpisodeVideoLinkCommandHandler> logger)
     : ICommandHandler<SetEpisodeVideoLinkCommand>
 {
-    /// <summary>
-    /// Sets the external link, or returns a validation or persistence error. Replacing an uploaded
-    /// file deletes that file only after the database has accepted the new link.
-    /// </summary>
+    /// <summary>Sets the external link, or returns a validation or persistence error. Replacing an uploaded file deletes that file only after the database has accepted the new link.</summary>
     /// <param name="command">The episode identifier and the external link.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

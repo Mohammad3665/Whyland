@@ -1,11 +1,10 @@
 namespace Whyland.Application.Features.Admin.Courses.Commands.Update;
 
-/// <summary>
-/// Validates <see cref="UpdateCourseCommand"/> fields against the course domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="UpdateCourseCommand"/> fields against the course domain constraints.</summary>
 public sealed class UpdateCourseCommandValidator : AbstractValidator<UpdateCourseCommand>
 {
     /// <summary>Configures the validation rules for every editable course field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateCourseCommandValidator()
     {
         RuleFor(x => x.Id.Value)

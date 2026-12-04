@@ -2,20 +2,18 @@ using System.Collections.Concurrent;
 
 namespace Whyland.Sms.Storage;
 
-/// <summary>
-/// Thread-safe in-memory <see cref="ISmsStore"/>. Traffic is bounded by
-/// SmsService:MaxStoredMessages and the oldest entries are evicted first, so a long-running
-/// development process cannot grow without limit.
-/// </summary>
+/// <summary>Thread-safe in-memory <see cref="ISmsStore"/>.</summary>
 /// <param name="options">Simulator settings.</param>
 public sealed class InMemorySmsStore(IOptions<SmsServiceOptions> options) : ISmsStore
 {
+    #region Helpers
     private readonly ConcurrentDictionary<string, SmsMessageRecord> _messages = new(StringComparer.Ordinal);
     private readonly ConcurrentQueue<string> _messageOrder = new();
     private readonly ConcurrentDictionary<Guid, SmsRequestRecord> _requests = new();
     private readonly ConcurrentQueue<Guid> _requestOrder = new();
     private readonly ConcurrentDictionary<string, SmsTemplateRecord> _templates = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <inheritdoc/>
     public void AddMessage(SmsMessageRecord message)
     {
         _messages[message.MessageId] = message;
@@ -23,6 +21,7 @@ public sealed class InMemorySmsStore(IOptions<SmsServiceOptions> options) : ISms
         Trim(_messages, _messageOrder, options.Value.MaxStoredMessages);
     }
 
+    /// <inheritdoc/>
     public void AddRequest(SmsRequestRecord request)
     {
         _requests[request.RequestId] = request;
@@ -30,12 +29,15 @@ public sealed class InMemorySmsStore(IOptions<SmsServiceOptions> options) : ISms
         Trim(_requests, _requestOrder, options.Value.MaxStoredMessages);
     }
 
+    /// <inheritdoc/>
     public SmsMessageRecord? FindMessage(string messageId) =>
         _messages.GetValueOrDefault(messageId);
 
+    /// <inheritdoc/>
     public SmsRequestRecord? FindRequest(Guid requestId) =>
         _requests.GetValueOrDefault(requestId);
 
+    /// <inheritdoc/>
     public IReadOnlyList<SmsMessageRecord> ListMessages(
         string? recipient = null,
         string? status = null,
@@ -65,6 +67,7 @@ public sealed class InMemorySmsStore(IOptions<SmsServiceOptions> options) : ISms
             .ToList();
     }
 
+    /// <inheritdoc/>
     public IReadOnlyList<SmsRequestRecord> ListRequests(
         string? recipient = null,
         string? status = null,
@@ -88,14 +91,18 @@ public sealed class InMemorySmsStore(IOptions<SmsServiceOptions> options) : ISms
             .ToList();
     }
 
+    /// <inheritdoc/>
     public SmsTemplateRecord? FindTemplate(string code) => _templates.GetValueOrDefault(code);
 
+    /// <inheritdoc/>
     public IReadOnlyList<SmsTemplateRecord> ListTemplates() =>
         _templates.Values.OrderBy(t => t.Code, StringComparer.OrdinalIgnoreCase).ToList();
 
+    /// <inheritdoc/>
     public bool TryAddTemplate(SmsTemplateRecord template) =>
         _templates.TryAdd(template.Code, template);
 
+    /// <inheritdoc/>
     public bool TryUpdateTemplate(string code, SmsTemplateRecord updated)
     {
         if (!_templates.TryGetValue(code, out var existing))
@@ -112,6 +119,7 @@ public sealed class InMemorySmsStore(IOptions<SmsServiceOptions> options) : ISms
         return true;
     }
 
+    /// <inheritdoc/>
     public bool TryDeleteTemplate(string code) => _templates.TryRemove(code, out _);
 
     private static int ClampLimit(int limit) => Math.Clamp(limit, 1, 1_000);
@@ -127,4 +135,5 @@ public sealed class InMemorySmsStore(IOptions<SmsServiceOptions> options) : ISms
             items.TryRemove(oldest, out _);
         }
     }
+    #endregion
 }

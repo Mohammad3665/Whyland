@@ -2,18 +2,14 @@ using Whyland.Domain.Model.Catalog.Course.Repositories;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Course;
 
-/// <summary>
-/// The EF Core command repository for the <c>Course</c> aggregate, backed by the shared scoped
-/// <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work. It only stages
-/// changes, so a course and its link rows commit together.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Course</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 /// <param name="context">The scoped EF Core context the repository stages changes on.</param>
 public sealed class CourseCommandRepository(WhylandDbContext context) : ICourseCommandRepository
 {
-    /// <summary>
-    /// Reads the tracked course with its category and instructor links. Tracking is required here:
-    /// replacing the links is a diff against the loaded collection, not a delete-and-reinsert.
-    /// </summary>
+    /// <summary>Reads the tracked course with its category and instructor links. Tracking is required here: replacing the links is a diff against the loaded collection, not a delete-and-reinsert.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<Domain.Model.Catalog.Course.Entities.Course?> GetByIdAsync(
         CourseId id,
         CancellationToken ct = default)
@@ -22,10 +18,11 @@ public sealed class CourseCommandRepository(WhylandDbContext context) : ICourseC
             .Include(x => x.CourseInstructors)
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
-    /// <summary>
-    /// Checks the filtered unique index: only live courses block a slug, so a deleted course frees
-    /// its own for a replacement.
-    /// </summary>
+    /// <summary>Checks the filtered unique index: only live courses block a slug, so a deleted course frees its own for a replacement.</summary>
+    /// <param name="slug">The slug.</param>
+    /// <param name="excludeId">The exclude id.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>True when the condition holds.</returns>
     public Task<bool> IsSlugTakenAsync(
         string slug,
         CourseId? excludeId = null,
@@ -43,21 +40,20 @@ public sealed class CourseCommandRepository(WhylandDbContext context) : ICourseC
         return query.AnyAsync(ct);
     }
 
-    /// <summary>
-    /// Reads one trashed course. The global soft-delete filter hides every deleted row from an
-    /// ordinary query, so it is lifted here; without that, restore and purge always answered
-    /// "not found".
-    /// </summary>
+    /// <summary>Reads one trashed course. The global soft-delete filter hides every deleted row from an ordinary query, so it is lifted here; without that, restore and purge always answered "not found".</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<Domain.Model.Catalog.Course.Entities.Course?> GetDeletedByIdAsync(
         CourseId id,
         CancellationToken ct = default)
         => context.Courses.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
 
-    /// <summary>
-    /// Reads the course with every child row, deleted ones included, so a permanent delete can
-    /// collect the files (cover, videos, attachments) before the rows disappear.
-    /// </summary>
+    /// <summary>Reads the course with every child row, deleted ones included, so a permanent delete can collect the files (cover, videos, attachments) before the rows disappear.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<Domain.Model.Catalog.Course.Entities.Course?> GetForPurgeAsync(
         CourseId id,
         CancellationToken ct = default)
@@ -66,6 +62,9 @@ public sealed class CourseCommandRepository(WhylandDbContext context) : ICourseC
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
     /// <summary>Reads the course with every live child row, so a cascade delete can stamp them too.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<Domain.Model.Catalog.Course.Entities.Course?> GetWithCurriculumAsync(
         CourseId id,
         CancellationToken ct = default)
@@ -75,27 +74,28 @@ public sealed class CourseCommandRepository(WhylandDbContext context) : ICourseC
             .FirstOrDefaultAsync(x => x.Id == id, ct);
 
     /// <summary>Stages a new course; its identity is generated by the provider on save.</summary>
+    /// <param name="course">The course.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
     public async Task AddAsync(
         Domain.Model.Catalog.Course.Entities.Course course,
         CancellationToken ct = default)
         => await context.Courses.AddAsync(course, ct);
 
     /// <summary>Marks the tracked course and its loaded collection changes for saving.</summary>
+    /// <param name="course">The course.</param>
     public void Update(Domain.Model.Catalog.Course.Entities.Course course)
         => context.Courses.Update(course);
 
     /// <summary>Stages the soft-delete flag; the row and its links stay in the database.</summary>
+    /// <param name="course">The course.</param>
     public void SoftDelete(Domain.Model.Catalog.Course.Entities.Course course)
     {
         course.MarkDeleted();
         context.Courses.Update(course);
     }
 
-    /// <summary>
-    /// Stages the deletion stamp on the course and every child row loaded with it: its FAQs, its
-    /// sections, the episodes of those sections and their attachments. Removing a course without its
-    /// curriculum would leave live rows under a hidden parent.
-    /// </summary>
+    /// <summary>Stages the deletion stamp on the course and every child row loaded with it: its FAQs, its sections, the episodes of those sections and their attachments.</summary>
+    /// <param name="course">The course.</param>
     public void SoftDeleteCascade(Domain.Model.Catalog.Course.Entities.Course course)
     {
         course.MarkDeleted();
@@ -118,9 +118,11 @@ public sealed class CourseCommandRepository(WhylandDbContext context) : ICourseC
     }
 
     /// <summary>Clears the deletion stamp of the course.</summary>
+    /// <param name="course">The course.</param>
     public void Restore(Domain.Model.Catalog.Course.Entities.Course course) => course.Restore();
 
     /// <summary>Removes the course row; the database cascade removes its curriculum.</summary>
+    /// <param name="course">The course.</param>
     public void Purge(Domain.Model.Catalog.Course.Entities.Course course)
         => context.Courses.Remove(course);
 }

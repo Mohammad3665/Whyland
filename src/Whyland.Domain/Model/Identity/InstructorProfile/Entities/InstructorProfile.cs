@@ -5,10 +5,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Domain.Model.Identity.InstructorProfile.Entities;
 
-/// <summary>
-/// Dedicated instructor information extending a <see cref="UserEntity"/> (s5.2).
-/// Banking information is profile data only in this version; no payout workflow exists.
-/// </summary>
+/// <summary>Dedicated instructor information extending a <see cref="UserEntity"/>. Banking information is profile data only in this version; no payout workflow exists.</summary>
 public class InstructorProfile : BaseEntity<InstructorProfileId>
 {
     #region Limits
@@ -48,81 +45,65 @@ public class InstructorProfile : BaseEntity<InstructorProfileId>
 
     #region Identity
 
-    /// <summary>
-    /// The user the instructor information belongs to; shares the user's identifier.
-    /// </summary>
+    /// <summary>The user the instructor information belongs to; shares the user's identifier.</summary>
     public UserId UserId { get; private set; }
 
-    /// <summary>
-    /// The user the instructor information belongs to.
-    /// </summary>
+    /// <summary>The user the instructor information belongs to.</summary>
     public UserEntity User { get; private set; } = null!;
 
     #endregion
 
     #region Profile
 
-    /// <summary>
-    /// Path or URL of the profile image shown in instructor listings.
-    /// </summary>
+    /// <summary>Path or URL of the profile image shown in instructor listings.</summary>
     public string? ProfileImage { get; private set; }
 
-    /// <summary>
-    /// Short bio used in listings and public instructor summaries.
-    /// </summary>
+    /// <summary>Short bio used in listings and public instructor summaries.</summary>
     public string? Bio { get; private set; }
 
-    /// <summary>
-    /// Full biography with extended details shown on the instructor page.
-    /// </summary>
+    /// <summary>Full biography with extended details shown on the instructor page.</summary>
     public string? Biography { get; private set; }
 
-    /// <summary>
-    /// The instructor's area of expertise.
-    /// </summary>
+    /// <summary>The instructor's area of expertise.</summary>
     public string? Specialization { get; private set; }
 
-    /// <summary>
-    /// Personal website link, if provided.
-    /// </summary>
+    /// <summary>Personal website link, if provided.</summary>
     public string? Website { get; private set; }
 
-    /// <summary>
-    /// LinkedIn profile link, if provided.
-    /// </summary>
+    /// <summary>LinkedIn profile link, if provided.</summary>
     public string? LinkedIn { get; private set; }
 
-    /// <summary>
-    /// Instagram profile link, if provided.
-    /// </summary>
+    /// <summary>Instagram profile link, if provided.</summary>
     public string? Instagram { get; private set; }
 
-    /// <summary>
-    /// Sheba (IBAN) number for banking information (s5.2). Profile data only in this version.
-    /// </summary>
+    /// <summary>Sheba (IBAN) number for banking information. Profile data only in this version.</summary>
     public string? ShebaNumber { get; private set; }
 
-    /// <summary>
-    /// Bank account number for banking information (s5.2). Profile data only in this version.
-    /// </summary>
+    /// <summary>Bank account number for banking information. Profile data only in this version.</summary>
     public string? BankAccountNumber { get; private set; }
 
     #endregion
 
-    /// <summary>
-    /// The courses this instructor is assigned to teach.
-    /// </summary>
+    /// <summary>The courses this instructor is assigned to teach.</summary>
     public ICollection<CourseInstructor> CourseInstructors { get; } = [];
 
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
+    /// <returns>The resulting value.</returns>
     private InstructorProfile() { }
 
-    /// <summary>
-    /// Creates the teaching profile of an existing account. The caller is responsible for proving
-    /// that the account exists, is active and does not already have a profile.
-    /// </summary>
+    /// <summary>Creates the teaching profile of an existing account. The caller is responsible for proving that the account exists, is active and does not already have a profile.</summary>
+    /// <param name="userId">The user id.</param>
+    /// <param name="bio">The bio.</param>
+    /// <param name="biography">The biography.</param>
+    /// <param name="specialization">The specialization.</param>
+    /// <param name="website">The website.</param>
+    /// <param name="linkedIn">The linked in.</param>
+    /// <param name="instagram">The instagram.</param>
+    /// <param name="shebaNumber">The sheba number.</param>
+    /// <param name="bankAccountNumber">The bank account number.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public static Result<InstructorProfile> Create(
         UserId userId,
         string? bio = null,
@@ -160,9 +141,16 @@ public class InstructorProfile : BaseEntity<InstructorProfileId>
 
     #region Behaviour
 
-    /// <summary>
-    /// Rewrites the editable profile fields. The owning account is immutable once the profile exists.
-    /// </summary>
+    /// <summary>Rewrites the editable profile fields. The owning account is immutable once the profile exists.</summary>
+    /// <param name="bio">The bio.</param>
+    /// <param name="biography">The biography.</param>
+    /// <param name="specialization">The specialization.</param>
+    /// <param name="website">The website.</param>
+    /// <param name="linkedIn">The linked in.</param>
+    /// <param name="instagram">The instagram.</param>
+    /// <param name="shebaNumber">The sheba number.</param>
+    /// <param name="bankAccountNumber">The bank account number.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public Result Update(
         string? bio,
         string? biography,
@@ -182,10 +170,9 @@ public class InstructorProfile : BaseEntity<InstructorProfileId>
             shebaNumber,
             bankAccountNumber);
 
-    /// <summary>
-    /// Stores the relative path of the current profile image, or clears it. The image pipeline
-    /// owns the file; the aggregate only keeps the path it was given.
-    /// </summary>
+    /// <summary>Stores the relative path of the current profile image, or clears it. The image pipeline owns the file; the aggregate only keeps the path it was given.</summary>
+    /// <param name="profileImage">The profile image.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public Result SetProfileImage(string? profileImage)
     {
         var cleaned = Clean(profileImage);
@@ -196,10 +183,15 @@ public class InstructorProfile : BaseEntity<InstructorProfileId>
         return Result.Success();
     }
 
-    /// <summary>
-    /// Cleans, validates and assigns every editable profile value. Shared by create and update so
-    /// both paths enforce exactly the same rules; on failure the instance is left unchanged.
-    /// </summary>
+    /// <summary>Cleans, validates and assigns every editable profile value. Shared by create and update so both paths enforce exactly the same rules; on failure the instance is left unchanged.</summary>
+    /// <param name="bio">The bio.</param>
+    /// <param name="biography">The biography.</param>
+    /// <param name="specialization">The specialization.</param>
+    /// <param name="website">The website.</param>
+    /// <param name="linkedIn">The linked in.</param>
+    /// <param name="instagram">The instagram.</param>
+    /// <param name="shebaNumber">The sheba number.</param>
+    /// <param name="bankAccountNumber">The bank account number.</param>
     /// <returns>A successful <see cref="Result"/> if all rules pass; otherwise a validation failure.</returns>
     private Result Apply(
         string? bio,

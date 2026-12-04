@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Faqs.Commands.Delete;
 
-/// <summary>
-/// Validates <see cref="DeleteFaqCommand"/> fields before deletion.
-/// </summary>
+/// <summary>Validates <see cref="DeleteFaqCommand"/> fields before deletion.</summary>
 public sealed class DeleteFaqCommandValidator : AbstractValidator<DeleteFaqCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for the FAQ identifier.
-    /// </summary>
+    /// <summary>Configures the validation rules for the FAQ identifier.</summary>
+    /// <returns>The resulting value.</returns>
     public DeleteFaqCommandValidator()
     {
         RuleFor(x => x.Id.Value)

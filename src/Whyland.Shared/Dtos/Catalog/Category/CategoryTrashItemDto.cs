@@ -1,12 +1,6 @@
 namespace Whyland.Shared.Dtos.Catalog.Category;
 
-/// <summary>
-/// One row of the category trash («سطل اشغال»): a soft-deleted category with the two columns the
-/// normal listing no longer carries — when it was deleted and by whom.
-/// <para>
-/// The row is everything the trash table and its details modal show, so opening the modal costs no
-/// extra request, exactly like the live listing.
-/// </para>
+/// <summary>One row of the category trash («سطل اشغال»): a soft-deleted category with the two columns the normal listing no longer carries — when it was deleted and by whom.</summary>
 /// <param name="Id">The unique identifier of the category.</param>
 /// <param name="Name">The Persian name shown in the catalogue.</param>
 /// <param name="LatinName">The Latin equivalent, used for slugs.</param>

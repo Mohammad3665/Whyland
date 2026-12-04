@@ -11,21 +11,22 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.InstructorProfile;
 
-/// <summary>
-/// «مدرسین» admin page. Lists the teaching profiles, shows their full profile page and creates
-/// or edits the profile of an existing account. The course form can only select accounts that
-/// have a profile created here.
-/// </summary>
+/// <summary>«مدرسین» admin page.</summary>
 [HasPermission(Permissions.Users.View)]
 public class IndexModel(
     IDispatcher dispatcher,
     IAuthorizationService authorizationService) : AdminPageModel(authorizationService)
 {
+    /// <summary>Renders the page; the table is filled by <see cref="OnGetRowsAsync"/>.</summary>
     public void OnGet()
     {
     }
 
     /// <summary>Returns one page of instructor profiles for the server-side table.</summary>
+    /// <param name="filter">Paging, sorting and search parameters.</param>
+    /// <param name="filters">Conditions built by the filter picker.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter,
         List<FilterCondition>? filters,
@@ -48,6 +49,8 @@ public class IndexModel(
     }
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInstructorProfileFilterFieldsQuery(), ct);
@@ -60,6 +63,8 @@ public class IndexModel(
     }
 
     /// <summary>Returns active accounts that do not have an instructor profile yet.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInstructorProfileFormOptionsQuery(), ct);
@@ -72,6 +77,9 @@ public class IndexModel(
     }
 
     /// <summary>Returns one instructor profile for the edit form.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetDetailsAsync(InstructorProfileId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInstructorProfileByIdQuery(id), ct);
@@ -87,6 +95,9 @@ public class IndexModel(
     #region Mutations
 
     /// <summary>Creates an instructor profile from the full-screen form.</summary>
+    /// <param name="input">The submitted form values.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnPostCreateAsync(
         [FromForm] InstructorProfileFormInput input,
         CancellationToken ct)
@@ -122,6 +133,9 @@ public class IndexModel(
     }
 
     /// <summary>Updates an instructor profile from the full-screen form.</summary>
+    /// <param name="input">The submitted form values.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnPostUpdateAsync(
         [FromForm] InstructorProfileFormInput input,
         CancellationToken ct)
@@ -160,6 +174,9 @@ public class IndexModel(
     #endregion
 
     /// <summary>Adapts an upload to the application contract and returns the stream to dispose.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="uploadStream">The upload stream.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static InstructorProfileImageUpload? ReadImage(
         IFormFile? file,
         out Stream? uploadStream)
@@ -180,17 +197,29 @@ public class IndexModel(
     /// <summary>The multipart form shape the full-screen instructor form posts.</summary>
     public sealed class InstructorProfileFormInput
     {
+        /// <summary>The profile identifier, bound from the form.</summary>
         public InstructorProfileId Id { get; set; }
+        /// <summary>The account the profile belongs to.</summary>
         public UserId UserId { get; set; }
+        /// <summary>A short introduction shown above the biography.</summary>
         public string? Bio { get; set; }
+        /// <summary>The full biography.</summary>
         public string? Biography { get; set; }
+        /// <summary>The instructor's field of expertise.</summary>
         public string? Specialization { get; set; }
+        /// <summary>The personal website address.</summary>
         public string? Website { get; set; }
+        /// <summary>The LinkedIn profile address.</summary>
         public string? LinkedIn { get; set; }
+        /// <summary>The Instagram profile address.</summary>
         public string? Instagram { get; set; }
+        /// <summary>The IBAN the instructor is paid into.</summary>
         public string? ShebaNumber { get; set; }
+        /// <summary>The bank account number.</summary>
         public string? BankAccountNumber { get; set; }
+        /// <summary>Whether the current image is removed.</summary>
         public bool RemoveImage { get; set; }
+        /// <summary>The uploaded image, when one was chosen.</summary>
         public IFormFile? Image { get; set; }
     }
 }

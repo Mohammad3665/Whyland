@@ -5,15 +5,7 @@ using Whyland.Application.Common.Options;
 
 namespace Whyland.Infrastructure.Services;
 
-/// <summary>
-/// Issues and consumes single-use registration tickets using an in-memory store (s5.3).
-/// <para>
-/// Each ticket is a cryptographically-random token bound to a verified phone number and an
-/// absolute expiry. Consumption is atomic: the same ticket never works twice. The store is
-/// process-local, which is acceptable because a ticket only bridges two consecutive steps of
-/// one registration; a multi-instance deployment would back this with a shared cache instead.
-/// </para>
-/// </summary>
+/// <summary>Issues and consumes single-use registration tickets using an in-memory store.</summary>
 /// <param name="options">Auth options (ticket lifetime mirrors the login-code expiry).</param>
 public sealed class RegistrationTicketService(IOptions<AuthOptions> options) : IRegistrationTicketService
 {
@@ -22,6 +14,8 @@ public sealed class RegistrationTicketService(IOptions<AuthOptions> options) : I
     private sealed record Entry(string PhoneNumber, DateTime ExpiresAt);
 
     /// <summary>Issues a new single-use ticket bound to the given verified phone number.</summary>
+    /// <param name="phoneNumber">The phone number.</param>
+    /// <returns>The resulting text.</returns>
     public string Issue(string phoneNumber)
     {
         // Crypto-random, URL-safe opaque token; never derived from the phone number.
@@ -37,10 +31,9 @@ public sealed class RegistrationTicketService(IOptions<AuthOptions> options) : I
         return ticket;
     }
 
-    /// <summary>
-    /// Consumes a ticket exactly once (TryRemove is atomic) and returns its phone number,
-    /// or null when unknown, already used, or expired.
-    /// </summary>
+    /// <summary>Consumes a ticket exactly once (TryRemove is atomic) and returns its phone number, or null when unknown, already used, or expired.</summary>
+    /// <param name="ticket">The ticket.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public string? Consume(string ticket)
     {
         if (string.IsNullOrWhiteSpace(ticket))

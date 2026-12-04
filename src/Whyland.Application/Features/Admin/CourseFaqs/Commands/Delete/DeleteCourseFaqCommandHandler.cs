@@ -1,17 +1,11 @@
 namespace Whyland.Application.Features.Admin.CourseFaqs.Commands.Delete;
 
-/// <summary>
-/// Handles <see cref="DeleteCourseFaqCommand"/> by soft-deleting the question through the command
-/// repository and compacting the order of its course via the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="DeleteCourseFaqCommand"/> by soft-deleting the question through the command repository and compacting the order of its course via the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing access to course-FAQ persistence.</param>
 public sealed class DeleteCourseFaqCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<DeleteCourseFaqCommand>
 {
-    /// <summary>
-    /// Soft-deletes the requested question, or returns an error when it does not exist or
-    /// persistence fails.
-    /// </summary>
+    /// <summary>Soft-deletes the requested question, or returns an error when it does not exist or persistence fails.</summary>
     /// <param name="command">The command containing the question identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

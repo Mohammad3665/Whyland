@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Categories.Commands.Update;
 
-/// <summary>
-/// Validates <see cref="UpdateCategoryCommand"/> fields against the category domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="UpdateCategoryCommand"/> fields against the category domain constraints.</summary>
 public sealed class UpdateCategoryCommandValidator : AbstractValidator<UpdateCategoryCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every updatable category field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every updatable category field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateCategoryCommandValidator()
     {
         RuleFor(x => x.Id.Value)

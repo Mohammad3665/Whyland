@@ -1,13 +1,6 @@
 namespace Whyland.Infrastructure.Persistence.Extensions;
 
-/// <summary>
-/// One column a client may select, filter or sort by: the SQL expression it is read from
-/// and the CLR type its values are converted to.
-/// <para>
-/// A membership is the exception: it names a relationship instead of a column — the roles an
-/// account holds — so it carries a predicate template and is filtered but never shown or ordered.
-/// </para>
-/// </summary>
+/// <summary>One column a client may select, filter or sort by: the SQL expression it is read from and the CLR type its values are converted to.</summary>
 /// <param name="Expression">The qualified SQL expression, e.g. <c>u."FirstName"</c>.</param>
 /// <param name="ClrType">The type of the underlying column, after unwrapping nullability.</param>
 /// <param name="Membership">
@@ -20,16 +13,7 @@ public sealed record SqlColumn(string Expression, Type ClrType, string? Membersh
     public bool IsMembership => Membership is not null;
 }
 
-/// <summary>
-/// The Dapper counterpart of the generic <c>QueryRequest</c> pipeline: everything a
-/// server-side data-table read needs, expressed as SQL instead of expression trees.
-/// <para>
-/// <see cref="Columns"/> is the whitelist — identifiers are taken from it and never from the
-/// request, and every value is sent as a parameter, so a crafted field name cannot inject SQL.
-/// The same spec also drives the SELECT list, the ORDER BY and the filters, which is why a new
-/// column costs one dictionary entry instead of one query.
-/// </para>
-/// </summary>
+/// <summary>The Dapper counterpart of the generic <c>QueryRequest</c> pipeline: everything a server-side data-table read needs, expressed as SQL instead of expression trees.</summary>
 public sealed class SqlDataTableSpec
 {
     /// <summary>Types a single value can filter; anything else is a navigation or a collection.</summary>
@@ -42,9 +26,7 @@ public sealed class SqlDataTableSpec
         typeof(float), typeof(double), typeof(decimal),
     ];
 
-    /// <summary>
-    /// Creates a spec.
-    /// </summary>
+    /// <summary>Creates a spec.</summary>
     /// <param name="from">The FROM clause body: the table plus its alias and any join.</param>
     /// <param name="baseWhere">The predicate that always applies, e.g. the not-deleted filter.</param>
     /// <param name="defaultOrder">The ORDER BY used when the client did not pick a column.</param>
@@ -53,6 +35,7 @@ public sealed class SqlDataTableSpec
     /// Columns a free-text search is matched against when the request names no field. With none,
     /// the first text column of the whitelist is used.
     /// </param>
+    /// <returns>The resulting value.</returns>
     public SqlDataTableSpec(
         string from,
         string baseWhere,
@@ -89,22 +72,18 @@ public sealed class SqlDataTableSpec
 
     /// <summary>Resolves a client-supplied column name, or null when it is not whitelisted.</summary>
     /// <param name="name">The property name coming from the request.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public SqlColumn? Find(string? name)
         => string.IsNullOrWhiteSpace(name)
             ? null
             : Columns.TryGetValue(name, out var column) ? column : null;
 
     /// <summary>First text column, used when the client searches without naming a field.</summary>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public SqlColumn? DefaultSearchColumn()
         => Columns.Values.FirstOrDefault(x => x.ClrType == typeof(string));
 
-    /// <summary>
-    /// Builds the column map of an entity: every scalar property becomes
-    /// <c>alias."PropertyName"</c>, which is the column EF Core maps it to. An identifier property
-    /// is registered under the raw key type it wraps, since that is the type the column stores.
-    /// Navigations and
-    /// collections are skipped because no single value can filter them.
-    /// </summary>
+    /// <summary>Builds the column map of an entity: every scalar property becomes <c>alias."PropertyName"</c>, which is the column EF Core maps it to.</summary>
     /// <typeparam name="TEntity">The aggregate the table is read from.</typeparam>
     /// <param name="alias">The SQL alias of that table.</param>
     /// <param name="exclude">
@@ -112,6 +91,7 @@ public sealed class SqlDataTableSpec
     /// by (a password hash, for example) has to be listed here, because a whitelisted column is
     /// reachable by name from a request.
     /// </param>
+    /// <returns>The resulting value.</returns>
     public static Dictionary<string, SqlColumn> ColumnsOf<TEntity>(
         string alias,
         IEnumerable<string>? exclude = null)
@@ -136,11 +116,7 @@ public sealed class SqlDataTableSpec
         return columns;
     }
 
-    /// <summary>
-    /// Returns a copy of <paramref name="columns"/> with joined or computed columns added, e.g.
-    /// the avatar of a profile table the row is joined to, and with the relationships the list can
-    /// be filtered by added as memberships, e.g. the roles an account holds.
-    /// </summary>
+    /// <summary>Returns a copy of <paramref name="columns"/> with joined or computed columns added, e.g.</summary>
     /// <param name="columns">The entity columns to extend.</param>
     /// <param name="extras">Name, SQL expression and CLR type of each added column.</param>
     /// <param name="memberships">
@@ -148,6 +124,7 @@ public sealed class SqlDataTableSpec
     /// <c>{value}</c> hole its filter binds, so a relationship is whitelisted like any other
     /// field and still never reaches the statement as text.
     /// </param>
+    /// <returns>The resulting value.</returns>
     public static IReadOnlyDictionary<string, SqlColumn> WithExtras(
         Dictionary<string, SqlColumn> columns,
         IEnumerable<(string Name, string Expression, Type ClrType)> extras,
@@ -172,22 +149,15 @@ public sealed class SqlDataTableSpec
     /// <summary>The alias the last editing account is joined under.</summary>
     public const string UpdatedByAlias = "uu";
 
-    /// <summary>
-    /// One join that reads an audit author by its key. A LEFT JOIN over a primary key: an account is
-    /// one row, so the audited table keeps exactly one row too, and a row the seeder made — which has
-    /// no author — stays in the list with no name instead of vanishing from it.
-    /// </summary>
+    /// <summary>One join that reads an audit author by its key.</summary>
     /// <param name="table">Alias of the audited table.</param>
     /// <param name="alias">Alias to join the account under, <see cref="CreatedByAlias"/> or <see cref="UpdatedByAlias"/>.</param>
     /// <param name="column">Audit column of the audited table: <c>CreatedBy</c> or <c>UpdatedBy</c>.</param>
+    /// <returns>The resulting text.</returns>
     public static string AuthorJoin(string table, string alias, string column)
         => $"LEFT JOIN {SchemaConstants.Identity}.\"Users\" {alias} ON {alias}.\"Id\" = {table}.\"{column}\"";
 
-    /// <summary>
-    /// The two whitelist entries of <see cref="AuthorJoin"/>. An admin reads a name, never the guid an
-    /// audit column stores, and the spelling of a name is decided here so that no page writes its own
-    /// concatenation and the details modals cannot drift apart.
-    /// </summary>
+    /// <summary>The two whitelist entries of <see cref="AuthorJoin"/>.</summary>
     public static (string Name, string Expression, Type ClrType)[] AuthorNames() =>
     [
         ("CreatedByName", FullName(CreatedByAlias), typeof(string)),
@@ -195,6 +165,8 @@ public sealed class SqlDataTableSpec
     ];
 
     /// <summary>How an account is written out: given name, space, family name.</summary>
+    /// <param name="alias">The alias.</param>
+    /// <returns>The resulting text.</returns>
     private static string FullName(string alias)
         => $"{alias}.\"FirstName\" || ' ' || {alias}.\"LastName\"";
 

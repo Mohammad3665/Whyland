@@ -3,11 +3,7 @@ using Whyland.Application.Features.Auth.Otp;
 
 namespace Whyland.Application.Features.Auth.Commands.Login.RequestLoginCode;
 
-/// <summary>
-/// Handles <see cref="RequestLoginCodeCommand"/>: issues and sends a code of the
-/// <see cref="OtpPurpose.Login"/> purpose (s5.1.4). The issuance rules — cooldown, hash-only
-/// storage, fail-closed on a delivery failure — belong to <see cref="OtpCodeIssuer"/>.
-/// </summary>
+/// <summary>Handles <see cref="RequestLoginCodeCommand"/>: issues and sends a code of the <see cref="OtpPurpose.Login"/> purpose.</summary>
 /// <param name="unitOfWork">Provides OTP persistence.</param>
 /// <param name="codeGenerator">Generates the random numeric code.</param>
 /// <param name="sms">Sends the code to the user.</param>
@@ -22,6 +18,9 @@ public sealed class RequestLoginCodeCommandHandler(
 ) : ICommandHandler<RequestLoginCodeCommand>
 {
     /// <summary>Issues and sends a login code, or returns a cooldown/validation error.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public Task<Result> Handle(RequestLoginCodeCommand command, CancellationToken ct) =>
         OtpCodeIssuer.SendAsync(
             unitOfWork, codeGenerator, sms, passwordHasher, options,

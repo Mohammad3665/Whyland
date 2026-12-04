@@ -7,9 +7,7 @@ using BlogCategoryEntity = Whyland.Domain.Model.Blog.BlogCategory.Entities.BlogC
 
 namespace Whyland.Domain.Model.Blog.BlogPost.Entities;
 
-/// <summary>
-/// A blog article with author, category and display metadata (s4.10).
-/// </summary>
+/// <summary>A blog article with author, category and display metadata.</summary>
 public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
 {
     #region Limits
@@ -39,97 +37,61 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
 
     #region Properties
 
-    /// <summary>
-    /// The post title.
-    /// </summary>
+    /// <summary>The post title.</summary>
     public string Title { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Short excerpt shown in listings before the full content.
-    /// </summary>
+    /// <summary>Short excerpt shown in listings before the full content.</summary>
     public string ShortDescription { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Full body of the article.
-    /// </summary>
+    /// <summary>Full body of the article.</summary>
     public string Content { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The authoring user.
-    /// </summary>
+    /// <summary>The authoring user.</summary>
     public UserId AuthorId { get; private set; }
 
-    /// <summary>
-    /// The category the post belongs to. The blog taxonomy is its own aggregate, so this is a
-    /// <see cref="BlogCategoryId"/>, not the catalogue's <c>CategoryId</c> — the two names differ
-    /// only by the prefix.
-    /// </summary>
+    /// <summary>The category the post belongs to. The blog taxonomy is its own aggregate, so this is a <see cref="BlogCategoryId"/>, not the catalogue's <c>CategoryId</c> — the two names differ only by the prefix.</summary>
     public BlogCategoryId CategoryId { get; private set; }
 
-    /// <summary>
-    /// Path or URL of the cover image; empty when no image is set.
-    /// </summary>
+    /// <summary>Path or URL of the cover image; empty when no image is set.</summary>
     public string? Image { get; private set; }
 
-    /// <summary>
-    /// Manual ordering weight in the article listing; posts are shown in this order.
-    /// </summary>
+    /// <summary>Manual ordering weight in the article listing; posts are shown in this order.</summary>
     public int DisplayOrder { get; private set; }
 
-    /// <summary>
-    /// Visibility state of the post (e.g. draft vs. published).
-    /// </summary>
+    /// <summary>Visibility state of the post (e.g. draft vs. published).</summary>
     public DisplayStatus DisplayStatus { get; private set; }
 
-    /// <summary>
-    /// Unique, URL-friendly identifier of the post.
-    /// </summary>
+    /// <summary>Unique, URL-friendly identifier of the post.</summary>
     public string Slug { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
     #endregion
 
     #region Relations
 
-    /// <summary>
-    /// The authoring user.
-    /// </summary>
+    /// <summary>The authoring user.</summary>
     public User Author { get; private set; } = null!;
 
-    /// <summary>
-    /// The category the post belongs to.
-    /// </summary>
+    /// <summary>The category the post belongs to.</summary>
     public BlogCategoryEntity Category { get; private set; } = null!;
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create instances via <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private BlogPost() { }
 
-    /// <summary>
-    /// Creates a new <see cref="BlogPost"/> after trimming, validating and assigning the inputs.
-    /// Whether the author, category and slug are available are questions about other rows, so the
-    /// handlers answer those before calling this factory.
-    /// </summary>
+    /// <summary>Creates a new <see cref="BlogPost"/> after trimming, validating and assigning the inputs.</summary>
     /// <param name="title">The post title. Will be trimmed.</param>
     /// <param name="shortDescription">The listing excerpt. Will be trimmed.</param>
     /// <param name="content">The full article body.</param>
@@ -159,9 +121,7 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
         return applied.IsFailure ? applied.Error : post;
     }
 
-    /// <summary>
-    /// Updates the mutable fields of an existing post after trimming, validating and assigning them.
-    /// </summary>
+    /// <summary>Updates the mutable fields of an existing post after trimming, validating and assigning them.</summary>
     /// <param name="title">The new title. Will be trimmed.</param>
     /// <param name="shortDescription">The new listing excerpt. Will be trimmed.</param>
     /// <param name="content">The new article body.</param>
@@ -185,10 +145,9 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
         DisplayStatus displayStatus)
         => Apply(title, shortDescription, content, authorId, categoryId, slug, displayOrder, displayStatus);
 
-    /// <summary>
-    /// Stores the relative path of the uploaded cover image, or clears it when null is passed.
-    /// </summary>
+    /// <summary>Stores the relative path of the uploaded cover image, or clears it when null is passed.</summary>
     /// <param name="image">The stored relative path, or null to remove the image.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public Result SetImage(string? image)
     {
         var normalized = string.IsNullOrWhiteSpace(image) ? null : image.Trim();
@@ -200,11 +159,9 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>
-    /// Moves the post to a new position in the listing, as the reorder operation rewrites the
-    /// weight of every post in the group.
-    /// </summary>
+    /// <summary>Moves the post to a new position in the listing, as the reorder operation rewrites the weight of every post in the group.</summary>
     /// <param name="displayOrder">The new ordering weight; must be zero or greater.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public Result SetDisplayOrder(int displayOrder)
     {
         if (displayOrder < 0)
@@ -214,20 +171,14 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>
-    /// Marks the post as deleted, keeping the row for its audit trail. The first deletion time wins;
-    /// re-deleting an already hidden row leaves its original stamp intact.
-    /// </summary>
+    /// <summary>Marks the post as deleted, keeping the row for its audit trail. The first deletion time wins; re-deleting an already hidden row leaves its original stamp intact.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted post back into the live list by clearing every deletion stamp, so the
-    /// row is indistinguishable from one that was never deleted.
-    /// </summary>
+    /// <summary>Brings a soft-deleted post back into the live list by clearing every deletion stamp, so the row is indistinguishable from one that was never deleted.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -235,10 +186,16 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
         DeletedBy = null;
     }
 
-    /// <summary>
-    /// Trims, validates and assigns every editable value. Shared by create and update so both paths
-    /// enforce exactly the same rules; on failure the instance is left unchanged.
-    /// </summary>
+    /// <summary>Trims, validates and assigns every editable value. Shared by create and update so both paths enforce exactly the same rules; on failure the instance is left unchanged.</summary>
+    /// <param name="title">The title.</param>
+    /// <param name="shortDescription">The short description.</param>
+    /// <param name="content">The content.</param>
+    /// <param name="authorId">The author id.</param>
+    /// <param name="categoryId">The category id.</param>
+    /// <param name="slug">The slug.</param>
+    /// <param name="displayOrder">The display order.</param>
+    /// <param name="displayStatus">The display status.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     private Result Apply(
         string title,
         string shortDescription,

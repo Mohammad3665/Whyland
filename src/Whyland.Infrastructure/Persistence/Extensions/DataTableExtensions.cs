@@ -3,17 +3,10 @@ using Whyland.Application.Common.Extensions;
 
 namespace Whyland.Infrastructure.Persistence.Extensions;
 
-/// <summary>
-/// Extension methods for converting IQueryable collections to DataTableResult format.
-/// Provides server-side paging, sorting, and filtering support for DataTables.
-/// Lives in Infrastructure because it composes EF Core query execution with Mapster projection;
-/// callers are repository/query handlers, never the Domain layer.
-/// </summary>
+/// <summary>Extension methods for converting IQueryable collections to DataTableResult format.</summary>
 public static class DataTableExtensions
 {
-    /// <summary>
-    /// Converts an IQueryable to a DataTableResult with server-side paging and sorting.
-    /// </summary>
+    /// <summary>Converts an IQueryable to a DataTableResult with server-side paging and sorting.</summary>
     /// <typeparam name="TEntity">The entity type.</typeparam>
     /// <param name="source">The queryable data source.</param>
     /// <param name="filter">The DataTable filter containing paging and sorting parameters.</param>
@@ -27,10 +20,7 @@ public static class DataTableExtensions
         return await source.ToDataTableAsync<TEntity, TEntity>(filter, extraFilters);
     }
 
-    /// <summary>
-    /// Converts an IQueryable to a DataTableResult with projection to a different type.
-    /// Applies the selector before paging for better performance.
-    /// </summary>
+    /// <summary>Converts an IQueryable to a DataTableResult with projection to a different type. Applies the selector before paging for better performance.</summary>
     /// <typeparam name="TEntity">The source entity type.</typeparam>
     /// <typeparam name="TResult">The result DTO type.</typeparam>
     /// <param name="source">The queryable data source.</param>
@@ -71,11 +61,7 @@ public static class DataTableExtensions
         };
     }
 
-    /// <summary>
-    /// Configures paging parameters when "show all" is requested (PageSize = -1)
-    /// and normalizes a missing/zero PageSize to the default page size, so paging
-    /// never silently returns an empty dataset.
-    /// </summary>
+    /// <summary>Configures paging parameters when "show all" is requested (PageSize = -1) and normalizes a missing/zero PageSize to the default page size, so paging never silently returns an empty dataset.</summary>
     /// <param name="filter">The filter to configure.</param>
     /// <param name="recordsTotal">Total number of records.</param>
     private static void ConfigPaging(ref DataTableFilter filter, int recordsTotal)

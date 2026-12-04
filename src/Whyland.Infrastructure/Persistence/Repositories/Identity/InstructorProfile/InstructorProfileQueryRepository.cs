@@ -7,10 +7,7 @@ using System.Linq.Expressions;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Identity.InstructorProfile;
 
-/// <summary>
-/// Dapper read side of instructor profiles. The table runs on the shared data-table engine;
-/// details and the eligible-account list are small direct reads.
-/// </summary>
+/// <summary>Dapper read side of instructor profiles. The table runs on the shared data-table engine; details and the eligible-account list are small direct reads.</summary>
 public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource)
     : IInstructorProfileQueryRepository
 {
@@ -19,21 +16,16 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
     /// <summary>Public prefix every stored image path is served under.</summary>
     private const string UploadsRoot = "/uploads/images/";
 
-    /// <summary>
-    /// The ordinary account avatar, resolved to a public URL. A value that already is an absolute
-    /// URL - the picture a provider published for the account - is passed through unchanged,
-    /// because prefixing the upload root would never resolve.
-    /// </summary>
+    /// <summary>The ordinary account avatar, resolved to a public URL.</summary>
+    /// <returns>The resulting value.</returns>
     private const string ProfileAvatarExpression = """
         CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
              WHEN TRIM(p."Avatar") LIKE '/%' OR TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
              ELSE '/uploads/images/' || TRIM(p."Avatar") END
         """;
 
-    /// <summary>
-    /// The image the list shows for an instructor: the picture of the instructor profile when it has
-    /// one, otherwise the avatar of the owning account, which is where a teacher's own upload lives.
-    /// </summary>
+    /// <summary>The image the list shows for an instructor: the picture of the instructor profile when it has one, otherwise the avatar of the owning account, which is where a teacher's own upload lives.</summary>
+    /// <returns>The resulting value.</returns>
     private static readonly string ProfileImageExpression = $$"""
         COALESCE(
             CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL
@@ -81,6 +73,7 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
             "Specialization",
         ]);
 
+    /// <inheritdoc/>
     public Task<DataTableResult<InstructorProfileListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -158,12 +151,15 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
             new CommandDefinition(query.Sql, query.Parameters, cancellationToken: ct));
     }
 
+    /// <inheritdoc/>
     public Task<InstructorProfileDetailsDto?> GetByIdAsync(InstructorProfileId id, CancellationToken ct = default)
         => GetDetailsAsync(x => x.Id, id.Value, ct);
 
+    /// <inheritdoc/>
     public Task<InstructorProfileDetailsDto?> GetByUserIdAsync(UserId userId, CancellationToken ct = default)
         => GetDetailsAsync(x => x.UserId, userId.Value, ct);
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<InstructorUserOptionDto>> GetEligibleUsersAsync(
         CancellationToken ct = default)
     {

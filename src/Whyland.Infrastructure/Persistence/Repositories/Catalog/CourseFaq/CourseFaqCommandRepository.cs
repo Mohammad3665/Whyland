@@ -2,11 +2,7 @@ using CourseFaqEntity = Whyland.Domain.Model.Catalog.CourseFaq.Entities.CourseFa
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.CourseFaq;
 
-/// <summary>
-/// The EF Core command repository for the <c>CourseFaq</c> aggregate, backed by the shared scoped
-/// <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work. Ordering is always
-/// scoped to one course, so reordering a question never renumbers another course's FAQ list.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>CourseFaq</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 /// <param name="context">The scoped EF Core context the repository stages changes on.</param>
 public sealed class CourseFaqCommandRepository(WhylandDbContext context) : ICourseFaqCommandRepository
 {
@@ -19,6 +15,7 @@ public sealed class CourseFaqCommandRepository(WhylandDbContext context) : ICour
     /// <summary>Returns the tracked question, or null if not found.</summary>
     /// <param name="id">Course FAQ identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<CourseFaqEntity?> GetByIdAsync(CourseFaqId id, CancellationToken ct = default)
         => context.CourseFaqs.FirstOrDefaultAsync(x => x.Id == id, ct);
 
@@ -34,6 +31,7 @@ public sealed class CourseFaqCommandRepository(WhylandDbContext context) : ICour
     /// <summary>Reads one trashed question, lifting the global soft-delete filter.</summary>
     /// <param name="id">Course FAQ identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<CourseFaqEntity?> GetDeletedByIdAsync(CourseFaqId id, CancellationToken ct = default)
         => context.CourseFaqs.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
@@ -70,10 +68,7 @@ public sealed class CourseFaqCommandRepository(WhylandDbContext context) : ICour
                 faq.SetDisplayOrder(i + 1);
     }
 
-    /// <summary>
-    /// Stages a compaction of DisplayOrder to an unbroken 1..n sequence for one course (global query
-    /// filter excludes soft-deleted rows); persisted on SaveAsync.
-    /// </summary>
+    /// <summary>Stages a compaction of DisplayOrder to an unbroken 1..n sequence for one course (global query filter excludes soft-deleted rows); persisted on SaveAsync.</summary>
     /// <param name="courseId">The course whose FAQ list is renumbered.</param>
     /// <param name="ct">Cancellation token.</param>
     public async Task RenumberAsync(CourseId courseId, CancellationToken ct = default)

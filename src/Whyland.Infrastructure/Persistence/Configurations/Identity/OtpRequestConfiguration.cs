@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Identity;
 
-/// <summary>
-/// Maps the one-time password request entity used by phone-based authentication.
-/// </summary>
+/// <summary>Maps the one-time password request entity used by phone-based authentication.</summary>
 public sealed class OtpRequestConfiguration : IEntityTypeConfiguration<OtpRequest>
 {
+    /// <summary>Maps <see cref="OtpRequest"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<OtpRequest> builder)
     {
         builder.ToTable("OtpRequests", SchemaConstants.Identity);
@@ -15,7 +15,7 @@ public sealed class OtpRequestConfiguration : IEntityTypeConfiguration<OtpReques
             .IsRequired()
             .HasMaxLength(OtpRequest.MaxPhoneNumberLength);
 
-        // Never store the plain OTP code; only its hash (s5.1.4)
+        // Never store the plain OTP code; only its hash
         builder.Property(x => x.CodeHash)
             .IsRequired()
             .HasMaxLength(OtpRequest.MaxCodeHashLength);
@@ -36,7 +36,7 @@ public sealed class OtpRequestConfiguration : IEntityTypeConfiguration<OtpReques
 
         #region Indexes
 
-        // Cleanup queries target expired requests by phone number (s5.1.4)
+        // Cleanup queries target expired requests by phone number
         builder.HasIndex(x => new { x.PhoneNumber, x.ExpiresAt });
 
         // Every verification and cooldown read takes one number and one purpose.

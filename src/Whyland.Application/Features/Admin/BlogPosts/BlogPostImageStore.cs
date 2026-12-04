@@ -2,14 +2,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Admin.BlogPosts;
 
-/// <summary>
-/// The one place that knows where blog post images live and how a stored path becomes a public URL.
-/// <para>
-/// The row stores the relative path returned by the storage service, never a public URL: moving the
-/// storage root or the served prefix would otherwise require rewriting rows, and the thumbnail path
-/// can be derived from the original one without another column.
-/// </para>
-/// </summary>
+/// <summary>The one place that knows where blog post images live and how a stored path becomes a public URL.</summary>
 public static class BlogPostImageStore
 {
     /// <summary>Logical area configured for blog images under <c>FileStorage:Areas</c>.</summary>
@@ -24,10 +17,11 @@ public static class BlogPostImageStore
     /// <summary>Directory segment the thumbnail is stored in.</summary>
     private const string ThumbnailSegment = "/thumbnails/";
 
-    /// <summary>
-    /// Stores one uploaded cover image with a thumbnail. Validation, re-encoding and local
-    /// failures belong to the storage service, so its error is returned unchanged.
-    /// </summary>
+    /// <summary>Stores one uploaded cover image with a thumbnail. Validation, re-encoding and local failures belong to the storage service, so its error is returned unchanged.</summary>
+    /// <param name="storage">The storage.</param>
+    /// <param name="upload">The upload.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public static Task<Result<StoredImage>> SaveAsync(
         IImageStorageService storage,
         BlogPostImageUpload upload,
@@ -46,10 +40,11 @@ public static class BlogPostImageStore
             },
             ct);
 
-    /// <summary>
-    /// Deletes the file behind a stored relative path. Only paths this store owns are touched;
-    /// anything else is ignored.
-    /// </summary>
+    /// <summary>Deletes the file behind a stored relative path. Only paths this store owns are touched; anything else is ignored.</summary>
+    /// <param name="storage">The storage.</param>
+    /// <param name="storedPath">The stored path.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public static Task<Result> DeleteAsync(
         IImageStorageService storage,
         string? storedPath,
@@ -63,10 +58,6 @@ public static class BlogPostImageStore
     }
 
     /// <summary>Builds the public URL of a stored relative path, or null when there is no image.</summary>
-    /// <remarks>
-    /// Root-relative paths (such as seeded assets under <c>/seeding/...</c>) and external HTTP(S) URLs
-    /// are returned directly without prefixing the managed upload directory.
-    /// </remarks>
     /// <param name="storedPath">The relative storage path or rooted URL persisted in the database.</param>
     /// <returns>The resolved public image URL, or <c>null</c> when blank.</returns>
     public static string? ToPublicUrl(string? storedPath)
@@ -85,10 +76,7 @@ public static class BlogPostImageStore
         return PublicRoot + value.TrimStart('/');
     }
 
-    /// <summary>
-    /// Builds the public URL of the thumbnail next to a stored original. The storage service writes
-    /// both under the same file name, so only the directory segment changes.
-    /// </summary>
+    /// <summary>Builds the public URL of the thumbnail next to a stored original. The storage service writes both under the same file name, so only the directory segment changes.</summary>
     /// <param name="storedPath">The relative storage path or rooted URL persisted in the database.</param>
     /// <returns>The thumbnail public URL, or the direct URL when not inside managed storage.</returns>
     public static string? ToThumbnailUrl(string? storedPath)
@@ -100,6 +88,8 @@ public static class BlogPostImageStore
     }
 
     /// <summary>Returns the stored file name when the path belongs to the blog image area.</summary>
+    /// <param name="storedPath">The stored path.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? FileNameOf(string? storedPath)
     {
         if (string.IsNullOrWhiteSpace(storedPath))

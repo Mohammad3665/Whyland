@@ -2,15 +2,12 @@ using RoleEntity = Whyland.Domain.Model.Authorization.Role.Entities.Role;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Identity.Roles;
 
-/// <summary>
-/// The EF Core command repository for the <c>Role</c> aggregate, backed by the shared scoped
-/// <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work. Identifiers arrive
-/// as their strongly-typed keys, so every comparison below stays between identifiers.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Role</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 public class RoleCommandRepository(WhylandDbContext context) : IRoleCommandRepository
 {
     #region Reads
 
+    /// <inheritdoc/>
     public Task<RoleEntity?> GetByIdAsync(RoleId id, CancellationToken ct = default)
     {
         // No "not deleted" predicate: Role is ISoftDeletable, so the global query filter applied in
@@ -19,10 +16,14 @@ public class RoleCommandRepository(WhylandDbContext context) : IRoleCommandRepos
     }
 
     /// <summary>Reads one trashed role, lifting the global soft-delete filter.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<RoleEntity?> GetDeletedByIdAsync(RoleId id, CancellationToken ct = default)
         => context.Roles.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
 
+    /// <inheritdoc/>
     public Task<bool> IsNameTakenAsync(string name, RoleId? excludeId = null, CancellationToken ct = default)
     {
         var excluded = excludeId is { } skip ? skip : (RoleId?)null;
@@ -31,6 +32,7 @@ public class RoleCommandRepository(WhylandDbContext context) : IRoleCommandRepos
             .AnyAsync(x => x.Name == name && (excluded == null || x.Id != excluded), ct);
     }
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyCollection<PermissionId>> GetUnknownPermissionIdsAsync(
         IReadOnlyCollection<PermissionId> permissionIds,
         CancellationToken ct = default)
@@ -51,17 +53,22 @@ public class RoleCommandRepository(WhylandDbContext context) : IRoleCommandRepos
 
     #region Writes
 
+    /// <inheritdoc/>
     public async Task AddAsync(RoleEntity role, CancellationToken ct = default)
         => await context.Roles.AddAsync(role, ct);
 
+    /// <inheritdoc/>
     public void SoftDelete(RoleEntity role) => role.MarkDeleted();
 
     /// <summary>Clears the role's deletion stamp.</summary>
+    /// <param name="role">The role.</param>
     public void Restore(RoleEntity role) => role.Restore();
 
     /// <summary>Removes the role row for good.</summary>
+    /// <param name="role">The role.</param>
     public void Purge(RoleEntity role) => context.Roles.Remove(role);
 
+    /// <inheritdoc/>
     public async Task ReplacePermissionsAsync(
         RoleId roleId,
         IReadOnlyCollection<PermissionId> permissionIds,
@@ -84,6 +91,7 @@ public class RoleCommandRepository(WhylandDbContext context) : IRoleCommandRepos
         }
     }
 
+    /// <inheritdoc/>
     public async Task<int> DetachUsersAsync(RoleId roleId, CancellationToken ct = default)
     {
         var current = await context.UserRoles

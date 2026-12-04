@@ -2,11 +2,7 @@ using Whyland.Application.Common.Helpers;
 
 namespace Whyland.Application.Features.Admin.Commerce.Orders.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetOrderFilterFieldsQuery"/> by reading the order's own properties through the
-/// shared <see cref="FilterFieldCatalog"/> and adding the buyer, coupon and payment columns the list
-/// joins to the row.
-/// </summary>
+/// <summary>Handles <see cref="GetOrderFilterFieldsQuery"/> by reading the order's own properties through the shared <see cref="FilterFieldCatalog"/> and adding the buyer, coupon and payment columns the list joins to the row.</summary>
 public sealed class GetOrderFilterFieldsQueryHandler :
     IQueryHandler<GetOrderFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -30,10 +26,7 @@ public sealed class GetOrderFilterFieldsQueryHandler :
         ["TrackingNumber"] = "شماره پیگیری",
     };
 
-    /// <summary>
-    /// Computed and bookkeeping properties that must never be offered: they are not columns of the
-    /// list, and a deleted order never appears in it.
-    /// </summary>
+    /// <summary>Computed and bookkeeping properties that must never be offered: they are not columns of the list, and a deleted order never appears in it.</summary>
     private static readonly string[] Hidden =
     [
         "IsPending",
@@ -42,10 +35,10 @@ public sealed class GetOrderFilterFieldsQueryHandler :
         "DeletedBy",
     ];
 
-    /// <summary>
-    /// Returns the filterable fields of an order. The three payment entries describe the order's
-    /// latest attempt, which the list reads as its own columns.
-    /// </summary>
+    /// <summary>Returns the filterable fields of an order. The three payment entries describe the order's latest attempt, which the list reads as its own columns.</summary>
+    /// <param name="query">The query to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetOrderFilterFieldsQuery query,
         CancellationToken ct)

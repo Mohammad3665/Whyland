@@ -1,16 +1,11 @@
 namespace Whyland.Application.Features.Admin.EpisodeAttachments.Commands.Upload;
 
-/// <summary>
-/// Validates <see cref="UploadEpisodeAttachmentCommand"/> before the file reaches protected storage.
-/// The extension, signature and size are enforced by the storage adapter; here only the request
-/// shape is checked, so an empty upload never touches the disk.
-/// </summary>
+/// <summary>Validates <see cref="UploadEpisodeAttachmentCommand"/> before the file reaches protected storage.</summary>
 public sealed class UploadEpisodeAttachmentCommandValidator
     : AbstractValidator<UploadEpisodeAttachmentCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for the episode identifier and the uploaded file.
-    /// </summary>
+    /// <summary>Configures the validation rules for the episode identifier and the uploaded file.</summary>
+    /// <returns>The resulting value.</returns>
     public UploadEpisodeAttachmentCommandValidator()
     {
         RuleFor(x => x.EpisodeId.Value)

@@ -1,8 +1,6 @@
 namespace Whyland.Application.Features.Admin.Commerce.Invoices.Queries.GetForDataTable;
 
-/// <summary>
-/// Query that returns one page of issued invoices for the admin DataTable listing (s8.3).
-/// </summary>
+/// <summary>Query that returns one page of issued invoices for the admin DataTable listing.</summary>
 /// <param name="Filter">Pagination, ordering and search criteria sent by the DataTable.</param>
 /// <param name="Filters">Extra field/operator/value conditions, ANDed with the search.</param>
 public sealed record GetInvoicesForDataTableQuery(

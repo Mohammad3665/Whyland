@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.Commerce.Coupons.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateCouponCommand"/> by loading the tracked coupon, applying the edit through
-/// the aggregate and saving it.
-/// </summary>
+/// <summary>Handles <see cref="UpdateCouponCommand"/> by loading the tracked coupon, applying the edit through the aggregate and saving it.</summary>
 /// <param name="unitOfWork">The unit of work providing coupon persistence.</param>
 public sealed class UpdateCouponCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<UpdateCouponCommand>
@@ -11,6 +8,7 @@ public sealed class UpdateCouponCommandHandler(IUnitOfWork unitOfWork)
     /// <summary>Updates the coupon, or returns the reason it was refused.</summary>
     /// <param name="command">The values submitted in the edit modal.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(UpdateCouponCommand command, CancellationToken ct)
     {
         var coupon = await unitOfWork.CouponCommandRepository.GetForUpdateAsync(command.Id, ct);

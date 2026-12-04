@@ -3,22 +3,17 @@ using Whyland.Sms.Templates;
 
 namespace Whyland.Sms.Application;
 
-/// <summary>
-/// HTTP status plus response body produced for one send call, so the endpoint layer stays
-/// a thin mapper.
-/// </summary>
+/// <summary>HTTP status plus response body produced for one send call, so the endpoint layer stays a thin mapper.</summary>
 /// <param name="StatusCode">Status the API should return.</param>
-/// <param name="Response">Provider-style body (s11.1.2).</param>
+/// <param name="Response">Provider-style body.</param>
 public sealed record SendOutcome(int StatusCode, SendSmsResponse Response)
 {
     /// <summary>Materializes the outcome as a JSON HTTP result.</summary>
+    /// <returns>The resulting value.</returns>
     public IResult ToResult() => Results.Json(Response, statusCode: StatusCode);
 }
 
-/// <summary>
-/// Validates a v1 send request, renders it (raw text or template), and records both the
-/// inbound request and the produced message in the in-memory store (s11.1.4, s11.3.4.3).
-/// </summary>
+/// <summary>Validates a v1 send request, renders it (raw text or template), and records both the inbound request and the produced message in the in-memory store.</summary>
 /// <param name="store">In-memory traffic store.</param>
 /// <param name="renderer">Template placeholder renderer.</param>
 /// <param name="options">Simulator limits.</param>
@@ -34,6 +29,10 @@ public sealed class SmsSendService(
     private long _sequence;
 
     /// <summary>Processes one send request and returns the status/body to hand back.</summary>
+    /// <param name="request">The request.</param>
+    /// <param name="endpoint">The endpoint.</param>
+    /// <param name="requestId">The request id.</param>
+    /// <returns>The same instance, for chaining.</returns>
     public SendOutcome Send(SendSmsRequest request, string endpoint, Guid requestId)
     {
         var recipient = PhoneNumber.Normalize(request.To);
@@ -167,12 +166,12 @@ public sealed class SmsSendService(
         + Interlocked.Increment(ref _sequence).ToString("D6", CultureInfo.InvariantCulture);
 }
 
-/// <summary>
-/// Normalizes Iranian mobile numbers to the provider form <c>09xxxxxxxxx</c>.
-/// </summary>
+/// <summary>Normalizes Iranian mobile numbers to the provider form <c>09xxxxxxxxx</c>.</summary>
 public static class PhoneNumber
 {
     /// <summary>Returns the normalized number, or null when the input is not a mobile number.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? Normalize(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))

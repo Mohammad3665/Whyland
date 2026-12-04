@@ -4,15 +4,14 @@ using Whyland.Sms.Templates;
 
 namespace Whyland.Sms.Endpoints;
 
-/// <summary>
-/// Maps the versioned v1 SMS contract. Every endpoint requires the API key and returns the
-/// provider-style body, so callers never parse HTML or framework error formats (s11.1.2, s11.3.3).
-/// </summary>
+/// <summary>Maps the versioned v1 SMS contract. Every endpoint requires the API key and returns the provider-style body, so callers never parse HTML or framework error formats.</summary>
 public static class SmsApiEndpoints
 {
     private const string Group = "/api/v1/sms";
 
     /// <summary>Registers the SMS API routes on the application.</summary>
+    /// <param name="app">The app.</param>
+    /// <returns>The resulting value.</returns>
     public static WebApplication MapSmsApi(this WebApplication app)
     {
         var api = app.MapGroup(Group).RequireAuthorization(SmsAuthentication.Policy);
@@ -61,6 +60,7 @@ public static class SmsApiEndpoints
         return app;
     }
 
+    #region Helpers
     private static Task<IResult> SendAsync(
         SendSmsRequest request,
         HttpContext http,
@@ -124,5 +124,6 @@ public static class SmsApiEndpoints
     private static IResult NotFound(string code) =>
         Results.Json(
             SendSmsResponse.Failed(SmsErrorCodes.TemplateNotFound, $"No template with code '{code}'."),
+    #endregion
             statusCode: StatusCodes.Status404NotFound);
 }

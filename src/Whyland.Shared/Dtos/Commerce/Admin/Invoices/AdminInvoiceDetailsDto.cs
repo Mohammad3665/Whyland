@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Commerce.Admin.Invoices;
 
-/// <summary>
-/// The invoice-details modal: the frozen customer, money and gateway snapshots of one invoice, plus
-/// the lines it was issued for.
-/// </summary>
+/// <summary>The invoice-details modal: the frozen customer, money and gateway snapshots of one invoice, plus the lines it was issued for.</summary>
 /// <param name="Id">The invoice identifier.</param>
 /// <param name="InvoiceNumber">The unique, human-readable invoice number.</param>
 /// <param name="InvoiceDate">UTC time the invoice was issued.</param>

@@ -3,9 +3,7 @@ using Whyland.Sms.Application;
 
 namespace Whyland.Sms.Hubs;
 
-/// <summary>
-/// Broadcasts stored messages to every signed-in dashboard tab.
-/// </summary>
+/// <summary>Broadcasts stored messages to every signed-in dashboard tab.</summary>
 /// <param name="hub">Panel hub context.</param>
 public sealed class HubSmsMessageAudience(IHubContext<SmsPanelHub> hub) : ISmsMessageAudience
 {

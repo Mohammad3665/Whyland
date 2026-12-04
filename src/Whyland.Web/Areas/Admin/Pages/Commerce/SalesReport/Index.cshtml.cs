@@ -8,14 +8,7 @@ using Whyland.Web.Common.Formatting;
 
 namespace Whyland.Web.Areas.Admin.Pages.Commerce.SalesReport;
 
-/// <summary>
-/// Admin Sales Report page rendering date-filtered financial KPIs, Jalali revenue trends,
-/// payment gateway splits, top-selling courses, coupon performance, order ledger, and CSV export.
-/// </summary>
-/// <remarks>
-/// Protected by <see cref="Permissions.Orders.View"/> so commerce staff with order access can inspect
-/// sales breakdowns without needing extra database permission seeds.
-/// </remarks>
+/// <summary>Admin Sales Report page rendering date-filtered financial KPIs, Jalali revenue trends, payment gateway splits, top-selling courses, coupon performance, order ledger, and CSV export.</summary>
 /// <param name="dispatcher">CQRS dispatcher executing <see cref="GetAdminSalesReportQuery"/>.</param>
 /// <param name="authorizationService">Permission evaluator required by <see cref="AdminPageModel"/>.</param>
 /// <param name="timeProvider">Clock abstraction providing the current UTC baseline for preset ranges.</param>
@@ -74,9 +67,7 @@ public sealed class SalesReportModel(
 
     #region Handlers
 
-    /// <summary>
-    /// Loads the sales report analytics view for the requested preset or custom date bounds.
-    /// </summary>
+    /// <summary>Loads the sales report analytics view for the requested preset or custom date bounds.</summary>
     /// <param name="preset">Optional quick range preset (<c>7d</c>, <c>30d</c>, <c>90d</c>, <c>365d</c>).</param>
     /// <param name="from">Optional custom inclusive start date formatted as <c>yyyy-MM-dd</c> or Jalali <c>yyyy/MM/dd</c>.</param>
     /// <param name="to">Optional custom inclusive end date formatted as <c>yyyy-MM-dd</c> or Jalali <c>yyyy/MM/dd</c>.</param>
@@ -101,12 +92,7 @@ public sealed class SalesReportModel(
             Report = CreateEmptyReport(toDate) with { FromDate = fromDate };
     }
 
-    /// <summary>
-    /// Exports the matching order ledger rows as a UTF-8 BOM CSV spreadsheet compatible with Excel.
-    /// </summary>
-    /// <remarks>
-    /// Neutralizes leading formula trigger characters before writing CSV cells to prevent CSV formula injection.
-    /// </remarks>
+    /// <summary>Exports the matching order ledger rows as a UTF-8 BOM CSV spreadsheet compatible with Excel.</summary>
     /// <param name="preset">Optional quick range preset (<c>7d</c>, <c>30d</c>, <c>90d</c>, <c>365d</c>).</param>
     /// <param name="from">Optional custom inclusive start date.</param>
     /// <param name="to">Optional custom inclusive end date.</param>
@@ -174,7 +160,6 @@ public sealed class SalesReportModel(
         => DisplayFormat.Toman(decimal.Truncate(amount));
 
     /// <summary>Formats a currency amount with thousands separators and Persian digits without repeating the unit word.</summary>
-    /// <remarks>Used inside data tables whose column header already states «(تومان)».</remarks>
     /// <param name="amount">Currency amount in Toman.</param>
     /// <returns>Formatted Persian number string without currency suffix.</returns>
     public static string FormatAmount(decimal amount)
@@ -229,9 +214,7 @@ public sealed class SalesReportModel(
 
     #region Private helpers
 
-    /// <summary>
-    /// Resolves query-string presets or custom ISO/Jalali dates into inclusive UTC calendar bounds.
-    /// </summary>
+    /// <summary>Resolves query-string presets or custom ISO/Jalali dates into inclusive UTC calendar bounds.</summary>
     /// <param name="preset">Optional preset identifier.</param>
     /// <param name="rawFrom">Optional raw start date string.</param>
     /// <param name="rawTo">Optional raw end date string.</param>

@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Identity.Profile;
 
-/// <summary>
-/// The signed-in account as the profile dashboard shows it: identity, contact data, avatar, the
-/// optional personal fields and the counts the dashboard asks for.
-/// </summary>
+/// <summary>The signed-in account as the profile dashboard shows it: identity, contact data, avatar, the optional personal fields and the counts the dashboard asks for.</summary>
 /// <param name="Id">The account identifier.</param>
 /// <param name="FirstName">Given name as stored.</param>
 /// <param name="LastName">Family name as stored.</param>

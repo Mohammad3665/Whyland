@@ -3,16 +3,10 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Domain.Model.Catalog.Course.Repositories;
 
-/// <summary>
-/// Query-side repository for the Course aggregate.
-/// Implemented with Dapper for lightweight, non-tracked reads.
-/// </summary>
+/// <summary>Query-side repository for the Course aggregate. Implemented with Dapper for lightweight, non-tracked reads.</summary>
 public interface ICourseQueryRepository
 {
-    /// <summary>
-    /// Returns one page of courses for the admin DataTable, carrying the cover image, the joined
-    /// category and instructor names and the audit columns the table and details modal show.
-    /// </summary>
+    /// <summary>Returns one page of courses for the admin DataTable, carrying the cover image, the joined category and instructor names and the audit columns the table and details modal show.</summary>
     /// <param name="filter">Pagination, ordering and search criteria.</param>
     /// <param name="conditions">
     /// Generic field/operator/value conditions from the picker plus the two explicit filters
@@ -28,6 +22,7 @@ public interface ICourseQueryRepository
 
     /// <summary>Returns the soft-deleted courses — the trash list — newest deletion first.</summary>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     Task<IReadOnlyList<CourseTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
 
     /// <summary>Returns the editable course, including its selected category and instructor ids.</summary>

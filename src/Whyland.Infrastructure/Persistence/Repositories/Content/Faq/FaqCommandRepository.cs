@@ -2,15 +2,14 @@ using FaqEntity = Whyland.Domain.Model.Content.Faq.Entities.Faq;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Content.Faq;
 
-/// <summary>
-/// The EF Core command repository for the <c>Faq</c> aggregate, backed by the shared
-/// scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Faq</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 public class FaqCommandRepository(WhylandDbContext context) : IFaqCommandRepository
 {
+    /// <inheritdoc/>
     public async Task AddAsync(FaqEntity faq, CancellationToken ct = default)
         => await context.Faqs.AddAsync(faq, ct);
 
+    /// <inheritdoc/>
     public Task<bool> ExistsAsync(string title, FaqId? excludeId = null, CancellationToken ct = default)
     {
         var excluded = excludeId is { } skip ? skip : (FaqId?)null;
@@ -19,14 +18,17 @@ public class FaqCommandRepository(WhylandDbContext context) : IFaqCommandReposit
             .AnyAsync(x => x.Title == title && (excluded == null || x.Id != excluded.Value), ct);
     }
 
+    /// <inheritdoc/>
     public Task<FaqEntity?> GetByIdAsync(FaqId id, CancellationToken ct = default)
         => context.Faqs.FirstOrDefaultAsync(x => x.Id == id, ct);
 
+    /// <inheritdoc/>
     public void SoftDelete(FaqEntity faq) => faq.MarkDeleted();
 
     /// <summary>Reads one trashed FAQ, lifting the global soft-delete filter.</summary>
     /// <param name="id">Faq identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<FaqEntity?> GetDeletedByIdAsync(FaqId id, CancellationToken ct = default)
         => context.Faqs.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
@@ -39,6 +41,7 @@ public class FaqCommandRepository(WhylandDbContext context) : IFaqCommandReposit
     /// <param name="faq">The tracked FAQ to purge.</param>
     public void Purge(FaqEntity faq) => context.Faqs.Remove(faq);
 
+    /// <inheritdoc/>
     public void Update(FaqEntity faq)
         => context.Entry(faq).State = EntityState.Modified;
 
@@ -62,11 +65,7 @@ public class FaqCommandRepository(WhylandDbContext context) : IFaqCommandReposit
                 faq.SetDisplayOrder(i + 1);
     }
 
-    /// <summary>
-    /// Stages a compaction of DisplayOrder to an unbroken 1..n sequence over
-    /// every live Faq (global query filter excludes soft-deleted rows);
-    /// persisted on SaveAsync.
-    /// </summary>
+    /// <summary>Stages a compaction of DisplayOrder to an unbroken 1..n sequence over every live Faq (global query filter excludes soft-deleted rows); persisted on SaveAsync.</summary>
     /// <param name="ct">Cancellation token.</param>
     public async Task RenumberAsync(CancellationToken ct = default)
     {

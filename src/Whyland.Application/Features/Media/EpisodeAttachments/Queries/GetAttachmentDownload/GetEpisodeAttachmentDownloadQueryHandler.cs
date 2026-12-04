@@ -2,14 +2,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Media.EpisodeAttachments.Queries.GetAttachmentDownload;
 
-/// <summary>
-/// Handles <see cref="GetEpisodeAttachmentDownloadQuery"/> by resolving the attachment and its
-/// episode, deciding access before touching the disk, and only then opening the protected file.
-/// <para>
-/// Attachments never inherit the free-preview exemption (s8.2.1): a caller needs the course itself,
-/// or the course-management permission. A hidden or draft course stays closed to everyone else.
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="GetEpisodeAttachmentDownloadQuery"/> by resolving the attachment and its episode, deciding access before touching the disk, and only then opening the protected file.</summary>
 /// <param name="unitOfWork">The unit of work providing access to attachment and episode query data.</param>
 /// <param name="attachmentStorage">The protected storage that owns the attachment files.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
@@ -19,10 +12,7 @@ public sealed class GetEpisodeAttachmentDownloadQueryHandler(
     ILogger<GetEpisodeAttachmentDownloadQueryHandler> logger)
     : IQueryHandler<GetEpisodeAttachmentDownloadQuery, EpisodeAttachmentFile>
 {
-    /// <summary>
-    /// Returns an open stream of the attachment, or an error when the attachment or its file does
-    /// not exist, the caller may not download it, or the file cannot be opened.
-    /// </summary>
+    /// <summary>Returns an open stream of the attachment, or an error when the attachment or its file does not exist, the caller may not download it, or the file cannot be opened.</summary>
     /// <param name="query">The attachment identifier and the caller's access inputs.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The open file stream with its download metadata, or an error describing the failure.</returns>

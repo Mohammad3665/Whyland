@@ -3,18 +3,16 @@ using Microsoft.Extensions.Logging;
 
 namespace Whyland.Sms.Provider.Client;
 
-/// <summary>
-/// Translates the SMS API into provider-independent <see cref="SmsSendResult"/> values so
-/// no Refit or HTTP type reaches business code (s11.3.8.2).
-/// <para>
-/// Message text is never logged: an OTP must not end up in the log pipeline (s14.2).
-/// </para>
-/// </summary>
+/// <summary>Translates the SMS API into provider-independent <see cref="SmsSendResult"/> values so no Refit or HTTP type reaches business code.</summary>
 /// <param name="api">Typed HTTP client.</param>
 /// <param name="logger">Logger for transport diagnostics.</param>
 public sealed class SmsProviderClient(ISmsApiClient api, ILogger<SmsProviderClient> logger)
 {
     /// <summary>Sends raw message text.</summary>
+    /// <param name="phoneNumber">The phone number.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public Task<SmsSendResult> SendAsync(
         string phoneNumber,
         string message,
@@ -22,6 +20,11 @@ public sealed class SmsProviderClient(ISmsApiClient api, ILogger<SmsProviderClie
         SendCoreAsync(new SmsSendApiRequest(phoneNumber, Message: message), ct);
 
     /// <summary>Sends a template with parameter values.</summary>
+    /// <param name="phoneNumber">The phone number.</param>
+    /// <param name="templateCode">The template code.</param>
+    /// <param name="parameters">The parameters.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public Task<SmsSendResult> SendTemplateAsync(
         string phoneNumber,
         string templateCode,

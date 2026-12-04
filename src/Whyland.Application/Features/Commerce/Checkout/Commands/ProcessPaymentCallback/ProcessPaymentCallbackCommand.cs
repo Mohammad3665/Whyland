@@ -4,50 +4,25 @@ using Whyland.Domain.Model.Commerce.Invoice.ValueObjects;
 
 namespace Whyland.Application.Features.Commerce.Checkout.Commands.ProcessPaymentCallback;
 
-/// <summary>
-/// Command that handles the gateway's return for one payment attempt (s13.4.3).
-/// </summary>
+/// <summary>Command that handles the gateway's return for one payment attempt.</summary>
 /// <param name="Authority">The provider's handle, as the callback carries it.</param>
 /// <param name="GatewayReportsSuccess">
 /// Whether the browser says the payment succeeded. This is never trusted on its own: a success is only
-/// believed after the provider confirms the money (s9.6).
+/// believed after the provider confirms the money.
 /// </param>
 public sealed record ProcessPaymentCallbackCommand(
     string Authority,
     bool GatewayReportsSuccess) : ICommand<PaymentCallbackResult>;
 
-/// <summary>
-/// The outcome of a callback: the order the customer must be shown and whether it is paid.
-/// </summary>
+/// <summary>The outcome of a callback: the order the customer must be shown and whether it is paid.</summary>
 /// <param name="OrderId">The order the attempt belonged to.</param>
 /// <param name="IsSuccessful">True only when the money was confirmed and the order is paid.</param>
 public sealed record PaymentCallbackResult(Guid OrderId, bool IsSuccessful);
 
-/// <summary>
-/// Handles <see cref="ProcessPaymentCallbackCommand"/>: verifies the attempt with the provider, then
-/// settles the order, grants course access and issues the invoice as one unit of work.
-/// </summary>
-/// <remarks>
-/// <para>
-/// The whole callback is one <see cref="IUnitOfWorkTransactionHandler.ExecuteAsync{T}"/> call: reading the
-/// attempt, confirming it with the provider, settling the order, granting access and issuing the invoice
-/// are one unit. A failure — including recording a refused attempt — rolls that unit back, so an attempt
-/// is never left half settled.
-/// </para>
-/// <para>
-/// The step is idempotent (s9.10): a callback that arrives again for an attempt that is already
-/// successful returns the same order and writes nothing, so a refresh of the browser's return page can
-/// never create a second enrollment, a second invoice or a second charge.
-/// </para>
-/// <para>
-/// When the money was taken for an order whose pending window had already closed, the payment is still
-/// recorded — it happened — but no access is granted and no invoice is issued; the case is logged at
-/// error level with the identifiers needed to follow it up (s9.6.1).
-/// </para>
-/// </remarks>
+/// <summary>Handles <see cref="ProcessPaymentCallbackCommand"/>: verifies the attempt with the provider, then settles the order, grants course access and issues the invoice as one unit of work.</summary>
 /// <param name="transactions">Runs the whole callback as one unit of work.</param>
-/// <param name="gateways">Chooses the gateway that opened the attempt, from the method it stores (s9.8).</param>
-/// <param name="cartStore">Empties the basket once the purchase is confirmed (s13.4.3).</param>
+/// <param name="gateways">Chooses the gateway that opened the attempt, from the method it stores.</param>
+/// <param name="cartStore">Empties the basket once the purchase is confirmed.</param>
 /// <param name="timeProvider">The clock the pending window is measured against.</param>
 /// <param name="logger">Records the outcome, including the reviewable expired-order case.</param>
 public sealed class ProcessPaymentCallbackCommandHandler(
@@ -61,6 +36,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
     /// <summary>Settles the attempt and reports the order and its outcome.</summary>
     /// <param name="command">The handle and the browser's claim about the outcome.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<PaymentCallbackResult>> Handle(
         ProcessPaymentCallbackCommand command,
         CancellationToken ct) =>
@@ -87,7 +63,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
             if (payment.Status is PaymentStatus.Successful)
             {
                 // A replayed callback: the money is already recorded, so the answer is the one the first
-                // callback gave and nothing is written (s9.10).
+                // callback gave and nothing is written.
                 if (order.Status is OrderStatus.Paid)
                     return new PaymentCallbackResult(order.Id.Value, true);
 
@@ -108,7 +84,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
             if (!command.GatewayReportsSuccess)
                 return await FailAsync(uow, gateway, payment, token);
 
-            // Only the provider can confirm the money; the query string is just a hint (s9.6).
+            // Only the provider can confirm the money; the query string is just a hint.
             var verification = await gateway.VerifyAsync(
                 new PaymentGatewayVerificationInput(authority, payment.Amount),
                 token);
@@ -132,7 +108,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
             {
                 // The window closed or the expiration worker settled the order while the gateway
                 // check ran. The payment succeeded at the provider so it is still recorded, without
-                // granting course access or issuing an invoice (s9.6.1).
+                // granting course access or issuing an invoice.
                 _ = payment.MarkSuccessful(verification.Data.ReferenceNumber ?? authority, settledAt);
 
                 var lateSaved = await uow.SaveAsync(token);
@@ -155,7 +131,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
             if (settled.IsFailure)
                 return CheckoutErrors.PaymentNotPending();
 
-            // Access is granted once per course: an existing enrollment is left alone (s9.1, s9.2).
+            // Access is granted once per course: an existing enrollment is left alone.
             foreach (var item in order.OrderItems)
             {
                 if (await uow.UserCourseCommandRepository.ExistsAsync(order.UserId, item.CourseId, token))
@@ -181,7 +157,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
             if (saved.IsFailure)
                 return CheckoutErrors.PersistenceFailed();
 
-            // The basket only goes once the purchase is real; a failed attempt leaves it for a retry (s13.4.3).
+            // The basket only goes once the purchase is real; a failed attempt leaves it for a retry.
             _ = await cartStore.ClearAsync(order.UserId, token);
 
             WhylandTelemetry.PaymentSucceeded(gateway.Name);
@@ -195,14 +171,13 @@ public sealed class ProcessPaymentCallbackCommandHandler(
             return new PaymentCallbackResult(order.Id.Value, true);
         }, ct);
 
-    /// <summary>
-    /// Records the refused attempt, fails its order and gives the reserved coupon use back, inside the
-    /// same unit of work, so the customer can retry with the same code (s9.4.12, s13.4.3).
-    /// </summary>
+    #region Helpers
+    /// <summary>Records the refused attempt, fails its order and gives the reserved coupon use back, inside the same unit of work, so the customer can retry with the same code.</summary>
     /// <param name="uow">The unit of work the callback runs on.</param>
     /// <param name="gateway">The gateway the attempt belongs to.</param>
     /// <param name="payment">The attempt that was refused.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     private async Task<Result<PaymentCallbackResult>> FailAsync(
         IUnitOfWork uow,
         IPaymentGateway gateway,
@@ -231,14 +206,13 @@ public sealed class ProcessPaymentCallbackCommandHandler(
         return new PaymentCallbackResult(payment.OrderId.Value, false);
     }
 
-    /// <summary>
-    /// Issues the invoice for the settled order, freezing the customer and coupon values as they are now.
-    /// </summary>
+    /// <summary>Issues the invoice for the settled order, freezing the customer and coupon values as they are now.</summary>
     /// <param name="uow">The unit of work the settlement runs on.</param>
     /// <param name="order">The order that was just paid.</param>
     /// <param name="payment">The confirmed attempt.</param>
     /// <param name="utcNow">The UTC time of issue.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     private async Task<Result> IssueInvoiceAsync(
         IUnitOfWork uow,
         Order order,
@@ -278,12 +252,11 @@ public sealed class ProcessPaymentCallbackCommandHandler(
         return Result.Success();
     }
 
-    /// <summary>
-    /// Builds the human-readable invoice number: the issue date plus a slice of the order identifier,
-    /// which is unique because an order is invoiced once (s10.1).
-    /// </summary>
+    /// <summary>Builds the human-readable invoice number: the issue date plus a slice of the order identifier, which is unique because an order is invoiced once.</summary>
     /// <param name="orderId">The settled order.</param>
     /// <param name="utcNow">The UTC time of issue.</param>
+    /// <returns>The resulting text.</returns>
     private static string InvoiceNumberFor(OrderId orderId, DateTime utcNow) =>
         $"WL-{utcNow:yyyyMMdd}-{orderId.Value.ToString("N")[..12].ToUpperInvariant()}";
+    #endregion
 }

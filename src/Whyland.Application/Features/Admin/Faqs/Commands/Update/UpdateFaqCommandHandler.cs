@@ -1,16 +1,10 @@
 namespace Whyland.Application.Features.Admin.Faqs.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateFaqCommand"/> by loading the FAQ, applying the domain
-/// <c>Update</c> method, and persisting the change via the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="UpdateFaqCommand"/> by loading the FAQ, applying the domain <c>Update</c> method, and persisting the change via the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing access to FAQ persistence.</param>
 public sealed class UpdateFaqCommandHandler(IUnitOfWork unitOfWork) : ICommandHandler<UpdateFaqCommand>
 {
-    /// <summary>
-    /// Updates the requested FAQ, or returns an error when it does not exist,
-    /// the domain update is rejected, or persistence fails.
-    /// </summary>
+    /// <summary>Updates the requested FAQ, or returns an error when it does not exist, the domain update is rejected, or persistence fails.</summary>
     /// <param name="command">The command with the updated FAQ values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

@@ -4,46 +4,30 @@ using Whyland.Shared.Results;
 
 namespace Whyland.Domain.Model.Content.Faq.Entities;
 
-/// <summary>
-/// A standalone FAQ item shown in the general-purpose FAQ section (s4.12).
-/// </summary>
+/// <summary>A standalone FAQ item shown in the general-purpose FAQ section.</summary>
 public class Faq : BaseEntity<FaqId>, ISoftDeletable
 {
     #region Properties
 
-    /// <summary>
-    /// The question text.
-    /// </summary>
+    /// <summary>The question text.</summary>
     public string Title { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The answer text.
-    /// </summary>
+    /// <summary>The answer text.</summary>
     public string Description { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Manual ordering weight (s4.12).
-    /// </summary>
+    /// <summary>Manual ordering weight.</summary>
     public int DisplayOrder { get; private set; }
 
-    /// <summary>
-    /// Inactive FAQs are hidden from the site but kept for editing.
-    /// </summary>
+    /// <summary>Inactive FAQs are hidden from the site but kept for editing.</summary>
     public bool IsActive { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
     #endregion
@@ -56,15 +40,11 @@ public class Faq : BaseEntity<FaqId>, ISoftDeletable
     /// <summary>Maximum allowed length of <see cref="Description"/>.</summary>
     public const int MaxDescriptionLength = 2000;
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create instances via <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private Faq() { }
 
-    /// <summary>
-    /// Creates a new <see cref="Faq"/> after trimming, validating and assigning the inputs.
-    /// </summary>
+    /// <summary>Creates a new <see cref="Faq"/> after trimming, validating and assigning the inputs.</summary>
     /// <param name="title">The question text. Will be trimmed.</param>
     /// <param name="description">The answer text. Will be trimmed.</param>
     /// <param name="displayOrder">The ordering weight; must be zero or greater.</param>
@@ -81,9 +61,7 @@ public class Faq : BaseEntity<FaqId>, ISoftDeletable
         return applied.IsFailure ? applied.Error : faq;
     }
 
-    /// <summary>
-    /// Updates the FAQ's mutable fields after trimming, validating and assigning them.
-    /// </summary>
+    /// <summary>Updates the FAQ's mutable fields after trimming, validating and assigning them.</summary>
     /// <param name="title">The new question text. Will be trimmed.</param>
     /// <param name="description">The new answer text. Will be trimmed.</param>
     /// <param name="displayOrder">The new ordering weight; must be zero or greater.</param>
@@ -95,9 +73,7 @@ public class Faq : BaseEntity<FaqId>, ISoftDeletable
     public Result Update(string title, string description, int displayOrder, bool isActive)
         => Apply(title, description, displayOrder, isActive);
 
-    /// <summary>
-    /// Moves the FAQ to a new position, as the reorder operation rewrites the weight of every item in the list.
-    /// </summary>
+    /// <summary>Moves the FAQ to a new position, as the reorder operation rewrites the weight of every item in the list.</summary>
     /// <param name="displayOrder">The new ordering weight; must be zero or greater.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the position is negative.</exception>
     public void SetDisplayOrder(int displayOrder)
@@ -108,19 +84,14 @@ public class Faq : BaseEntity<FaqId>, ISoftDeletable
         DisplayOrder = displayOrder;
     }
 
-    /// <summary>
-    /// Marks the FAQ as deleted so the global query filter hides it. The first deletion time wins;
-    /// re-deleting an already hidden row leaves its original stamp intact.
-    /// </summary>
+    /// <summary>Marks the FAQ as deleted so the global query filter hides it. The first deletion time wins; re-deleting an already hidden row leaves its original stamp intact.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted FAQ back into the live list by clearing every deletion stamp.
-    /// </summary>
+    /// <summary>Brings a soft-deleted FAQ back into the live list by clearing every deletion stamp.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -128,10 +99,7 @@ public class Faq : BaseEntity<FaqId>, ISoftDeletable
         DeletedBy = null;
     }
 
-    /// <summary>
-    /// Trims, validates and assigns every editable value. Shared by create and update so both paths
-    /// enforce exactly the same rules; on failure the instance is left unchanged.
-    /// </summary>
+    /// <summary>Trims, validates and assigns every editable value. Shared by create and update so both paths enforce exactly the same rules; on failure the instance is left unchanged.</summary>
     /// <param name="title">The question text. Will be trimmed.</param>
     /// <param name="description">The answer text. Will be trimmed.</param>
     /// <param name="displayOrder">The ordering weight; must be zero or greater.</param>

@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.BlogCategories.Commands.Reorder;
 
-/// <summary>
-/// Validates <see cref="ReorderBlogCategoriesCommand"/> before executing the reorder.
-/// </summary>
+/// <summary>Validates <see cref="ReorderBlogCategoriesCommand"/> before executing the reorder.</summary>
 public sealed class ReorderBlogCategoriesCommandValidator : AbstractValidator<ReorderBlogCategoriesCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for the posted ordering sequence.
-    /// </summary>
+    /// <summary>Configures the validation rules for the posted ordering sequence.</summary>
+    /// <returns>The resulting value.</returns>
     public ReorderBlogCategoriesCommandValidator()
     {
         RuleFor(x => x.OrderedIds.Select(id => id.Value))

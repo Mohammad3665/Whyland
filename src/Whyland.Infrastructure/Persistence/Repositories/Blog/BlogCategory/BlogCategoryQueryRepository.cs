@@ -4,9 +4,7 @@ using BlogCategoryEntity = Whyland.Domain.Model.Blog.BlogCategory.Entities.BlogC
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Blog.BlogCategory;
 
-/// <summary>
-/// The Dapper query repository for the <c>BlogCategory</c> aggregate.
-/// </summary>
+/// <summary>The Dapper query repository for the <c>BlogCategory</c> aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -16,24 +14,13 @@ public class BlogCategoryQueryRepository(NpgsqlDataSource dataSource) : IBlogCat
 
     #region Computed columns
 
-    // The blog taxonomy has no depth ceiling (s12.1.1), so the level and the tree order cannot be
+    // The blog taxonomy has no depth ceiling, so the level and the tree order cannot be
     // expressions over a fixed number of ancestors the way the course catalogue computes them. A
     // recursive walk produces both once, and the shared data-table engine still reads, sorts and
     // filters through one flat SELECT over its result.
 
-    /// <summary>
-    /// One row per live category with the level it sits on and the path that sorts the tree.
-    /// <para>
-    /// A root is a live row with no live parent — not simply a null one — so a row whose parent was
-    /// removed outside the delete guard still appears in the list instead of vanishing from it.
-    /// </para>
-    /// <para>
-    /// <c>SortPath</c> is the display order and the key of every row from the root down, each padded
-    /// to a fixed width: comparing the arrays element by element is what puts a parent immediately
-    /// before its own children at any depth. <c>Trail</c> is the cycle breaker — a corrupted loop
-    /// would otherwise recurse until the statement is cancelled.
-    /// </para>
-    /// </summary>
+    /// <summary>One row per live category with the level it sits on and the path that sorts the tree.</summary>
+    /// <returns>The resulting value.</returns>
     private static readonly string TreeSource = $"""
         (
             WITH RECURSIVE tree AS (
@@ -64,6 +51,7 @@ public class BlogCategoryQueryRepository(NpgsqlDataSource dataSource) : IBlogCat
         """;
 
     /// <summary>How many live posts still point at the category; the delete guard reads this number.</summary>
+    /// <returns>The resulting value.</returns>
     private static readonly string PostCountColumn = $"""
         (SELECT COUNT(*) FROM {blog}."BlogPosts" bp
          WHERE bp."CategoryId" = c."Id" AND bp."IsDeleted" = FALSE)::int
@@ -71,15 +59,7 @@ public class BlogCategoryQueryRepository(NpgsqlDataSource dataSource) : IBlogCat
 
     #endregion
 
-    /// <summary>
-    /// The admin list of blog categories: one row per live category, joined to the tree walk for its
-    /// level and sort path and to its parent for the name column. Paging, sorting and both record
-    /// counts come from the shared data-table engine, so a new column is one whitelist entry here.
-    /// Rows come out in tree order — a parent immediately followed by its children — because that is
-    /// the only order a drag &amp; drop list of siblings can be read in.
-    /// The audit authors join by their key, so the details modal says who made and who last changed
-    /// the category instead of showing the guid the audit column stores.
-    /// </summary>
+    /// <summary>The admin list of blog categories: one row per live category, joined to the tree walk for its level and sort path and to its parent for the name column.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {blog}."BlogCategories" c
@@ -105,12 +85,7 @@ public class BlogCategoryQueryRepository(NpgsqlDataSource dataSource) : IBlogCat
             nameof(BlogCategoryEntity.Slug),
         ]);
 
-    /// <summary>
-    /// The trash list: the soft-deleted categories, newest deletion first. The tree walk is not used
-    /// — a deleted row needs no level or sort path — so the only joins are its parent's name and the
-    /// three author names. The parent join keeps a deleted parent: its name is still what the details
-    /// modal should show.
-    /// </summary>
+    /// <summary>The trash list: the soft-deleted categories, newest deletion first.</summary>
     private static readonly SqlDataTableSpec TrashSpec = new(
         from: $"""
             {blog}."BlogCategories" c
@@ -135,12 +110,14 @@ public class BlogCategoryQueryRepository(NpgsqlDataSource dataSource) : IBlogCat
             nameof(BlogCategoryEntity.Slug),
         ]);
 
+    /// <inheritdoc/>
     public Task<DataTableResult<BlogCategoryListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<BlogCategoryListItemDto>(dataSource, filter, conditions, ct);
 
+    /// <inheritdoc/>
     public Task<DataTableResult<BlogCategoryTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,

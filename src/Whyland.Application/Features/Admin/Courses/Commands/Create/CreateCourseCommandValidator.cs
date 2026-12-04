@@ -1,12 +1,10 @@
 namespace Whyland.Application.Features.Admin.Courses.Commands.Create;
 
-/// <summary>
-/// Validates <see cref="CreateCourseCommand"/> fields against the course domain constraints.
-/// Image content is validated by the storage service, which decodes the actual bytes.
-/// </summary>
+/// <summary>Validates <see cref="CreateCourseCommand"/> fields against the course domain constraints. Image content is validated by the storage service, which decodes the actual bytes.</summary>
 public sealed class CreateCourseCommandValidator : AbstractValidator<CreateCourseCommand>
 {
     /// <summary>Configures the validation rules for every new course field.</summary>
+    /// <returns>The resulting value.</returns>
     public CreateCourseCommandValidator()
     {
         RuleFor(x => x.Name)

@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Episodes.Commands.Update;
 
-/// <summary>
-/// Validates <see cref="UpdateEpisodeCommand"/> fields against the episode domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="UpdateEpisodeCommand"/> fields against the episode domain constraints.</summary>
 public sealed class UpdateEpisodeCommandValidator : AbstractValidator<UpdateEpisodeCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every updatable episode field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every updatable episode field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateEpisodeCommandValidator()
     {
         RuleFor(x => x.Id.Value)

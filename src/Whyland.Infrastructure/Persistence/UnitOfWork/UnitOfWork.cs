@@ -48,98 +48,65 @@ using Whyland.Infrastructure.Persistence.Repositories.Settings.SiteSetting;
 
 namespace Whyland.Infrastructure.Persistence.UnitOfWork;
 
-/// <summary>
-/// The EF Core implementation of <see cref="IUnitOfWork"/>.
-/// Coordinates change persistence and database transactions around a single <see cref="WhylandDbContext"/>.
-/// </summary>
-/// <remarks>
-/// The context is owned by the dependency-injection container (scoped per request); the
-/// explicit <see cref="DisposeAsync"/> only exists to satisfy the <see cref="IUnitOfWork"/> contract
-/// for handlers that manage the unit-of-work lifetime themselves.
-/// </remarks>
+/// <summary>The EF Core implementation of <see cref="IUnitOfWork"/>. Coordinates change persistence and database transactions around a single <see cref="WhylandDbContext"/>.</summary>
 public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) : IUnitOfWork
 {
     #region Repositories
 
     private IFaqCommandRepository? _faqCommandRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IFaqCommandRepository"/>.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IFaqCommandRepository"/>.</summary>
+    /// <returns>The resulting value.</returns>
     public IFaqCommandRepository FaqCommandRepository => _faqCommandRepository ??= new FaqCommandRepository(context);
 
     private IFaqQueryRepository? _faqQueryRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IFaqQueryRepository"/>,
-    /// built on the pooled Npgsql data source for Dapper queries.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IFaqQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
+    /// <returns>The resulting value.</returns>
     public IFaqQueryRepository FaqQueryRepository => _faqQueryRepository ??= new FaqQueryRepository(dataSource);
 
     private ICategoryCommandRepository? _categoryCommandRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="ICategoryCommandRepository"/>.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="ICategoryCommandRepository"/>.</summary>
     public ICategoryCommandRepository CategoryCommandRepository =>
         _categoryCommandRepository ??= new CategoryCommandRepository(context);
 
     private ICategoryQueryRepository? _categoryQueryRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="ICategoryQueryRepository"/>,
-    /// built on the pooled Npgsql data source for Dapper queries.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="ICategoryQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
     public ICategoryQueryRepository CategoryQueryRepository =>
         _categoryQueryRepository ??= new CategoryQueryRepository(dataSource);
 
     private IBlogCategoryCommandRepository? _blogCategoryCommandRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IBlogCategoryCommandRepository"/>.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IBlogCategoryCommandRepository"/>.</summary>
     public IBlogCategoryCommandRepository BlogCategoryCommandRepository =>
         _blogCategoryCommandRepository ??= new BlogCategoryCommandRepository(context);
 
     private IBlogCategoryQueryRepository? _blogCategoryQueryRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IBlogCategoryQueryRepository"/>,
-    /// built on the pooled Npgsql data source for Dapper queries.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IBlogCategoryQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
     public IBlogCategoryQueryRepository BlogCategoryQueryRepository =>
         _blogCategoryQueryRepository ??= new BlogCategoryQueryRepository(dataSource);
 
     private IBlogPostCommandRepository? _blogPostCommandRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IBlogPostCommandRepository"/>.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IBlogPostCommandRepository"/>.</summary>
     public IBlogPostCommandRepository BlogPostCommandRepository =>
         _blogPostCommandRepository ??= new BlogPostCommandRepository(context);
 
     private IBlogPostQueryRepository? _blogPostQueryRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IBlogPostQueryRepository"/>,
-    /// built on the pooled Npgsql data source for Dapper queries.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IBlogPostQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
     public IBlogPostQueryRepository BlogPostQueryRepository =>
         _blogPostQueryRepository ??= new BlogPostQueryRepository(dataSource);
 
     private IPublicBlogQueryRepository? _publicBlogQueryRepository;
-    /// <summary>
-    /// Lazily creates the Dapper read repository behind the public blog listing and post page.
-    /// </summary>
+    /// <summary>Lazily creates the Dapper read repository behind the public blog listing and post page.</summary>
     public IPublicBlogQueryRepository PublicBlogQueryRepository =>
         _publicBlogQueryRepository ??= new PublicBlogQueryRepository(dataSource);
 
     private ICourseCommandRepository? _courseCommandRepository;
 
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="ICourseCommandRepository"/>.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="ICourseCommandRepository"/>.</summary>
     public ICourseCommandRepository CourseCommandRepository =>
         _courseCommandRepository ??= new CourseCommandRepository(context);
 
     private ICourseQueryRepository? _courseQueryRepository;
 
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="ICourseQueryRepository"/>,
-    /// built on the pooled Npgsql data source for Dapper queries.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="ICourseQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
     public ICourseQueryRepository CourseQueryRepository =>
         _courseQueryRepository ??= new CourseQueryRepository(dataSource);
 
@@ -193,77 +160,53 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
 
     private IRoleCommandRepository? _roleCommandRepository;
 
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IRoleCommandRepository"/>.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IRoleCommandRepository"/>.</summary>
     public IRoleCommandRepository RoleCommandRepository =>
         _roleCommandRepository ??= new RoleCommandRepository(context);
 
     private IRoleQueryRepository? _roleQueryRepository;
 
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IRoleQueryRepository"/>,
-    /// built on the pooled Npgsql data source for Dapper queries.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IRoleQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
     public IRoleQueryRepository RoleQueryRepository =>
         _roleQueryRepository ??= new RoleQueryRepository(dataSource);
 
     private IOtpRequestCommandRepository? _otpRequestCommandRepository;
 
-    /// <summary>
-    /// Lazily-initialized repository for write (command) operations on OTP request entities.
-    /// The instance is created on first access and cached for the lifetime of the unit of work.
-    /// </summary>
+    /// <summary>Lazily-initialized repository for write (command) operations on OTP request entities. The instance is created on first access and cached for the lifetime of the unit of work.</summary>
     public IOtpRequestCommandRepository OtpRequestCommandRepository =>
         _otpRequestCommandRepository ??= new OtpRequestCommandRepository(context);
 
     private IUserCommandRepository? _userCommandRepository;
 
-    /// <summary>
-    /// Lazily-initialized repository for write (command) operations on User entities.
-    /// The instance is created on first access and cached for the lifetime of the unit of work.
-    /// </summary>
+    /// <summary>Lazily-initialized repository for write (command) operations on User entities. The instance is created on first access and cached for the lifetime of the unit of work.</summary>
     public IUserCommandRepository UserCommandRepository =>
         _userCommandRepository ??= new UserCommandRepository(context);
 
     private IUserQueryRepository? _userQueryRepository;
 
-    /// <summary>
-    /// Lazily-initialized repository for read (query) operations on User entities.
-    /// Every read — the single-row auth ones and the admin catalog — runs on the Dapper
-    /// <c>dataSource</c>; query repositories never take the EF Core <c>context</c>.
-    /// </summary>
+    /// <summary>Lazily-initialized repository for read (query) operations on User entities.</summary>
     public IUserQueryRepository UserQueryRepository =>
         _userQueryRepository ??= new UserQueryRepository(dataSource);
 
     private IInstructorProfileCommandRepository? _instructorProfileCommandRepository;
 
-    /// <summary>
-    /// Lazily-initialized repository for write (command) operations on instructor profiles.
-    /// </summary>
+    /// <summary>Lazily-initialized repository for write (command) operations on instructor profiles.</summary>
     public IInstructorProfileCommandRepository InstructorProfileCommandRepository =>
         _instructorProfileCommandRepository ??= new InstructorProfileCommandRepository(context);
 
     private IInstructorProfileQueryRepository? _instructorProfileQueryRepository;
 
-    /// <summary>
-    /// Lazily-initialized repository for read (query) operations on instructor profiles.
-    /// </summary>
+    /// <summary>Lazily-initialized repository for read (query) operations on instructor profiles.</summary>
     public IInstructorProfileQueryRepository InstructorProfileQueryRepository =>
         _instructorProfileQueryRepository ??= new InstructorProfileQueryRepository(dataSource);
 
     private IProfileQueryRepository? _profileQueryRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IProfileQueryRepository"/>,
-    /// built on the pooled Npgsql data source for Dapper queries.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IProfileQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
     public IProfileQueryRepository ProfileQueryRepository =>
         _profileQueryRepository ??= new ProfileQueryRepository(dataSource);
 
     private IFavoriteCourseCommandRepository? _favoriteCourseCommandRepository;
-    /// <summary>
-    /// Lazily creates the singleton-per-unit-of-work <see cref="IFavoriteCourseCommandRepository"/>.
-    /// </summary>
+    /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IFavoriteCourseCommandRepository"/>.</summary>
     public IFavoriteCourseCommandRepository FavoriteCourseCommandRepository =>
         _favoriteCourseCommandRepository ??= new FavoriteCourseCommandRepository(context);
 
@@ -281,17 +224,13 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
 
     private ICartQueryRepository? _cartQueryRepository;
 
-    /// <summary>
-    /// Lazily creates the Dapper read repository that resolves the catalog rows behind a cart.
-    /// </summary>
+    /// <summary>Lazily creates the Dapper read repository that resolves the catalog rows behind a cart.</summary>
     public ICartQueryRepository CartQueryRepository =>
         _cartQueryRepository ??= new CartQueryRepository(dataSource);
 
     private IPublicCourseQueryRepository? _publicCourseQueryRepository;
 
-    /// <summary>
-    /// Lazily creates the Dapper read repository behind the public course listing and course page.
-    /// </summary>
+    /// <summary>Lazily creates the Dapper read repository behind the public course listing and course page.</summary>
     public IPublicCourseQueryRepository PublicCourseQueryRepository =>
         _publicCourseQueryRepository ??= new PublicCourseQueryRepository(dataSource);
 
@@ -321,13 +260,13 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
 
     private IUserCourseCommandRepository? _userCourseCommandRepository;
 
-    /// <summary>Lazily creates the command repository for the enrollment records (s9.1).</summary>
+    /// <summary>Lazily creates the command repository for the enrollment records.</summary>
     public IUserCourseCommandRepository UserCourseCommandRepository =>
         _userCourseCommandRepository ??= new UserCourseCommandRepository(context);
 
     private IUserEpisodeProgressCommandRepository? _userEpisodeProgressCommandRepository;
 
-    /// <summary>Lazily creates the command repository for the playback progress (s4.7).</summary>
+    /// <summary>Lazily creates the command repository for the playback progress.</summary>
     public IUserEpisodeProgressCommandRepository UserEpisodeProgressCommandRepository =>
         _userEpisodeProgressCommandRepository ??= new UserEpisodeProgressCommandRepository(context);
 
@@ -363,59 +302,45 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
 
     private IExternalLoginCommandRepository? _externalLoginCommandRepository;
 
-    /// <summary>
-    /// Lazily-initialized repository for external provider links (s5.4).
-    /// </summary>
+    /// <summary>Lazily-initialized repository for external provider links.</summary>
     public IExternalLoginCommandRepository ExternalLoginCommandRepository =>
         _externalLoginCommandRepository ??= new ExternalLoginCommandRepository(context);
 
     private ISiteSettingCommandRepository? _siteSettingCommandRepository;
 
-    /// <summary>
-    /// Lazily-initialized EF Core repository for <c>SiteSetting</c> writes.
-    /// </summary>
+    /// <summary>Lazily-initialized EF Core repository for <c>SiteSetting</c> writes.</summary>
     public ISiteSettingCommandRepository SiteSettingCommandRepository =>
         _siteSettingCommandRepository ??= new SiteSettingCommandRepository(context);
 
     private ISiteSettingQueryRepository? _siteSettingQueryRepository;
 
-    /// <summary>
-    /// Lazily-initialized Dapper repository for <c>SiteSetting</c> reads and public footer categories.
-    /// </summary>
+    /// <summary>Lazily-initialized Dapper repository for <c>SiteSetting</c> reads and public footer categories.</summary>
     public ISiteSettingQueryRepository SiteSettingQueryRepository =>
         _siteSettingQueryRepository ??= new SiteSettingQueryRepository(dataSource);
 
     private IAdminDashboardQueryRepository? _adminDashboardQueryRepository;
 
-    /// <summary>
-    /// Lazily-initialized Dapper repository aggregating overview stats, monthly revenue, and recent items for the admin dashboard.
-    /// </summary>
+    /// <summary>Lazily-initialized Dapper repository aggregating overview stats, monthly revenue, and recent items for the admin dashboard.</summary>
     public IAdminDashboardQueryRepository AdminDashboardQueryRepository =>
         _adminDashboardQueryRepository ??= new AdminDashboardQueryRepository(dataSource);
 
     private IAdminSearchQueryRepository? _adminSearchQueryRepository;
 
-    /// <summary>
-    /// Lazily-initialized Dapper repository executing permission-filtered global search across admin panel modules.
-    /// </summary>
+    /// <summary>Lazily-initialized Dapper repository executing permission-filtered global search across admin panel modules.</summary>
     public IAdminSearchQueryRepository AdminSearchQueryRepository =>
         _adminSearchQueryRepository ??= new AdminSearchQueryRepository(dataSource);
 
     /// <summary>Cached per-unit-of-work instance of <see cref="PublicSearchQueryRepository"/>.</summary>
     private IPublicSearchQueryRepository? _publicSearchQueryRepository;
 
-    /// <summary>
-    /// Lazily-initialized Dapper repository supplying live autocomplete suggestions over published courses and blog posts.
-    /// </summary>
+    /// <summary>Lazily-initialized Dapper repository supplying live autocomplete suggestions over published courses and blog posts.</summary>
     public IPublicSearchQueryRepository PublicSearchQueryRepository =>
         _publicSearchQueryRepository ??= new PublicSearchQueryRepository(dataSource);
 
     /// <summary>Cached per-unit-of-work instance of <see cref="SalesReportQueryRepository"/>.</summary>
     private ISalesReportQueryRepository? _salesReportQueryRepository;
 
-    /// <summary>
-    /// Lazily-initialized Dapper repository aggregating sales KPIs, Jalali timelines, course rankings, coupon impact, and payment splits.
-    /// </summary>
+    /// <summary>Lazily-initialized Dapper repository aggregating sales KPIs, Jalali timelines, course rankings, coupon impact, and payment splits.</summary>
     public ISalesReportQueryRepository SalesReportQueryRepository =>
         _salesReportQueryRepository ??= new SalesReportQueryRepository(dataSource);
     #endregion
@@ -423,9 +348,7 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
 
     #region Save
 
-    /// <summary>
-    /// Persists all tracked changes to the database.
-    /// </summary>
+    /// <summary>Persists all tracked changes to the database.</summary>
     /// <param name="cancellationToken">A token to cancel the save operation.</param>
     /// <returns><see cref="Result.Success"/> when the save completed, or the failure result.</returns>
     public async Task<Result> SaveAsync(CancellationToken cancellationToken = default)
@@ -462,9 +385,7 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
         return RollbackTransactionAsync(transaction, cancellationToken);
     }
 
-    /// <summary>
-    /// Begins a database transaction for grouping multiple persistence operations.
-    /// </summary>
+    /// <summary>Begins a database transaction for grouping multiple persistence operations.</summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <returns>The started database transaction.</returns>
     public async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
@@ -472,9 +393,7 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
         return await context.Database.BeginTransactionAsync(cancellationToken);
     }
 
-    /// <summary>
-    /// Commits the given transaction, making its changes permanent.
-    /// </summary>
+    /// <summary>Commits the given transaction, making its changes permanent.</summary>
     /// <param name="transaction">The transaction to commit; must not be <c>null</c>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     public async Task CommitTransactionAsync(IDbContextTransaction? transaction, CancellationToken cancellationToken = default)
@@ -483,9 +402,7 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
         await transaction.CommitAsync(cancellationToken);
     }
 
-    /// <summary>
-    /// Rolls back the given transaction, discarding all of its changes.
-    /// </summary>
+    /// <summary>Rolls back the given transaction, discarding all of its changes.</summary>
     /// <param name="transaction">The transaction to roll back; must not be <c>null</c>.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     public async Task RollbackTransactionAsync(IDbContextTransaction? transaction, CancellationToken cancellationToken = default)
@@ -499,9 +416,7 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
 
     #region Dispose
 
-    /// <summary>
-    /// Disposes the underlying scoped <see cref="WhylandDbContext"/>.
-    /// </summary>
+    /// <summary>Disposes the underlying scoped <see cref="WhylandDbContext"/>.</summary>
     public async ValueTask DisposeAsync()
     {
         await context.DisposeAsync();

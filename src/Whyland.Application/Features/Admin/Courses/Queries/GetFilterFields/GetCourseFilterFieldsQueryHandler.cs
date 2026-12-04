@@ -2,10 +2,7 @@ using Whyland.Application.Common.Helpers;
 
 namespace Whyland.Application.Features.Admin.Courses.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetCourseFilterFieldsQuery"/> by reading the course properties through the
-/// shared <see cref="FilterFieldCatalog"/> and adding the two membership filters.
-/// </summary>
+/// <summary>Handles <see cref="GetCourseFilterFieldsQuery"/> by reading the course properties through the shared <see cref="FilterFieldCatalog"/> and adding the two membership filters.</summary>
 public sealed class GetCourseFilterFieldsQueryHandler :
     IQueryHandler<GetCourseFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -32,11 +29,7 @@ public sealed class GetCourseFilterFieldsQueryHandler :
         ["UpdatedBy"] = "ویرایش شده توسط",
     };
 
-    /// <summary>
-    /// Computed or non-column properties that must never be offered: a filter on them would name a
-    /// column the table does not have. Soft-delete bookkeeping is hidden because deleted courses
-    /// never appear in this listing.
-    /// </summary>
+    /// <summary>Computed or non-column properties that must never be offered: a filter on them would name a column the table does not have.</summary>
     private static readonly string[] Hidden =
     [
         "MainImage",
@@ -49,10 +42,10 @@ public sealed class GetCourseFilterFieldsQueryHandler :
         "DeletedBy",
     ];
 
-    /// <summary>
-    /// Returns the filterable fields of a course, then the category and instructor membership
-    /// filters the query repository whitelists by hand.
-    /// </summary>
+    /// <summary>Returns the filterable fields of a course, then the category and instructor membership filters the query repository whitelists by hand.</summary>
+    /// <param name="query">The query to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetCourseFilterFieldsQuery query,
         CancellationToken ct)

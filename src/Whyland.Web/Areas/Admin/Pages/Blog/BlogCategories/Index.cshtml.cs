@@ -10,15 +10,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Blog.BlogCategories;
 
-/// <summary>
-/// «دسته‌بندی‌های مقالات» admin page (section 12.1.1 of the SRS): wired to the blog category feature
-/// commands/queries through <see cref="IDispatcher"/>.
-/// Rows are loaded through ?handler=Rows, the generic filter picker through ?handler=Fields and
-/// the author pickers through ?handler=UserOptions; every mutation runs through the corresponding
-/// command handler. The table itself is a client-side DataTable with RowReorder drag &amp; drop
-/// ordering (see wwwroot/admin/js/blog-categories.js), while the filter conditions are resolved by the
-/// same shared data-table engine the course categories and the users list use.
-/// </summary>
+/// <summary>«دسته‌بندی‌های مقالات» admin page: wired to the blog category feature commands/queries through <see cref="IDispatcher"/>.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
 [HasPermission(Permissions.BlogCategories.View)]
@@ -26,21 +18,12 @@ public class BlogCategoriesModel(
     IDispatcher dispatcher,
     IAuthorizationService authorizationService) : AdminPageModel(authorizationService)
 {
-    /// <summary>
-    /// Renders the page scaffold; the table body is filled client-side through
-    /// <see cref="OnGetRowsAsync"/>.
-    /// </summary>
+    /// <summary>Renders the page scaffold; the table body is filled client-side through <see cref="OnGetRowsAsync"/>.</summary>
     public void OnGet()
     {
     }
 
-    /// <summary>
-    /// Returns the blog categories in a single page that the client-side DataTable and its filters
-    /// consume. The rows come back in tree order — a parent immediately followed by its children —
-    /// which is the only order a drag &amp; drop list of siblings can be read in, and each row
-    /// carries its parent, level, post count and audit columns, so the edit and details modals need
-    /// no extra call.
-    /// </summary>
+    /// <summary>Returns the blog categories in a single page that the client-side DataTable and its filters consume.</summary>
     /// <param name="filter">
     /// Paging, ordering and search parameters. The table itself does not page (it needs the whole
     /// tree in the DOM to reorder it), so an empty request is answered with one big page.
@@ -76,11 +59,9 @@ public class BlogCategoriesModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the fields the table can be filtered or sorted on, with the operators each of them
-    /// accepts, so the picker is built from the model instead of from markup.
-    /// </summary>
+    /// <summary>Returns the fields the table can be filtered or sorted on, with the operators each of them accepts, so the picker is built from the model instead of from markup.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogCategoryFilterFieldsQuery(), ct);
@@ -92,13 +73,10 @@ public class BlogCategoriesModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the accounts that hold the permission behind the requested author field, so the
-    /// «ایجاد شده توسط» / «ویرایش شده توسط» filters list the people who could have done it — not
-    /// every account — and are set by picking a name instead of pasting a guid.
-    /// </summary>
+    /// <summary>Returns the accounts that hold the permission behind the requested author field, so the «ایجاد شده توسط» / «ویرایش شده توسط» filters list the people who could have done it — not every account — and are set by picking a name instead of pasting a guid.</summary>
     /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);

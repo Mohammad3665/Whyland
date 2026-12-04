@@ -1,15 +1,10 @@
 namespace Whyland.Application.Features.Admin.Episodes.Commands.UploadVideo;
 
-/// <summary>
-/// Validates <see cref="UploadEpisodeVideoCommand"/> before the file reaches protected storage.
-/// The format, size and duration are enforced by the storage adapter; here only the request shape
-/// is checked, so an empty upload never touches the disk.
-/// </summary>
+/// <summary>Validates <see cref="UploadEpisodeVideoCommand"/> before the file reaches protected storage.</summary>
 public sealed class UploadEpisodeVideoCommandValidator : AbstractValidator<UploadEpisodeVideoCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for the episode identifier and the uploaded file.
-    /// </summary>
+    /// <summary>Configures the validation rules for the episode identifier and the uploaded file.</summary>
+    /// <returns>The resulting value.</returns>
     public UploadEpisodeVideoCommandValidator()
     {
         RuleFor(x => x.Id.Value)

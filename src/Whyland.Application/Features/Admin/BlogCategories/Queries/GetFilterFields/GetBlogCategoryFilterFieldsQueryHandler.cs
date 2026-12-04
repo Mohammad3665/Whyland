@@ -1,14 +1,10 @@
 namespace Whyland.Application.Features.Admin.BlogCategories.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetBlogCategoryFilterFieldsQuery"/> by reading the blog category properties and
-/// the columns the listing computes.
-/// A new scalar column shows up in the picker by itself — it only has to be in the query
-/// repository's whitelist — so only its Persian label belongs here.
-/// </summary>
+/// <summary>Handles <see cref="GetBlogCategoryFilterFieldsQuery"/> by reading the blog category properties and the columns the listing computes.</summary>
 public sealed class GetBlogCategoryFilterFieldsQueryHandler :
     IQueryHandler<GetBlogCategoryFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
+    #region Fields
     private static readonly string[] Equality =
     [
         nameof(FilterOperator.Equals), nameof(FilterOperator.NotEquals)
@@ -26,13 +22,12 @@ public sealed class GetBlogCategoryFilterFieldsQueryHandler :
         nameof(FilterOperator.GreaterThan), nameof(FilterOperator.GreaterThanOrEqual),
         nameof(FilterOperator.LessThan), nameof(FilterOperator.LessThanOrEqual)
     ];
+    #endregion
 
+    #region Helpers
     private static readonly string[] List = [.. Equality, nameof(FilterOperator.In)];
 
-    /// <summary>
-    /// Persian labels for the blog category fields. Anything not listed keeps its property name,
-    /// so a missing label costs a label, never a filter.
-    /// </summary>
+    /// <summary>Persian labels for the blog category fields. Anything not listed keeps its property name, so a missing label costs a label, never a filter.</summary>
     private static readonly Dictionary<string, string> Labels = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Id"] = "شناسه",
@@ -54,16 +49,8 @@ public sealed class GetBlogCategoryFilterFieldsQueryHandler :
         ["IsDeleted"] = "حذف‌شده",
     };
 
-    /// <summary>
-    /// The columns the listing computes from the tree walk and the post table instead of reading them
-    /// from the category itself, so reflection over the entity cannot see them. All three are
-    /// whitelisted by <c>BlogCategoryQueryRepository</c>, which is what makes them filterable.
-    /// </summary>
-    /// <summary>
-    /// The soft-delete columns are never offered by the live listing: a deleted row does not reach
-    /// it, and a live one has all three empty. The trash page reads the same picker, where filtering
-    /// by them would be equally pointless.
-    /// </summary>
+    /// <summary>The columns the listing computes from the tree walk and the post table instead of reading them from the category itself, so reflection over the entity cannot see them.</summary>
+    /// <summary>The soft-delete columns are never offered by the live listing: a deleted row does not reach it, and a live one has all three empty.</summary>
     private static readonly HashSet<string> SoftDeleteFields =
         new(StringComparer.OrdinalIgnoreCase) { "IsDeleted", "DeletedAt", "DeletedBy" };
 
@@ -71,19 +58,17 @@ public sealed class GetBlogCategoryFilterFieldsQueryHandler :
     [
         new("ParentName", Labels["ParentName"], "string", Text),
 
-        // The blog taxonomy is uncapped (s12.1.1): the entity owns the lower end of the range and
+        // The blog taxonomy is uncapped: the entity owns the lower end of the range and
         // there is no upper one, so the picker leaves Max null instead of refusing a deep level.
         new("Depth", Labels["Depth"], "number", Range, null, BlogCategory.MinDepth),
 
         new("PostCount", Labels["PostCount"], "number", Range, null, 0),
     ];
 
-    /// <summary>
-    /// Returns the filterable fields of a blog category: the entity's own scalar properties in
-    /// declaration order, then the computed columns.
-    /// </summary>
+    /// <summary>Returns the filterable fields of a blog category: the entity's own scalar properties in declaration order, then the computed columns.</summary>
     /// <param name="query">The query (carries no parameters).</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetBlogCategoryFilterFieldsQuery query, CancellationToken ct)
     {
@@ -100,11 +85,9 @@ public sealed class GetBlogCategoryFilterFieldsQueryHandler :
         return Task.FromResult(Result<IReadOnlyList<FilterFieldDto>>.Success(fields));
     }
 
-    /// <summary>
-    /// Maps one property to its picker entry, or null when it cannot be filtered by a single
-    /// value (navigations and collections such as the children or the posts).
-    /// </summary>
+    /// <summary>Maps one property to its picker entry, or null when it cannot be filtered by a single value (navigations and collections such as the children or the posts).</summary>
     /// <param name="property">The blog category property.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static FilterFieldDto? Describe(PropertyInfo property)
     {
         var label = Labels.TryGetValue(property.Name, out var text) ? text : property.Name;
@@ -139,6 +122,7 @@ public sealed class GetBlogCategoryFilterFieldsQueryHandler :
         // Anything left is a navigation or a collection, which no single value can filter.
         return null;
     }
+    #endregion
 
     /// <summary>Number types matched explicitly, so collection types are never offered.</summary>
     private static readonly HashSet<Type> NumericTypes =

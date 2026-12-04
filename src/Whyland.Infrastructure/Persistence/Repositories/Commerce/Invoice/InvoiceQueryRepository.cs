@@ -9,9 +9,7 @@ using InvoiceItemEntity = Whyland.Domain.Model.Commerce.InvoiceItem.Entities.Inv
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Invoice;
 
-/// <summary>
-/// Dapper-backed read side of the invoice administration page (s8.3, s8.4).
-/// </summary>
+/// <summary>Dapper-backed read side of the invoice administration page.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class InvoiceQueryRepository(NpgsqlDataSource dataSource) : IInvoiceQueryRepository
 {
@@ -22,10 +20,7 @@ public sealed class InvoiceQueryRepository(NpgsqlDataSource dataSource) : IInvoi
         (SELECT count(*)::int FROM {commerce}."InvoiceItems" ii WHERE ii."InvoiceId" = i."Id")
         """;
 
-    /// <summary>
-    /// The invoices table. Soft-deleted rows are read nowhere on this page, so the base predicate
-    /// keeps them out of the list and out of every count the table reports.
-    /// </summary>
+    /// <summary>The invoices table. Soft-deleted rows are read nowhere on this page, so the base predicate keeps them out of the list and out of every count the table reports.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {commerce}."Invoices" i

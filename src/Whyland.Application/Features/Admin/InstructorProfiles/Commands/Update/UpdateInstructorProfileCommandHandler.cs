@@ -4,19 +4,16 @@ using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.Use
 
 namespace Whyland.Application.Features.Admin.InstructorProfiles.Commands.Update;
 
-/// <summary>
-/// Updates a tracked instructor profile, stores a replacement image or clears the current one,
-/// and keeps old files from accumulating after a successful save.
-/// </summary>
-/// <remarks>
-/// The image is also the account's avatar: the profile page of the person and the instructor page
-/// show one face, so a picture chosen here is written into both rows in this unit of work.
-/// </remarks>
+/// <summary>Updates a tracked instructor profile, stores a replacement image or clears the current one, and keeps old files from accumulating after a successful save.</summary>
 public sealed class UpdateInstructorProfileCommandHandler(
     IUnitOfWork unitOfWork,
     IImageStorageService imageStorageService,
     ILogger<UpdateInstructorProfileCommandHandler> logger) : ICommandHandler<UpdateInstructorProfileCommand>
 {
+    /// <summary>Handles <see cref="UpdateInstructorProfileCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(UpdateInstructorProfileCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.InstructorProfileCommandRepository;
@@ -111,10 +108,7 @@ public sealed class UpdateInstructorProfileCommandHandler(
         return Result.Success();
     }
 
-    /// <summary>
-    /// Removes a picture the update replaced, unless it is the one both rows point at now. The two
-    /// columns may hold the same path, and a file still in use must stay on disk.
-    /// </summary>
+    /// <summary>Removes a picture the update replaced, unless it is the one both rows point at now. The two columns may hold the same path, and a file still in use must stay on disk.</summary>
     /// <param name="path">The replaced path, when there was one.</param>
     /// <param name="current">The value both rows hold now.</param>
     /// <param name="alsoQuoted">The other replaced path, spared as well when it matches.</param>

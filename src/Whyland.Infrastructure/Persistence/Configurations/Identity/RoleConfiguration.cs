@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Identity;
 
-/// <summary>
-/// Maps a system role that can be assigned both users and permissions (s6.3/s6.4).
-/// </summary>
+/// <summary>Maps a system role that can be assigned both users and permissions.</summary>
 public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
 {
+    /// <summary>Maps <see cref="Role"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Role> builder)
     {
         builder.ToTable("Roles", SchemaConstants.Identity);

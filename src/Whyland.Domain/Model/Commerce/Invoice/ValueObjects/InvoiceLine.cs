@@ -1,12 +1,7 @@
 namespace Whyland.Domain.Model.Commerce.Invoice.ValueObjects;
 
-/// <summary>
-/// One priced line an invoice is issued from, with the values frozen at issue time (s10.2).
-/// </summary>
-/// <remarks>
-/// The name is carried as a snapshot too: renaming or repricing the course afterwards must never
-/// change an invoice that was already issued (s10.3).
-/// </remarks>
+/// <summary>One priced line an invoice is issued from, with the values frozen at issue time.</summary>
+/// <remarks>The line is a snapshot: renaming or repricing the course must not change an issued invoice.</remarks>
 /// <param name="CourseId">The invoiced course.</param>
 /// <param name="ProductName">Course name at issue time.</param>
 /// <param name="Quantity">Seats invoiced on the line.</param>

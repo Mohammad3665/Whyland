@@ -3,11 +3,7 @@ using EpisodeEntity = Whyland.Domain.Model.Catalog.Episode.Entities.Episode;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Episode;
 
-/// <summary>
-/// The EF Core command repository for the <c>Episode</c> aggregate, backed by the shared scoped
-/// <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work. Ordering is always
-/// scoped to one section, so reordering an episode never renumbers another section's playlist.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Episode</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 /// <param name="context">The scoped EF Core context the repository stages changes on.</param>
 public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisodeCommandRepository
 {
@@ -20,12 +16,14 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
     /// <summary>Returns the tracked episode, or null if not found.</summary>
     /// <param name="id">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeEntity?> GetByIdAsync(EpisodeId id, CancellationToken ct = default)
         => context.Episodes.FirstOrDefaultAsync(x => x.Id == id, ct);
 
     /// <summary>Reads one trashed episode, lifting the global soft-delete filter.</summary>
     /// <param name="id">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeEntity?> GetDeletedByIdAsync(EpisodeId id, CancellationToken ct = default)
         => context.Episodes.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
@@ -33,6 +31,7 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
     /// <summary>Reads the episode with every attachment, deleted ones included, for a permanent delete.</summary>
     /// <param name="id">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeEntity?> GetForPurgeAsync(EpisodeId id, CancellationToken ct = default)
         => context.Episodes.IgnoreQueryFilters()
             .Include(x => x.Attachments)
@@ -41,6 +40,7 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
     /// <summary>Reads the episode with its live attachments loaded.</summary>
     /// <param name="id">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeEntity?> GetWithAttachmentsAsync(EpisodeId id, CancellationToken ct = default)
         => context.Episodes
             .Include(x => x.Attachments)
@@ -76,13 +76,11 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
     /// <summary>Checks whether the episode still has a live attachment.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>True when the condition holds.</returns>
     public Task<bool> HasAttachmentsAsync(EpisodeId episodeId, CancellationToken ct = default)
         => context.EpisodeAttachments.AnyAsync(x => x.EpisodeId == episodeId, ct);
 
-    /// <summary>
-    /// Stages the new display-order sequence for one section. Only the affected, live rows are
-    /// loaded; unknown ids are silently skipped.
-    /// </summary>
+    /// <summary>Stages the new display-order sequence for one section. Only the affected, live rows are loaded; unknown ids are silently skipped.</summary>
     /// <param name="sectionId">The section whose episodes are reordered.</param>
     /// <param name="orderedIds">The episode ids in the desired order (index + 1 becomes DisplayOrder).</param>
     /// <param name="ct">Cancellation token.</param>
@@ -103,10 +101,7 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
                 episode.SetDisplayOrder(i + 1);
     }
 
-    /// <summary>
-    /// Stages a compaction of DisplayOrder to an unbroken 1..n sequence for one section (global
-    /// query filter excludes soft-deleted rows); persisted on SaveAsync.
-    /// </summary>
+    /// <summary>Stages a compaction of DisplayOrder to an unbroken 1..n sequence for one section (global query filter excludes soft-deleted rows); persisted on SaveAsync.</summary>
     /// <param name="sectionId">The section whose episodes are renumbered.</param>
     /// <param name="ct">Cancellation token.</param>
     public async Task RenumberAsync(CourseSectionId sectionId, CancellationToken ct = default)

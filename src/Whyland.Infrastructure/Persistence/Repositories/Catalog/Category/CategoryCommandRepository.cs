@@ -2,55 +2,45 @@
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Category;
 
-/// <summary>
-/// The EF Core command repository for the <c>Category</c> aggregate, backed by the shared scoped
-/// <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Category</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 public class CategoryCommandRepository(WhylandDbContext context) : ICategoryCommandRepository
 {
     #region Sibling groups
 
-    /// <summary>
-    /// The value a null <see cref="CategoryEntity.ParentId"/> is folded into when rows are grouped by
-    /// parent. Roots need a group key of their own, and comparing a nullable column to a nullable
-    /// parameter would compile to <c>"ParentId" = @p</c>, which never matches SQL NULL — so every
-    /// root-level comparison silently returns nothing. A sentinel makes the comparison total.
-    /// </summary>
+    /// <summary>The value a null <see cref="CategoryEntity.ParentId"/> is folded into when rows are grouped by parent.</summary>
     private static readonly CategoryId NoParent = CategoryId.From(0L);
 
     #endregion
 
     #region Live rows
 
-    /// <summary>
-    /// The rows the catalogue still shows. This table has no global query filter, so without it a
-    /// soft-deleted category would keep occupying its name slot inside its sibling group and take
-    /// part in the renumbering.
-    /// </summary>
+    /// <summary>The rows the catalogue still shows.</summary>
     private IQueryable<CategoryEntity> Live => context.Categories.Where(x => !x.IsDeleted);
 
     #endregion
 
     #region Reads
 
+    /// <inheritdoc/>
     public Task<CategoryEntity?> GetByIdAsync(CategoryId id, CancellationToken ct = default)
         => Live.FirstOrDefaultAsync(x => x.Id == id, ct);
 
-    /// <summary>
-    /// Reads one trashed row. The global soft-delete filter hides every deleted row from an ordinary
-    /// query, so the filter has to be lifted here: without it the lookup always came back empty and
-    /// both restore and the permanent delete answered "not found".
-    /// </summary>
+    /// <summary>Reads one trashed row.</summary>
+    /// <param name="id">The identifier of the record.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<CategoryEntity?> GetDeletedByIdAsync(CategoryId id, CancellationToken ct = default)
         => context.Categories.IgnoreQueryFilters()
             .FirstOrDefaultAsync(x => x.Id == id && x.IsDeleted, ct);
 
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<CategoryEntity>> GetLiveAllAsync(CancellationToken ct = default)
         => await Live
             .OrderBy(x => x.ParentId ?? NoParent)
             .ThenBy(x => x.DisplayOrder)
             .ToListAsync(ct);
 
+    /// <inheritdoc/>
     public Task<bool> IsNameTakenAsync(
         string name,
         CategoryId? parentId,
@@ -73,18 +63,24 @@ public class CategoryCommandRepository(WhylandDbContext context) : ICategoryComm
 
     #region Writes
 
+    /// <inheritdoc/>
     public async Task AddAsync(CategoryEntity category, CancellationToken ct = default)
         => await context.Categories.AddAsync(category, ct);
 
+    /// <inheritdoc/>
     public void Update(CategoryEntity category)
         => context.Entry(category).State = EntityState.Modified;
 
+    /// <inheritdoc/>
     public void SoftDelete(CategoryEntity category) => category.MarkDeleted();
 
+    /// <inheritdoc/>
     public void Restore(CategoryEntity category) => category.Restore();
 
+    /// <inheritdoc/>
     public void Purge(CategoryEntity category) => context.Categories.Remove(category);
 
+    /// <inheritdoc/>
     public async Task<int> DeactivateDescendantsAsync(CategoryId id, CancellationToken ct = default)
     {
         // One read of the whole tree, then a walk of it: the depth is capped at three levels, so
@@ -121,6 +117,7 @@ public class CategoryCommandRepository(WhylandDbContext context) : ICategoryComm
 
     #region Ordering
 
+    /// <inheritdoc/>
     public async Task ReorderAsync(IReadOnlyList<CategoryId> orderedIds, CancellationToken ct = default)
     {
         if (orderedIds.Count == 0)
@@ -148,6 +145,7 @@ public class CategoryCommandRepository(WhylandDbContext context) : ICategoryComm
         }
     }
 
+    /// <inheritdoc/>
     public async Task RenumberAsync(CancellationToken ct = default)
     {
         var categories = await Live

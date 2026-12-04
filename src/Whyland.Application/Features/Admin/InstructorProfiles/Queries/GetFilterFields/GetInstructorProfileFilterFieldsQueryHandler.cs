@@ -2,10 +2,7 @@ using Whyland.Application.Common.Helpers;
 
 namespace Whyland.Application.Features.Admin.InstructorProfiles.Queries.GetFilterFields;
 
-/// <summary>
-/// Builds the instructor picker from the profile entity and adds the joined account fields
-/// that the list shows.
-/// </summary>
+/// <summary>Builds the instructor picker from the profile entity and adds the joined account fields that the list shows.</summary>
 public sealed class GetInstructorProfileFilterFieldsQueryHandler
     : IQueryHandler<GetInstructorProfileFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -33,6 +30,10 @@ public sealed class GetInstructorProfileFilterFieldsQueryHandler
         "UpdatedBy",
     ];
 
+    /// <summary>Handles <see cref="GetInstructorProfileFilterFieldsQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetInstructorProfileFilterFieldsQuery query,
         CancellationToken ct)

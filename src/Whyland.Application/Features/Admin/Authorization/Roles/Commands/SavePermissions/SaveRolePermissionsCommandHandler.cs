@@ -1,17 +1,11 @@
 namespace Whyland.Application.Features.Admin.Authorization.Roles.Commands.SavePermissions;
 
-/// <summary>
-/// Handles <see cref="SaveRolePermissionsCommand"/>: verifies that every identifier really is a
-/// permission, then rewrites the role's grant set and persists it through the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="SaveRolePermissionsCommand"/>: verifies that every identifier really is a permission, then rewrites the role's grant set and persists it through the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing role persistence.</param>
 public sealed class SaveRolePermissionsCommandHandler(
     IUnitOfWork unitOfWork) : ICommandHandler<SaveRolePermissionsCommand>
 {
-    /// <summary>
-    /// Saves the grant set, or returns an error when the role does not exist, is a system role, or one
-    /// of the identifiers belongs to no permission. A persistence failure is masked.
-    /// </summary>
+    /// <summary>Saves the grant set, or returns an error when the role does not exist, is a system role, or one of the identifiers belongs to no permission. A persistence failure is masked.</summary>
     /// <param name="command">The identifiers checked in the permission tree.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

@@ -3,19 +3,16 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Application.Features.Admin.Courses.Queries.GetForDataTable;
 
-/// <summary>
-/// Handles <see cref="GetCoursesForDataTableQuery"/> by delegating the page lookup to the
-/// Dapper-backed query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetCoursesForDataTableQuery"/> by delegating the page lookup to the Dapper-backed query repository.</summary>
 public sealed class GetCoursesForDataTableQueryHandler(
     IUnitOfWork unitOfWork,
     ILogger<GetCoursesForDataTableQueryHandler> logger) :
     IQueryHandler<GetCoursesForDataTableQuery, DataTableResult<CourseListItemDto>>
 {
-    /// <summary>
-    /// Runs the DataTable listing and masks infrastructure failures behind a generic error instead
-    /// of bubbling them up as exceptions.
-    /// </summary>
+    /// <summary>Runs the DataTable listing and masks infrastructure failures behind a generic error instead of bubbling them up as exceptions.</summary>
+    /// <param name="query">The query to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<DataTableResult<CourseListItemDto>>> Handle(
         GetCoursesForDataTableQuery query,
         CancellationToken ct)

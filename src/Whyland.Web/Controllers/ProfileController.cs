@@ -19,16 +19,7 @@ using Whyland.Web.ViewModels;
 
 namespace Whyland.Web.Controllers;
 
-/// <summary>
-/// The signed-in account's own pages, rendered from the public profile template: the dashboard, the
-/// edit form, the purchases, the wishlist, the payment history and the invoices.
-/// </summary>
-/// <remarks>
-/// The account id always comes from the cookie through <see cref="ICurrentUserService"/>; nothing on
-/// these pages accepts an account id from the browser. Every read goes through the application layer,
-/// and the one mutation besides the edit form — removing a wishlist row — is a form post with the
-/// antiforgery token, because the template's script only deleted the row on screen.
-/// </remarks>
+/// <summary>The signed-in account's own pages, rendered from the public profile template: the dashboard, the edit form, the purchases, the wishlist, the payment history and the invoices.</summary>
 /// <param name="dispatcher">Sends the profile commands and queries to the application layer.</param>
 /// <param name="currentUser">Supplies the signed-in user id for every action.</param>
 [Authorize]
@@ -38,6 +29,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the dashboard: identity, contact data and the membership date.</summary>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -50,6 +42,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the edit form filled with the stored values.</summary>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Edit(CancellationToken ct)
     {
@@ -63,6 +56,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Renders one page of the purchased courses with their learning progress.</summary>
     /// <param name="page">The page to show; out-of-range numbers are settled by the query.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Courses(int page = 1, CancellationToken ct = default)
     {
@@ -84,6 +78,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Renders one page of the wishlist.</summary>
     /// <param name="page">The page to show; out-of-range numbers are settled by the query.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Favorites(int page = 1, CancellationToken ct = default)
     {
@@ -104,6 +99,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the payment history of every order the account placed.</summary>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Payments(CancellationToken ct)
     {
@@ -122,6 +118,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the invoices issued for the account.</summary>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Invoices(CancellationToken ct)
     {
@@ -138,12 +135,10 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
         });
     }
 
-    /// <summary>
-    /// Renders one invoice with its lines. The account id is part of the query, so an invoice that
-    /// belongs to somebody else reads nothing and is answered with a 404 like a non-existent one.
-    /// </summary>
+    /// <summary>Renders one invoice with its lines. The account id is part of the query, so an invoice that belongs to somebody else reads nothing and is answered with a 404 like a non-existent one.</summary>
     /// <param name="id">The invoice identifier from the route.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> Invoice(Guid id, CancellationToken ct)
     {
@@ -164,12 +159,10 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
         });
     }
 
-    /// <summary>
-    /// Downloads one invoice as a PDF rendered from its stored snapshot. Like the page, the account
-    /// id is part of the query, so somebody else's invoice answers 404.
-    /// </summary>
+    /// <summary>Downloads one invoice as a PDF rendered from its stored snapshot. Like the page, the account id is part of the query, so somebody else's invoice answers 404.</summary>
     /// <param name="id">The invoice identifier from the route.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet]
     public async Task<IActionResult> InvoicePdf(Guid id, CancellationToken ct)
     {
@@ -190,13 +183,10 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     #region Mutations
 
-    /// <summary>
-    /// Stores the editable details: name and e-mail on the account, birth date and gender on the
-    /// profile row, and an optional new avatar. A rejected edit is rendered again with the entered
-    /// values, so nothing has to be retyped.
-    /// </summary>
+    /// <summary>Stores the editable details: name and e-mail on the account, birth date and gender on the profile row, and an optional new avatar.</summary>
     /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(ProfileEditFormModel model, CancellationToken ct)
@@ -257,6 +247,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Removes one course from the wishlist and returns to the same page.</summary>
     /// <param name="courseId">The course the remove button belonged to.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveFavorite(long courseId, CancellationToken ct)
@@ -280,11 +271,9 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     #endregion
 
-    /// <summary>
-    /// Reads the account behind the cookie. A null answer means the session is no longer usable —
-    /// missing id or an account that is gone — and every action sends the visitor to the sign-in page.
-    /// </summary>
+    /// <summary>Reads the account behind the cookie. A null answer means the session is no longer usable — missing id or an account that is gone — and every action sends the visitor to the sign-in page.</summary>
     /// <param name="ct">A token to cancel the read.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private async Task<ProfileAccountDto?> ReadAccountAsync(CancellationToken ct)
     {
         var userId = currentUser.UserId;
@@ -297,10 +286,12 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>The account id of a row that was just read, for the queries that need one.</summary>
     /// <param name="account">The account row.</param>
+    /// <returns>The resulting value.</returns>
     private static UserId UserIdOf(ProfileAccountDto account) => UserId.From(account.Id);
 
     /// <summary>Builds the edit form from a stored account.</summary>
     /// <param name="account">The account row.</param>
+    /// <returns>The resulting value.</returns>
     private static ProfileEditViewModel ToEditViewModel(ProfileAccountDto account) => new()
     {
         Account = account,
@@ -314,13 +305,11 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
         },
     };
 
-    /// <summary>
-    /// Redisplays the edit form with an error toast and the submitted values, so a rejected field is
-    /// not silently reset to what the database holds.
-    /// </summary>
+    /// <summary>Redisplays the edit form with an error toast and the submitted values, so a rejected field is not silently reset to what the database holds.</summary>
     /// <param name="message">The error to show.</param>
     /// <param name="model">The submitted form.</param>
     /// <param name="account">The account row the sidebar renders.</param>
+    /// <returns>The resulting value.</returns>
     private IActionResult EditWithError(string? message, ProfileEditFormModel model, ProfileAccountDto account)
     {
         ViewData["Error"] = message;
@@ -335,6 +324,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     }
 
     /// <summary>Sends a request without a usable session back to the sign-in page.</summary>
+    /// <returns>The resulting value.</returns>
     private IActionResult SignInAgain() =>
         RedirectToAction(nameof(AccountController.Login), "Account");
 }

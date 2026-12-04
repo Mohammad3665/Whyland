@@ -1,9 +1,6 @@
 namespace Whyland.Sms.Provider;
 
-/// <summary>
-/// Codes the package produces itself. Codes coming from the SMS service are passed through
-/// unchanged so callers can branch on the documented API contract.
-/// </summary>
+/// <summary>Codes the package produces itself. Codes coming from the SMS service are passed through unchanged so callers can branch on the documented API contract.</summary>
 public static class SmsProviderErrorCodes
 {
     /// <summary>The service answered with an HTTP error and no parseable body.</summary>
@@ -19,9 +16,7 @@ public static class SmsProviderErrorCodes
     public const string Unauthorized = "Sms.Provider.Unauthorized";
 }
 
-/// <summary>
-/// Provider-independent outcome of one send (s11.3.7.1).
-/// </summary>
+/// <summary>Provider-independent outcome of one send.</summary>
 /// <param name="Success">True only when the service confirmed the message was recorded.</param>
 /// <param name="MessageId">Identifier returned by the service.</param>
 /// <param name="Status">Status string from the service.</param>
@@ -29,7 +24,7 @@ public static class SmsProviderErrorCodes
 /// <param name="ErrorMessage">Reason a caller can show to a developer or log safely.</param>
 /// <param name="DeliveryUnknown">
 /// True when the request may still have been processed even though no answer arrived;
-/// callers must not assume the message was not sent (s11.3.11).
+/// callers must not assume the message was not sent.
 /// </param>
 public sealed record SmsSendResult(
     bool Success,
@@ -40,14 +35,23 @@ public sealed record SmsSendResult(
     bool DeliveryUnknown = false)
 {
     /// <summary>A confirmed delivery.</summary>
+    /// <param name="messageId">The message id.</param>
+    /// <param name="status">The status.</param>
+    /// <returns>The resulting value.</returns>
     public static SmsSendResult Sent(string? messageId, string? status) =>
         new(true, messageId, status);
 
     /// <summary>A definite rejection.</summary>
+    /// <param name="errorCode">The error code.</param>
+    /// <param name="errorMessage">The error message.</param>
+    /// <returns>The resulting value.</returns>
     public static SmsSendResult Failed(string errorCode, string errorMessage) =>
         new(false, ErrorCode: errorCode, ErrorMessage: errorMessage);
 
     /// <summary>A failure where the message may or may not have reached the service.</summary>
+    /// <param name="errorCode">The error code.</param>
+    /// <param name="errorMessage">The error message.</param>
+    /// <returns>The resulting value.</returns>
     public static SmsSendResult Indeterminate(string errorCode, string errorMessage) =>
         new(false, ErrorCode: errorCode, ErrorMessage: errorMessage, DeliveryUnknown: true);
 }

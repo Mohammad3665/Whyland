@@ -3,10 +3,7 @@ using EpisodeAttachmentEntity = Whyland.Domain.Model.Catalog.EpisodeAttachment.E
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.EpisodeAttachment;
 
-/// <summary>
-/// The EF Core command repository for the <c>EpisodeAttachment</c> aggregate, backed by the shared
-/// scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>EpisodeAttachment</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 /// <param name="context">The scoped EF Core context the repository stages changes on.</param>
 public sealed class EpisodeAttachmentCommandRepository(WhylandDbContext context) : IEpisodeAttachmentCommandRepository
 {
@@ -19,6 +16,7 @@ public sealed class EpisodeAttachmentCommandRepository(WhylandDbContext context)
     /// <summary>Returns the tracked attachment, or null if not found.</summary>
     /// <param name="id">Attachment identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeAttachmentEntity?> GetByIdAsync(EpisodeAttachmentId id, CancellationToken ct = default)
         => context.EpisodeAttachments.FirstOrDefaultAsync(x => x.Id == id, ct);
 
@@ -34,6 +32,7 @@ public sealed class EpisodeAttachmentCommandRepository(WhylandDbContext context)
     /// <summary>Reads one trashed attachment, lifting the global soft-delete filter.</summary>
     /// <param name="id">Attachment identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeAttachmentEntity?> GetDeletedByIdAsync(
         EpisodeAttachmentId id,
         CancellationToken ct = default)
@@ -49,9 +48,10 @@ public sealed class EpisodeAttachmentCommandRepository(WhylandDbContext context)
     public void Purge(EpisodeAttachmentEntity attachment)
         => context.EpisodeAttachments.Remove(attachment);
 
-    /// <summary>Counts the live attachments of one episode, against the configured maximum (s7.8).</summary>
+    /// <summary>Counts the live attachments of one episode, against the configured maximum.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The resulting number.</returns>
     public Task<int> CountForEpisodeAsync(EpisodeId episodeId, CancellationToken ct = default)
         => context.EpisodeAttachments.CountAsync(x => x.EpisodeId == episodeId, ct);
 }

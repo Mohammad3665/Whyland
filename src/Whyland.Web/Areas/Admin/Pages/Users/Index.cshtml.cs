@@ -12,18 +12,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Users;
 
-/// <summary>
-/// «کاربران» admin page (sections 4.1 / 4.2 of the UI/UX doc): the authentication accounts,
-/// wired to the admin users feature through <see cref="IDispatcher"/>.
-/// <para>
-/// The table runs server-side: paging, sorting and every filter condition are resolved by the
-/// generic <see cref="QueryRequest"/> pipeline, so no field has its own query and adding a
-/// column does not touch this page.
-/// </para>
-/// Rows come from <c>?handler=Rows</c>, the filter picker from <c>?handler=Fields</c>, the
-/// details modal from <c>?handler=Details</c>; mutations run through their command handlers.
-/// Accounts are never deleted — <c>IsActive</c> is the supported state change.
-/// </summary>
+/// <summary>«کاربران» admin page (sections 4.1 / 4.2 of the UI/UX doc): the authentication accounts, wired to the admin users feature through <see cref="IDispatcher"/>.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
 [HasPermission(Permissions.Users.View)]
@@ -35,13 +24,11 @@ public class IndexModel(
     public IReadOnlyList<RoleOptionDto> Roles { get; private set; } = [];
 
     /// <summary>Renders the page scaffold; the table body is filled through <c>?handler=Rows</c>.</summary>
+    /// <param name="ct">A token to cancel the operation.</param>
     public async Task OnGetAsync(CancellationToken ct)
         => Roles = await GetRolesAsync(ct);
 
-    /// <summary>
-    /// Returns one page of accounts for the server-side DataTable, with the sort column,
-    /// the searched field and any number of generic field/operator/value conditions.
-    /// </summary>
+    /// <summary>Returns one page of accounts for the server-side DataTable, with the sort column, the searched field and any number of generic field/operator/value conditions.</summary>
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="filters">Conditions built by the filter picker; ANDed together.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -66,11 +53,9 @@ public class IndexModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the fields the table can be filtered or sorted on, with the operators each of
-    /// them accepts, so the picker is built from the model instead of from markup.
-    /// </summary>
+    /// <summary>Returns the fields the table can be filtered or sorted on, with the operators each of them accepts, so the picker is built from the model instead of from markup.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserFilterFieldsQuery(), ct);
@@ -82,13 +67,10 @@ public class IndexModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the accounts that hold the permission behind the requested author field, so the
-    /// «created by» / «last edited by» filters list the people who could have done it — not every
-    /// account — and are set by picking a name instead of pasting a guid.
-    /// </summary>
+    /// <summary>Returns the accounts that hold the permission behind the requested author field, so the «created by» / «last edited by» filters list the people who could have done it — not every account — and are set by picking a name instead of pasting a guid.</summary>
     /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);
@@ -100,11 +82,9 @@ public class IndexModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the roles the account list can be filtered by, so the «نقش» field is answered by
-    /// picking one of them instead of typing the id of a row the admin cannot see.
-    /// </summary>
+    /// <summary>Returns the roles the account list can be filtered by, so the «نقش» field is answered by picking one of them instead of typing the id of a row the admin cannot see.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetRoleOptionsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetAssignableRolesQuery(), ct);
@@ -116,12 +96,10 @@ public class IndexModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
-    /// <summary>
-    /// Returns the full account for the details modal: roles, password state, profile data,
-    /// provider links and the login-security counters.
-    /// </summary>
+    /// <summary>Returns the full account for the details modal: roles, password state, profile data, provider links and the login-security counters.</summary>
     /// <param name="id">The account to read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetDetailsAsync([FromQuery] UserId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserDetailsQuery(id), ct);
@@ -155,12 +133,10 @@ public class IndexModel(
         => await DenyUnlessAsync(Permissions.Users.Edit)
             ?? ToJson(await dispatcher.Send(command, ct));
 
-    /// <summary>
-    /// Flips an account between active and inactive (?handler=ToggleStatus) and returns the new
-    /// state in <c>data</c> so the row badge can be re-rendered without reloading the table.
-    /// </summary>
+    /// <summary>Flips an account between active and inactive (?handler=ToggleStatus) and returns the new state in <c>data</c> so the row badge can be re-rendered without reloading the table.</summary>
     /// <param name="id">The account to change.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnPostToggleStatusAsync([FromForm] UserId id, CancellationToken ct)
     {
         if (await DenyUnlessAsync(Permissions.Users.Edit) is { } denied)
@@ -180,6 +156,7 @@ public class IndexModel(
 
     /// <summary>Reads the role list, tolerating a failure with an empty select.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The requested rows.</returns>
     private async Task<IReadOnlyList<RoleOptionDto>> GetRolesAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetAssignableRolesQuery(), ct);

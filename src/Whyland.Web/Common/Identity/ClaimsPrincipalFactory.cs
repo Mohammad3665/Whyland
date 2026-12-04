@@ -2,15 +2,12 @@ using Whyland.Shared.Dtos.Identity;
 
 namespace Whyland.Web.Common.Identity;
 
-/// <summary>
-/// Builds the ClaimsPrincipal for the auth cookie from a successful login result.
-/// Each effective permission becomes one "permissions" claim, exactly what
-/// PermissionAuthorizationHandler checks (s6.4, s6.5).
-/// </summary>
+/// <summary>Builds the ClaimsPrincipal for the auth cookie from a successful login result. Each effective permission becomes one "permissions" claim, exactly what PermissionAuthorizationHandler checks.</summary>
 public static class ClaimsPrincipalFactory
 {
     /// <summary>Creates an authenticated principal carrying identity + permission claims.</summary>
     /// <param name="user">The login result (id, name, permissions).</param>
+    /// <returns>The resulting value.</returns>
     public static ClaimsPrincipal Create(AuthenticatedUserDto user)
     {
         var claims = new List<Claim>

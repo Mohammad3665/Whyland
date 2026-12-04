@@ -3,20 +3,12 @@ using SkiaSharp;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Validates uploaded images before anything is published: the extension, the declared content type,
-/// the binary signature and finally a real decode (s8.3.1). The decoded bitmap is returned so the
-/// caller can resize and re-encode it instead of trusting the uploaded bytes.
-/// </summary>
-/// <remarks>
-/// Validation is deliberately layered: the signature check decides what the file claims to be, and
-/// the codec must agree with it before a single pixel is decoded. A file whose container says PNG but
-/// whose bytes are a JPEG is refused even though both formats are supported.
-/// </remarks>
+/// <summary>Validates uploaded images before anything is published: the extension, the declared content type, the binary signature and finally a real decode.</summary>
 public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> options)
 {
     private readonly LocalImageStorageOptions _options = options.Value;
 
+    #region Helpers
     private static readonly Dictionary<string, ImageFileFormat> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         [".jpg"] = ImageFileFormat.Jpeg,
@@ -32,10 +24,7 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
         [ImageFileFormat.WebP] = ["image/webp", "application/octet-stream"]
     };
 
-    /// <summary>
-    /// Checks the extension, declared content type, binary signature and image structure, and decodes
-    /// the image at most <c>MaxOriginalDimension</c> on its longer edge.
-    /// </summary>
+    /// <summary>Checks the extension, declared content type, binary signature and image structure, and decodes the image at most <c>MaxOriginalDimension</c> on its longer edge.</summary>
     /// <param name="filePath">The downloaded upload to validate.</param>
     /// <param name="fileName">The original file name, used for the extension.</param>
     /// <param name="contentType">The declared content type, when the transport provided one.</param>
@@ -134,13 +123,11 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
         return new ValidatedImage(oriented, detectedFormat, sourceWidth, sourceHeight);
     }
 
-    /// <summary>
-    /// Chooses the decode size: the source dimensions, or the same aspect ratio scaled so the longer
-    /// edge fits <c>MaxOriginalDimension</c>. Never upscale.
-    /// </summary>
+    /// <summary>Chooses the decode size: the source dimensions, or the same aspect ratio scaled so the longer edge fits <c>MaxOriginalDimension</c>. Never upscale.</summary>
     /// <param name="codec">The open codec, which knows the scaling it supports.</param>
     /// <param name="sourceWidth">Width of the source file.</param>
     /// <param name="sourceHeight">Height of the source file.</param>
+    /// <returns>The resulting value.</returns>
     private SKSizeI GetDecodeSize(SKCodec codec, int sourceWidth, int sourceHeight)
     {
         var longestEdge = Math.Max(sourceWidth, sourceHeight);
@@ -158,13 +145,10 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
             : new SKSizeI(sourceWidth, sourceHeight);
     }
 
-    /// <summary>
-    /// Rotates or mirrors the decoded bitmap into the orientation the EXIF metadata described, so the
-    /// stored file looks right in a browser that ignores EXIF. The returned bitmap owns the pixels;
-    /// the source is disposed here.
-    /// </summary>
+    /// <summary>Rotates or mirrors the decoded bitmap into the orientation the EXIF metadata described, so the stored file looks right in a browser that ignores EXIF.</summary>
     /// <param name="source">The decoded bitmap.</param>
     /// <param name="origin">The orientation read from the file.</param>
+    /// <returns>The resulting value.</returns>
     private static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
     {
         var swapsSides = origin is
@@ -240,6 +224,9 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
     }
 
     /// <summary>Matches the declared content type to the format the extension promises.</summary>
+    /// <param name="contentType">The content type.</param>
+    /// <param name="format">The format.</param>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
     private static void ValidateContentType(string? contentType, ImageFileFormat format)
     {
         if (string.IsNullOrWhiteSpace(contentType))
@@ -252,6 +239,10 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
     }
 
     /// <summary>Detects the image format from the file's binary signature.</summary>
+    /// <param name="filePath">The file path.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
+    /// <returns>The resulting value.</returns>
     private static async Task<ImageFileFormat> DetectFormatAsync(
         string filePath,
         CancellationToken cancellationToken)
@@ -301,6 +292,9 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
     }
 
     /// <summary>Enforces the configured dimension and pixel-count limits.</summary>
+    /// <param name="width">The width.</param>
+    /// <param name="height">The height.</param>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
     private void ValidateDimensions(int width, int height)
     {
         if (width <= 0 ||
@@ -315,6 +309,8 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
 
     /// <summary>Maps the codec's format onto the formats this application accepts.</summary>
     /// <param name="format">The format the codec reports.</param>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
+    /// <returns>The resulting value.</returns>
     private static ImageFileFormat MapFormat(SKEncodedImageFormat format) => format switch
     {
         SKEncodedImageFormat.Jpeg => ImageFileFormat.Jpeg,
@@ -325,6 +321,7 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
 
     private static bool IsInvalidImageException(Exception ex) =>
         ex is ArgumentException or FormatException or OverflowException or InvalidOperationException;
+    #endregion
 }
 
 /// <summary>The image formats proven by the file signature and accepted by the validator.</summary>

@@ -7,16 +7,15 @@ using OrderItemEntity = Whyland.Domain.Model.Commerce.OrderItem.Entities.OrderIt
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Checkout;
 
-/// <summary>
-/// Dapper-backed read side of the checkout: the customer an order is stamped with and the order summary
-/// the result page renders (s13.4).
-/// </summary>
+/// <summary>Dapper-backed read side of the checkout: the customer an order is stamped with and the order summary the result page renders.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class CheckoutQueryRepository(NpgsqlDataSource dataSource) : ICheckoutQueryRepository
 {
+    #region Fields
     private const string commerce = SchemaConstants.Commerce;
     private const string catalog = SchemaConstants.Catalog;
     private const string identity = SchemaConstants.Identity;
+    #endregion
 
     /// <summary>The coupon code behind the order's coupon reference, read as one cell.</summary>
     private static readonly string CouponCodeColumn = $"""

@@ -6,17 +6,7 @@ using Whyland.Shared.Dtos.Settings;
 
 namespace Whyland.Application.Features.Admin.SiteSettings.Commands.UpdateGroup;
 
-/// <summary>
-/// Handles <see cref="UpdateSiteSettingGroupCommand"/> by validating keys against the canonical group
-/// catalog, saving newly uploaded images, updating or creating tracked <see cref="SiteSetting"/> rows
-/// within the Unit of Work, invalidating cached settings on commit, and deleting superseded uploads.
-/// </summary>
-/// <remarks>
-/// Unrecognized keys or keys belonging to a different group are ignored so malformed requests cannot
-/// inject arbitrary entries or overwrite another group's settings. Any newly saved image file is cleaned
-/// up immediately if validation or database persistence fails, while old image files are deleted only
-/// after the database commit succeeds.
-/// </remarks>
+/// <summary>Handles <see cref="UpdateSiteSettingGroupCommand"/> by validating, storing and caching one settings group.</summary>
 /// <param name="unitOfWork">Unit of work coordinating EF Core writes and Dapper post-save readback.</param>
 /// <param name="imageStorageService">Storage service persisting and removing uploaded settings images.</param>
 /// <param name="cache">Application cache invalidated on successful commit.</param>
@@ -30,10 +20,7 @@ public sealed class UpdateSiteSettingGroupCommandHandler(
 {
     #region Catalog Specification
 
-    /// <summary>
-    /// Metadata descriptor pairing each valid <c>SiteSetting</c> key with its owning group, default
-    /// admin description, required constraint and image flag.
-    /// </summary>
+    /// <summary>Metadata descriptor pairing each valid <c>SiteSetting</c> key with its owning group, default admin description, required constraint and image flag.</summary>
     /// <param name="Group">Owning <see cref="SettingGroup"/> section allowed to mutate this key.</param>
     /// <param name="Description">Human-readable description stored when creating missing rows.</param>
     /// <param name="Required">Whether saving a blank value is rejected by validation.</param>
@@ -44,9 +31,8 @@ public sealed class UpdateSiteSettingGroupCommandHandler(
         bool Required = false,
         bool IsImage = false);
 
-    /// <summary>
-    /// Whitelist of every configurable key across all four settings groups and its validation rules.
-    /// </summary>
+    /// <summary>Whitelist of every configurable key across all four settings groups and its validation rules.</summary>
+    /// <returns>The resulting value.</returns>
     private static readonly IReadOnlyDictionary<string, SettingSpec> Catalog =
         new Dictionary<string, SettingSpec>(StringComparer.Ordinal)
         {
@@ -101,9 +87,7 @@ public sealed class UpdateSiteSettingGroupCommandHandler(
 
     #region Command Execution
 
-    /// <summary>
-    /// Validates and persists all text and image mutations for the specified settings group.
-    /// </summary>
+    /// <summary>Validates and persists all text and image mutations for the specified settings group.</summary>
     /// <param name="command">The command carrying edited text values, uploaded image streams and cleared flags.</param>
     /// <param name="ct">A token to cancel the asynchronous execution.</param>
     /// <returns>
@@ -208,9 +192,7 @@ public sealed class UpdateSiteSettingGroupCommandHandler(
         return GetSiteSettingsByGroupQueryHandler.ToGroupView(command.Group, refreshed);
     }
 
-    /// <summary>
-    /// Updates an existing tracked <see cref="SiteSetting"/> row or inserts a missing entry for a known key.
-    /// </summary>
+    /// <summary>Updates an existing tracked <see cref="SiteSetting"/> row or inserts a missing entry for a known key.</summary>
     /// <param name="byKey">Lookup dictionary of already loaded settings in the current group.</param>
     /// <param name="key">Canonical key being assigned.</param>
     /// <param name="value">Validated string or URL value to store.</param>
@@ -250,9 +232,7 @@ public sealed class UpdateSiteSettingGroupCommandHandler(
         return Result.Success();
     }
 
-    /// <summary>
-    /// Rolls back newly written image files if saving any part of the group update fails.
-    /// </summary>
+    /// <summary>Rolls back newly written image files if saving any part of the group update fails.</summary>
     /// <param name="urls">Collection of URLs uploaded earlier during the current command execution.</param>
     /// <param name="ct">A token to cancel cleanup operations.</param>
     /// <returns>A task that completes once all orphaned uploads have been removed.</returns>

@@ -14,16 +14,7 @@ using Whyland.Web.ViewModels;
 
 namespace Whyland.Web.Controllers;
 
-/// <summary>
-/// The public catalog (s7.2, s13.2): the course listing with its category sidebar, its generic filter
-/// picker and its pager, and one published course page with its curriculum and its player.
-/// </summary>
-/// <remarks>
-/// Every control is wired to the server. The sidebar, the price filter, the sort box, the search box,
-/// the picker and the pager all produce a real GET of this listing, so the URL always describes what
-/// is on screen. The player source is decided here by the application layer and the media endpoint
-/// checks the same rule again, so an edited URL cannot stream an unpaid episode.
-/// </remarks>
+/// <summary>The public catalog: the course listing with its category sidebar, its generic filter picker and its pager, and one published course page with its curriculum and its player.</summary>
 /// <param name="dispatcher">Sends the catalog queries and the wishlist commands.</param>
 /// <param name="currentUser">Supplies the signed-in user id, or null for an anonymous visitor.</param>
 /// <param name="authorizationService">Checks the course-management permission that grants staff preview.</param>
@@ -38,11 +29,7 @@ public sealed class CoursesController(
 
     #region Listing
 
-    /// <summary>
-    /// Renders the published course listing filtered by the sidebar, the sort box, the search box and
-    /// the generic picker. Adding a condition through the picker is a GET that appends it and redirects
-    /// to the clean URL, so refreshing the page never adds it twice.
-    /// </summary>
+    /// <summary>Renders the published course listing filtered by the sidebar, the sort box, the search box and the generic picker.</summary>
     /// <param name="page">The page to show; out-of-range numbers settle on the last real page.</param>
     /// <param name="search">Free text matched against the name and the short description.</param>
     /// <param name="sort">newest, oldest, cheapest, expensive or popular.</param>
@@ -54,6 +41,7 @@ public sealed class CoursesController(
     /// <param name="newOperator">Operator of the condition being added.</param>
     /// <param name="newValue">Value of the condition being added.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet("")]
     public async Task<IActionResult> Index(
         [FromQuery] int page = 1,
@@ -122,13 +110,11 @@ public sealed class CoursesController(
 
     #region Course page
 
-    /// <summary>
-    /// Renders one published course. The application layer decides which episode, if any, the caller
-    /// may play; the view only receives that episode id, never a storage key.
-    /// </summary>
+    /// <summary>Renders one published course. The application layer decides which episode, if any, the caller may play; the view only receives that episode id, never a storage key.</summary>
     /// <param name="slug">The URL segment of the course.</param>
     /// <param name="episode">The episode the visitor asked the player to open, when any.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpGet("{slug}")]
     public async Task<IActionResult> Details(string slug, [FromQuery] long? episode, CancellationToken ct)
     {
@@ -142,7 +128,7 @@ public sealed class CoursesController(
         if (result.IsFailure)
             return NotFound();
 
-        // The buyer's last opened episode is what the purchased-course list resumes from (s4.7.3).
+        // The buyer's last opened episode is what the purchased-course list resumes from.
         // Only an owner reaches this branch, and a failure to store it never breaks the page.
         if (result.Data.Viewer.IsEnrolled
             && result.Data.ActiveEpisodeId is { } watchedEpisodeId
@@ -163,18 +149,12 @@ public sealed class CoursesController(
         });
     }
 
-    /// <summary>
-    /// Stores where the buyer stopped watching an episode so the next visit resumes there (s4.7.3).
-    /// </summary>
-    /// <remarks>
-    /// The player reports while it plays and again when the page is hidden or closed, so a closed tab,
-    /// a closed browser or a navigation away keeps the position. The account always comes from the
-    /// cookie and the handler re-checks the purchase, so a crafted body cannot record anything else.
-    /// </remarks>
+    /// <summary>Stores where the buyer stopped watching an episode so the next visit resumes there.</summary>
     /// <param name="courseId">The course the episode belongs to.</param>
     /// <param name="episodeId">The episode being watched.</param>
     /// <param name="positionSeconds">Playback position the player reports, in whole seconds.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost("{courseId:long}/progress")]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -211,14 +191,12 @@ public sealed class CoursesController(
 
     #region Wishlist
 
-    /// <summary>
-    /// Adds or removes the course on the signed-in account's wishlist. The account always comes from
-    /// the cookie; the form only names the course and the intent.
-    /// </summary>
+    /// <summary>Adds or removes the course on the signed-in account's wishlist. The account always comes from the cookie; the form only names the course and the intent.</summary>
     /// <param name="courseId">The course the heart button belonged to.</param>
     /// <param name="slug">The course page to return to.</param>
     /// <param name="intent">add or remove.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost("{courseId:long}/wishlist")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Wishlist(
@@ -252,15 +230,13 @@ public sealed class CoursesController(
 
     #region Comments
 
-    /// <summary>
-    /// Writes a comment on the course, or a reply to one of its comments. The author always comes
-    /// from the cookie; the form only carries the text and, for a reply, the parent comment.
-    /// </summary>
+    /// <summary>Writes a comment on the course, or a reply to one of its comments. The author always comes from the cookie; the form only carries the text and, for a reply, the parent comment.</summary>
     /// <param name="courseId">The course being commented on.</param>
     /// <param name="slug">The course page to return to.</param>
     /// <param name="body">The comment text.</param>
     /// <param name="parentId">The comment being answered, when this is a reply.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost("{courseId:long}/comments")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(
@@ -287,14 +263,12 @@ public sealed class CoursesController(
         return Redirect($"{Url.Action(nameof(Details), new { slug })}#comments");
     }
 
-    /// <summary>
-    /// Removes one of the signed-in account's own comments. The handler re-checks the ownership, so
-    /// a crafted id cannot delete someone else's comment.
-    /// </summary>
+    /// <summary>Removes one of the signed-in account's own comments. The handler re-checks the ownership, so a crafted id cannot delete someone else's comment.</summary>
     /// <param name="courseId">The course the comment belongs to.</param>
     /// <param name="commentId">The comment to remove.</param>
     /// <param name="slug">The course page to return to.</param>
     /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The resulting value.</returns>
     [HttpPost("{courseId:long}/comments/{commentId:long}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteComment(
@@ -322,6 +296,7 @@ public sealed class CoursesController(
 
     /// <summary>Whether a wishlist failure only says the link was already in the requested state.</summary>
     /// <param name="code">The stable error code of the failed command.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool IsAlreadyInThatState(string? code) =>
         code is "AlreadyInWishlist" or "NotInWishlist";
 }

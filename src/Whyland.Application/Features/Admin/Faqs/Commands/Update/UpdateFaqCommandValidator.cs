@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Faqs.Commands.Update;
 
-/// <summary>
-/// Validates <see cref="UpdateFaqCommand"/> fields against the FAQ domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="UpdateFaqCommand"/> fields against the FAQ domain constraints.</summary>
 public sealed class UpdateFaqCommandValidator : AbstractValidator<UpdateFaqCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every updatable FAQ field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every updatable FAQ field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateFaqCommandValidator()
     {
         RuleFor(x => x.Id.Value)

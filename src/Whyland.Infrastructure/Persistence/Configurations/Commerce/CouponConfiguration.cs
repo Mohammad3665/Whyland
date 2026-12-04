@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Commerce;
 
-/// <summary>
-/// Maps the discount coupon entity and its usage rules (s5.6).
-/// </summary>
+/// <summary>Maps the discount coupon entity and its usage rules.</summary>
 public sealed class CouponConfiguration : IEntityTypeConfiguration<Coupon>
 {
+    /// <summary>Maps <see cref="Coupon"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Coupon> builder)
     {
         builder.ToTable("Coupons", SchemaConstants.Commerce);
@@ -18,7 +18,7 @@ public sealed class CouponConfiguration : IEntityTypeConfiguration<Coupon>
         builder.Property(x => x.Type)
             .IsRequired();
 
-        // Percentage and amount coupons share the same column; precision covers both (s5.6)
+        // Percentage and amount coupons share the same column; precision covers both
         builder.Property(x => x.Value)
             .HasPrecision(18, 2);
 
@@ -35,7 +35,7 @@ public sealed class CouponConfiguration : IEntityTypeConfiguration<Coupon>
 
         #region Indexes
 
-        // A coupon code must be unique and is looked up case-sensitively (s5.6)
+        // A coupon code must be unique and is looked up case-sensitively
         // Soft-deleted rows stay out of the constraint, so a removed coupon frees its code for reuse.
         builder.HasIndex(x => x.Code)
             .IsUnique()

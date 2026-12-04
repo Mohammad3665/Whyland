@@ -3,10 +3,7 @@ using Whyland.Shared.Dtos.Blog.BlogPost;
 
 namespace Whyland.Application.Features.Admin.BlogPosts.Queries.GetForDataTable;
 
-/// <summary>
-/// Handles <see cref="GetBlogPostsForDataTableQuery"/> by delegating the page lookup
-/// to the Dapper-backed query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetBlogPostsForDataTableQuery"/> by delegating the page lookup to the Dapper-backed query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to blog post query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public class GetBlogPostsForDataTableQueryHandler(
@@ -14,11 +11,7 @@ public class GetBlogPostsForDataTableQueryHandler(
     ILogger<GetBlogPostsForDataTableQueryHandler> logger) :
     IQueryHandler<GetBlogPostsForDataTableQuery, DataTableResult<BlogPostListItemDto>>
 {
-    /// <summary>
-    /// Runs the DataTable listing against the database and returns the paged result.
-    /// Infrastructure failures are logged and masked behind a generic
-    /// <see cref="ErrorType.Unexpected"/> error instead of bubbling up as exceptions.
-    /// </summary>
+    /// <summary>Runs the DataTable listing against the database and returns the paged result.</summary>
     /// <param name="query">The query carrying the DataTable filter and the picker conditions.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The paged result, or an error.</returns>

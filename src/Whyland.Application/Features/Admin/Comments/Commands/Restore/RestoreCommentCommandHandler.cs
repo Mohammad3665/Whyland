@@ -3,13 +3,15 @@ using Whyland.Domain.Model.Interactions.Comment.Errors;
 
 namespace Whyland.Application.Features.Admin.Comments.Commands.Restore;
 
-/// <summary>
-/// Handles <see cref="RestoreCommentCommand"/> by clearing the deletion stamp through the command repository.
-/// </summary>
+/// <summary>Handles <see cref="RestoreCommentCommand"/> by clearing the deletion stamp through the command repository.</summary>
 /// <param name="unitOfWork">Provides access to comment persistence.</param>
 public sealed class RestoreCommentCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreCommentCommand>
 {
+    /// <summary>Handles <see cref="RestoreCommentCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(RestoreCommentCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CommentCommandRepository;

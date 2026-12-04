@@ -3,15 +3,7 @@ using Whyland.Domain.Model.Identity.UserProfile.Errors;
 
 namespace Whyland.Application.Features.Profile.Commands.UpdateProfile;
 
-/// <summary>
-/// Handles <see cref="UpdateProfileCommand"/> by checking the e-mail conflict, storing an optional new
-/// avatar, writing the account and profile rows through their domain methods, and saving both in one
-/// unit of work.
-/// </summary>
-/// <remarks>
-/// The avatar file is written before the row is touched and removed again when anything later fails, so
-/// a rejected edit never leaves an orphan behind and a replaced avatar never lingers on disk.
-/// </remarks>
+/// <summary>Handles <see cref="UpdateProfileCommand"/> by checking the e-mail conflict, storing an optional new avatar, writing the account and profile rows through their domain methods, and saving both in one unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing the tracked account and profile rows.</param>
 /// <param name="imageStorageService">Stores and removes the optional avatar.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
@@ -20,10 +12,7 @@ public sealed class UpdateProfileCommandHandler(
     IImageStorageService imageStorageService,
     ILogger<UpdateProfileCommandHandler> logger) : ICommandHandler<UpdateProfileCommand>
 {
-    /// <summary>
-    /// Applies the new values, or returns an error when the account is missing, the e-mail belongs to
-    /// someone else, the domain rejects a value, the avatar cannot be stored, or persistence fails.
-    /// </summary>
+    /// <summary>Applies the new values, or returns an error when the account is missing, the e-mail belongs to someone else, the domain rejects a value, the avatar cannot be stored, or persistence fails.</summary>
     /// <param name="command">The values submitted in the edit-profile form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>
@@ -147,11 +136,7 @@ public sealed class UpdateProfileCommandHandler(
         }
     }
 
-    /// <summary>
-    /// Removes a picture an edit replaced, unless it is what either column still points at. A value
-    /// that is still in use - the same file was written to both columns by an earlier sync - has to
-    /// stay on disk, or the surviving row would show a broken image.
-    /// </summary>
+    /// <summary>Removes a picture an edit replaced, unless it is what either column still points at.</summary>
     /// <param name="path">The replaced path, when there was one.</param>
     /// <param name="current">The value both rows hold now.</param>
     /// <param name="alsoQuoted">The other replaced path, which is spared as well when it matches.</param>

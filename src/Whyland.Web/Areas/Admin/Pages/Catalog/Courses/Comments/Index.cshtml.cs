@@ -3,11 +3,7 @@ using CourseIdentifier = Whyland.Domain.Model.Catalog.Course.Identifiers.CourseI
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses.Comments;
 
-/// <summary>
-/// «دیدگاه‌های دوره» admin page: moderates comments belonging to one course.
-/// Rows load server-side via ?handler=Rows, filterable fields via ?handler=Fields,
-/// details via ?handler=Details and soft-deletion via ?handler=Delete.
-/// </summary>
+/// <summary>«دیدگاه‌های دوره» admin page: moderates comments belonging to one course.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks permission keys on write handlers.</param>
 [HasPermission(Permissions.Comments.View)]
@@ -31,6 +27,7 @@ public class IndexModel(
 
     /// <summary>Resolves the course title and slug; returns 404 when the course does not exist.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (CourseId <= 0)

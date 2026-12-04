@@ -2,11 +2,7 @@ using CourseFaqEntity = Whyland.Domain.Model.Catalog.CourseFaq.Entities.CourseFa
 
 namespace Whyland.Domain.Model.Catalog.CourseFaq.Repositories;
 
-/// <summary>
-/// Command-side repository for the <see cref="CourseFaqEntity"/> aggregate.
-/// Implemented with EF Core (change tracking); persistence goes through
-/// <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.
-/// </summary>
+/// <summary>Command-side repository for the <see cref="CourseFaqEntity"/> aggregate.</summary>
 public interface ICourseFaqCommandRepository
 {
     /// <summary>Returns the tracked entity, or null if not found.</summary>
@@ -31,6 +27,7 @@ public interface ICourseFaqCommandRepository
     /// <summary>Returns one trashed question, lifting the soft-delete filter.</summary>
     /// <param name="id">Course FAQ identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<CourseFaqEntity?> GetDeletedByIdAsync(CourseFaqId id, CancellationToken ct = default);
 
     /// <summary>Clears the question's deletion stamp.</summary>

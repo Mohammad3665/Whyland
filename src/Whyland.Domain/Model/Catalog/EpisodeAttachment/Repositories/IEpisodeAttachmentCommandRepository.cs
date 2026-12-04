@@ -2,11 +2,7 @@ using EpisodeAttachmentEntity = Whyland.Domain.Model.Catalog.EpisodeAttachment.E
 
 namespace Whyland.Domain.Model.Catalog.EpisodeAttachment.Repositories;
 
-/// <summary>
-/// Command-side repository for the <see cref="EpisodeAttachmentEntity"/> aggregate.
-/// Implemented with EF Core (change tracking); persistence goes through
-/// <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.
-/// </summary>
+/// <summary>Command-side repository for the <see cref="EpisodeAttachmentEntity"/> aggregate.</summary>
 public interface IEpisodeAttachmentCommandRepository
 {
     /// <summary>Returns the tracked attachment, or null if not found.</summary>
@@ -31,6 +27,7 @@ public interface IEpisodeAttachmentCommandRepository
     /// <summary>Returns one trashed attachment, lifting the soft-delete filter.</summary>
     /// <param name="id">Attachment identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<EpisodeAttachmentEntity?> GetDeletedByIdAsync(EpisodeAttachmentId id, CancellationToken ct = default);
 
     /// <summary>Clears the attachment's deletion stamp.</summary>
@@ -41,7 +38,7 @@ public interface IEpisodeAttachmentCommandRepository
     /// <param name="attachment">The tracked attachment to purge.</param>
     void Purge(EpisodeAttachmentEntity attachment);
 
-    /// <summary>Counts the live attachments of one episode, against the configured maximum (s7.8).</summary>
+    /// <summary>Counts the live attachments of one episode, against the configured maximum.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>How many live attachments the episode currently holds.</returns>

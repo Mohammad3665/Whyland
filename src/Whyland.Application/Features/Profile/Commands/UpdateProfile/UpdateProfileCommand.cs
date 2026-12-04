@@ -1,13 +1,7 @@
 namespace Whyland.Application.Features.Profile.Commands.UpdateProfile;
 
-/// <summary>
-/// Command that rewrites the signed-in account's editable details: name and e-mail on the account,
-/// birth date and gender on the profile row, and optionally a new avatar.
-/// </summary>
-/// <remarks>
-/// The phone number is deliberately absent. It is the sign-in and recovery channel, so it only changes
-/// through a flow that proves the new number with an OTP, never by typing it into a form.
-/// </remarks>
+/// <summary>Command that rewrites the signed-in account's editable details: name and e-mail on the account, birth date and gender on the profile row, and optionally a new avatar.</summary>
+/// <remarks>The phone number changes only through the verified SMS flow, never through this command.</remarks>
 /// <param name="UserId">The account being edited; taken from the cookie, never from the form.</param>
 /// <param name="FirstName">The given name.</param>
 /// <param name="LastName">The family name.</param>

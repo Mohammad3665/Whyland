@@ -3,11 +3,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Whyland.Web.Common.ModelBinding;
 
-/// <summary>
-/// Replaces the default numeric binder for the simple number types so a value written with
-/// Persian (۰-۹) or Arabic-Indic (٠-٩) digits binds like the same value written in Latin digits.
-/// Registered first, so it also covers numbers sent as form, route or query values.
-/// </summary>
+/// <summary>Replaces the default numeric binder for the simple number types so a value written with Persian (۰-۹) or Arabic-Indic (٠-٩) digits binds like the same value written in Latin digits.</summary>
 public sealed class EasternDigitsModelBinderProvider : IModelBinderProvider
 {
     /// <inheritdoc />
@@ -31,10 +27,7 @@ public sealed class EasternDigitsModelBinderProvider : IModelBinderProvider
     ];
 }
 
-/// <summary>
-/// Reads one submitted value, converts its digits to Latin and parses it. A value that already
-/// uses Latin digits goes through exactly the same parse, so nothing changes for them.
-/// </summary>
+/// <summary>Reads one submitted value, converts its digits to Latin and parses it. A value that already uses Latin digits goes through exactly the same parse, so nothing changes for them.</summary>
 public sealed class EasternDigitsModelBinder : IModelBinder
 {
     /// <inheritdoc />

@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Profile.Commands.RecordEpisodeProgress;
 
-/// <summary>
-/// Command that records that the signed-in buyer opened one episode of a purchased course, so the
-/// «ادامه یادگیری» button of the course list resumes there (s4.7.3).
-/// </summary>
+/// <summary>Command that records that the signed-in buyer opened one episode of a purchased course, so the «ادامه یادگیری» button of the course list resumes there.</summary>
 /// <param name="UserId">The account watching; taken from the cookie, never from the form.</param>
 /// <param name="CourseId">The course the episode belongs to.</param>
 /// <param name="EpisodeId">The episode that was opened.</param>

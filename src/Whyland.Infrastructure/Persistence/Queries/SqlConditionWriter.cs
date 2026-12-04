@@ -2,30 +2,18 @@ using System.Globalization;
 
 namespace Whyland.Infrastructure.Persistence.Queries;
 
-/// <summary>
-/// Assembles one WHERE clause and the parameters it binds, and is the only place in the
-/// infrastructure layer where the meaning of a <see cref="FilterOperator"/> is decided.
-/// <para>
-/// The typed <see cref="DapperFluentQueryBuilder{TEntity}"/> and the declarative
-/// <see cref="SqlDataTableSpec"/> both write through this class, so the escaping of a LIKE
-/// pattern, the expansion of <see cref="FilterOperator.In"/> and the conversion of a client
-/// string into a column type exist once instead of twice.
-/// </para>
-/// <para>
-/// Column identifiers arrive already quoted, taken from a whitelist or from a property
-/// expression - never from the request - and every value leaves as a parameter, so no request
-/// field can reach the statement as text. An unmapped column or an unparsable value drops the
-/// condition rather than turning into a database error.
-/// </para>
-/// </summary>
+/// <summary>Assembles one WHERE clause and the parameters it binds, and is the only place in the infrastructure layer where the meaning of a <see cref="FilterOperator"/> is decided.</summary>
 public sealed class SqlConditionWriter
 {
     private readonly List<string> _fragments = [];
     private int _index;
 
+    #region Construction
     /// <summary>Creates a writer; the base predicate is the fragment every query starts from.</summary>
     /// <param name="baseWhere">Already-quoted predicate such as <c>"t0"."IsDeleted" = FALSE</c>, or null.</param>
+    /// <returns>The resulting value.</returns>
     public SqlConditionWriter(string? baseWhere = null) => BaseWhere = baseWhere;
+    #endregion
 
     /// <summary>The predicate every query starts from: the soft-delete guard, or a spec's base filter.</summary>
     public string? BaseWhere { get; set; }
@@ -46,6 +34,7 @@ public sealed class SqlConditionWriter
     public string BaseSql => string.IsNullOrWhiteSpace(BaseWhere) ? "TRUE" : BaseWhere!;
 
     /// <summary>A copy with the same base, the same fragments and the same parameter values.</summary>
+    /// <returns>The same instance, for chaining.</returns>
     public SqlConditionWriter Clone()
     {
         var clone = new SqlConditionWriter(BaseWhere);
@@ -59,6 +48,7 @@ public sealed class SqlConditionWriter
     }
 
     /// <summary>Appends an already-written predicate that needs no parameter.</summary>
+    /// <param name="predicate">The predicate.</param>
     public void AddRaw(string predicate) => _fragments.Add("(" + predicate + ")");
 
     /// <summary>Appends an IS NULL / IS NOT NULL test.</summary>
@@ -110,10 +100,7 @@ public sealed class SqlConditionWriter
         _fragments.Add($"({column.Expression} ILIKE @{name})");
     }
 
-    /// <summary>
-    /// Appends one case-insensitive LIKE shared by several columns, which is how a free-text box
-    /// searches a whole row instead of the one field its name happens to match.
-    /// </summary>
+    /// <summary>Appends one case-insensitive LIKE shared by several columns, which is how a free-text box searches a whole row instead of the one field its name happens to match.</summary>
     /// <param name="columns">Text columns to look in; anything else is dropped.</param>
     /// <param name="operatorName">Only the three text operators are read from it.</param>
     /// <param name="value">Text to look for.</param>
@@ -128,7 +115,11 @@ public sealed class SqlConditionWriter
         _fragments.Add("(" + string.Join(" OR ", text.Select(x => $"{x.Expression} ILIKE @{name}")) + ")");
     }
 
+    #region Helpers
     /// <summary>The LIKE pattern an operator implies, with the wildcards inside the value escaped.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="operatorName">The operator name.</param>
+    /// <returns>The resulting text.</returns>
     private static string LikePattern(string value, FilterOperator operatorName)
     {
         var escaped = value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
@@ -141,10 +132,7 @@ public sealed class SqlConditionWriter
         };
     }
 
-    /// <summary>
-    /// Appends one field/operator/value condition written the way a request writes it: the value
-    /// arrives as text and is converted to the column type first.
-    /// </summary>
+    /// <summary>Appends one field/operator/value condition written the way a request writes it: the value arrives as text and is converted to the column type first.</summary>
     /// <param name="column">Whitelisted column, or null when the client named something unmapped.</param>
     /// <param name="operatorName">How the value is compared.</param>
     /// <param name="rawValue">The text sent by the client.</param>
@@ -204,13 +192,7 @@ public sealed class SqlConditionWriter
     /// <summary>The hole a membership template leaves for its bound value.</summary>
     private const string ValueToken = "{value}";
 
-    /// <summary>
-    /// Appends one membership test by filling the value hole of the column's predicate template
-    /// with a generated parameter name. The template itself is written in code, never in a request,
-    /// so the only text that reaches the statement is the name of a parameter this method created.
-    /// Equals and In read as "at least one of these", NotEquals as "none of these"; an unparsable
-    /// part drops the whole condition, the way <see cref="FilterOperator.In"/> does.
-    /// </summary>
+    /// <summary>Appends one membership test by filling the value hole of the column's predicate template with a generated parameter name.</summary>
     /// <param name="column">Whitelisted membership column.</param>
     /// <param name="operatorName">How the picked entries relate to the row.</param>
     /// <param name="value">Comma-separated values, already trimmed.</param>
@@ -239,6 +221,8 @@ public sealed class SqlConditionWriter
     }
 
     /// <summary>Maps a request operator onto its SQL symbol.</summary>
+    /// <param name="operatorName">The operator name.</param>
+    /// <returns>The resulting text.</returns>
     public static string OperatorSql(FilterOperator operatorName) => operatorName switch
     {
         FilterOperator.NotEquals => "<>",
@@ -249,11 +233,9 @@ public sealed class SqlConditionWriter
         _ => "=",
     };
 
-    /// <summary>
-    /// Turns a value into something Npgsql can send for a PostgreSQL column: an identifier opens
-    /// into the key it wraps, an enum becomes its stored number, and a date without a kind is read
-    /// as UTC the way every other read in this layer does.
-    /// </summary>
+    /// <summary>Turns a value into something Npgsql can send for a PostgreSQL column: an identifier opens into the key it wraps, an enum becomes its stored number, and a date without a kind is read as UTC the way every other read in this layer does.</summary>
+    /// <param name="value">The value.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static object? Normalize(object? value) => value switch
     {
         null => null,
@@ -263,10 +245,11 @@ public sealed class SqlConditionWriter
         _ => value
     };
 
-    /// <summary>
-    /// Converts one client value to something Npgsql can send for this column type. Anything
-    /// unparsable is reported as unsupported so the caller drops the condition.
-    /// </summary>
+    /// <summary>Converts one client value to something Npgsql can send for this column type. Anything unparsable is reported as unsupported so the caller drops the condition.</summary>
+    /// <param name="column">The column.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="converted">The converted.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool TryConvert(SqlColumn column, string value, out object converted)
     {
         converted = value;
@@ -350,4 +333,5 @@ public sealed class SqlConditionWriter
     private static bool IsInteger(Type type)
         => type == typeof(byte) || type == typeof(short) || type == typeof(int) || type == typeof(long)
            || type == typeof(sbyte) || type == typeof(ushort) || type == typeof(uint) || type == typeof(ulong);
+    #endregion
 }

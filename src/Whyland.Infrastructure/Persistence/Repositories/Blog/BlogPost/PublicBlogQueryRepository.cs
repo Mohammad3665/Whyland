@@ -4,22 +4,18 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
 
-/// <summary>
-/// Dapper-backed read side of the public blog (s13.1.5).
-/// </summary>
-/// <remarks>
-/// Every statement starts from the published, non-deleted rows and joins only the category and the
-/// author the card prints. The stored image path is turned into its public URL in SQL, exactly like a
-/// course cover, so the database never owns the web root.
-/// </remarks>
+/// <summary>Dapper-backed read side of the public blog.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPublicBlogQueryRepository
 {
+    #region Fields
     private const string blog = SchemaConstants.Blog;
     private const string interactions = SchemaConstants.Interactions;
     private const string identity = SchemaConstants.Identity;
+    #endregion
 
     /// <summary>Every column a card needs; shared by the listing, the sidebar and the neighbours.</summary>
+    /// <returns>The resulting value.</returns>
     private const string CardColumns = """
         p."Id",
         p."Title",

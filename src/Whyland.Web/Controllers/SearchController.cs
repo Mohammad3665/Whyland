@@ -4,13 +4,7 @@ using Whyland.Web.Common.Formatting;
 
 namespace Whyland.Web.Controllers;
 
-/// <summary>
-/// Public autocomplete search endpoints serving published courses and published blog articles.
-/// </summary>
-/// <remarks>
-/// Powers both the header global search modal across the entire public site and the page-specific
-/// search boxes on the course catalog and blog listing pages.
-/// </remarks>
+/// <summary>Public autocomplete search endpoints serving published courses and published blog articles.</summary>
 /// <param name="dispatcher">CQRS dispatcher used to execute <see cref="GetPublicSearchQuery"/>.</param>
 [Route("search")]
 public sealed class SearchController(IDispatcher dispatcher) : Controller
@@ -27,13 +21,7 @@ public sealed class SearchController(IDispatcher dispatcher) : Controller
 
     #region Actions
 
-    /// <summary>
-    /// Executes a live autocomplete search across published courses and/or published blog articles.
-    /// </summary>
-    /// <remarks>
-    /// Resolves detail-page URLs, Toman/free price labels, and Jalali dates in the presentation layer
-    /// so infrastructure repositories stay independent of MVC routing and formatting rules.
-    /// </remarks>
+    /// <summary>Executes a live autocomplete search across published courses and/or published blog articles.</summary>
     /// <param name="q">Search keyword entered by the visitor.</param>
     /// <param name="scope">Target scope (<c>all</c>, <c>courses</c>, or <c>blogs</c>).</param>
     /// <param name="ct">A token to cancel the asynchronous query.</param>
@@ -70,9 +58,7 @@ public sealed class SearchController(IDispatcher dispatcher) : Controller
 
     #region Formatting helpers
 
-    /// <summary>
-    /// Normalizes the requested scope string into a valid <see cref="PublicSearchScopes"/> key.
-    /// </summary>
+    /// <summary>Normalizes the requested scope string into a valid <see cref="PublicSearchScopes"/> key.</summary>
     /// <param name="rawScope">Raw query-string scope parameter.</param>
     /// <returns>Canonical lowercase scope identifier defaulting to <see cref="PublicSearchScopes.All"/>.</returns>
     private static string NormalizeScope(string? rawScope) =>
@@ -83,9 +69,7 @@ public sealed class SearchController(IDispatcher dispatcher) : Controller
             _ => PublicSearchScopes.All
         };
 
-    /// <summary>
-    /// Populates navigable URLs, localized price labels, and Jalali publication dates on search results.
-    /// </summary>
+    /// <summary>Populates navigable URLs, localized price labels, and Jalali publication dates on search results.</summary>
     /// <param name="source">Raw search response returned from the application layer.</param>
     /// <returns>Presentation-ready copy of <paramref name="source"/>.</returns>
     private PublicSearchResultDto HydrateSuggestions(PublicSearchResultDto source)
@@ -113,9 +97,7 @@ public sealed class SearchController(IDispatcher dispatcher) : Controller
         return source with { Courses = courses, BlogPosts = blogPosts };
     }
 
-    /// <summary>
-    /// Formats a course's effective Toman price or renders «رایگان» when free.
-    /// </summary>
+    /// <summary>Formats a course's effective Toman price or renders «رایگان» when free.</summary>
     /// <param name="effectivePrice">Discounted course price in Toman, or <see langword="null"/> when free.</param>
     /// <returns>Formatted Persian price label.</returns>
     private static string FormatCoursePrice(decimal? effectivePrice)
@@ -123,17 +105,13 @@ public sealed class SearchController(IDispatcher dispatcher) : Controller
             ? "رایگان"
             : DisplayFormat.Toman(effectivePrice.Value);
 
-    /// <summary>
-    /// Generates the public route URL for a published course detail page.
-    /// </summary>
+    /// <summary>Generates the public route URL for a published course detail page.</summary>
     /// <param name="slug">Course URL slug.</param>
     /// <returns>Navigable course detail path.</returns>
     private string BuildCourseUrl(string slug)
         => Url.Action("Details", "Courses", new { slug }) ?? $"/courses/{Uri.EscapeDataString(slug)}";
 
-    /// <summary>
-    /// Generates the public route URL for a published blog article page.
-    /// </summary>
+    /// <summary>Generates the public route URL for a published blog article page.</summary>
     /// <param name="slug">Blog article URL slug.</param>
     /// <returns>Navigable blog detail path.</returns>
     private string BuildBlogUrl(string slug)

@@ -17,6 +17,10 @@ public sealed class GetDeletedEpisodeAttachmentsQueryHandler(
     ILogger<GetDeletedEpisodeAttachmentsQueryHandler> logger)
     : IQueryHandler<GetDeletedEpisodeAttachmentsQuery, IReadOnlyList<EpisodeAttachmentTrashItemDto>>
 {
+    /// <summary>Handles <see cref="GetDeletedEpisodeAttachmentsQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<IReadOnlyList<EpisodeAttachmentTrashItemDto>>> Handle(
         GetDeletedEpisodeAttachmentsQuery query, CancellationToken ct)
     {
@@ -45,6 +49,10 @@ public sealed record RestoreEpisodeAttachmentCommand(EpisodeAttachmentId Id) : I
 public sealed class RestoreEpisodeAttachmentCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreEpisodeAttachmentCommand>
 {
+    /// <summary>Handles <see cref="RestoreEpisodeAttachmentCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(RestoreEpisodeAttachmentCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.EpisodeAttachmentCommandRepository;
@@ -80,6 +88,10 @@ public sealed class PurgeEpisodeAttachmentCommandHandler(
     IAttachmentStorageService attachmentStorage)
     : ICommandHandler<PurgeEpisodeAttachmentCommand>
 {
+    /// <summary>Handles <see cref="PurgeEpisodeAttachmentCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(PurgeEpisodeAttachmentCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.EpisodeAttachmentCommandRepository;

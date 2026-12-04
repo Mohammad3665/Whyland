@@ -1,8 +1,6 @@
 namespace Whyland.Application.Features.Profile.Queries.GetInvoicePdf;
 
-/// <summary>
-/// Query that renders one invoice of the signed-in account as a PDF file.
-/// </summary>
+/// <summary>Query that renders one invoice of the signed-in account as a PDF file.</summary>
 /// <param name="UserId">The account the invoice must belong to.</param>
 /// <param name="InvoiceId">The invoice to render.</param>
 public sealed record GetInvoicePdfQuery(UserId UserId, InvoiceId InvoiceId)

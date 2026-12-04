@@ -3,10 +3,7 @@ using OrderEntity = Whyland.Domain.Model.Commerce.Order.Entities.Order;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Order;
 
-/// <summary>
-/// The EF Core command repository for the <c>Order</c> aggregate, backed by the shared scoped
-/// <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Order</c> aggregate, backed by the shared scoped <see cref="WhylandDbContext"/>; persistence happens through the Unit of Work.</summary>
 public sealed class OrderCommandRepository(WhylandDbContext context) : IOrderCommandRepository
 {
     /// <inheritdoc />

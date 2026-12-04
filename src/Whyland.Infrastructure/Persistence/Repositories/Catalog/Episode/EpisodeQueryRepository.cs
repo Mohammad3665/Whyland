@@ -8,44 +8,37 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.Episode;
 
-/// <summary>
-/// Query-side repository for the <see cref="Episode"/> aggregate. Implemented with the shared Dapper
-/// query builder for single-table reads and one hand-written statement for the course-join reads, so
-/// the access decision never has to guess at the owning course (s7.7.3, s8.1.5).
-/// </summary>
+/// <summary>Query-side repository for the <see cref="Episode"/> aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
 public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpisodeQueryRepository
 {
+    #region Fields
     private const string catalog = SchemaConstants.Catalog;
     private const string learning = SchemaConstants.Learning;
     private const string identity = SchemaConstants.Identity;
+    #endregion
 
     /// <summary>The quoted duration column of the root table, read as whole seconds.</summary>
     private static readonly string DurationSecondsColumn = $"""
         (EXTRACT(EPOCH FROM {DapperFluentQueryBuilder<EpisodeEntity>.RootColumn(nameof(EpisodeEntity.Duration))}))::int
         """;
 
-    /// <summary>Whether a stored video file is attached, resolved in the database (s8.1.7).</summary>
+    /// <summary>Whether a stored video file is attached, resolved in the database.</summary>
     private static readonly string HasVideoColumn = $"""
         ({DapperFluentQueryBuilder<EpisodeEntity>.RootColumn(nameof(EpisodeEntity.Video))} IS NOT NULL)
         """;
 
-    /// <summary>
-    /// Returns the external video link to the admin list, or null when the episode has no video or a
-    /// protected file. The protected storage key never leaves the server (s8.1.7).
-    /// </summary>
+    /// <summary>Returns the external video link to the admin list, or null when the episode has no video or a protected file. The protected storage key never leaves the server.</summary>
     private static readonly string VideoUrlColumn = $"""
         (CASE WHEN {DapperFluentQueryBuilder<EpisodeEntity>.RootColumn(nameof(EpisodeEntity.Video))} LIKE 'http%'
               THEN {DapperFluentQueryBuilder<EpisodeEntity>.RootColumn(nameof(EpisodeEntity.Video))}
               ELSE NULL END)
         """;
 
-    /// <summary>
-    /// Counts the live attachments of an episode on every read, as s7.8 requires; no denormalized
-    /// counter has to be kept in sync when attachments arrive or leave.
-    /// </summary>
+    /// <summary>Counts the live attachments of an episode on every read, so no counter has to be kept in sync.</summary>
+    /// <returns>The resulting value.</returns>
     private static readonly string AttachmentCountColumn = $"""
         (SELECT COUNT(*)::int
          FROM {catalog}."EpisodeAttachments" a
@@ -53,13 +46,10 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
            AND a."IsDeleted" = FALSE)
         """;
 
-    /// <summary>
-    /// Returns the live episodes of one section with their video state and attachment count, ordered
-    /// by DisplayOrder and then by Id so two rows that share a position still come back in a stable
-    /// order.
-    /// </summary>
+    /// <summary>Returns the live episodes of one section with their video state and attachment count, ordered by DisplayOrder and then by Id so two rows that share a position still come back in a stable order.</summary>
     /// <param name="sectionId">The section whose episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     public Task<IReadOnlyList<EpisodeListItemDto>> GetForSectionAsync(
         CourseSectionId sectionId,
         CancellationToken ct = default)
@@ -81,12 +71,10 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
             .TieBreakBy(x => x.Id)
             .GetAllAsync<EpisodeListItemDto>(dataSource, ct);
 
-    /// <summary>
-    /// Returns the soft-deleted episodes of one section, newest deletion first. The attachment count
-    /// covers every child row still attached, since the cascade moves the whole branch to the trash.
-    /// </summary>
+    /// <summary>Returns the soft-deleted episodes of one section, newest deletion first. The attachment count covers every child row still attached, since the cascade moves the whole branch to the trash.</summary>
     /// <param name="sectionId">The section whose trashed episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     public Task<IReadOnlyList<EpisodeTrashItemDto>> GetDeletedAsync(
         CourseSectionId sectionId,
         CancellationToken ct = default)
@@ -124,6 +112,7 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
     /// <summary>Returns the section header data the episodes page needs, or null when it is gone.</summary>
     /// <param name="sectionId">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeSectionInfoDto?> GetSectionInfoAsync(
         CourseSectionId sectionId,
         CancellationToken ct = default)
@@ -138,6 +127,7 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
     /// <summary>Returns the episode header data the attachment page needs, or null when it is gone.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeHeaderInfoDto?> GetHeaderInfoAsync(EpisodeId episodeId, CancellationToken ct = default)
         // The output order must match EpisodeHeaderInfoDto's constructor: Dapper materializes a
         // positional record by column type, so Title before CourseId throws instead of mapping by name.
@@ -151,13 +141,10 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
             .Where(x => x.Id, episodeId.Value)
             .GetFirstOrDefaultAsync<EpisodeHeaderInfoDto>(dataSource, ct);
 
-    /// <summary>
-    /// Resolves the playback inputs of one episode: its course, the stored video key, the duration
-    /// and the free-preview flag (s7.7.3, s8.1.5). A live episode only is returned; soft-deleted rows
-    /// are invisible even to a privileged caller.
-    /// </summary>
+    /// <summary>Resolves the playback inputs of one episode: its course, the stored video key, the duration and the free-preview flag.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodePlaybackInfoDto?> GetPlaybackInfoAsync(
         EpisodeId episodeId,
         CancellationToken ct = default)
@@ -178,12 +165,10 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
             .WhereFrom<CourseEntity>(c => c.IsDeleted, false)
             .GetFirstOrDefaultAsync<EpisodePlaybackInfoDto>(dataSource, ct);
 
-    /// <summary>
-    /// Resolves the access inputs of one episode without reading its file path: used for attachment
-    /// downloads, which never inherit the free-preview exemption (s8.2.1).
-    /// </summary>
+    /// <summary>Resolves the access inputs of one episode without reading its file path: used for attachment downloads, which never inherit the free-preview exemption.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public Task<EpisodeAccessInfoDto?> GetAccessInfoAsync(
         EpisodeId episodeId,
         CancellationToken ct = default)
@@ -200,14 +185,11 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
             .WhereFrom<CourseEntity>(c => c.IsDeleted, false)
             .GetFirstOrDefaultAsync<EpisodeAccessInfoDto>(dataSource, ct);
 
-    /// <summary>
-    /// Checks whether the user is entitled to the course through a purchase or an explicit instructor
-    /// assignment (s7.7.4.3, s8.5). The instructor route runs through the instructor profile, whose
-    /// row carries the user id.
-    /// </summary>
+    /// <summary>Checks whether the user is entitled to the course through a purchase or an explicit instructor assignment. The instructor route runs through the instructor profile, whose row carries the user id.</summary>
     /// <param name="courseId">The course being checked.</param>
     /// <param name="userId">The authenticated user's identifier; anonymous callers are refused before this point.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>True when the condition holds.</returns>
     public async Task<bool> HasCourseAccessAsync(
         CourseId courseId,
         UserId userId,

@@ -3,20 +3,16 @@ using Whyland.Domain.Model.Catalog.Course.Errors;
 
 namespace Whyland.Application.Features.Admin.Courses.Commands.Create;
 
-/// <summary>
-/// Handles <see cref="CreateCourseCommand"/> by checking the cross-row references and slug, storing
-/// the optional cover image, creating the aggregate through its domain factory, and persisting the
-/// course and its links in one transaction.
-/// </summary>
+/// <summary>Handles <see cref="CreateCourseCommand"/> by checking the cross-row references and slug, storing the optional cover image, creating the aggregate through its domain factory, and persisting the course and its links in one transaction.</summary>
 public sealed class CreateCourseCommandHandler(
     IUnitOfWork unitOfWork,
     IImageStorageService imageStorageService,
     ILogger<CreateCourseCommandHandler> logger) : ICommandHandler<CreateCourseCommand, CourseId>
 {
-    /// <summary>
-    /// Creates the course, or returns an error when a reference is unavailable, the slug is taken,
-    /// the domain rejects the values, the image cannot be stored, or persistence fails.
-    /// </summary>
+    /// <summary>Creates the course, or returns an error when a reference is unavailable, the slug is taken, the domain rejects the values, the image cannot be stored, or persistence fails.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<CourseId>> Handle(CreateCourseCommand command, CancellationToken ct)
     {
         var references = await CourseReferenceValidator.ValidateAsync(

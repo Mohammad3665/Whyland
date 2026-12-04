@@ -3,22 +3,10 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Whyland.Infrastructure.Persistence.Context;
 
-/// <summary>
-/// Design-time factory used by `dotnet ef` to create the DbContext without running the host.
-/// The connection string is read in this order:
-/// 1. the WHYLAND_POSTGRES_CONNECTION_STRING environment variable;
-/// 2. the ConnectionStrings section in Whyland.Web/appsettings.json;
-/// 3. the ConnectionStrings section in Whyland.Web/appsettings.Development.json.
-/// If no connection string can be found, an InvalidOperationException is thrown.
-/// Note: user secrets are intentionally not read here; when the password is stored only
-/// in user secrets, set the WHYLAND_POSTGRES_CONNECTION_STRING environment variable.
-/// </summary>
+/// <summary>Design-time factory used by `dotnet ef` to create the DbContext without running the host.</summary>
 public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<WhylandDbContext>
 {
-    /// <summary>
-    /// Creates a <see cref="WhylandDbContext"/> configured with the design-time connection string
-    /// resolved from the environment or Whyland.Web configuration files.
-    /// </summary>
+    /// <summary>Creates a <see cref="WhylandDbContext"/> configured with the design-time connection string resolved from the environment or Whyland.Web configuration files.</summary>
     /// <param name="args">Command-line arguments passed by the design-time tooling (unused).</param>
     /// <returns>A configured <see cref="WhylandDbContext"/> instance.</returns>
     /// <exception cref="InvalidOperationException">Thrown when no connection string can be resolved.</exception>

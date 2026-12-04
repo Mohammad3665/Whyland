@@ -1,19 +1,11 @@
 namespace Whyland.Application.Features.Admin.BlogCategories.Commands.Create;
 
-/// <summary>
-/// Handles <see cref="CreateBlogCategoryCommand"/> by checking the rules that span more than the row
-/// being inserted — the parent it hangs under and the slug it claims — then creating the category
-/// through the domain factory and persisting it via the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="CreateBlogCategoryCommand"/> by checking the rules that span more than the row being inserted — the parent it hangs under and the slug it claims — then creating the category through the domain factory and persisting it via the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing access to blog category persistence.</param>
 public sealed class CreateBlogCategoryCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<CreateBlogCategoryCommand, BlogCategoryId>
 {
-    /// <summary>
-    /// Creates a new blog category, or returns an error when the parent is missing, the slug is
-    /// already used, the factory rejects the input, or persistence fails. The taxonomy has no depth
-    /// or width ceiling (s12.1.1), so those are not among the rules judged here.
-    /// </summary>
+    /// <summary>Creates a new blog category, or returns an error when the parent is missing, the slug is already used, the factory rejects the input, or persistence fails.</summary>
     /// <param name="command">The command with the new category values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The identifier of the created category, or an error describing the failure.</returns>

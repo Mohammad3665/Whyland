@@ -1,12 +1,6 @@
 namespace Whyland.Shared.Dtos.Authorization.Role;
 
-/// <summary>
-/// One row of the admin roles table, and at the same time everything the details modal shows: the
-/// role's own fields, the two counts and the audit columns, so opening the modal is a lookup in the
-/// rows the table already holds and never a second round-trip. The two counts replace the fake
-/// columns the demo markup carried; they are correlated subqueries rather than a join, so a role
-/// keeps exactly one row no matter how many users or grants it has and the table needs no distinct.
-/// </summary>
+/// <summary>One row of the admin roles table, also used by its details modal.</summary>
 /// <param name="Id">The role identifier.</param>
 /// <param name="Name">The unique role name the code and the seeders refer to.</param>
 /// <param name="Title">The display title shown to operators.</param>

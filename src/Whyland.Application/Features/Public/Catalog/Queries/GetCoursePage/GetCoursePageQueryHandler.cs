@@ -4,17 +4,7 @@ using Whyland.Shared.Dtos.Catalog.PublicCourse;
 
 namespace Whyland.Application.Features.Public.Catalog.Queries.GetCoursePage;
 
-/// <summary>
-/// Handles <see cref="GetCoursePageQuery"/>: resolves the published course, its curriculum, its
-/// instructors and its FAQs, decides which episode the visitor may actually play, and reports the
-/// wishlist state of a signed-in account.
-/// </summary>
-/// <remarks>
-/// The player is authorized here, on the server, and the page only receives an episode id it may
-/// open. A free preview of a published course is open to everyone; every other episode needs a
-/// purchase (or staff preview). The media endpoint repeats the same check, so an edited URL still
-/// cannot stream anything the caller did not pay for.
-/// </remarks>
+/// <summary>Handles <see cref="GetCoursePageQuery"/>: resolves the published course, its curriculum, its instructors and its FAQs, decides which episode the visitor may actually play, and reports the wishlist state of a signed-in account.</summary>
 /// <param name="unitOfWork">Gives access to the public catalog read repositories.</param>
 public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetCoursePageQuery, PublicCoursePageDto>
@@ -56,7 +46,7 @@ public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
             query.UserId is not null, isEnrolled, isInWishlist, query.IsStaff);
 
         // The account's own playback rows decide the three marks of the curriculum and the episode
-        // «ادامه یادگیری» opens (s7.7.4, s4.7.3). An anonymous visitor has none, so every row draws
+        // «ادامه یادگیری» opens. An anonymous visitor has none, so every row draws
         // as unseen.
         IReadOnlyDictionary<long, PublicEpisodeProgressDto> progress = query.UserId is { } viewerId
             ? await repository.GetEpisodeProgressAsync(viewerId, courseId, ct)
@@ -136,7 +126,7 @@ public sealed class GetCoursePageQueryHandler(IUnitOfWork unitOfWork)
         }
 
         // A saved position exists for every episode the caller may watch: the buyer, the staff preview
-        // or a free preview. It is what the player seeks to on load (s4.7.3).
+        // or a free preview. It is what the player seeks to on load.
         int? resumePosition = null;
 
         if (activeEpisodeId is { } activeId

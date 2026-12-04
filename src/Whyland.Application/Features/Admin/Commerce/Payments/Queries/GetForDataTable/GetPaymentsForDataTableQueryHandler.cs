@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.Commerce.Payments.Queries.GetForDataTable;
 
-/// <summary>
-/// Handles <see cref="GetPaymentsForDataTableQuery"/> by delegating the page lookup to the Dapper-backed
-/// query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetPaymentsForDataTableQuery"/> by delegating the page lookup to the Dapper-backed query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to payment query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public sealed class GetPaymentsForDataTableQueryHandler(
@@ -14,6 +11,7 @@ public sealed class GetPaymentsForDataTableQueryHandler(
     /// <summary>Runs the listing and returns the paged result, or a masked failure.</summary>
     /// <param name="query">The query carrying the DataTable filter.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<DataTableResult<AdminPaymentListItemDto>>> Handle(
         GetPaymentsForDataTableQuery query,
         CancellationToken ct)

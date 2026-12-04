@@ -5,11 +5,9 @@ using Whyland.Shared.Dtos.Commerce.Checkout;
 
 namespace Whyland.Application.Features.Commerce.Checkout.Commands.CreateOrder;
 
-/// <summary>
-/// Command that turns the priced cart into a pending order and starts its payment (s13.4.2).
-/// </summary>
+/// <summary>Command that turns the priced cart into a pending order and starts its payment.</summary>
 /// <param name="UserId">The account buying; taken from the cookie, never from the form.</param>
-/// <param name="PaymentMethod">The gateway the customer chose (s9.8).</param>
+/// <param name="PaymentMethod">The gateway the customer chose.</param>
 /// <param name="CallbackUrl">
 /// The absolute address the provider returns the browser to. The host composes it from its own origin,
 /// because the application layer must not guess a public address.
@@ -19,27 +17,10 @@ public sealed record CreateOrderCommand(
     PaymentMethod PaymentMethod,
     string CallbackUrl) : ICommand<CheckoutPaymentRequestDto>;
 
-/// <summary>
-/// Handles <see cref="CreateOrderCommand"/>: re-validates the cart and the coupon, freezes the prices
-/// into an order, reserves the coupon use, opens the payment and returns the gateway address.
-/// </summary>
-/// <remarks>
-/// <para>
-/// The whole use case is one <see cref="IUnitOfWorkTransactionHandler.ExecuteAsync{T}"/> call, so the
-/// customer check, the conditional coupon reservation, the order, the payment, the gateway attempt and
-/// the stored authority land together or not at all. That is what keeps a checkout from taking a coupon
-/// use it does not turn into an order, and what stops two simultaneous checkouts from passing the usage
-/// limit (s9.4.12).
-/// </para>
-/// <para>
-/// A gateway refusal returns a failure, so the unit rolls back: no order row, no payment row and no
-/// coupon use are left behind. The basket is deliberately untouched, so the customer can retry with the
-/// same coupon (s13.4.3); it is emptied only when the payment is confirmed.
-/// </para>
-/// </remarks>
+/// <summary>Handles <see cref="CreateOrderCommand"/>: re-validates the cart and the coupon, freezes the prices into an order, reserves the coupon use, opens the payment and returns the gateway address.</summary>
 /// <param name="pricing">Prices the cart the one way the application does.</param>
 /// <param name="transactions">Runs the whole checkout as one unit of work.</param>
-/// <param name="gateways">Chooses the gateway the chosen method is settled with (s9.8).</param>
+/// <param name="gateways">Chooses the gateway the chosen method is settled with.</param>
 /// <param name="options">Pending window and the description sent to the provider.</param>
 /// <param name="timeProvider">The clock the order window and the coupon window are measured against.</param>
 /// <param name="logger">Records a gateway refusal with the identifiers needed to follow it.</param>
@@ -55,6 +36,7 @@ public sealed class CreateOrderCommandHandler(
     /// <summary>Creates the order and starts the payment, or returns the reason it could not.</summary>
     /// <param name="command">The account, the chosen gateway and the callback address.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<CheckoutPaymentRequestDto>> Handle(
         CreateOrderCommand command,
         CancellationToken ct) =>
@@ -74,7 +56,7 @@ public sealed class CreateOrderCommandHandler(
                 return CheckoutErrors.NothingToCharge();
 
             // The customer snapshot the order is stamped with; a phone number is mandatory before a
-            // payable order is created (s5.5, s13.4.1).
+            // payable order is created.
             var customer = await uow.CheckoutQueryRepository.GetCustomerAsync(command.UserId, token);
 
             if (customer is null)
@@ -105,7 +87,7 @@ public sealed class CreateOrderCommandHandler(
 
             var order = created.Data!;
 
-            // The attempt is charged exactly what the order asks for (s9.9).
+            // The attempt is charged exactly what the order asks for.
             var paymentCreated = Payment.Create(order.Id, command.PaymentMethod, order.TotalAmount);
 
             if (paymentCreated.IsFailure)

@@ -2,14 +2,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Whyland.Web.Common.Sanitization;
 
-/// <summary>
-/// Binds a value with the framework's own binder and then cleans it (s7.2.2, s15.1.5).
-/// </summary>
-/// <remarks>
-/// This is what reaches the parameters of a Razor Pages handler: the page filter sees the page model,
-/// but a handler that takes its form as an argument (<c>OnPostCreateAsync([FromForm] FaqCommand)</c>)
-/// binds that argument separately. Sanitizing here also means validation runs on the cleaned value.
-/// </remarks>
+/// <summary>Binds a value with the framework's own binder and then cleans it.</summary>
 /// <param name="inner">The binder that actually reads the request.</param>
 /// <param name="sanitizer">The helper that cleans the bound value.</param>
 public sealed class SanitizingModelBinder(IModelBinder inner, InputSanitizer sanitizer) : IModelBinder
@@ -51,11 +44,9 @@ public sealed class SanitizingModelBinder(IModelBinder inner, InputSanitizer san
         }
     }
 
-    /// <summary>
-    /// True when the bound member is an editor field, marked with <see cref="RichTextAttribute"/>,
-    /// so its HTML is cleaned with the rich profile instead of being flattened to plain text.
-    /// </summary>
+    /// <summary>True when the bound member is an editor field, marked with <see cref="RichTextAttribute"/>, so its HTML is cleaned with the rich profile instead of being flattened to plain text.</summary>
     /// <param name="metadata">The metadata of the value being bound.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool IsRichText(ModelMetadata metadata) =>
         metadata.ContainerType?.GetProperty(metadata.PropertyName ?? string.Empty)
             ?.IsDefined(typeof(RichTextAttribute), inherit: true) == true;

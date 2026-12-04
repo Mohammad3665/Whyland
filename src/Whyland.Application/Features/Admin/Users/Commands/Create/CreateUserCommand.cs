@@ -1,13 +1,6 @@
 namespace Whyland.Application.Features.Admin.Users.Commands.Create;
 
-/// <summary>
-/// Creates an account from the admin users modal and returns its identifier.
-/// <para>
-/// The phone number given here is <em>not</em> OTP-verified: only the public registration and
-/// password-setting flows prove ownership of a number. An account created here therefore has an
-/// unconfirmed recovery channel until its owner signs in and verifies it.
-/// </para>
-/// </summary>
+/// <summary>Creates an account from the admin users modal and returns its identifier.</summary>
 /// <param name="FirstName">Given name.</param>
 /// <param name="LastName">Family name.</param>
 /// <param name="Email">Optional e-mail; unique when present.</param>

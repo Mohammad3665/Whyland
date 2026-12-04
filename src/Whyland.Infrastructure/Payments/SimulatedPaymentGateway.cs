@@ -2,23 +2,7 @@ using Whyland.Application.Common.Interfaces.Services;
 
 namespace Whyland.Infrastructure.Payments;
 
-/// <summary>
-/// The built-in simulated gateway (s9.8): it opens an attempt without leaving the process and sends the
-/// browser to a local page where the person chooses success or failure.
-/// </summary>
-/// <remarks>
-/// <para>
-/// It exists so the whole checkout — request, redirect, callback, settlement, invoice — can be exercised
-/// without a real provider or a network. It serves two cases: the direct bank gateway and SnappPay,
-/// which are display-only methods in this version, and a deployment configured with
-/// <c>Payment:Provider = "Simulated"</c>. A deployment that uses it for a real provider must never run
-/// in production: it would take any order as paid.
-/// </para>
-/// <para>
-/// Verification always succeeds because the page's choice is the outcome: a refusal is reported by the
-/// callback itself (the real providers do the same, answering <c>Status=NOK</c> without a payment).
-/// </para>
-/// </remarks>
+/// <summary>The built-in simulated gateway: it opens an attempt without leaving the process and sends the browser to a local page where the person chooses success or failure.</summary>
 /// <param name="configuration">Source of the local page the browser is sent to.</param>
 public sealed class SimulatedPaymentGateway(IConfiguration configuration) : IPaymentGateway
 {

@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.BlogCategories.Commands.Update;
 
-/// <summary>
-/// Validates <see cref="UpdateBlogCategoryCommand"/> fields against the blog category domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="UpdateBlogCategoryCommand"/> fields against the blog category domain constraints.</summary>
 public sealed class UpdateBlogCategoryCommandValidator : AbstractValidator<UpdateBlogCategoryCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every updatable blog category field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every updatable blog category field.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateBlogCategoryCommandValidator()
     {
         RuleFor(x => x.Id.Value)

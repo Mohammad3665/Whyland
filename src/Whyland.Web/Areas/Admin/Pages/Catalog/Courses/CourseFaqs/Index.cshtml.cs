@@ -10,12 +10,7 @@ using CourseIdentifier = Whyland.Domain.Model.Catalog.Course.Identifiers.CourseI
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses.CourseFaqs;
 
-/// <summary>
-/// «سوالات متداول دوره» page: the questions attached to one course, managed only from the course
-/// page. Rows are loaded through ?handler=Rows and every mutation runs through the corresponding
-/// command handler; the table itself is a client-side DataTable with RowReorder drag &amp; drop
-/// ordering (see wwwroot/admin/js/course-faqs.js).
-/// </summary>
+/// <summary>«سوالات متداول دوره» page: the questions attached to one course, managed only from the course page.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
 [HasPermission(Permissions.Courses.View)]
@@ -30,10 +25,9 @@ public class IndexModel(
     /// <summary>The course title shown in the page header.</summary>
     public string CourseTitle { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Loads the page and resolves the course title; an unknown course is a 404.
-    /// </summary>
+    /// <summary>Loads the page and resolves the course title; an unknown course is a 404.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (CourseId <= 0)
@@ -48,10 +42,7 @@ public class IndexModel(
         return Page();
     }
 
-    /// <summary>
-    /// Returns all live FAQ items of the course, ordered by DisplayOrder, that the client-side
-    /// DataTable and its drag &amp; drop ordering consume.
-    /// </summary>
+    /// <summary>Returns all live FAQ items of the course, ordered by DisplayOrder, that the client-side DataTable and its drag &amp; drop ordering consume.</summary>
     /// <param name="courseId">The course whose questions are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>

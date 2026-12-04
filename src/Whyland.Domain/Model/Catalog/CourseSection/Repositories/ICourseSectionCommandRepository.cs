@@ -2,11 +2,7 @@ using CourseSectionEntity = Whyland.Domain.Model.Catalog.CourseSection.Entities.
 
 namespace Whyland.Domain.Model.Catalog.CourseSection.Repositories;
 
-/// <summary>
-/// Command-side repository for the <see cref="CourseSectionEntity"/> aggregate.
-/// Implemented with EF Core (change tracking); persistence goes through
-/// <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.
-/// </summary>
+/// <summary>Command-side repository for the <see cref="CourseSectionEntity"/> aggregate.</summary>
 public interface ICourseSectionCommandRepository
 {
     /// <summary>Returns the tracked entity, or null if not found.</summary>
@@ -31,16 +27,19 @@ public interface ICourseSectionCommandRepository
     /// <summary>Returns one trashed section, lifting the soft-delete filter.</summary>
     /// <param name="id">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<CourseSectionEntity?> GetDeletedByIdAsync(CourseSectionId id, CancellationToken ct = default);
 
     /// <summary>Returns the section with every child row, deleted ones included, for a permanent delete's file cleanup.</summary>
     /// <param name="id">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<CourseSectionEntity?> GetForPurgeAsync(CourseSectionId id, CancellationToken ct = default);
 
     /// <summary>Returns the section with its live episodes and their attachments loaded.</summary>
     /// <param name="id">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<CourseSectionEntity?> GetWithEpisodesAsync(CourseSectionId id, CancellationToken ct = default);
 
     /// <summary>Marks the section and every child row (episode, attachment) as deleted.</summary>

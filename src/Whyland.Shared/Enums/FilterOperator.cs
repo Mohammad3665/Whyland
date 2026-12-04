@@ -1,58 +1,36 @@
 namespace Whyland.Shared.Enums;
 
-/// <summary>
-/// Defines the available comparison operators for filter conditions.
-/// </summary>
+/// <summary>Defines the available comparison operators for filter conditions.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum FilterOperator
 {
-    /// <summary>
-    /// Equal comparison.
-    /// </summary>
+    /// <summary>Equal comparison.</summary>
     Equals,
 
-    /// <summary>
-    /// Not equal comparison.
-    /// </summary>
+    /// <summary>Not equal comparison.</summary>
     NotEquals,
 
-    /// <summary>
-    /// Contains the specified value (string only).
-    /// </summary>
+    /// <summary>Contains the specified value (string only).</summary>
     Contains,
 
-    /// <summary>
-    /// Starts with the specified value (string only).
-    /// </summary>
+    /// <summary>Starts with the specified value (string only).</summary>
     StartsWith,
 
-    /// <summary>
-    /// Ends with the specified value (string only).
-    /// </summary>
+    /// <summary>Ends with the specified value (string only).</summary>
     EndsWith,
 
-    /// <summary>
-    /// Greater than comparison.
-    /// </summary>
+    /// <summary>Greater than comparison.</summary>
     GreaterThan,
 
-    /// <summary>
-    /// Greater than or equal comparison.
-    /// </summary>
+    /// <summary>Greater than or equal comparison.</summary>
     GreaterThanOrEqual,
 
-    /// <summary>
-    /// Less than comparison.
-    /// </summary>
+    /// <summary>Less than comparison.</summary>
     LessThan,
 
-    /// <summary>
-    /// Less than or equal comparison.
-    /// </summary>
+    /// <summary>Less than or equal comparison.</summary>
     LessThanOrEqual,
 
-    /// <summary>
-    /// Value is contained in a list of comma-separated values.
-    /// </summary>
+    /// <summary>Value is contained in a list of comma-separated values.</summary>
     In
 }

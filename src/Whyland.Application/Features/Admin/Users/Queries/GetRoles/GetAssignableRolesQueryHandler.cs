@@ -2,10 +2,7 @@ using Whyland.Shared.Dtos.Authorization.Role;
 
 namespace Whyland.Application.Features.Admin.Users.Queries.GetRoles;
 
-/// <summary>
-/// Handles <see cref="GetAssignableRolesQuery"/> by reading the role list from the
-/// user query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetAssignableRolesQuery"/> by reading the role list from the user query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to user query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public sealed class GetAssignableRolesQueryHandler(
@@ -13,11 +10,10 @@ public sealed class GetAssignableRolesQueryHandler(
     ILogger<GetAssignableRolesQueryHandler> logger) :
     IQueryHandler<GetAssignableRolesQuery, IReadOnlyList<RoleOptionDto>>
 {
-    /// <summary>
-    /// Returns the assignable roles, or a masked error when the read fails.
-    /// </summary>
+    /// <summary>Returns the assignable roles, or a masked error when the read fails.</summary>
     /// <param name="query">The query (carries no parameters).</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<IReadOnlyList<RoleOptionDto>>> Handle(GetAssignableRolesQuery query, CancellationToken ct)
     {
         try

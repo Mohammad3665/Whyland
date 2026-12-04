@@ -7,16 +7,7 @@ using Whyland.Application.Common.Options;
 
 namespace Whyland.Infrastructure.Observability;
 
-/// <summary>
-/// Subscribes once to the Npgsql <see cref="ActivitySource"/> so every slow SQL query — whether
-/// executed by EF Core or by Dapper — is logged and counted under <c>source="database"</c> when it
-/// crosses <see cref="PerformanceOptions.SlowDbQueryThresholdMs"/> (s14.4.3).
-/// </summary>
-/// <remarks>
-/// Using Npgsql's shared <c>ActivitySource</c> observes both persistence paths in one place without
-/// double-counting EF Core commands. Only a sanitized SQL verb + table summary is emitted so
-/// parameter literals and unbounded SQL text stay out of Prometheus series and warning logs.
-/// </remarks>
+/// <summary>Subscribes once to the Npgsql <see cref="ActivitySource"/> so every slow SQL query — whether executed by EF Core or by Dapper — is logged and counted under <c>source="database"</c> when it crosses <see cref="PerformanceOptions.SlowDbQueryThresholdMs"/>.</summary>
 /// <param name="logger">Reports slow database commands.</param>
 /// <param name="options">Threshold configuration read from <c>Observability</c>.</param>
 public sealed partial class SlowDatabaseTelemetryService(
@@ -28,6 +19,7 @@ public sealed partial class SlowDatabaseTelemetryService(
     private ActivityListener? _listener;
 
     /// <summary>Registers the process-wide Npgsql listener at host startup.</summary>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _listener = new ActivityListener
@@ -42,6 +34,7 @@ public sealed partial class SlowDatabaseTelemetryService(
     }
 
     /// <summary>Detaches the listener on shutdown.</summary>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
     public Task StopAsync(CancellationToken cancellationToken)
     {
         _listener?.Dispose();
@@ -84,6 +77,9 @@ public sealed partial class SlowDatabaseTelemetryService(
     }
 
     /// <summary>Extracts a bounded verb + table label from raw SQL while stripping all literal values.</summary>
+    /// <param name="statement">The statement.</param>
+    /// <param name="fallback">The fallback.</param>
+    /// <returns>The resulting text.</returns>
     internal static string SummarizeSql(string? statement, string? fallback)
     {
         if (!string.IsNullOrWhiteSpace(statement))

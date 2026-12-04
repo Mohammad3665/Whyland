@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Categories.Commands.Create;
 
-/// <summary>
-/// Validates <see cref="CreateCategoryCommand"/> fields against the category domain constraints.
-/// </summary>
+/// <summary>Validates <see cref="CreateCategoryCommand"/> fields against the category domain constraints.</summary>
 public sealed class CreateCategoryCommandValidator : AbstractValidator<CreateCategoryCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for every new category field.
-    /// </summary>
+    /// <summary>Configures the validation rules for every new category field.</summary>
+    /// <returns>The resulting value.</returns>
     public CreateCategoryCommandValidator()
     {
         RuleFor(x => x.Name)

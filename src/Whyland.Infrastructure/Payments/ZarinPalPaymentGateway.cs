@@ -6,20 +6,7 @@ using Whyland.Infrastructure.Observability;
 
 namespace Whyland.Infrastructure.Payments;
 
-/// <summary>
-/// The ZarinPal v4 gateway, adapted from the sandbox integration used before this project (s9.8).
-/// </summary>
-/// <remarks>
-/// <para>
-/// Only the two calls the application needs are here — open an attempt and verify it — and every URL and
-/// the merchant id come from configuration, so pointing at the sandbox (the default) or at production is
-/// a settings change, never a code change.
-/// </para>
-/// <para>
-/// The amounts this application stores are Toman, so the request asks ZarinPal for <c>IRT</c> instead of
-/// converting silently; a conversion here would be a second, invisible money rule.
-/// </para>
-/// </remarks>
+/// <summary>The ZarinPal v4 gateway, adapted from the sandbox integration used before this project.</summary>
 /// <param name="configuration">Source of the merchant id and the provider endpoints.</param>
 /// <param name="httpClientFactory">Named client factory providing pooled, instrumented connections.</param>
 public sealed class ZarinPalPaymentGateway(
@@ -132,22 +119,22 @@ public sealed class ZarinPalPaymentGateway(
             return PaymentErrors.VerifyFailed();
 
         // 100: settled now. 101: already settled — both mean the money is there and the attempt is paid,
-        // which is exactly what makes a replayed callback safe (s9.10).
+        // which is exactly what makes a replayed callback safe.
         if (result.Data.Code is not (100 or 101))
             return new PaymentGatewayVerification(false, null, GetErrorMessage(result.Data.Code));
 
         return new PaymentGatewayVerification(true, result.Data.RefId.ToString(), null);
     }
 
-    /// <summary>
-    /// Rounds the stored Toman amount to the integer the provider accepts.
-    /// </summary>
+    /// <summary>Rounds the stored Toman amount to the integer the provider accepts.</summary>
     /// <param name="amount">The amount in Toman.</param>
+    /// <returns>The resulting number.</returns>
     private static long ToGatewayAmount(decimal amount) =>
         (long)Math.Round(amount, MidpointRounding.AwayFromZero);
 
     /// <summary>Turns the provider's numeric error code into a message for the log, never for the user.</summary>
     /// <param name="code">The code ZarinPal answered with.</param>
+    /// <returns>The resulting text.</returns>
     private static string GetErrorMessage(int code) => code switch
     {
         -1 => "Invalid parameters",

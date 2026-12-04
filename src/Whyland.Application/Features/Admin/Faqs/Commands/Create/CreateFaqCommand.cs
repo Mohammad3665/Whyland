@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.Faqs.Commands.Create;
 
-/// <summary>
-/// Command that creates a new FAQ from the supplied content and state,
-/// returning the identifier of the created FAQ.
-/// </summary>
+/// <summary>Command that creates a new FAQ from the supplied content and state, returning the identifier of the created FAQ.</summary>
 /// <param name="Title">The question title of the FAQ.</param>
 /// <param name="Description">The answer/description of the FAQ.</param>
 /// <param name="DisplayOrder">The display order used for sorting FAQs.</param>

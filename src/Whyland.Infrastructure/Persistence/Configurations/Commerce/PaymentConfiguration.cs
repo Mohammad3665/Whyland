@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Commerce;
 
-/// <summary>
-/// Maps a payment attempt against an order, including its gateway tracking number (s5.7).
-/// </summary>
+/// <summary>Maps a payment attempt against an order, including its gateway tracking number.</summary>
 public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 {
+    /// <summary>Maps <see cref="Payment"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Payment> builder)
     {
         builder.ToTable("Payments", SchemaConstants.Commerce);
@@ -14,7 +14,7 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(x => x.PaymentMethod)
             .IsRequired();
 
-        // Money columns must be decimal-compatible, never float/double (s7.2.4)
+        // Money columns must be decimal-compatible, never float/double
         builder.Property(x => x.Amount)
             .HasPrecision(18, 2);
 
@@ -36,12 +36,12 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.HasIndex(x => x.Status);
 
-        // The gateway reference must be unique when present (s5.7)
+        // The gateway reference must be unique when present
         builder.HasIndex(x => x.TrackingNumber)
             .IsUnique()
             .HasFilter($"\"{nameof(Payment.TrackingNumber)}\" IS NOT NULL");
 
-        // The callback is resolved by the provider's handle, so it must be unique when present (s9.10)
+        // The callback is resolved by the provider's handle, so it must be unique when present
         builder.HasIndex(x => x.Authority)
             .IsUnique()
             .HasFilter($"\"{nameof(Payment.Authority)}\" IS NOT NULL");

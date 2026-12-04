@@ -6,33 +6,17 @@ using Microsoft.AspNetCore.Http;
 
 namespace Whyland.Web.Common.Sanitization;
 
-/// <summary>
-/// Cleans every value that arrives from a browser before it reaches a handler (s7.2.2, s15.1.5).
-/// </summary>
-/// <remarks>
-/// Two profiles, one helper. <b>Plain text</b> is the default for anything the user types: tags are
-/// removed while the words are kept, so a pasted "<c>&lt;b&gt;bold&lt;/b&gt;</c>" stores "bold" and a
-/// pasted script stores nothing. <b>Rich HTML</b> is selected per property with
-/// <see cref="RichTextAttribute"/> and keeps the subset of markup the admin editor produces, because
-/// course descriptions and articles are meant to be rendered as markup on the public site.
-/// <para>
-/// The walk is bounded and cycle-safe: only this project's own input types are entered (form classes,
-/// view models and the commands built from them), never framework or domain objects, so sanitizing a
-/// page model cannot touch an entity that was loaded for display.
-/// </para>
-/// </remarks>
+/// <summary>Cleans every value that arrives from a browser before it reaches a handler.</summary>
 public sealed class InputSanitizer
 {
     /// <summary>How deep the walk may descend into nested form objects.</summary>
     private const int MaxDepth = 8;
 
+    #region Helpers
     /// <summary>The property walker is reflection-heavy, so each type's list is computed once.</summary>
     private static readonly ConcurrentDictionary<Type, PropertyInfo[]> WritableProperties = new();
 
-    /// <summary>
-    /// Properties whose value is a credential rather than content. Rewriting one would change what the
-    /// user typed, so they are handed on untouched (their length and shape are validated elsewhere).
-    /// </summary>
+    /// <summary>Properties whose value is a credential rather than content. Rewriting one would change what the user typed, so they are handed on untouched (their length and shape are validated elsewhere).</summary>
     private static readonly string[] CredentialNameFragments =
     [
         "password", "confirm", "code", "otp", "token", "ticket", "secret", "hash", "signature",
@@ -41,12 +25,15 @@ public sealed class InputSanitizer
     private readonly HtmlSanitizer _plainText;
     private readonly HtmlSanitizer _richText;
 
+    #region Construction
     /// <summary>Creates the two profiles once, for the lifetime of the application.</summary>
+    /// <returns>The resulting value.</returns>
     public InputSanitizer()
     {
         _plainText = CreatePlainTextSanitizer();
         _richText = CreateRichHtmlSanitizer();
     }
+    #endregion
 
     /// <summary>Reduces a value to its text, dropping every tag it contains.</summary>
     /// <param name="value">The submitted value, or null when the field was not filled.</param>
@@ -60,10 +47,7 @@ public sealed class InputSanitizer
     public string? SanitizeHtml(string? value) =>
         string.IsNullOrEmpty(value) ? value : _richText.Sanitize(value);
 
-    /// <summary>
-    /// Sanitizes one bound value: a string is cleaned, a form object is walked in place, and anything
-    /// else (numbers, files, framework types) is returned unchanged.
-    /// </summary>
+    /// <summary>Sanitizes one bound value: a string is cleaned, a form object is walked in place, and anything else (numbers, files, framework types) is returned unchanged.</summary>
     /// <param name="value">The action argument or bound member.</param>
     /// <returns>The sanitized replacement for strings, otherwise the same instance.</returns>
     public object? SanitizeValue(object? value)
@@ -150,20 +134,17 @@ public sealed class InputSanitizer
         }
     }
 
-    /// <summary>
-    /// True when the name belongs to a credential, which must keep the exact value the user typed.
-    /// </summary>
+    /// <summary>True when the name belongs to a credential, which must keep the exact value the user typed.</summary>
     /// <param name="name">A property or field name.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool IsCredentialName(string? name) =>
         !string.IsNullOrEmpty(name)
         && CredentialNameFragments.Any(fragment =>
             name.Contains(fragment, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>
-    /// True for the types this walk may enter: the form objects and view models of the web project and
-    /// the commands built from them. Framework, domain and injected service objects are left alone.
-    /// </summary>
+    /// <summary>True for the types this walk may enter: the form objects and view models of the web project and the commands built from them. Framework, domain and injected service objects are left alone.</summary>
     /// <param name="type">The type to test.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool CarriesUserInput(Type type) =>
         !type.IsPointer
         && !type.IsAbstract
@@ -172,6 +153,7 @@ public sealed class InputSanitizer
 
     /// <summary>Collects the properties that can be read and written, ignoring indexers.</summary>
     /// <param name="type">The type to inspect.</param>
+    /// <returns>The resulting value.</returns>
     private static PropertyInfo[] FindWritableProperties(Type type) =>
         type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.CanRead
@@ -179,11 +161,8 @@ public sealed class InputSanitizer
                                && property.GetIndexParameters().Length == 0)
             .ToArray();
 
-    /// <summary>
-    /// The plain-text profile: no tag and no attribute survives, while the words inside a harmless tag
-    /// are kept. The contents of script and style elements are dropped, because they are code rather
-    /// than text and would otherwise be stored as visible junk.
-    /// </summary>
+    /// <summary>The plain-text profile: no tag and no attribute survives, while the words inside a harmless tag are kept.</summary>
+    /// <returns>The resulting value.</returns>
     private static HtmlSanitizer CreatePlainTextSanitizer()
     {
         var sanitizer = new HtmlSanitizer { KeepChildNodes = true };
@@ -203,11 +182,8 @@ public sealed class InputSanitizer
         return sanitizer;
     }
 
-    /// <summary>
-    /// The rich-HTML profile: the markup the admin editor can produce, with no scripts, no event
-    /// handlers and no <c>javascript:</c> URLs. Images may carry a <c>data:image/…</c> source because
-    /// the editor inlines a pasted picture that way, and nothing else may.
-    /// </summary>
+    /// <summary>The rich-HTML profile: the markup the admin editor can produce, with no scripts, no event handlers and no <c>javascript:</c> URLs.</summary>
+    /// <returns>The resulting value.</returns>
     private static HtmlSanitizer CreateRichHtmlSanitizer()
     {
         var sanitizer = new HtmlSanitizer { KeepChildNodes = true };
@@ -275,4 +251,5 @@ public sealed class InputSanitizer
 
         return sanitizer;
     }
+    #endregion
 }

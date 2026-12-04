@@ -2,16 +2,10 @@ using Whyland.Shared.Dtos.Catalog.Episode;
 
 namespace Whyland.Domain.Model.Catalog.Episode.Repositories;
 
-/// <summary>
-/// Query-side repository for the <see cref="Episode"/> aggregate.
-/// Implemented with Dapper for lightweight, non-tracked read queries.
-/// </summary>
+/// <summary>Query-side repository for the <see cref="Episode"/> aggregate. Implemented with Dapper for lightweight, non-tracked read queries.</summary>
 public interface IEpisodeQueryRepository
 {
-    /// <summary>
-    /// Returns every live episode of a section with its attachment count and video state, ordered by
-    /// DisplayOrder.
-    /// </summary>
+    /// <summary>Returns every live episode of a section with its attachment count and video state, ordered by DisplayOrder.</summary>
     /// <param name="sectionId">The section whose episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>Read-only list of episodes ordered by DisplayOrder.</returns>
@@ -20,6 +14,7 @@ public interface IEpisodeQueryRepository
     /// <summary>Returns the soft-deleted episodes of one section, newest deletion first.</summary>
     /// <param name="sectionId">The section whose trashed episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     Task<IReadOnlyList<EpisodeTrashItemDto>> GetDeletedAsync(
         CourseSectionId sectionId,
         CancellationToken ct = default);
@@ -36,28 +31,19 @@ public interface IEpisodeQueryRepository
     /// <returns>The episode identifier, its section, its course and its title, or null.</returns>
     Task<EpisodeHeaderInfoDto?> GetHeaderInfoAsync(EpisodeId episodeId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Resolves the playback inputs of one episode: its course, the stored video key, the duration and
-    /// the free-preview flag (s7.7.3, s8.1.5).
-    /// </summary>
+    /// <summary>Resolves the playback inputs of one episode: its course, the stored video key, the duration and the free-preview flag.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The playback inputs, or null when no such live episode exists.</returns>
     Task<EpisodePlaybackInfoDto?> GetPlaybackInfoAsync(EpisodeId episodeId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Resolves the access inputs of one episode without reading its file path: used for attachment
-    /// downloads, which never inherit the free-preview exemption (s8.2.1).
-    /// </summary>
+    /// <summary>Resolves the access inputs of one episode without reading its file path: used for attachment downloads, which never inherit the free-preview exemption.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The access inputs, or null when no such live episode exists.</returns>
     Task<EpisodeAccessInfoDto?> GetAccessInfoAsync(EpisodeId episodeId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Checks whether the user is entitled to the course through a purchase or an explicit instructor
-    /// assignment (s7.7.4.3, s8.5).
-    /// </summary>
+    /// <summary>Checks whether the user is entitled to the course through a purchase or an explicit instructor assignment.</summary>
     /// <param name="courseId">The course being checked.</param>
     /// <param name="userId">The authenticated user's identifier; anonymous callers are refused before this point.</param>
     /// <param name="ct">Cancellation token.</param>

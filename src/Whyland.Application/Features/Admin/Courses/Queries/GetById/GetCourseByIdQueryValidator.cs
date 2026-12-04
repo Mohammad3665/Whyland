@@ -4,6 +4,7 @@ namespace Whyland.Application.Features.Admin.Courses.Queries.GetById;
 public sealed class GetCourseByIdQueryValidator : AbstractValidator<GetCourseByIdQuery>
 {
     /// <summary>Configures the validation rule for the course identifier.</summary>
+    /// <returns>The resulting value.</returns>
     public GetCourseByIdQueryValidator()
     {
         RuleFor(x => x.Id.Value)

@@ -8,11 +8,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Blog.BlogCategories;
 
-/// <summary>
-/// «سطل اشغال دسته‌بندی‌های مقالات» page: the same table, filter picker and details modal as the live
-/// listing, restricted to the soft-deleted categories. Each row can be restored or permanently
-/// deleted.
-/// </summary>
+/// <summary>«سطل اشغال دسته‌بندی‌های مقالات» page: the same table, filter picker and details modal as the live listing, restricted to the soft-deleted categories. Each row can be restored or permanently deleted.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler.</param>
 [HasPermission(Permissions.BlogCategories.View)]
@@ -51,6 +47,7 @@ public class TrashModel(
 
     /// <summary>Returns the fields the trash table can be filtered or sorted on.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogCategoryFilterFieldsQuery(), ct);
@@ -65,6 +62,7 @@ public class TrashModel(
     /// <summary>Returns the accounts the author filters pick from.</summary>
     /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);

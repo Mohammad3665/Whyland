@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.CourseFaqs.Queries.GetForCourse;
 
-/// <summary>
-/// Handles <see cref="GetCourseFaqsQuery"/> by loading the questions of one course through the
-/// Dapper-backed query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetCourseFaqsQuery"/> by loading the questions of one course through the Dapper-backed query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to course-FAQ query data.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
 public sealed class GetCourseFaqsQueryHandler(
@@ -11,11 +8,7 @@ public sealed class GetCourseFaqsQueryHandler(
     ILogger<GetCourseFaqsQueryHandler> logger)
     : IQueryHandler<GetCourseFaqsQuery, IReadOnlyList<CourseFaqListItemDto>>
 {
-    /// <summary>
-    /// Returns the questions ordered by DisplayOrder, or an error when the lookup fails.
-    /// Infrastructure failures are logged and masked behind a generic
-    /// <see cref="ErrorType.Unexpected"/> error instead of bubbling up as exceptions.
-    /// </summary>
+    /// <summary>Returns the questions ordered by DisplayOrder, or an error when the lookup fails.</summary>
     /// <param name="query">The query selecting the course whose questions are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The read-only list of questions, or an error.</returns>

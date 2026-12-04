@@ -1,17 +1,6 @@
 namespace Whyland.Application.Features.Auth.Password.ForgotPassword;
 
-/// <summary>
-/// Handles <see cref="ForgotPasswordConfirmCommand"/> (s5.4).
-/// <para>
-/// The code is checked first, so an account is only ever touched by someone holding a code that was
-/// issued for its number. A wrong code burns one attempt and the whole row once the limit is reached;
-/// a correct code is burned immediately so it can never be replayed.
-/// </para>
-/// <para>
-/// Recovery also clears the password-login lockout: the person has just proved ownership of the
-/// number, which is exactly what the lockout was protecting against.
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="ForgotPasswordConfirmCommand"/>.</summary>
 /// <param name="unitOfWork">Provides the tracked user and OTP rows.</param>
 /// <param name="passwordHasher">Verifies the code and hashes the new password.</param>
 public sealed class ForgotPasswordConfirmCommandHandler(
@@ -20,6 +9,9 @@ public sealed class ForgotPasswordConfirmCommandHandler(
 ) : ICommandHandler<ForgotPasswordConfirmCommand>
 {
     /// <summary>Verifies the recovery code and stores the new password.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(ForgotPasswordConfirmCommand command, CancellationToken ct)
     {
         var phone = PhoneNormalizer.Normalize(command.PhoneNumber);

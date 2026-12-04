@@ -2,11 +2,7 @@ using FaqEntity = Whyland.Domain.Model.Content.Faq.Entities.Faq;
 
 namespace Whyland.Domain.Model.Content.Faq.Repositories;
 
-/// <summary>
-/// Command-side repository for the Faq aggregate.
-/// Implemented with EF Core (change tracking); persistence goes through
-/// <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.
-/// </summary>
+/// <summary>Command-side repository for the Faq aggregate. Implemented with EF Core (change tracking); persistence goes through <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.</summary>
 public interface IFaqCommandRepository
 {
     /// <summary>Returns the tracked entity, or null if not found.</summary>
@@ -31,6 +27,7 @@ public interface IFaqCommandRepository
     /// <summary>Returns one trashed FAQ, lifting the soft-delete filter.</summary>
     /// <param name="id">Faq identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<FaqEntity?> GetDeletedByIdAsync(FaqId id, CancellationToken ct = default);
 
     /// <summary>Clears the FAQ's deletion stamp.</summary>
@@ -53,11 +50,7 @@ public interface IFaqCommandRepository
     /// <param name="ct">Cancellation token.</param>
     Task ReorderAsync(IReadOnlyList<FaqId> orderedIds, CancellationToken ct = default);
 
-    /// <summary>
-    /// Stages a compaction of DisplayOrder over every live Faq so the values
-    /// form an unbroken 1..n sequence (used after a delete closes a gap);
-    /// persisted on SaveAsync.
-    /// </summary>
+    /// <summary>Stages a compaction of DisplayOrder over every live Faq so the values form an unbroken 1..n sequence (used after a delete closes a gap); persisted on SaveAsync.</summary>
     /// <param name="ct">Cancellation token.</param>
     Task RenumberAsync(CancellationToken ct = default);
 }

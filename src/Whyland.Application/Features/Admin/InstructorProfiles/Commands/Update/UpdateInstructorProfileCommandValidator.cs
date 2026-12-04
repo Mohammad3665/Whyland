@@ -6,6 +6,8 @@ namespace Whyland.Application.Features.Admin.InstructorProfiles.Commands.Update;
 /// <summary>Validates the edit form against the profile constraints.</summary>
 public sealed class UpdateInstructorProfileCommandValidator : AbstractValidator<UpdateInstructorProfileCommand>
 {
+    /// <summary>Defines the validation rules for <see cref="UpdateInstructorProfileCommand"/>.</summary>
+    /// <returns>The resulting value.</returns>
     public UpdateInstructorProfileCommandValidator()
     {
         RuleFor(x => x.Id)

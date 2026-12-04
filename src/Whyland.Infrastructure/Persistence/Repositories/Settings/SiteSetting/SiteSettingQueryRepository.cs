@@ -6,15 +6,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Settings.SiteSetting;
 
-/// <summary>
-/// Dapper query repository for the <see cref="SiteSettingEntity"/> aggregate and top-level
-/// public footer categories.
-/// </summary>
-/// <remarks>
-/// Every statement is constructed exclusively through <see cref="DapperFluentQueryBuilder{TEntity}"/>
-/// so schema names, quoted identifiers, soft-delete guards and parameters remain consistent with
-/// the rest of the Infrastructure read layer without hand-written SQL strings.
-/// </remarks>
+/// <summary>Dapper query repository for the <see cref="SiteSettingEntity"/> aggregate and top-level public footer categories.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -37,10 +29,8 @@ public sealed class SiteSettingQueryRepository(NpgsqlDataSource dataSource) : IS
     /// <summary>Alias used when joining the user who originally created a setting row.</summary>
     private const string CreatedByAlias = "cb";
 
-    /// <summary>
-    /// SQL expression selecting the display name (full name or fallback phone number) of the
-    /// account that most recently updated — or initially seeded — each setting entry.
-    /// </summary>
+    /// <summary>SQL expression selecting the display name (full name or fallback phone number) of the account that most recently updated — or initially seeded — each setting entry.</summary>
+    /// <returns>The resulting value.</returns>
     private const string LastModifiedByNameExpression = $$"""
         COALESCE(
             NULLIF(TRIM(CONCAT({{UpdatedByAlias}}."FirstName", ' ', {{UpdatedByAlias}}."LastName")), ''),
@@ -53,14 +43,7 @@ public sealed class SiteSettingQueryRepository(NpgsqlDataSource dataSource) : IS
 
     #region Queries
 
-    /// <summary>
-    /// Returns every non-deleted setting entry belonging to <paramref name="group"/> along with
-    /// the resolved display name of the actor who last modified it.
-    /// </summary>
-    /// <remarks>
-    /// Uses two left joins onto the users table so both newly seeded rows (with only
-    /// <c>CreatedBy</c>) and edited rows (with <c>UpdatedBy</c>) resolve cleanly in one pass.
-    /// </remarks>
+    /// <summary>Returns every non-deleted setting entry belonging to <paramref name="group"/> along with the resolved display name of the actor who last modified it.</summary>
     /// <param name="group">The admin configuration section being viewed or edited.</param>
     /// <param name="ct">A token to cancel the database operation.</param>
     /// <returns>Ordered list of setting records in the requested group.</returns>
@@ -87,13 +70,7 @@ public sealed class SiteSettingQueryRepository(NpgsqlDataSource dataSource) : IS
             .OrderBy(x => x.Id)
             .GetAllAsync<SiteSettingItemDto>(dataSource, ct);
 
-    /// <summary>
-    /// Returns all active settings flagged with <see cref="SiteSettingEntity.IsPublic"/> enabled.
-    /// </summary>
-    /// <remarks>
-    /// Soft-delete filtering is applied automatically by <see cref="DapperFluentQueryBuilder{TEntity}"/>
-    /// because <see cref="SiteSettingEntity"/> implements <c>ISoftDeletable</c>.
-    /// </remarks>
+    /// <summary>Returns all active settings flagged with <see cref="SiteSettingEntity.IsPublic"/> enabled.</summary>
     /// <param name="ct">A token to cancel the database operation.</param>
     /// <returns>All public setting key/value pairs ordered deterministically by identifier.</returns>
     public Task<IReadOnlyList<SiteSettingPublicItemDto>> GetAllPublicAsync(
@@ -108,14 +85,7 @@ public sealed class SiteSettingQueryRepository(NpgsqlDataSource dataSource) : IS
             .OrderBy(x => x.Id)
             .GetAllAsync<SiteSettingPublicItemDto>(dataSource, ct);
 
-    /// <summary>
-    /// Returns up to <see cref="ISiteSettingQueryRepository.MaxFooterCategories"/> active, top-level
-    /// course categories (<c>ParentId IS NULL</c>) ordered by display weight for the public site footer navigation.
-    /// </summary>
-    /// <remarks>
-    /// Soft-deleted and inactive categories are excluded so public footer links always point to live
-    /// root categories.
-    /// </remarks>
+    /// <summary>Returns up to <see cref="ISiteSettingQueryRepository.MaxFooterCategories"/> active, top-level course categories (<c>ParentId IS NULL</c>) ordered by display weight for the public site footer navigation.</summary>
     /// <param name="ct">A token to cancel the database operation.</param>
     /// <returns>Ordered list of at most five root category identifiers and display names.</returns>
     public Task<IReadOnlyList<FooterCategoryLinkDto>> GetFooterCategoriesAsync(

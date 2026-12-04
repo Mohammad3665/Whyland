@@ -16,14 +16,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Dashboard;
 
-/// <summary>
-/// Dapper-backed analytical repository powering the admin Sales Report page with date-ranged KPIs,
-/// Jalali daily/monthly revenue series, course rankings, coupon impact, and gateway splits.
-/// </summary>
-/// <remarks>
-/// Executes three fluent queries via <see cref="DapperFluentQueryBuilder{TEntity}"/> inside one
-/// <see cref="DapperSqlBatch"/> round-trip over orders, paid order items, and payment attempts.
-/// </remarks>
+/// <summary>Dapper-backed analytical repository powering the admin Sales Report page with date-ranged KPIs, Jalali daily/monthly revenue series, course rankings, coupon impact, and gateway splits.</summary>
 /// <param name="dataSource">Pooled <see cref="NpgsqlDataSource"/> used to open PostgreSQL connections.</param>
 public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : ISalesReportQueryRepository
 {
@@ -67,14 +60,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
 
     #region Queries
 
-    /// <summary>
-    /// Computes sales KPIs, Jalali timeline buckets, top courses, coupon performance, payment breakdown,
-    /// and order rows for the inclusive date window [<paramref name="fromDate"/> .. <paramref name="toDate"/>].
-    /// </summary>
-    /// <remarks>
-    /// Computes gross revenue as collected net revenue plus coupon discounts on paid orders so coupon impact
-    /// stays transparent across multi-course checkouts.
-    /// </remarks>
+    /// <summary>Computes sales KPIs, Jalali timeline buckets, top courses, coupon performance, payment breakdown, and order rows for the inclusive date window [<paramref name="fromDate"/> ..</summary>
     /// <param name="fromDate">Inclusive start calendar date in UTC.</param>
     /// <param name="toDate">Inclusive end calendar date in UTC.</param>
     /// <param name="paidOnlyInOrderTable">When <see langword="true"/>, returns only paid orders in the detailed order ledger list.</param>
@@ -132,9 +118,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
 
     #region Query builders
 
-    /// <summary>
-    /// Builds the fluent query loading non-deleted orders with buyer, coupon, and latest payment method info.
-    /// </summary>
+    /// <summary>Builds the fluent query loading non-deleted orders with buyer, coupon, and latest payment method info.</summary>
     /// <param name="fromUtc">Inclusive lower UTC bound on <c>Order.CreatedAt</c>.</param>
     /// <param name="toUtcExclusive">Exclusive upper UTC bound on <c>Order.CreatedAt</c>.</param>
     /// <returns>Configured <see cref="IDapperFluentQueryBuilder"/> targeting <c>commerce.Orders</c>.</returns>
@@ -162,9 +146,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
             .TieBreakBy(x => x.Id);
     }
 
-    /// <summary>
-    /// Builds the fluent query loading purchased course lines belonging to non-deleted paid orders in range.
-    /// </summary>
+    /// <summary>Builds the fluent query loading purchased course lines belonging to non-deleted paid orders in range.</summary>
     /// <param name="fromUtc">Inclusive lower UTC bound on parent order creation timestamp.</param>
     /// <param name="toUtcExclusive">Exclusive upper UTC bound on parent order creation timestamp.</param>
     /// <returns>Configured <see cref="IDapperFluentQueryBuilder"/> targeting <c>commerce.OrderItems</c>.</returns>
@@ -185,9 +167,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
             .SelectFrom<CourseEntity>(c => c.Slug, nameof(OrderItemReportRow.CourseSlug));
     }
 
-    /// <summary>
-    /// Builds the fluent query loading payment gateway attempts tied to non-deleted orders in range.
-    /// </summary>
+    /// <summary>Builds the fluent query loading payment gateway attempts tied to non-deleted orders in range.</summary>
     /// <param name="fromUtc">Inclusive lower UTC bound on parent order creation timestamp.</param>
     /// <param name="toUtcExclusive">Exclusive upper UTC bound on parent order creation timestamp.</param>
     /// <returns>Configured <see cref="IDapperFluentQueryBuilder"/> targeting <c>commerce.Payments</c>.</returns>
@@ -208,9 +188,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
 
     #region Aggregation helpers
 
-    /// <summary>
-    /// Computes financial totals and status breakdown counters over all orders in the window.
-    /// </summary>
+    /// <summary>Computes financial totals and status breakdown counters over all orders in the window.</summary>
     /// <param name="orderRows">Raw order rows retrieved from the database.</param>
     /// <returns>Populated <see cref="AdminSalesReportKpiDto"/> summary.</returns>
     private static AdminSalesReportKpiDto ComputeKpis(IReadOnlyList<OrderReportRow> orderRows)
@@ -258,9 +236,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
             averageOrder);
     }
 
-    /// <summary>
-    /// Partitions paid order revenue and discounts into daily Jalali buckets across [<paramref name="fromDate"/> .. <paramref name="toDate"/>].
-    /// </summary>
+    /// <summary>Partitions paid order revenue and discounts into daily Jalali buckets across [<paramref name="fromDate"/> .. <paramref name="toDate"/>].</summary>
     /// <param name="fromDate">Inclusive start calendar date.</param>
     /// <param name="toDate">Inclusive end calendar date.</param>
     /// <param name="orderRows">Raw order rows retrieved from the database.</param>
@@ -306,9 +282,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
         return points;
     }
 
-    /// <summary>
-    /// Partitions paid order revenue and discounts into monthly Jalali buckets covering [<paramref name="fromDate"/> .. <paramref name="toDate"/>].
-    /// </summary>
+    /// <summary>Partitions paid order revenue and discounts into monthly Jalali buckets covering [<paramref name="fromDate"/> .. <paramref name="toDate"/>].</summary>
     /// <param name="fromDate">Inclusive start calendar date.</param>
     /// <param name="toDate">Inclusive end calendar date.</param>
     /// <param name="orderRows">Raw order rows retrieved from the database.</param>
@@ -370,9 +344,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
         return points;
     }
 
-    /// <summary>
-    /// Aggregates paid course line items into a top-performing courses ranking.
-    /// </summary>
+    /// <summary>Aggregates paid course line items into a top-performing courses ranking.</summary>
     /// <param name="itemRows">Purchased line rows joined from paid orders.</param>
     /// <returns>Top courses ordered by gross item revenue descending.</returns>
     private static List<AdminSalesReportCourseDto> AggregateTopCourses(IReadOnlyList<OrderItemReportRow> itemRows)
@@ -391,9 +363,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
             .ToList();
     }
 
-    /// <summary>
-    /// Aggregates promotional coupon usage and attributed revenue across paid orders.
-    /// </summary>
+    /// <summary>Aggregates promotional coupon usage and attributed revenue across paid orders.</summary>
     /// <param name="orderRows">Raw order rows retrieved from the database.</param>
     /// <returns>Top redeemed coupons ordered by usage count and total discount granted.</returns>
     private static List<AdminSalesReportCouponDto> AggregateTopCoupons(IReadOnlyList<OrderReportRow> orderRows)
@@ -413,9 +383,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
             .ToList();
     }
 
-    /// <summary>
-    /// Summarizes payment attempts and settled totals grouped by <see cref="PaymentMethod"/>.
-    /// </summary>
+    /// <summary>Summarizes payment attempts and settled totals grouped by <see cref="PaymentMethod"/>.</summary>
     /// <param name="paymentRows">Payment attempt rows in the selected date window.</param>
     /// <returns>Per-gateway summaries ordered by settled revenue descending.</returns>
     private static List<AdminSalesReportPaymentMethodDto> AggregatePaymentMethods(IReadOnlyList<PaymentReportRow> paymentRows)
@@ -446,9 +414,7 @@ public sealed class SalesReportQueryRepository(NpgsqlDataSource dataSource) : IS
             .ToList();
     }
 
-    /// <summary>
-    /// Projects raw database order rows into presentation-ready ledger DTOs.
-    /// </summary>
+    /// <summary>Projects raw database order rows into presentation-ready ledger DTOs.</summary>
     /// <param name="orderRows">Raw order rows ordered newest first.</param>
     /// <param name="paidOnly">When <see langword="true"/>, omits non-paid orders from the returned ledger list.</param>
     /// <returns>Filtered list of <see cref="AdminSalesReportOrderRowDto"/> items.</returns>

@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Catalog.CourseFaq;
 
-/// <summary>
-/// Read model representing one question shown under the FAQ section of a course.
-/// </summary>
+/// <summary>Read model representing one question shown under the FAQ section of a course.</summary>
 /// <param name="Id">The unique identifier of the question.</param>
 /// <param name="CourseId">The course the question belongs to.</param>
 /// <param name="Title">The question text.</param>

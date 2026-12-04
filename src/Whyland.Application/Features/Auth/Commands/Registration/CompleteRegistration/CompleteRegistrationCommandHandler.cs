@@ -5,11 +5,7 @@ using Whyland.Application.Common.Observability;
 
 namespace Whyland.Application.Features.Auth.Commands.Registration.CompleteRegistration;
 
-/// <summary>
-/// Handles <see cref="CompleteRegistrationCommand"/>: consumes the single-use registration
-/// ticket (proving the phone was verified), creates the account, optionally stores a hashed
-/// password, and returns the identity for the web layer to issue a cookie (s5.3, s5.1.1).
-/// </summary>
+/// <summary>Handles <see cref="CompleteRegistrationCommand"/>: consumes the single-use registration ticket (proving the phone was verified), creates the account, optionally stores a hashed password, and returns the identity for the web layer to issue a cookie.</summary>
 /// <param name="unitOfWork">Provides User persistence.</param>
 /// <param name="passwordHasher">Hashes the optional password (never stored in plaintext).</param>
 /// <param name="tickets">Consumes the single-use registration ticket.</param>
@@ -20,6 +16,9 @@ public sealed class CompleteRegistrationCommandHandler(
 ) : ICommandHandler<CompleteRegistrationCommand, AuthenticatedUserDto>
 {
     /// <summary>Creates the account from a valid ticket and returns the authenticated user, or an error.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<AuthenticatedUserDto>> Handle(CompleteRegistrationCommand command, CancellationToken ct)
     {
         using var activity = WhylandTelemetry.Auth.StartActivity("auth.registration.complete");
@@ -34,7 +33,7 @@ public sealed class CompleteRegistrationCommandHandler(
         if (existing is not null)
             return UserErrors.RegistrationConflict();
 
-        // A password is stored only when the user chose one; otherwise OTP-only (s5.1.1).
+        // A password is stored only when the user chose one; otherwise OTP-only.
         // The entity trims the names and enforces the column sizes, so they are passed as typed.
         var created = User.Create(
             command.FirstName,

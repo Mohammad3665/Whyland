@@ -1,17 +1,17 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Commerce;
 
-/// <summary>
-/// Maps the payable course order entity (s5.5).
-/// </summary>
+/// <summary>Maps the payable course order entity.</summary>
 public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 {
+    /// <summary>Maps <see cref="Order"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Order> builder)
     {
         builder.ToTable("Orders", SchemaConstants.Commerce);
 
         #region Properties
 
-        // Money columns must be decimal-compatible, never float/double (s7.2.4)
+        // Money columns must be decimal-compatible, never float/double
         builder.Property(x => x.TotalAmount)
             .HasPrecision(18, 2);
 
@@ -42,7 +42,7 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Removing a coupon must not remove the historical orders that used it (s5.6)
+        // Removing a coupon must not remove the historical orders that used it
         builder.HasOne(x => x.Coupon)
             .WithMany(x => x.Orders)
             .HasForeignKey(x => x.CouponId)

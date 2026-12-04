@@ -5,20 +5,15 @@ using Whyland.Sms.Provider.Client;
 
 namespace Whyland.Sms.Provider.DependencyInjection;
 
-/// <summary>
-/// Registers the SMS service client: options binding, the Refit typed client, and the
-/// result-mapping facade (s11.3.8.1).
-/// </summary>
+/// <summary>Registers the SMS service client: options binding, the Refit typed client, and the result-mapping facade.</summary>
 public static class SmsProviderServiceCollectionExtensions
 {
-    /// <summary>
-    /// Adds <see cref="ISmsApiClient"/> and <see cref="SmsProviderClient"/> using the
-    /// configuration section that holds BaseUrl, ApiKey and TimeoutSeconds.
-    /// </summary>
+    /// <summary>Adds <see cref="ISmsApiClient"/> and <see cref="SmsProviderClient"/> using the configuration section that holds BaseUrl, ApiKey and TimeoutSeconds.</summary>
     /// <param name="services">Service collection to populate.</param>
     /// <param name="configuration">Application configuration.</param>
     /// <param name="sectionName">Section name; defaults to "SmsProvider".</param>
     /// <exception cref="InvalidOperationException">Thrown when the base URL is missing or not absolute.</exception>
+    /// <returns>The resulting value.</returns>
     public static IServiceCollection AddWhylandSmsProvider(
         this IServiceCollection services,
         IConfiguration configuration,

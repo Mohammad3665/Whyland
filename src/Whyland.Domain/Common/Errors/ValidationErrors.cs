@@ -1,13 +1,6 @@
 namespace Whyland.Domain.Common.Errors;
 
-/// <summary>
-/// The codes FluentValidation rules attach to shape failures (empty, too long, bad format, out of range).
-/// <para>
-/// Shape errors stay in the validators — that is where the bound value is — but they report one of these
-/// codes instead of a sentence, so a client sees the same code whether the rule was checked at the edge
-/// or enforced by the aggregate. The numbers a message needs travel as arguments.
-/// </para>
-/// </summary>
+/// <summary>The codes FluentValidation rules attach to shape failures (empty, too long, bad format, out of range).</summary>
 public static class ValidationErrors
 {
     /// <summary>Several field failures were aggregated into a single error; the list is in <c>Errors</c>.</summary>

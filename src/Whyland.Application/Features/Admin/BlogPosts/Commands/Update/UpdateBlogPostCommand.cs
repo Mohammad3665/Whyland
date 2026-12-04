@@ -1,10 +1,6 @@
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Update;
 
-/// <summary>
-/// Command that updates an existing blog post: its content and metadata, its category, its position
-/// and state, and — when a new file was chosen — its cover image. The author is deliberately absent:
-/// it belongs to the account that created the post and is never rewritten by an editor.
-/// </summary>
+/// <summary>Command that updates an existing blog post: its content and metadata, its category, its position and state, and — when a new file was chosen — its cover image.</summary>
 /// <param name="Id">The identifier of the post to update.</param>
 /// <param name="Title">The new title.</param>
 /// <param name="ShortDescription">The new listing excerpt.</param>

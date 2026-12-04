@@ -12,14 +12,7 @@ using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.Use
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Dashboard;
 
-/// <summary>
-/// Dapper-backed read repository supplying real-time KPI statistics, trailing six-month
-/// Jalali sales metrics, and recent order and user feeds for the admin dashboard.
-/// </summary>
-/// <remarks>
-/// Every statement is constructed exclusively via <see cref="DapperFluentQueryBuilder{TEntity}"/>
-/// and executed inside a single <see cref="DapperSqlBatch"/> round-trip.
-/// </remarks>
+/// <summary>Dapper-backed read repository supplying real-time KPI statistics, trailing six-month Jalali sales metrics, and recent order and user feeds for the admin dashboard.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled PostgreSQL connections.</param>
 public sealed class AdminDashboardQueryRepository(NpgsqlDataSource dataSource) : IAdminDashboardQueryRepository
 {
@@ -57,10 +50,7 @@ public sealed class AdminDashboardQueryRepository(NpgsqlDataSource dataSource) :
 
     #region Queries
 
-    /// <summary>
-    /// Reads all KPI counters, monthly Jalali revenue points, latest orders, and latest users
-    /// in a single batched database round-trip.
-    /// </summary>
+    /// <summary>Reads all KPI counters, monthly Jalali revenue points, latest orders, and latest users in a single batched database round-trip.</summary>
     /// <param name="utcNow">Current UTC timestamp used as the baseline for rolling windows and Jalali buckets.</param>
     /// <param name="ct">A token to cancel the asynchronous query.</param>
     /// <returns>The populated <see cref="AdminDashboardDto"/> snapshot.</returns>
@@ -220,9 +210,7 @@ public sealed class AdminDashboardQueryRepository(NpgsqlDataSource dataSource) :
 
     #region Helpers
 
-    /// <summary>
-    /// Computes the chronological list of trailing Persian calendar (Jalali) year/month pairs ending at <paramref name="utcNow"/>.
-    /// </summary>
+    /// <summary>Computes the chronological list of trailing Persian calendar (Jalali) year/month pairs ending at <paramref name="utcNow"/>.</summary>
     /// <param name="utcNow">Current UTC timestamp.</param>
     /// <param name="monthsCount">Number of months to include.</param>
     /// <returns>Chronologically ordered Jalali month descriptors.</returns>
@@ -251,9 +239,7 @@ public sealed class AdminDashboardQueryRepository(NpgsqlDataSource dataSource) :
         return buckets;
     }
 
-    /// <summary>
-    /// Sums settled order amounts into each corresponding Jalali calendar month bucket.
-    /// </summary>
+    /// <summary>Sums settled order amounts into each corresponding Jalali calendar month bucket.</summary>
     /// <param name="buckets">Ordered target Jalali months.</param>
     /// <param name="salesPoints">Paid order points retrieved from the database.</param>
     /// <returns>Monthly sales DTOs preserving chronological order.</returns>
@@ -280,9 +266,7 @@ public sealed class AdminDashboardQueryRepository(NpgsqlDataSource dataSource) :
             .ToList();
     }
 
-    /// <summary>
-    /// Combines first and last names cleanly, falling back to an em-dash placeholder when both are blank.
-    /// </summary>
+    /// <summary>Combines first and last names cleanly, falling back to an em-dash placeholder when both are blank.</summary>
     /// <param name="firstName">Customer or user given name.</param>
     /// <param name="lastName">Customer or user family name.</param>
     /// <returns>Trimmed full name or fallback dash.</returns>

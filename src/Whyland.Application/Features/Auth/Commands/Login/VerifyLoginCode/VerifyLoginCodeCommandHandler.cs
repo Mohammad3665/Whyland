@@ -5,19 +5,7 @@ using Whyland.Application.Common.Observability;
 
 namespace Whyland.Application.Features.Auth.Commands.Login.VerifyLoginCode;
 
-/// <summary>
-/// Handles <see cref="VerifyLoginCodeCommand"/>: validates the code against the stored hash,
-/// enforces expiry and attempt limits, and marks the code used (s5.1.4).
-/// <para>
-/// The verified phone then resolves to exactly one of two outcomes:
-/// <list type="bullet">
-///   <item><description>An existing, active account → stamps LastLoginAt and returns the
-///   <see cref="AuthenticatedUserDto"/> for the web layer to issue a cookie.</description></item>
-///   <item><description>A brand-new phone → issues a single-use <see cref="IRegistrationTicketService"/>
-///   ticket so the client can complete registration in a second step (s5.3).</description></item>
-/// </list>
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="VerifyLoginCodeCommand"/>: validates the code against the stored hash, enforces expiry and attempt limits, and marks the code used.</summary>
 /// <param name="unitOfWork">Provides OTP and User persistence.</param>
 /// <param name="passwordHasher">Verifies the code against its stored hash.</param>
 /// <param name="tickets">Issues the registration ticket for newly-seen phones.</param>
@@ -28,10 +16,13 @@ public sealed class VerifyLoginCodeCommandHandler(
 ) : ICommandHandler<VerifyLoginCodeCommand, VerifyLoginResultDto>
 {
     /// <summary>Verifies the login code and returns either the signed-in user or a registration ticket.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<VerifyLoginResultDto>> Handle(VerifyLoginCodeCommand command, CancellationToken ct)
     {
         // One span per sign-in attempt: the trace then shows whether the code was rejected before
-        // any account was resolved, and links the outcome to the rest of the request (s14.3).
+        // any account was resolved, and links the outcome to the rest of the request.
         using var activity = WhylandTelemetry.Auth.StartActivity("auth.login.verify");
 
         // Normalized, not merely trimmed: the code row was stored under the canonical spelling, so
@@ -59,7 +50,7 @@ public sealed class VerifyLoginCodeCommandHandler(
 
         var user = await unitOfWork.UserQueryRepository.GetByPhoneAsync(phone, ct);
 
-        // Existing but deactivated account must never authenticate (s5.1.3).
+        // Existing but deactivated account must never authenticate.
         if (user is not null && !user.IsActive)
             return UserErrors.InvalidOtp();
 

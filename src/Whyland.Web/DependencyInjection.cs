@@ -5,17 +5,12 @@ using Whyland.Web.Common.Settings;
 
 namespace Whyland.Web;
 
-/// <summary>
-/// Composition root for the Presentation layer.
-/// Registers presentation-only services such as the dynamic permission-based
-/// authorization policy provider and the permission authorization handler.
-/// </summary>
+/// <summary>Composition root for the Presentation layer. Registers presentation-only services such as the dynamic permission-based authorization policy provider and the permission authorization handler.</summary>
 public static class DependencyInjection
 {
-    /// <summary>
-    /// Registers presentation-layer services: authorization handlers and
-    /// the dynamic permission-based policy provider.
-    /// </summary>
+    /// <summary>Registers presentation-layer services: authorization handlers and the dynamic permission-based policy provider.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The resulting value.</returns>
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
         // Authorization: dynamic permission-based policies.

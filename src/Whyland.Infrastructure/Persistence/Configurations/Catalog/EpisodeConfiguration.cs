@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Catalog;
 
-/// <summary>
-/// Maps a playable video episode inside a course section (s7.7).
-/// </summary>
+/// <summary>Maps a playable video episode inside a course section.</summary>
 public sealed class EpisodeConfiguration : IEntityTypeConfiguration<Episode>
 {
+    /// <summary>Maps <see cref="Episode"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Episode> builder)
     {
         builder.ToTable("Episodes", SchemaConstants.Catalog);
@@ -24,7 +24,7 @@ public sealed class EpisodeConfiguration : IEntityTypeConfiguration<Episode>
 
         #region Indexes
 
-        // Episodes must be displayed by DisplayOrder (s7.7.2)
+        // Episodes must be displayed by DisplayOrder
         builder.HasIndex(x => new { x.SectionId, x.DisplayOrder });
 
         #endregion

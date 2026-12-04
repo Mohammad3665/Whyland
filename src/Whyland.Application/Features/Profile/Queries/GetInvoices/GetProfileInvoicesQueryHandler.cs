@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Profile.Queries.GetInvoices;
 
-/// <summary>
-/// Handles <see cref="GetProfileInvoicesQuery"/> by reading the account's invoices through the profile
-/// query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetProfileInvoicesQuery"/> by reading the account's invoices through the profile query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to profile query data.</param>
 public sealed class GetProfileInvoicesQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetProfileInvoicesQuery, IReadOnlyList<ProfileInvoiceItemDto>>

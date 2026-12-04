@@ -4,14 +4,7 @@ using Whyland.Application.Features.Profile;
 
 namespace Whyland.Application.Features.Auth.ExternalLogin;
 
-/// <summary>
-/// Handles <see cref="ExternalLoginCallbackCommand"/> (s5.4).
-/// <para>
-/// A known provider id signs the linked account in. An unknown one is provisioned on the spot —
-/// with no phone number, because the point of signing in with Google is not to enter one. The phone
-/// is collected later, and only when the user sets a password that must stay recoverable by SMS.
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="ExternalLoginCallbackCommand"/>.</summary>
 /// <param name="unitOfWork">Reads and writes the provider link, the user row, its profile and its permissions.</param>
 /// <param name="logger">The logger used when the provider picture cannot be stored.</param>
 /// <param name="storage">Stores the downloaded provider picture like a regular avatar upload.</param>
@@ -24,6 +17,9 @@ public sealed class ExternalLoginCallbackCommandHandler(
 ) : ICommandHandler<ExternalLoginCallbackCommand, AuthenticatedUserDto>
 {
     /// <summary>Returns the linked account, or the one just created for this provider identity.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<AuthenticatedUserDto>> Handle(ExternalLoginCallbackCommand command, CancellationToken ct)
     {
         using var activity = WhylandTelemetry.Auth.StartActivity("auth.login.external");
@@ -61,15 +57,11 @@ public sealed class ExternalLoginCallbackCommandHandler(
         return await AuthenticatedAsync(user, ct);
     }
 
-    /// <summary>
-    /// Creates the account a first-time Google sign-in stands for: the names and e-mail the provider
-    /// released, no phone, no password, plus the link that makes the next sign-in resolve to this row.
-    /// <para>
-    /// When the provider vouches for an address that already has an account here, that account is the
-    /// person signing in — the sign-in links to it instead of opening a second row without the e-mail
-    /// and without the profile details the person had already filled in.
-    /// </para>
-    /// </summary>
+    #region Helpers
+    /// <summary>Creates the account a first-time Google sign-in stands for: the names and e-mail the provider released, no phone, no password, plus the link that makes the next sign-in resolve to this row.</summary>
+    /// <param name="identity">The identity.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     private async Task<Result<AuthenticatedUserDto>> ProvisionAsync(ExternalIdentityDto identity, CancellationToken ct)
     {
         var email = string.IsNullOrWhiteSpace(identity.Email) ? null : identity.Email.Trim();
@@ -91,7 +83,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
             firstName = email.Split('@')[0];
 
         // No phone number and no password: this account signs in through the provider link only,
-        // and a number is asked for if and when it decides to have a password (s5.4). The address is
+        // and a number is asked for if and when it decides to have a password. The address is
         // kept because no row uses it — the branch above proved that.
         var created = User.Create(
             Clip(firstName, User.MaxFirstNameLength)!, Clip(lastName, User.MaxLastNameLength)!, email: Clip(email, User.MaxEmailLength));
@@ -141,14 +133,11 @@ public sealed class ExternalLoginCallbackCommandHandler(
         return await AuthenticatedAsync(user, ct);
     }
 
-    /// <summary>
-    /// Signs in the local account that already holds the address Google verified, by attaching the
-    /// provider link to it: the account keeps its number, its password, its roles and the profile
-    /// details the person filled in, and the next sign-in resolves to it directly.
-    /// </summary>
+    /// <summary>Signs in the local account that already holds the address Google verified, by attaching the provider link to it: the account keeps its number, its password, its roles and the profile details the person filled in, and the next sign-in resolves to it directly.</summary>
     /// <param name="user">The tracked account already using the address.</param>
     /// <param name="identity">The claims the provider released.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     private async Task<Result<AuthenticatedUserDto>> LinkAsync(
         User user,
         ExternalIdentityDto identity,
@@ -186,6 +175,9 @@ public sealed class ExternalLoginCallbackCommandHandler(
     }
 
     /// <summary>Shapes the cookie payload for a user, including its effective permissions.</summary>
+    /// <param name="user">The user.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     private async Task<Result<AuthenticatedUserDto>> AuthenticatedAsync(
         User user,
         CancellationToken ct)
@@ -193,7 +185,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
         var permissions = await unitOfWork.UserQueryRepository.GetPermissionKeysAsync(user.Id, ct);
 
         // Signed in through the provider, whether the account already existed or was provisioned by
-        // this same callback (s14.4.2).
+        // this same callback.
         Activity.Current?.SetTag("auth.method", "google");
         WhylandTelemetry.LoginSucceeded("google");
 
@@ -203,22 +195,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
             permissions);
     }
 
-    /// <summary>
-    /// Opens the profile row of an account that signs in through a provider and copies into it the
-    /// details the provider released, so a Google sign-in already has a face and a filled-in profile.
-    /// <para>
-    /// Every account gets the row, even one whose provider released nothing: the row is where the
-    /// owner's avatar, birthday and gender live, and provider sign-in used to leave the account
-    /// without one. Values are only written into fields that are still empty — what the owner entered
-    /// on the edit-profile page always wins over a claim — and a provider picture that used to be
-    /// hotlinked is replaced by the copy stored on this server.
-    /// </para>
-    /// <para>
-    /// Google's user-info carries the names, the e-mail and the picture; the birthday and the gender
-    /// come from its People API and are only present when <c>Auth:GoogleReadPersonalDetails</c> is on.
-    /// Whatever is not released stays empty for the owner to fill in.
-    /// </para>
-    /// </summary>
+    /// <summary>Opens the profile row of an account that signs in through a provider and copies into it the details the provider released, so a Google sign-in already has a face and a filled-in profile.</summary>
     /// <param name="user">The tracked account whose profile receives the details.</param>
     /// <param name="identity">The claims the provider released.</param>
     /// <param name="ct">A token to cancel the operation.</param>
@@ -313,22 +290,15 @@ public sealed class ExternalLoginCallbackCommandHandler(
         }
     }
 
-    /// <summary>
-    /// Tells whether the provider picture may still become this account's avatar: a missing row and an
-    /// empty avatar take it, and so does the provider URL an older sign-in stored, because copying it
-    /// to this server is not an override of a choice the owner made. A row whose avatar was chosen or
-    /// removed by the account itself takes nothing, which is what keeps a deleted picture deleted.
-    /// </summary>
+    /// <summary>Tells whether the provider picture may replace the account's current avatar.</summary>
     /// <param name="profile">The tracked profile row, when the account has one.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool WantsProviderAvatar(UserProfile? profile) =>
         profile is null ||
         (!profile.AvatarIsUserChoice &&
          (string.IsNullOrWhiteSpace(profile.Avatar) || IsProviderUrl(profile.Avatar)));
 
-    /// <summary>
-    /// Removes an avatar file this handler wrote that no row ended up pointing at, so a skipped or
-    /// failed write never leaves a file behind.
-    /// </summary>
+    /// <summary>Removes an avatar file this handler wrote that no row ended up pointing at, so a skipped or failed write never leaves a file behind.</summary>
     /// <param name="storedPath">The relative path of the written file, when one was written.</param>
     /// <param name="ct">A token to cancel the removal.</param>
     private async Task DiscardAvatarAsync(string? storedPath, CancellationToken ct)
@@ -341,17 +311,10 @@ public sealed class ExternalLoginCallbackCommandHandler(
             logger.LogWarning("The unused avatar file {AvatarPath} could not be removed.", storedPath);
     }
 
-    /// <summary>
-    /// The provider picture, ready to be written into the avatar column.
-    /// <para>
-    /// It is downloaded and stored on this server whenever that is possible, so the account page
-    /// serves it from the upload root: Google's URL points at a CDN that a visitor's browser may not
-    /// reach, and it is not permanent. Only when the download cannot be made is the provider URL kept
-    /// as it arrived, which is what a row stored before this step always holds.
-    /// </para>
-    /// </summary>
+    /// <summary>The provider picture, ready to be written into the avatar column.</summary>
     /// <param name="picture">The picture claim of the external identity.</param>
     /// <param name="ct">A token to cancel the download and the write.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private async Task<ProviderAvatarValue?> ProviderAvatarAsync(string? picture, CancellationToken ct)
     {
         var url = ProviderAvatar(picture);
@@ -391,21 +354,17 @@ public sealed class ExternalLoginCallbackCommandHandler(
         }
     }
 
-    /// <summary>
-    /// Tells whether a stored avatar is a URL the provider published rather than a path this server
-    /// wrote, which is how avatars were stored before the picture was downloaded and kept locally.
-    /// </summary>
+    /// <summary>Tells whether a stored avatar is a URL the provider published rather than a path this server wrote, which is how avatars were stored before the picture was downloaded and kept locally.</summary>
     /// <param name="avatar">The value in the avatar column.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool IsProviderUrl(string? avatar) =>
         avatar is not null &&
         (avatar.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
          avatar.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>
-    /// The provider picture as it can be stored: an absolute http(s) URL that fits the avatar column.
-    /// Anything else is dropped, because truncating a URL to the column length would store a broken one.
-    /// </summary>
+    /// <summary>The provider picture as it can be stored: an absolute http(s) URL that fits the avatar column. Anything else is dropped, because truncating a URL to the column length would store a broken one.</summary>
     /// <param name="picture">The picture claim of the external identity.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static string? ProviderAvatar(string? picture)
     {
         var value = picture?.Trim();
@@ -423,31 +382,28 @@ public sealed class ExternalLoginCallbackCommandHandler(
         return value.Contains("/a/default-user", StringComparison.OrdinalIgnoreCase) ? null : value;
     }
 
-    /// <summary>
-    /// The provider birthday as it can be stored: a real date that is not in the future. A birthday
-    /// the account hid its year for arrives without one and cannot be stored, so it is dropped.
-    /// </summary>
+    /// <summary>The provider birthday as it can be stored: a real date that is not in the future. A birthday the account hid its year for arrives without one and cannot be stored, so it is dropped.</summary>
     /// <param name="birthDate">The birthday claim of the external identity, when any.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static DateOnly? ProviderBirthDate(DateOnly? birthDate) =>
         birthDate is { } date && date <= DateOnly.FromDateTime(DateTime.UtcNow) ? date : null;
 
-    /// <summary>
-    /// The provider gender mapped onto the two values the profile models. Anything else — Google's
-    /// "other" or "unspecified" — is dropped rather than guessed.
-    /// </summary>
+    /// <summary>The provider gender mapped onto the two values the profile models. Anything else — Google's "other" or "unspecified" — is dropped rather than guessed.</summary>
     /// <param name="gender">The gender claim of the external identity, e.g. "male".</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static Gender? ProviderGender(string? gender) =>
         Enum.TryParse<Gender>(gender?.Trim(), ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
             ? parsed
             : null;
 
     /// <summary>Cuts a provider-supplied value to the column length instead of failing the insert.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="maxLength">The max length.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static string? Clip(string? value, int maxLength) =>
         value is null || value.Length <= maxLength ? value : value[..maxLength];
 
-    /// <summary>
-    /// What a profile sync staged for the next save.
-    /// </summary>
+    /// <summary>What a profile sync staged for the next save.</summary>
     /// <param name="Changed">True when the profile row carries a change for the next save.</param>
     /// <param name="StoredAvatar">The avatar file written by the sync, so a save that fails can remove it.</param>
     private sealed record ProfileSync(bool Changed, string? StoredAvatar)
@@ -456,10 +412,9 @@ public sealed class ExternalLoginCallbackCommandHandler(
         public static ProfileSync Nothing { get; } = new(false, StoredAvatar: null);
     }
 
-    /// <summary>
-    /// The provider picture as it can be written into the avatar column, with the file stored for it.
-    /// </summary>
+    /// <summary>The provider picture as it can be written into the avatar column, with the file stored for it.</summary>
     /// <param name="Value">The avatar value: a local relative path, or the provider URL when no copy could be made.</param>
     /// <param name="StoredPath">The relative path of the file written on this server, or null when the URL was kept.</param>
     private sealed record ProviderAvatarValue(string Value, string? StoredPath);
+    #endregion
 }

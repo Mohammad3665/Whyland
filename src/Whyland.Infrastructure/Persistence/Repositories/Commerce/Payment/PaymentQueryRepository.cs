@@ -8,9 +8,7 @@ using PaymentEntity = Whyland.Domain.Model.Commerce.Payment.Entities.Payment;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Payment;
 
-/// <summary>
-/// Dapper-backed read side of the payment administration page (s8.1, s8.2).
-/// </summary>
+/// <summary>Dapper-backed read side of the payment administration page.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class PaymentQueryRepository(NpgsqlDataSource dataSource) : IPaymentQueryRepository
 {
@@ -19,11 +17,7 @@ public sealed class PaymentQueryRepository(NpgsqlDataSource dataSource) : IPayme
 
     private const string CustomerNameColumn = """u."FirstName" || ' ' || u."LastName" """;
 
-    /// <summary>
-    /// The attempts with their order and buyer. The order columns are read from the joined row, so the
-    /// details modal needs no second request; every attempt belongs to exactly one order, so the join
-    /// keeps the row count.
-    /// </summary>
+    /// <summary>The attempts with their order and buyer.</summary>
     private static readonly SqlDataTableSpec TableSpec = new(
         from: $"""
             {commerce}."Payments" p

@@ -8,13 +8,7 @@ using Whyland.Shared.Filters;
 
 namespace Whyland.Web.Areas.Admin.Pages.Content.Faqs;
 
-/// <summary>
-/// «سوالات متداول» admin page (sections 11.1 / 11.2 of the UI/UX doc): wired to
-/// the FAQ feature commands/queries through <see cref="IDispatcher"/>.
-/// Rows are loaded through ?handler=Rows and every mutation runs through the
-/// corresponding command handler; the table itself is a client-side DataTable
-/// with RowReorder drag &amp; drop ordering (see wwwroot/admin/js/faqs.js).
-/// </summary>
+/// <summary>«سوالات متداول» admin page (sections 11.1 / 11.2 of the UI/UX doc): wired to the FAQ feature commands/queries through <see cref="IDispatcher"/>.</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
 [HasPermission(Permissions.Faqs.View)]
@@ -22,18 +16,12 @@ public class FaqsModel(
     IDispatcher dispatcher,
     IAuthorizationService authorizationService) : AdminPageModel(authorizationService)
 {
-    /// <summary>
-    /// Renders the page scaffold; the table body is filled client-side through
-    /// <see cref="OnGetRowsAsync"/>.
-    /// </summary>
+    /// <summary>Renders the page scaffold; the table body is filled client-side through <see cref="OnGetRowsAsync"/>.</summary>
     public void OnGet()
     {
     }
 
-    /// <summary>
-    /// Returns all FAQs in a single page (ordered by DisplayOrder) that the
-    /// client-side DataTable and its filters consume.
-    /// </summary>
+    /// <summary>Returns all FAQs in a single page (ordered by DisplayOrder) that the client-side DataTable and its filters consume.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>
     /// The flat <c>DataTableResult&lt;FaqListItemDto&gt;</c> envelope

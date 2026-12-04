@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Interactions.Comment;
 
-/// <summary>
-/// One comment as the public page renders it, with everything the author line needs.
-/// </summary>
+/// <summary>One comment as the public page renders it, with everything the author line needs.</summary>
 /// <param name="Id">Comment identifier.</param>
 /// <param name="ParentId">The comment this one answers, or null for a root comment.</param>
 /// <param name="Body">The comment text.</param>
@@ -21,9 +19,7 @@ public sealed record PublicCommentDto(
     string? ReplyToAuthorName,
     DateTime CreatedAt);
 
-/// <summary>
-/// One comment of a public thread, already placed under the comment it answers.
-/// </summary>
+/// <summary>One comment of a public thread, already placed under the comment it answers.</summary>
 /// <param name="Id">Comment identifier.</param>
 /// <param name="ParentId">The comment this one answers, or null for a root comment.</param>
 /// <param name="Depth">Nesting level; 1 for a root comment, 2 for its replies.</param>
@@ -46,10 +42,7 @@ public sealed record PublicCommentThreadItemDto(
     DateTime CreatedAt,
     bool CanDelete);
 
-/// <summary>
-/// One row of the admin comment list. The excerpt is clamped client-side; the target is either a
-/// course or a blog post, with the slug the public page links to.
-/// </summary>
+/// <summary>One row of the admin comment list. The excerpt is clamped client-side; the target is either a course or a blog post, with the slug the public page links to.</summary>
 /// <param name="Id">Comment identifier.</param>
 /// <param name="Body">The full comment text.</param>
 /// <param name="ParentId">Identifier of the parent comment when this is a reply, or null for a root comment.</param>
@@ -74,9 +67,7 @@ public sealed record CommentListItemDto(
     string AuthorName,
     DateTime CreatedAt);
 
-/// <summary>
-/// One comment in full, as the admin details modal shows it.
-/// </summary>
+/// <summary>One comment in full, as the admin details modal shows it.</summary>
 /// <param name="Id">Comment identifier.</param>
 /// <param name="Body">The full comment text.</param>
 /// <param name="CourseId">Course identifier when the comment is on a course.</param>
@@ -103,9 +94,7 @@ public sealed record CommentDto(
     string AuthorName,
     DateTime CreatedAt);
 
-/// <summary>
-/// One row of the comment trash («سطل اشغال»): a soft-deleted comment with its deletion stamp.
-/// </summary>
+/// <summary>One row of the comment trash («سطل اشغال»): a soft-deleted comment with its deletion stamp.</summary>
 /// <param name="Id">Comment identifier.</param>
 /// <param name="Body">The full comment text.</param>
 /// <param name="ParentId">Identifier of the parent comment when this is a reply, or null for a root comment.</param>

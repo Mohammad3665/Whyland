@@ -18,6 +18,10 @@ public sealed class GetDeletedCoursesQueryHandler(
     ILogger<GetDeletedCoursesQueryHandler> logger)
     : IQueryHandler<GetDeletedCoursesQuery, IReadOnlyList<CourseTrashItemDto>>
 {
+    /// <summary>Handles <see cref="GetDeletedCoursesQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<IReadOnlyList<CourseTrashItemDto>>> Handle(
         GetDeletedCoursesQuery query, CancellationToken ct)
     {
@@ -45,6 +49,10 @@ public sealed record RestoreCourseCommand(CourseId Id) : ICommand;
 public sealed class RestoreCourseCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreCourseCommand>
 {
+    /// <summary>Handles <see cref="RestoreCourseCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(RestoreCourseCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CourseCommandRepository;
@@ -75,10 +83,7 @@ public sealed class RestoreCourseCommandHandler(IUnitOfWork unitOfWork)
 /// <param name="Id">The course to purge.</param>
 public sealed record PurgeCourseCommand(CourseId Id) : ICommand;
 
-/// <summary>
-/// Removes the course row for good. Its sections, episodes, attachments and FAQs go with it through
-/// the database cascade; the files those rows pointed at are removed best-effort afterwards.
-/// </summary>
+/// <summary>Removes the course row for good. Its sections, episodes, attachments and FAQs go with it through the database cascade; the files those rows pointed at are removed best-effort afterwards.</summary>
 public sealed class PurgeCourseCommandHandler(
     IUnitOfWork unitOfWork,
     IImageStorageService imageStorage,
@@ -86,6 +91,10 @@ public sealed class PurgeCourseCommandHandler(
     IAttachmentStorageService attachmentStorage)
     : ICommandHandler<PurgeCourseCommand>
 {
+    /// <summary>Handles <see cref="PurgeCourseCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(PurgeCourseCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CourseCommandRepository;

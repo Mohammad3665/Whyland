@@ -5,11 +5,7 @@ using UserEntity = Whyland.Domain.Model.Identity.User.Entities.User;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Catalog.CourseFaq;
 
-/// <summary>
-/// Query-side repository for the <see cref="CourseFaq"/> aggregate.
-/// Implemented with the shared Dapper query builder, so the table, the columns, the filters and the
-/// ordering are declared once from typed properties instead of a hand-written statement.
-/// </summary>
+/// <summary>Query-side repository for the <see cref="CourseFaq"/> aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -17,12 +13,10 @@ public sealed class CourseFaqQueryRepository(NpgsqlDataSource dataSource) : ICou
 {
     private const string catalog = SchemaConstants.Catalog;
 
-    /// <summary>
-    /// Returns the live FAQs of one course ordered by DisplayOrder, then by Id so two rows that
-    /// share a position still come back in a stable order.
-    /// </summary>
+    /// <summary>Returns the live FAQs of one course ordered by DisplayOrder, then by Id so two rows that share a position still come back in a stable order.</summary>
     /// <param name="courseId">The course whose FAQ items are read.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     public Task<IReadOnlyList<CourseFaqListItemDto>> GetForCourseAsync(
         CourseId courseId,
         CancellationToken ct = default)
@@ -43,6 +37,7 @@ public sealed class CourseFaqQueryRepository(NpgsqlDataSource dataSource) : ICou
     /// <summary>Returns the soft-deleted questions of one course, newest deletion first.</summary>
     /// <param name="courseId">The course whose trashed questions are read.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested rows.</returns>
     public Task<IReadOnlyList<CourseFaqTrashItemDto>> GetDeletedAsync(
         CourseId courseId,
         CancellationToken ct = default)

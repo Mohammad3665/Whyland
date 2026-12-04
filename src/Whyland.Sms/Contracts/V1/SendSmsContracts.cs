@@ -1,10 +1,6 @@
 namespace Whyland.Sms.Contracts.V1;
 
-/// <summary>
-/// v1 request body for <c>POST /api/v1/sms/send</c>. Exactly one delivery mode is
-/// accepted: raw <see cref="Message"/> text, or <see cref="TemplateCode"/> with
-/// <see cref="Parameters"/> (s11.3.4.3).
-/// </summary>
+/// <summary>v1 request body for <c>POST /api/v1/sms/send</c>. Exactly one delivery mode is accepted: raw <see cref="Message"/> text, or <see cref="TemplateCode"/> with <see cref="Parameters"/>.</summary>
 public sealed record SendSmsRequest
 {
     /// <summary>Recipient in provider style, e.g. 09120000000 or +989120000000.</summary>
@@ -20,10 +16,7 @@ public sealed record SendSmsRequest
     public Dictionary<string, JsonElement>? Parameters { get; init; }
 }
 
-/// <summary>
-/// v1 response body, shaped like a real provider answer: a success flag plus the
-/// generated message id, or an error code and a message safe to show to developers (s11.1.2).
-/// </summary>
+/// <summary>v1 response body, shaped like a real provider answer: a success flag plus the generated message id, or an error code and a message safe to show to developers.</summary>
 public sealed record SendSmsResponse
 {
     /// <summary>True when the simulator recorded the message.</summary>
@@ -42,10 +35,15 @@ public sealed record SendSmsResponse
     public string? ErrorMessage { get; init; }
 
     /// <summary>Successful send carrying the new message id.</summary>
+    /// <param name="messageId">The message id.</param>
+    /// <returns>The resulting value.</returns>
     public static SendSmsResponse Sent(string messageId) =>
         new() { Success = true, MessageId = messageId, Status = SmsStatus.Sent };
 
     /// <summary>Rejected send carrying a documented error code.</summary>
+    /// <param name="errorCode">The error code.</param>
+    /// <param name="errorMessage">The error message.</param>
+    /// <returns>The resulting value.</returns>
     public static SendSmsResponse Failed(string errorCode, string errorMessage) =>
         new() { Success = false, Status = SmsStatus.Failed, ErrorCode = errorCode, ErrorMessage = errorMessage };
 }

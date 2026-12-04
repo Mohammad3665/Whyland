@@ -5,15 +5,7 @@ using Whyland.Infrastructure.Storage;
 
 namespace Whyland.Infrastructure.HealthChecks;
 
-/// <summary>
-/// Readiness probe for the local upload root (s8.3.2, s14).
-/// </summary>
-/// <remarks>
-/// Course images, blog covers and slide files all land under this directory. A read-only or missing
-/// mount would not fail a request until the first upload, so the probe proves the application can
-/// create and delete a file there before an editor discovers it the hard way. The probe file is
-/// written under a fixed name and always removed, so repeated checks leave nothing behind.
-/// </remarks>
+/// <summary>Readiness probe for the local upload root.</summary>
 /// <param name="environment">Resolves a relative root against the content root, like the storage adapter.</param>
 /// <param name="options">The configured storage root.</param>
 public sealed class StorageHealthCheck(

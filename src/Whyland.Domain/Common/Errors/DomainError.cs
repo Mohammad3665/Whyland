@@ -2,15 +2,7 @@ using Whyland.Shared.Results;
 
 namespace Whyland.Domain.Common.Errors;
 
-/// <summary>
-/// An error owned by a name space: an aggregate (<c>Faq.NotFound</c>) or a cross-cutting catalog
-/// (<c>Validation.TooLong</c>, <c>System.SmsNotSent</c>).
-/// Inherits from <see cref="Error"/> so it flows through <see cref="Results.Result"/> seamlessly.
-/// <para>
-/// The qualified code is the contract: it is the key the message is looked up with, and the message
-/// itself is resolved at the boundary that serves the user, never authored here.
-/// </para>
-/// </summary>
+/// <summary>An error owned by a name space: an aggregate (<c>Faq.NotFound</c>) or a cross-cutting catalog (<c>Validation.TooLong</c>, <c>System.SmsNotSent</c>).</summary>
 public sealed record DomainError : Error
 {
     private DomainError(
@@ -25,13 +17,12 @@ public sealed record DomainError : Error
         Arguments = arguments;
     }
 
-    /// <summary>
-    /// Creates an error belonging to <typeparamref name="TEntity"/>; the code becomes <c>{Entity}.{name}</c>.
-    /// </summary>
+    /// <summary>Creates an error belonging to <typeparamref name="TEntity"/>; the code becomes <c>{Entity}.{name}</c>.</summary>
     /// <param name="name">The error name inside the aggregate (e.g. <c>"FieldRequired"</c>).</param>
     /// <param name="type">The category of the error.</param>
     /// <param name="field">The field the error is bound to, if any.</param>
     /// <param name="arguments">Key/value arguments that fill the placeholders of the resolved message.</param>
+    /// <returns>The error describing the failure.</returns>
     public static DomainError For<TEntity>(
         string name,
         ErrorType type,
@@ -40,14 +31,13 @@ public sealed record DomainError : Error
         where TEntity : IEntity
         => For(typeof(TEntity).Name, name, type, field, arguments);
 
-    /// <summary>
-    /// Creates an error owned by a catalog that is not an aggregate, so its code is <c>{prefix}.{name}</c>.
-    /// </summary>
+    /// <summary>Creates an error owned by a catalog that is not an aggregate, so its code is <c>{prefix}.{name}</c>.</summary>
     /// <param name="prefix">The catalog the code is namespaced under (e.g. <c>"Validation"</c>).</param>
     /// <param name="name">The error name inside the catalog.</param>
     /// <param name="type">The category of the error.</param>
     /// <param name="field">The field the error is bound to, if any.</param>
     /// <param name="arguments">Key/value arguments that fill the placeholders of the resolved message.</param>
+    /// <returns>The error describing the failure.</returns>
     public static DomainError For(
         string prefix,
         string name,
@@ -68,5 +58,8 @@ public sealed record DomainError : Error
     private static readonly IReadOnlyDictionary<string, object?> EmptyArguments =
         new Dictionary<string, object?>(0, StringComparer.Ordinal);
 
+    /// <summary>Lets a failure be returned where a <see cref="Result"/> is expected.</summary>
+    /// <param name="error">The error to wrap.</param>
+    /// <returns>A failed result carrying the error.</returns>
     public static implicit operator Result(DomainError error) => Result.Failure(error);
 }

@@ -7,22 +7,7 @@ using Whyland.Domain.Model.Commerce.Cart.Errors;
 
 namespace Whyland.Infrastructure.Redis;
 
-/// <summary>
-/// Redis implementation of <see cref="ICartStore"/>: every account's cart is one JSON document under
-/// <c>{prefix}cart:{userId}</c> (s9.3.2).
-/// </summary>
-/// <remarks>
-/// <para>
-/// Unlike the cache adapter, this store does not hide a failed round trip: the cart exists only in
-/// Redis, so a write that did not land is reported to the caller instead of being silently dropped.
-/// </para>
-/// <para>
-/// A change reads the document, applies the caller's pure change and writes it back in a transaction
-/// conditioned on the value it read. If another request changed the cart in between, the transaction is
-/// refused and the whole step is retried, so adding a course in one tab cannot be undone by removing one
-/// in another.
-/// </para>
-/// </remarks>
+/// <summary>Redis implementation of <see cref="ICartStore"/>: every account's cart is one JSON document under <c>{prefix}cart:{userId}</c>.</summary>
 /// <param name="connection">The shared multiplexer; one connection serves the whole process.</param>
 /// <param name="options">Connection prefix and the configured instance name.</param>
 public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<RedisOptions> options) : ICartStore
@@ -30,6 +15,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
     /// <summary>How often a refused compare-and-set is retried before the change is reported as failed.</summary>
     private const int MaxWriteAttempts = 5;
 
+    #region Helpers
     /// <summary>Same JSON casing as the rest of the application, so a stored cart is readable as-is.</summary>
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
@@ -110,6 +96,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
 
     /// <summary>Reads the stored document, treating a missing or unreadable value as an empty cart.</summary>
     /// <param name="stored">The raw value Redis returned.</param>
+    /// <returns>The resulting value.</returns>
     private static Cart Read(RedisValue stored)
     {
         if (stored.IsNullOrEmpty)
@@ -137,7 +124,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
         foreach (var line in document.Items)
             cart = cart.Add(CourseId.From(line.CourseId));
 
-        // Only the code is stored; the discount it grants is recomputed on every read (s9.3.3).
+        // Only the code is stored; the discount it grants is recomputed on every read.
         if (!string.IsNullOrWhiteSpace(document.CouponCode))
             cart = cart.WithCoupon(document.CouponCode);
 
@@ -146,6 +133,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
 
     /// <summary>Renders the cart as the document Redis holds; only ids and quantity are stored.</summary>
     /// <param name="cart">The cart to store.</param>
+    /// <returns>The resulting text.</returns>
     private static string Serialize(Cart cart) =>
         JsonSerializer.Serialize(
             new CartDocument(
@@ -155,9 +143,10 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
 
     /// <summary>The physical key of one account's cart, prefixed like every other key of this instance.</summary>
     /// <param name="userId">The account the cart belongs to.</param>
+    /// <returns>The resulting text.</returns>
     private string Key(UserId userId) => $"{prefix}cart:{userId.Value}";
 
-    /// <summary>The stored shape of a cart: the lines and the optional coupon code (s9.3.3).</summary>
+    /// <summary>The stored shape of a cart: the lines and the optional coupon code.</summary>
     /// <param name="Items">The stored lines.</param>
     /// <param name="CouponCode">The applied coupon code, or null when none is applied.</param>
     private sealed record CartDocument(List<CartLine> Items, string? CouponCode = null);
@@ -166,4 +155,5 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
     /// <param name="CourseId">The stored course identifier.</param>
     /// <param name="Quantity">The stored quantity.</param>
     private sealed record CartLine(long CourseId, int Quantity);
+    #endregion
 }

@@ -3,9 +3,7 @@ using UserCourseEntity = Whyland.Domain.Model.Learning.UserCourse.Entities.UserC
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Learning.UserCourse;
 
-/// <summary>
-/// The EF Core command repository for the enrollment records that grant course access (s9.1).
-/// </summary>
+/// <summary>The EF Core command repository for the enrollment records that grant course access.</summary>
 public sealed class UserCourseCommandRepository(WhylandDbContext context) : IUserCourseCommandRepository
 {
     /// <inheritdoc />

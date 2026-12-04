@@ -2,19 +2,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Restore;
 
-/// <summary>
-/// Handles <see cref="RestoreBlogPostCommand"/> by clearing the deletion stamp through the command
-/// repository and persisting the change via the unit of work. The listing order is renumbered
-/// afterwards, because the post returns with its old display order.
-/// </summary>
+/// <summary>Handles <see cref="RestoreBlogPostCommand"/> by clearing the deletion stamp through the command repository and persisting the change via the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing access to blog post persistence.</param>
 public sealed class RestoreBlogPostCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreBlogPostCommand>
 {
-    /// <summary>
-    /// Restores the requested post, or returns an error when it is not in the trash or persistence
-    /// fails.
-    /// </summary>
+    /// <summary>Restores the requested post, or returns an error when it is not in the trash or persistence fails.</summary>
     /// <param name="command">The command carrying the post identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

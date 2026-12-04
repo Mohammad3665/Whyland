@@ -2,15 +2,7 @@
 
 namespace Whyland.Application.Features.Auth.Login.LoginWithPassword;
 
-/// <summary>
-/// Handles <see cref="LoginWithPasswordCommand"/> (s5.1.1, s15.1.4).
-/// <para>
-/// Unknown number, an account without a password and a wrong password all produce the same
-/// <see cref="UserErrors.InvalidCredentials()"/> answer, so the endpoint cannot enumerate accounts.
-/// Repeated failures accumulate on the user row and temporarily block password login; OTP and
-/// external login keep their own throttling and stay available.
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="LoginWithPasswordCommand"/>.</summary>
 /// <param name="unitOfWork">Provides the tracked user row and the permission read.</param>
 /// <param name="passwordHasher">Verifies the candidate password against the stored hash.</param>
 /// <param name="options">Lockout thresholds.</param>
@@ -21,6 +13,9 @@ public sealed class LoginWithPasswordCommandHandler(
 ) : ICommandHandler<LoginWithPasswordCommand, AuthenticatedUserDto>
 {
     /// <summary>Verifies the password and returns the identity for the auth cookie, or a generic failure.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<AuthenticatedUserDto>> Handle(LoginWithPasswordCommand command, CancellationToken ct)
     {
         using var activity = WhylandTelemetry.Auth.StartActivity("auth.login.password");

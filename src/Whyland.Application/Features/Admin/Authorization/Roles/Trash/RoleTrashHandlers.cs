@@ -14,6 +14,10 @@ public sealed class GetDeletedRolesQueryHandler(
     ILogger<GetDeletedRolesQueryHandler> logger)
     : IQueryHandler<GetDeletedRolesQuery, IReadOnlyList<RoleTrashItemDto>>
 {
+    /// <summary>Handles <see cref="GetDeletedRolesQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<IReadOnlyList<RoleTrashItemDto>>> Handle(
         GetDeletedRolesQuery query, CancellationToken ct)
     {
@@ -41,6 +45,10 @@ public sealed record RestoreRoleCommand(RoleId Id) : ICommand;
 public sealed class RestoreRoleCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreRoleCommand>
 {
+    /// <summary>Handles <see cref="RestoreRoleCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(RestoreRoleCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.RoleCommandRepository;
@@ -73,6 +81,10 @@ public sealed record PurgeRoleCommand(RoleId Id) : ICommand;
 public sealed class PurgeRoleCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<PurgeRoleCommand>
 {
+    /// <summary>Handles <see cref="PurgeRoleCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(PurgeRoleCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.RoleCommandRepository;

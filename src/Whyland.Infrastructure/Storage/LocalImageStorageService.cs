@@ -10,17 +10,10 @@ using Whyland.Domain.Common.Errors;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Stores images on local disk: validation, optimization, optional WebP conversion and thumbnail
-/// generation (s8.3.1, s8.3.2). Files are written under the host's content root and named by the
-/// server, so a caller can neither choose a path nor overwrite another image.
-/// <para>
-/// Internal failures are translation points, not user-facing text: this adapter turns them into the
-/// application's error codes so the boundary resolves the wording.
-/// </para>
-/// </summary>
+/// <summary>Stores images on local disk: validation, optimization, optional WebP conversion and thumbnail generation.</summary>
 public sealed class LocalImageStorageService : IImageStorageService, IDisposable
 {
+    #region Fields
     private const int BufferSize = 81920;
     private const int PngMaxColors = 256;
 
@@ -29,7 +22,15 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
     private readonly ImageUploadValidator _imageUploadValidator;
     private readonly ILogger<LocalImageStorageService> _logger;
     private readonly SemaphoreSlim _processingGate;
+    #endregion
 
+    #region Construction
+    /// <summary>Creates the service with the configured storage root and its collaborators.</summary>
+    /// <param name="options">The storage settings.</param>
+    /// <param name="environment">Resolves the content root the files are stored under.</param>
+    /// <param name="imageUploadValidator">Validates the uploaded bytes before they are stored.</param>
+    /// <param name="logger">Records rejected uploads and storage failures.</param>
+    /// <returns>The resulting value.</returns>
     public LocalImageStorageService(
         IOptions<LocalImageStorageOptions> options,
         IHostEnvironment environment,
@@ -42,6 +43,7 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         _logger = logger;
         _processingGate = new SemaphoreSlim(_options.MaxConcurrentOperations, _options.MaxConcurrentOperations);
     }
+    #endregion
 
     /// <inheritdoc />
     public async Task<Result<StoredImage>> SaveAsync(
@@ -113,10 +115,18 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         }
     }
 
-    /// <summary>
-    /// Validates the upload, writes the processed image and its optional thumbnail, and moves both
-    /// into place only after every step succeeded.
-    /// </summary>
+    #region Helpers
+    /// <summary>Validates the upload, writes the processed image and its optional thumbnail, and moves both into place only after every step succeeded.</summary>
+    /// <param name="content">The content.</param>
+    /// <param name="fileName">The file name.</param>
+    /// <param name="contentType">The content type.</param>
+    /// <param name="contentLength">The content length.</param>
+    /// <param name="areaKey">The area key.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <exception cref="ImageStorageFileTooLargeException">Thrown when the uploaded image exceeds the allowed size.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     private async Task<Result<StoredImage>> SaveCoreAsync(
         Stream content,
         string fileName,
@@ -249,10 +259,13 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         }
     }
 
-    /// <summary>
-    /// Copies the upload to a bounded temporary file. The real byte count is enforced, not just the
-    /// declared Content-Length, so a lying request cannot fill the disk.
-    /// </summary>
+    /// <summary>Copies the upload to a bounded temporary file. The real byte count is enforced, not just the declared Content-Length, so a lying request cannot fill the disk.</summary>
+    /// <param name="source">The source.</param>
+    /// <param name="destinationPath">The destination path.</param>
+    /// <param name="expectedLength">The expected length.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <exception cref="ImageStorageFileTooLargeException">Thrown when the uploaded image exceeds the allowed size.</exception>
+    /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
     private async Task CopyToBoundedFileAsync(
         Stream source,
         string destinationPath,
@@ -311,11 +324,8 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         await source.CopyToAsync(destination, BufferSize, cancellationToken);
     }
 
-    /// <summary>
-    /// Encodes the image under the given size ceiling. For JPEG and WebP the quality is reduced first;
-    /// for PNG the palette is reduced. If neither is enough, dimensions are stepped down while keeping
-    /// the aspect ratio.
-    /// </summary>
+    /// <summary>Encodes the image under the given size ceiling.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
     private (int Width, int Height) SaveImageWithinSizeLimit(
         SKBitmap image,
         string destinationPath,
@@ -527,7 +537,9 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
         }
     }
 
+    /// <summary>Releases the gate that limits concurrent image processing.</summary>
     public void Dispose() => _processingGate.Dispose();
 
     private sealed record StoragePaths(string AreaDirectoryName, string OriginalDirectoryPath, string ThumbnailDirectoryPath);
+    #endregion
 }

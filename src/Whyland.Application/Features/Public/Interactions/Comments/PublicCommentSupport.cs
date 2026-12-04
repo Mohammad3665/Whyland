@@ -9,10 +9,7 @@ using CommentEntity = Whyland.Domain.Model.Interactions.Comment.Entities.Comment
 
 namespace Whyland.Application.Features.Public.Interactions.Comments;
 
-/// <summary>
-/// Shared thread ordering and comment creation steps used by both course and blog comment features,
-/// so both target kinds follow the exact same nesting, reply validation and error contracts.
-/// </summary>
+/// <summary>Shared thread ordering and comment creation steps used by both course and blog comment features, so both target kinds follow the exact same nesting, reply validation and error contracts.</summary>
 internal static class PublicCommentSupport
 {
     /// <summary>How deep the indentation goes; deeper replies still appear, one level in.</summary>
@@ -21,6 +18,7 @@ internal static class PublicCommentSupport
     /// <summary>Nests flat comment rows into a pre-ordered thread for rendering on public pages.</summary>
     /// <param name="rows">Live comments returned for one target.</param>
     /// <param name="viewerId">Signed-in viewer identifier, used to compute <c>CanDelete</c>.</param>
+    /// <returns>The requested rows.</returns>
     internal static IReadOnlyList<PublicCommentThreadItemDto> BuildThread(
         IReadOnlyList<PublicCommentDto> rows,
         Guid? viewerId)
@@ -74,6 +72,7 @@ internal static class PublicCommentSupport
     /// <param name="requestedParentId">Parent comment identifier when replying, or null.</param>
     /// <param name="parentBelongsToTarget">Predicate ensuring the parent belongs to the same target entity.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     internal static async Task<Result<long>> CreateAsync(
         IUnitOfWork unitOfWork,
         string body,

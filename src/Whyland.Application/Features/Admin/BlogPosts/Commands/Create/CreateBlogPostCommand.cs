@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Create;
 
-/// <summary>
-/// Command that creates a new blog post and returns the identifier of the created row.
-/// A cover image is optional; when present it is stored before the row is saved.
-/// </summary>
+/// <summary>Command that creates a new blog post and returns the identifier of the created row. A cover image is optional; when present it is stored before the row is saved.</summary>
 /// <param name="Title">The post title.</param>
 /// <param name="ShortDescription">The excerpt shown in listings.</param>
 /// <param name="Content">The full article body from the rich-text editor.</param>

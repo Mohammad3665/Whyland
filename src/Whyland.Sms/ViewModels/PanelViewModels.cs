@@ -31,6 +31,9 @@ public sealed class LoginPanelViewModel
 
 /// <summary>Filters applied to the message table.</summary>
 /// <param name="Messages">Rows newest-first.</param>
+/// <param name="Recipient">The recipient filter, when one is set.</param>
+/// <param name="Status">The status filter, when one is set.</param>
+/// <param name="Limit">How many rows were requested.</param>
 public sealed record MessageListViewModel(
     IReadOnlyList<SmsMessageRecord> Messages,
     string? Recipient,
@@ -39,6 +42,9 @@ public sealed record MessageListViewModel(
 
 /// <summary>Filters applied to the request table.</summary>
 /// <param name="Requests">Rows newest-first.</param>
+/// <param name="Recipient">The recipient filter, when one is set.</param>
+/// <param name="Status">The status filter, when one is set.</param>
+/// <param name="Limit">How many rows were requested.</param>
 public sealed record RequestListViewModel(
     IReadOnlyList<SmsRequestRecord> Requests,
     string? Recipient,
@@ -46,7 +52,12 @@ public sealed record RequestListViewModel(
     int Limit);
 
 /// <summary>Counters shown on the dashboard home.</summary>
+/// <param name="MessageCount">Messages accepted in the window.</param>
+/// <param name="RequestCount">API calls received in the window.</param>
+/// <param name="FailedRequestCount">API calls rejected in the window.</param>
+/// <param name="TemplateCount">Templates stored in the simulator.</param>
 /// <param name="Window">How many recent rows the counters were computed from.</param>
+/// <param name="RecentMessages">The latest messages.</param>
 /// <param name="RecentFailures">
 /// Rejected API calls. A rejected send never produces a message row, so failures can only be
 /// read from the request log.
@@ -85,6 +96,8 @@ public sealed class TemplateFormViewModel
     public List<TemplateParameterFormModel> Parameters { get; set; } = [];
 
     /// <summary>Renders the stored record into the form.</summary>
+    /// <param name="template">The template.</param>
+    /// <returns>The resulting value.</returns>
     public static TemplateFormViewModel From(SmsTemplateRecord template) =>
         new()
         {
@@ -107,6 +120,7 @@ public sealed class TemplateFormViewModel
         };
 
     /// <summary>Maps the submitted form onto the same contract the API uses.</summary>
+    /// <returns>The resulting value.</returns>
     public SaveSmsTemplateRequest ToRequest() =>
         new(
             Code,

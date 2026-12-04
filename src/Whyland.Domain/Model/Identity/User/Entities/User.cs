@@ -12,16 +12,7 @@ using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.Use
 
 namespace Whyland.Domain.Model.Identity.User.Entities;
 
-/// <summary>
-/// The authentication-centric user (s5.1.1).
-/// Passwords must never be stored in plaintext; only a hash is kept (optional for
-/// external-login-only accounts).
-/// <para>
-/// Every state change goes through a method that names the fact it represents — an account is created
-/// with <see cref="Create"/> and a password is replaced with <see cref="SetPassword"/> — so no caller can
-/// write one field and forget the counter or the lockout that belongs to it.
-/// </para>
-/// </summary>
+/// <summary>The authentication-centric user. Passwords must never be stored in plaintext; only a hash is kept (optional for external-login-only accounts).</summary>
 public class User : BaseEntity<UserId>
 {
     #region Limits
@@ -49,85 +40,51 @@ public class User : BaseEntity<UserId>
 
     #region Properties
 
-    /// <summary>
-    /// The user's first name.
-    /// </summary>
+    /// <summary>The user's first name.</summary>
     public string FirstName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The user's last name.
-    /// </summary>
+    /// <summary>The user's last name.</summary>
     public string LastName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Unique when present. It is the identifier password sign-in resolves by, the number an OTP is
-    /// sent to, and the channel a forgotten password is recovered through (s5.1.1, s5.4). It is also
-    /// mandatory before creating a payable order (s5.5).
-    /// </summary>
+    /// <summary>Unique when present.</summary>
     public string? PhoneNumber { get; private set; }
 
-    /// <summary>
-    /// Unique when present.
-    /// </summary>
+    /// <summary>Unique when present.</summary>
     public string? Email { get; private set; }
 
-    /// <summary>
-    /// Hash of the local password; null for external-login-only accounts.
-    /// </summary>
+    /// <summary>Hash of the local password; null for external-login-only accounts.</summary>
     public string? PasswordHash { get; private set; }
 
-    /// <summary>
-    /// Inactive users must not authenticate or perform authenticated operations (s5.1.3).
-    /// </summary>
+    /// <summary>Inactive users must not authenticate or perform authenticated operations.</summary>
     public bool IsActive { get; private set; } = true;
 
-    /// <summary>
-    /// UTC time of the user's most recent successful login; null before the first login.
-    /// </summary>
+    /// <summary>UTC time of the user's most recent successful login; null before the first login.</summary>
     public DateTime? LastLoginAt { get; private set; }
 
-    /// <summary>
-    /// Consecutive failed password logins, cleared by a successful one (s15.1.4).
-    /// </summary>
+    /// <summary>Consecutive failed password logins, cleared by a successful one.</summary>
     public int FailedLoginAttempts { get; private set; }
 
-    /// <summary>
-    /// UTC time until which password login is blocked after too many failures; null when not locked.
-    /// OTP and external login are not affected — they have their own throttling.
-    /// </summary>
+    /// <summary>UTC time until which password login is blocked after too many failures; null when not locked. OTP and external login are not affected — they have their own throttling.</summary>
     public DateTime? LockoutUntilUtc { get; private set; }
 
-    /// <summary>
-    /// The extended, non-authentication profile data (s5.1.2). Filled by the persistence layer.
-    /// </summary>
+    /// <summary>The extended, non-authentication profile data. Filled by the persistence layer.</summary>
     public UserProfileEntity? Profile { get; private set; }
 
-    /// <summary>
-    /// The dedicated instructor information, when the user is an instructor (s5.2). Filled by the
-    /// persistence layer.
-    /// </summary>
+    /// <summary>The dedicated instructor information, when the user is an instructor. Filled by the persistence layer.</summary>
     public InstructorProfileEntity? InstructorProfile { get; private set; }
 
-    /// <summary>
-    /// The roles assigned to this user. Assignments are added and removed by the persistence layer.
-    /// </summary>
+    /// <summary>The roles assigned to this user. Assignments are added and removed by the persistence layer.</summary>
     public ICollection<UserRole> UserRoles { get; } = [];
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create accounts through <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create accounts through <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private User() { }
 
-    /// <summary>
-    /// Opens an account from already-normalised values: the number is the one the caller verified, the
-    /// hash the one the caller produced (an external-login account has none), and neither is re-checked
-    /// here. What is checked is the shape this row owns — a name to show and the size of each column.
-    /// </summary>
+    /// <summary>Opens an account from already-normalised values: the number is the one the caller verified, the hash the one the caller produced (an external-login account has none), and neither is re-checked here.</summary>
     /// <param name="firstName">The given name; an account always carries one. Will be trimmed.</param>
     /// <param name="lastName">The family name. Will be trimmed; a provider that releases no surname leaves it empty.</param>
     /// <param name="phoneNumber">The sign-in number, already verified by the calling flow.</param>
@@ -152,12 +109,7 @@ public class User : BaseEntity<UserId>
         return applied.IsFailure ? applied.Error : user;
     }
 
-    /// <summary>
-    /// Trims, validates and assigns every editable value. Shared by create and update so both paths
-    /// enforce exactly the same rules; on failure the instance is left unchanged. Uniqueness and the
-    /// shape of the number belong to the callers — an entity cannot see the other accounts, and the
-    /// number arrives already normalized.
-    /// </summary>
+    /// <summary>Trims, validates and assigns every editable value.</summary>
     /// <param name="firstName">The given name. Will be trimmed.</param>
     /// <param name="lastName">The family name. Will be trimmed.</param>
     /// <param name="phoneNumber">The sign-in number, or null when the account has none.</param>
@@ -210,11 +162,7 @@ public class User : BaseEntity<UserId>
 
     #region Behaviour
 
-    /// <summary>
-    /// Rewrites the account details from the admin edit form, after the same shape rules the account
-    /// was opened with. Uniqueness of the number and the e-mail is checked by the caller against the
-    /// store, not here — an entity cannot see the other accounts.
-    /// </summary>
+    /// <summary>Rewrites the account details from the admin edit form, after the same shape rules the account was opened with.</summary>
     /// <param name="firstName">The given name. Will be trimmed.</param>
     /// <param name="lastName">The family name. Will be trimmed.</param>
     /// <param name="phoneNumber">The sign-in number, or null to clear it.</param>
@@ -228,23 +176,15 @@ public class User : BaseEntity<UserId>
         // The hash is not part of this edit, so the current one is passed only so its column rule still covers it.
         => Apply(firstName, lastName, phoneNumber, email, PasswordHash, isActive);
 
-    /// <summary>
-    /// Attaches a sign-in number the caller already proved — through an OTP code while the owner sets a
-    /// password, or through the configured value while the super admin account is seeded.
-    /// </summary>
+    /// <summary>Attaches a sign-in number the caller already proved — through an OTP code while the owner sets a password, or through the configured value while the super admin account is seeded.</summary>
     /// <param name="phoneNumber">The number in the form the store keeps it.</param>
     public void BindPhoneNumber(string phoneNumber) => PhoneNumber = phoneNumber;
 
-    /// <summary>
-    /// Enables or disables the account; a disabled account cannot authenticate (s5.1.3).
-    /// </summary>
+    /// <summary>Enables or disables the account; a disabled account cannot authenticate.</summary>
     /// <param name="isActive">The state to move to.</param>
     public void SetActive(bool isActive) => IsActive = isActive;
 
-    /// <summary>
-    /// Stores a new local password and clears the failed-login state, because the credential that
-    /// produced it has just been replaced.
-    /// </summary>
+    /// <summary>Stores a new local password and clears the failed-login state, because the credential that produced it has just been replaced.</summary>
     /// <param name="passwordHash">The hash of the new password; never the password itself.</param>
     public void SetPassword(string passwordHash)
     {
@@ -253,9 +193,7 @@ public class User : BaseEntity<UserId>
         LockoutUntilUtc = null;
     }
 
-    /// <summary>
-    /// Counts one failed password attempt, locking the account when the threshold is reached (s15.1.4).
-    /// </summary>
+    /// <summary>Counts one failed password attempt, locking the account when the threshold is reached.</summary>
     /// <param name="maxFailedAttempts">How many failures are tolerated before the lockout.</param>
     /// <param name="lockoutMinutes">How long the account stays blocked once it is reached.</param>
     /// <param name="utcNow">The current UTC time the lockout window is measured from.</param>
@@ -270,9 +208,7 @@ public class User : BaseEntity<UserId>
         FailedLoginAttempts = 0;
     }
 
-    /// <summary>
-    /// Marks a successful sign-in: the timestamp moves and the failure state is cleared.
-    /// </summary>
+    /// <summary>Marks a successful sign-in: the timestamp moves and the failure state is cleared.</summary>
     /// <param name="utcNow">The current UTC time.</param>
     public void RecordSuccessfulLogin(DateTime utcNow)
     {
@@ -283,6 +219,7 @@ public class User : BaseEntity<UserId>
 
     /// <summary>Whether password sign-in is currently blocked by too many failures.</summary>
     /// <param name="utcNow">The current UTC time compared against the lockout window.</param>
+    /// <returns>True when the condition holds.</returns>
     public bool IsLockedOut(DateTime utcNow) => LockoutUntilUtc is { } until && until > utcNow;
 
     #endregion

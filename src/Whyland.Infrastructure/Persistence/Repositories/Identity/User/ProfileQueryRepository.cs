@@ -16,19 +16,11 @@ using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.Use
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Identity.User;
 
-/// <summary>
-/// Query repository behind the signed-in account's own pages. Every statement is scoped by the account
-/// id the caller passes in — the id the cookie carries, never one a browser can choose — and every
-/// statement is assembled by the shared query builder, like the rest of the query repositories.
-/// </summary>
-/// <remarks>
-/// Each select list is written in the order its row record declares its fields, and each aggregate that
-/// could multiply rows (instructors, categories, episode counts) is a correlated subquery instead of a
-/// join, so one course stays one row.
-/// </remarks>
+/// <summary>Query repository behind the signed-in account's own pages.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfileQueryRepository
 {
+    #region Fields
     private const string identity = SchemaConstants.Identity;
     private const string catalog = SchemaConstants.Catalog;
     private const string commerce = SchemaConstants.Commerce;
@@ -43,6 +35,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
 
     /// <summary>Public prefix every stored image path is served under.</summary>
     private const string UploadsRoot = "/uploads/images/";
+    #endregion
 
     /// <summary>Instructors of the course under alias <c>c</c> as one cell.</summary>
     private const string InstructorNameColumn = $"""
@@ -79,16 +72,13 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
         """;
 
     /// <summary>Published episodes of the course under alias <c>c</c>.</summary>
-    /// <remarks>
-    /// Counts are cast to <c>int</c> because the row records declare them as <see cref="int"/>; the
-    /// database answers <c>count(*)</c> with a bigint and Dapper matches constructor arguments by type.
-    /// </remarks>
     private const string EpisodeCountColumn = $"""
         (SELECT count(*)::int FROM {catalog}."Episodes" e
          JOIN {catalog}."CourseSections" es ON es."Id" = e."SectionId"
          WHERE es."CourseId" = c."Id" AND e."IsDeleted" = FALSE)
         """;
 
+    /// <inheritdoc/>
     public Task<ProfileAccountDto?> GetAccountAsync(UserId userId, CancellationToken ct = default)
         => DapperFluentQueryBuilder<UserEntity>.Create($"{identity}.Users", x => x.Id)
             .LeftJoin<UserProfileEntity>($"{identity}.UserProfiles", u => u.Id, p => p.UserId)
@@ -124,6 +114,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .Limit(1)
             .GetFirstOrDefaultAsync<ProfileAccountDto>(dataSource, ct);
 
+    /// <inheritdoc/>
     public Task<PagedResult<ProfileCourseItemDto>> GetCoursesAsync(
         UserId userId,
         int page,
@@ -161,6 +152,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
                 nameof(UserCourse.PurchasedAt),
                 ct);
 
+    /// <inheritdoc/>
     public Task<PagedResult<ProfileFavoriteItemDto>> GetFavoritesAsync(
         UserId userId,
         int page,
@@ -194,6 +186,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
                 nameof(FavoriteCourse.CreatedAt),
                 ct);
 
+    /// <inheritdoc/>
     public Task<IReadOnlyList<ProfilePaymentItemDto>> GetPaymentsAsync(
         UserId userId,
         CancellationToken ct = default)
@@ -224,6 +217,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .OrderBy(x => x.CreatedAt, descending: true)
             .GetAllAsync<ProfilePaymentItemDto>(dataSource, ct);
 
+    /// <inheritdoc/>
     public Task<IReadOnlyList<ProfileInvoiceItemDto>> GetInvoicesAsync(
         UserId userId,
         CancellationToken ct = default)
@@ -238,6 +232,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             .OrderBy(x => x.InvoiceDate, descending: true)
             .GetAllAsync<ProfileInvoiceItemDto>(dataSource, ct);
 
+    /// <inheritdoc/>
     public async Task<ProfileInvoiceDetailsDto?> GetInvoiceAsync(
         UserId userId,
         InvoiceId invoiceId,
@@ -310,16 +305,11 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
             items);
     }
 
+    #region Helpers
     /// <summary>Output name of the invoice payment state, read as its stored number.</summary>
     private const string InvoiceStatusColumn = nameof(ProfileInvoiceDetailsDto.PaymentStatus);
 
     /// <summary>Episodes of the course under alias <c>c</c> that this account has finished.</summary>
-    /// <remarks>
-    /// A row is finished when it carries a completion stamp, or when its last position sits within
-    /// three seconds of the episode's end: a viewing recorded before the completion threshold existed
-    /// still counts, so the course percentage never stays empty on an episode the account watched to
-    /// the end (s7.7.4.1).
-    /// </remarks>
     private const string CompletedEpisodesColumn = $"""
         (SELECT count(*)::int FROM {learning}."UserEpisodeProgresses" up
          JOIN {catalog}."Episodes" we ON we."Id" = up."EpisodeId" AND we."IsDeleted" = FALSE
@@ -331,10 +321,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
                         >= COALESCE(EXTRACT(EPOCH FROM we."Duration"), 0) - 3)))
         """;
 
-    /// <summary>
-    /// The episode of the course under alias <c>c</c> that this account touched most recently, or null
-    /// when it has not opened one. «ادامه یادگیری» resumes here (s4.7.3).
-    /// </summary>
+    /// <summary>The episode of the course under alias <c>c</c> that this account touched most recently, or null when it has not opened one. «ادامه یادگیری» resumes here.</summary>
     private const string LastWatchedEpisodeColumn = $"""
         (SELECT up."EpisodeId" FROM {learning}."UserEpisodeProgresses" up
          JOIN {catalog}."Episodes" le ON le."Id" = up."EpisodeId" AND le."IsDeleted" = FALSE
@@ -346,6 +333,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
     /// <summary>Quotes one column of a table alias, so a select expression can name it.</summary>
     /// <param name="alias">Alias the table was joined under.</param>
     /// <param name="column">Property name of that table.</param>
+    /// <returns>The resulting text.</returns>
     private static string Quote(string alias, string column) => $"\"{alias}\".\"{column}\"";
 
     /// <summary>The header row of an invoice, read before its lines.</summary>
@@ -366,4 +354,5 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
         decimal Tax,
         decimal FinalAmount,
         int PaymentStatus);
+    #endregion
 }

@@ -2,12 +2,7 @@ using System.Globalization;
 
 namespace Whyland.Infrastructure.Persistence.Queries;
 
-/// <summary>
-/// Reads a page out of either request shape and turns it into a LIMIT/OFFSET pair, so the two
-/// entry points of the query engine page the same way and one cap governs both.
-/// Values arrive as text from a table widget, so anything unparsable falls back to the first
-/// page of the default size instead of failing the request.
-/// </summary>
+/// <summary>Reads a page out of either request shape and turns it into a LIMIT/OFFSET pair, so the two entry points of the query engine page the same way and one cap governs both.</summary>
 public static class SqlPaging
 {
     /// <summary>Hard cap, so a hand-made "length=999999" cannot pull a whole table.</summary>

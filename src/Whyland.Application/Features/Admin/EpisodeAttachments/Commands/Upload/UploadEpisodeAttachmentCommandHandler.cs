@@ -2,15 +2,10 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Admin.EpisodeAttachments.Commands.Upload;
 
-/// <summary>
-/// Handles <see cref="UploadEpisodeAttachmentCommand"/> by enforcing the configured per-episode
-/// limit, storing the file in protected storage under a server-generated name, and persisting its
-/// metadata. A file written before a later step fails is removed again, so a failed save never
-/// leaves an orphan behind.
-/// </summary>
+/// <summary>Handles <see cref="UploadEpisodeAttachmentCommand"/> by enforcing the configured per-episode limit, storing the file in protected storage under a server-generated name, and persisting its metadata.</summary>
 /// <param name="unitOfWork">The unit of work providing access to episode and attachment persistence.</param>
 /// <param name="attachmentStorage">The protected storage that validates and owns the file.</param>
-/// <param name="options">The configured attachment limits (s7.8).</param>
+/// <param name="options">The configured attachment limits.</param>
 /// <param name="logger">The logger used to record a file that could not be removed.</param>
 public sealed class UploadEpisodeAttachmentCommandHandler(
     IUnitOfWork unitOfWork,
@@ -21,10 +16,7 @@ public sealed class UploadEpisodeAttachmentCommandHandler(
 {
     private readonly EpisodeAttachmentOptions _options = options.Value;
 
-    /// <summary>
-    /// Stores and attaches the file, or returns the limit/domain/storage error or a persistence
-    /// failure.
-    /// </summary>
+    /// <summary>Stores and attaches the file, or returns the limit/domain/storage error or a persistence failure.</summary>
     /// <param name="command">The episode identifier and the uploaded file.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The identifier of the created attachment, or an error describing the failure.</returns>
@@ -57,7 +49,7 @@ public sealed class UploadEpisodeAttachmentCommandHandler(
         var stored = saved.Data!;
 
         // The browser's name is display-only metadata: the storage key is generated server-side and
-        // the download response never trusts this value as a path (s8.5).
+        // the download response never trusts this value as a path.
         var displayName = attachmentStorage.SanitizeFileName(command.Attachment.FileName);
         if (string.IsNullOrWhiteSpace(displayName))
             displayName = $"attachment{Path.GetExtension(stored.RelativePath)}";
@@ -90,6 +82,8 @@ public sealed class UploadEpisodeAttachmentCommandHandler(
     }
 
     /// <summary>Removes a file written for a request that then failed; a failure here is only logged.</summary>
+    /// <param name="storagePath">The storage path.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
     private async Task DeleteQuietlyAsync(string storagePath, CancellationToken ct)
     {
         var deleted = await attachmentStorage.DeleteAsync(storagePath, ct);

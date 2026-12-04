@@ -2,11 +2,7 @@ using Whyland.Domain.Model.Blog.BlogPost.Errors;
 
 namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Create;
 
-/// <summary>
-/// Handles <see cref="CreateBlogPostCommand"/> by checking the cross-row references and slug,
-/// storing the optional cover image, creating the post through its domain factory, and persisting it
-/// through the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="CreateBlogPostCommand"/> by checking the cross-row references and slug, storing the optional cover image, creating the post through its domain factory, and persisting it through the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing access to blog post persistence.</param>
 /// <param name="imageStorageService">Stores and removes the optional cover image.</param>
 /// <param name="logger">The logger used to record infrastructure failures behind the mask.</param>
@@ -15,10 +11,7 @@ public sealed class CreateBlogPostCommandHandler(
     IImageStorageService imageStorageService,
     ILogger<CreateBlogPostCommandHandler> logger) : ICommandHandler<CreateBlogPostCommand, BlogPostId>
 {
-    /// <summary>
-    /// Creates a blog post, or returns an error when a reference is unavailable, the slug is taken,
-    /// the domain rejects the values, the image cannot be stored, or persistence fails.
-    /// </summary>
+    /// <summary>Creates a blog post, or returns an error when a reference is unavailable, the slug is taken, the domain rejects the values, the image cannot be stored, or persistence fails.</summary>
     /// <param name="command">The command with the new post values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The identifier of the created post, or an error describing the failure.</returns>

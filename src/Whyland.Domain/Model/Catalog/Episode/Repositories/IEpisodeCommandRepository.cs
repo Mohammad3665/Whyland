@@ -2,11 +2,7 @@ using EpisodeEntity = Whyland.Domain.Model.Catalog.Episode.Entities.Episode;
 
 namespace Whyland.Domain.Model.Catalog.Episode.Repositories;
 
-/// <summary>
-/// Command-side repository for the <see cref="EpisodeEntity"/> aggregate.
-/// Implemented with EF Core (change tracking); persistence goes through
-/// <c>IUnitOfWork.SaveAsync()</c> — this interface never saves on its own.
-/// </summary>
+/// <summary>Command-side repository for the <see cref="EpisodeEntity"/> aggregate.</summary>
 public interface IEpisodeCommandRepository
 {
     /// <summary>Returns the tracked entity, or null if not found.</summary>
@@ -31,16 +27,19 @@ public interface IEpisodeCommandRepository
     /// <summary>Returns one trashed episode, lifting the soft-delete filter.</summary>
     /// <param name="id">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<EpisodeEntity?> GetDeletedByIdAsync(EpisodeId id, CancellationToken ct = default);
 
     /// <summary>Returns the episode with every attachment, deleted ones included, for a permanent delete.</summary>
     /// <param name="id">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<EpisodeEntity?> GetForPurgeAsync(EpisodeId id, CancellationToken ct = default);
 
     /// <summary>Returns the episode with its live attachments loaded.</summary>
     /// <param name="id">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     Task<EpisodeEntity?> GetWithAttachmentsAsync(EpisodeId id, CancellationToken ct = default);
 
     /// <summary>Marks the episode and its attachments as deleted.</summary>

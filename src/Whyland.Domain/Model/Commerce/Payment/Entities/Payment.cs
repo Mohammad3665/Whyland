@@ -4,22 +4,7 @@ using OrderEntity = Whyland.Domain.Model.Commerce.Order.Entities.Order;
 
 namespace Whyland.Domain.Model.Commerce.Payment.Entities;
 
-/// <summary>
-/// A single payment attempt against an <see cref="OrderEntity"/>, tracked via the gateway (s5.7).
-/// </summary>
-/// <remarks>
-/// <para>
-/// The row is created as <see cref="PaymentStatus.Pending"/> when the order is created, carries the
-/// amount that must equal the order's payable amount (s9.9), and is settled exactly once by the
-/// gateway callback. Every transition refuses any state it cannot come from, so a callback that
-/// arrives twice cannot settle the same payment twice (s9.10).
-/// </para>
-/// <para>
-/// <see cref="Authority"/> is the gateway's own handle for this attempt and is what the callback is
-/// resolved by; <see cref="TrackingNumber"/> is the reference the gateway returns only after it has
-/// taken the money.
-/// </para>
-/// </remarks>
+/// <summary>A single payment attempt against an <see cref="OrderEntity"/>, tracked via the gateway.</summary>
 public class Payment : BaseEntity<PaymentId>
 {
     #region Limits
@@ -38,40 +23,25 @@ public class Payment : BaseEntity<PaymentId>
 
     #region Properties
 
-    /// <summary>
-    /// The order being paid.
-    /// </summary>
+    /// <summary>The order being paid.</summary>
     public OrderId OrderId { get; private set; }
 
-    /// <summary>
-    /// The payment channel used (e.g. online gateway).
-    /// </summary>
+    /// <summary>The payment channel used (e.g. online gateway).</summary>
     public PaymentMethod PaymentMethod { get; private set; }
 
-    /// <summary>
-    /// Amount of this payment attempt.
-    /// </summary>
+    /// <summary>Amount of this payment attempt.</summary>
     public decimal Amount { get; private set; }
 
-    /// <summary>
-    /// The outcome of the payment attempt.
-    /// </summary>
+    /// <summary>The outcome of the payment attempt.</summary>
     public PaymentStatus Status { get; private set; }
 
-    /// <summary>
-    /// The gateway's handle for this attempt, used to resolve the callback; null until the gateway
-    /// accepts the request.
-    /// </summary>
+    /// <summary>The gateway's handle for this attempt, used to resolve the callback; null until the gateway accepts the request.</summary>
     public string? Authority { get; private set; }
 
-    /// <summary>
-    /// Unique reference returned by the payment gateway; null until the bank responds (s5.7).
-    /// </summary>
+    /// <summary>Unique reference returned by the payment gateway; null until the bank responds.</summary>
     public string? TrackingNumber { get; private set; }
 
-    /// <summary>
-    /// UTC time at which payment succeeded; null until then.
-    /// </summary>
+    /// <summary>UTC time at which payment succeeded; null until then.</summary>
     public DateTime? PaidAt { get; private set; }
 
     /// <summary>Whether the gateway has not answered for this attempt yet.</summary>
@@ -81,23 +51,18 @@ public class Payment : BaseEntity<PaymentId>
 
     #region Relations
 
-    /// <summary>
-    /// The parent order.
-    /// </summary>
+    /// <summary>The parent order.</summary>
     public OrderEntity Order { get; private set; } = null!;
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
+    /// <returns>The resulting value.</returns>
     private Payment() { }
 
-    /// <summary>
-    /// Opens a pending attempt for the order's payable amount (s9.9).
-    /// </summary>
+    /// <summary>Opens a pending attempt for the order's payable amount.</summary>
     /// <param name="orderId">The order being paid.</param>
     /// <param name="paymentMethod">The channel the customer chose.</param>
     /// <param name="amount">The amount to authorise; must match the order's payable amount.</param>
@@ -124,9 +89,7 @@ public class Payment : BaseEntity<PaymentId>
 
     #region Behaviour
 
-    /// <summary>
-    /// Stores the handle the gateway returned for this attempt, so the callback can find this row.
-    /// </summary>
+    /// <summary>Stores the handle the gateway returned for this attempt, so the callback can find this row.</summary>
     /// <param name="authority">The gateway handle.</param>
     /// <returns>A successful <see cref="Result"/>, or the reason it was refused.</returns>
     public Result AttachAuthority(string authority)
@@ -143,9 +106,7 @@ public class Payment : BaseEntity<PaymentId>
         return Result.Success();
     }
 
-    /// <summary>
-    /// Settles the attempt after the gateway confirmed the money and returned its reference (s9.9).
-    /// </summary>
+    /// <summary>Settles the attempt after the gateway confirmed the money and returned its reference.</summary>
     /// <param name="trackingNumber">The gateway reference for the completed payment.</param>
     /// <param name="utcNow">The UTC time of the confirmation.</param>
     /// <returns>A successful <see cref="Result"/>, or the reason it was refused.</returns>
@@ -170,12 +131,13 @@ public class Payment : BaseEntity<PaymentId>
     /// <returns>A successful <see cref="Result"/>, or the reason it was refused.</returns>
     public Result MarkFailed() => MoveTo(PaymentStatus.Failed);
 
-    /// <summary>Cancels a pending attempt, as the pending-order expiration does (s9.6.1).</summary>
+    /// <summary>Cancels a pending attempt, as the pending-order expiration does.</summary>
     /// <returns>A successful <see cref="Result"/>, or the reason it was refused.</returns>
     public Result Cancel() => MoveTo(PaymentStatus.Cancelled);
 
     /// <summary>Moves a pending attempt to a terminal unpaid state.</summary>
     /// <param name="target">The state to move to.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     private Result MoveTo(PaymentStatus target)
     {
         if (Status is not PaymentStatus.Pending)

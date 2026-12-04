@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Admin.Search;
 
-/// <summary>
-/// Canonical category keys supported by the admin panel global header search.
-/// </summary>
+/// <summary>Canonical category keys supported by the admin panel global header search.</summary>
 public static class AdminGlobalSearchCategoryKeys
 {
     /// <summary>User accounts (<c>Permissions.Users.View</c>).</summary>
@@ -27,9 +25,7 @@ public static class AdminGlobalSearchCategoryKeys
     public const string Blogs = "blogs";
 }
 
-/// <summary>
-/// Single matched record returned inside a grouped admin global search response.
-/// </summary>
+/// <summary>Single matched record returned inside a grouped admin global search response.</summary>
 /// <param name="CategoryKey">Canonical category key matching <see cref="AdminGlobalSearchCategoryKeys"/>.</param>
 /// <param name="EntityId">Stringified identifier passed to the target page's detail/edit modal opener.</param>
 /// <param name="Title">Primary display line for the matched item.</param>
@@ -54,9 +50,7 @@ public sealed record AdminGlobalSearchItemDto(
     string SearchOperator = "Contains",
     string? Url = null);
 
-/// <summary>
-/// Category heading and matched items for one entity type in the global search dropdown.
-/// </summary>
+/// <summary>Category heading and matched items for one entity type in the global search dropdown.</summary>
 /// <param name="CategoryKey">Canonical category key.</param>
 /// <param name="CategoryTitle">Localized Persian section title.</param>
 /// <param name="Items">Top matched items belonging to this category.</param>
@@ -65,9 +59,7 @@ public sealed record AdminGlobalSearchGroupDto(
     string CategoryTitle,
     IReadOnlyList<AdminGlobalSearchItemDto> Items);
 
-/// <summary>
-/// Consolidated response payload returned by the admin global header search handler.
-/// </summary>
+/// <summary>Consolidated response payload returned by the admin global header search handler.</summary>
 /// <param name="Query">Normalized query string executed on the server.</param>
 /// <param name="TotalCount">Total number of matched records across all returned groups.</param>
 /// <param name="Groups">Non-empty grouped matches sorted by display order.</param>

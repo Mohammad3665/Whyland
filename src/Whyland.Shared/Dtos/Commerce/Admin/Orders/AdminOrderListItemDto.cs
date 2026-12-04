@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Commerce.Admin.Orders;
 
-/// <summary>
-/// One row of the admin order table: who bought, what it cost, the coupon that was applied and how the
-/// order ended, plus the latest payment attempt so the row can say «در انتظار پرداخت» honestly.
-/// </summary>
+/// <summary>One row of the admin order table: who bought, what it cost, the coupon that was applied and how the order ended, plus the latest payment attempt so the row can say «در انتظار پرداخت» honestly.</summary>
 /// <param name="Id">The order identifier, shown as the order number.</param>
 /// <param name="CustomerName">Full name of the purchasing account, or null when the row has none.</param>
 /// <param name="TotalAmount">The payable amount that was charged or is awaited.</param>

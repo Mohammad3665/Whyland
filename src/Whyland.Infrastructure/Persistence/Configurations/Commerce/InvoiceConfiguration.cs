@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Commerce;
 
-/// <summary>
-/// Maps the printable purchase invoice with its immutable customer/money snapshots (s5.8).
-/// </summary>
+/// <summary>Maps the printable purchase invoice with its immutable customer/money snapshots.</summary>
 public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 {
+    /// <summary>Maps <see cref="Invoice"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<Invoice> builder)
     {
         builder.ToTable("Invoices", SchemaConstants.Commerce);
@@ -25,7 +25,7 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         builder.Property(x => x.CustomerEmail)
             .HasMaxLength(Invoice.MaxCustomerEmailLength);
 
-        // Money columns must be decimal-compatible, never float/double (s7.2.4)
+        // Money columns must be decimal-compatible, never float/double
         builder.Property(x => x.Subtotal)
             .HasPrecision(18, 2);
 
@@ -52,7 +52,7 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 
         #region Indexes
 
-        // An invoice number must be unique across the whole system (s5.8)
+        // An invoice number must be unique across the whole system
         // Soft-deleted rows stay out of the constraint, so a removed invoice never blocks reissuing its number.
         builder.HasIndex(x => x.InvoiceNumber)
             .IsUnique()

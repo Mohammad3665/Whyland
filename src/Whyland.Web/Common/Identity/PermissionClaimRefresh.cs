@@ -3,19 +3,7 @@ using Whyland.Domain.Model.Identity.User.Identifiers;
 
 namespace Whyland.Web.Common.Identity;
 
-/// <summary>
-/// Keeps the permission claims of a signed-in cookie in step with the database.
-/// </summary>
-/// <remarks>
-/// The auth cookie is the only place the effective permission keys live during a session, so a
-/// cookie written before a key existed — or before a module was ever seeded — carries claims that
-/// are simply wrong. Without this, every permission change (and the first seed of a new key) would
-/// bounce signed-in accounts to the sign-in page until they happened to log in again.
-/// <para>
-/// The read is throttled by the <see cref="CustomClaimTypes.PermissionsCheckedAt"/> claim instead
-/// of running on every request: a session pays for it at most once per <see cref="MaxAge"/>.
-/// </para>
-/// </remarks>
+/// <summary>Keeps the permission claims of a signed-in cookie in step with the database.</summary>
 public static class PermissionClaimRefresh
 {
     #region Settings
@@ -27,10 +15,7 @@ public static class PermissionClaimRefresh
 
     #region Handler
 
-    /// <summary>
-    /// Cookie validation hook: replaces the permission claims of a live session when they have gone
-    /// stale, and renews the cookie so the browser carries the new set.
-    /// </summary>
+    /// <summary>Cookie validation hook: replaces the permission claims of a live session when they have gone stale, and renews the cookie so the browser carries the new set.</summary>
     /// <param name="context">The validation context of the incoming principal.</param>
     public static async Task ValidatePrincipalAsync(CookieValidatePrincipalContext context)
     {
@@ -83,6 +68,7 @@ public static class PermissionClaimRefresh
     /// <summary>True when the stored check moment is missing or older than the allowed age.</summary>
     /// <param name="identity">The identity of the incoming principal.</param>
     /// <param name="now">The moment compared against the stored timestamp.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool IsStale(ClaimsIdentity identity, DateTimeOffset now)
     {
         var raw = identity.FindFirst(CustomClaimTypes.PermissionsCheckedAt)?.Value;
@@ -95,9 +81,7 @@ public static class PermissionClaimRefresh
         return DateTimeOffset.FromUnixTimeSeconds(seconds) <= now - MaxAge;
     }
 
-    /// <summary>
-    /// Swaps the permission claims of the identity for the freshly read ones and stamps the moment.
-    /// </summary>
+    /// <summary>Swaps the permission claims of the identity for the freshly read ones and stamps the moment.</summary>
     /// <param name="identity">The identity being rewritten.</param>
     /// <param name="keys">The effective permission keys of the account right now.</param>
     /// <param name="checkedAt">The moment the keys were read.</param>

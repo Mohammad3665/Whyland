@@ -3,15 +3,7 @@ using Npgsql;
 
 namespace Whyland.Infrastructure.HealthChecks;
 
-/// <summary>
-/// Readiness probe for PostgreSQL (s14).
-/// </summary>
-/// <remarks>
-/// It reuses the shared <see cref="NpgsqlDataSource"/> the Dapper reads already go through, so a
-/// healthy answer means exactly one thing: the pool can hand out a working connection and the server
-/// runs a statement. It deliberately does not query a table, so a fresh database with no rows is
-/// healthy too.
-/// </remarks>
+/// <summary>Readiness probe for PostgreSQL.</summary>
 /// <param name="dataSource">The shared Npgsql data source.</param>
 public sealed class PostgresHealthCheck(NpgsqlDataSource dataSource) : IHealthCheck
 {

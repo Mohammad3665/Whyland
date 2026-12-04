@@ -1,12 +1,11 @@
 namespace Whyland.Application.Features.Admin.Users.Commands.Create;
 
-/// <summary>
-/// Validates the create-user modal: both names are mandatory, the optional identifier fields
-/// must be well-formed, and the initial password must satisfy the configured strength rules.
-/// </summary>
+/// <summary>Validates the create-user modal: both names are mandatory, the optional identifier fields must be well-formed, and the initial password must satisfy the configured strength rules.</summary>
 public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
     /// <summary>Configures the validation rules for every new account field.</summary>
+    /// <param name="options">The options.</param>
+    /// <returns>The resulting value.</returns>
     public CreateUserCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.FirstName)

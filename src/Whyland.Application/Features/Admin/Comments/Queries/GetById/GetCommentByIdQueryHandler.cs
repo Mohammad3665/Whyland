@@ -4,9 +4,7 @@ using Whyland.Shared.Dtos.Interactions.Comment;
 
 namespace Whyland.Application.Features.Admin.Comments.Queries.GetById;
 
-/// <summary>
-/// Handles <see cref="GetCommentByIdQuery"/> through the Dapper read repository.
-/// </summary>
+/// <summary>Handles <see cref="GetCommentByIdQuery"/> through the Dapper read repository.</summary>
 /// <param name="unitOfWork">Gives access to the comment read repository.</param>
 public sealed class GetCommentByIdQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetCommentByIdQuery, CommentDto>

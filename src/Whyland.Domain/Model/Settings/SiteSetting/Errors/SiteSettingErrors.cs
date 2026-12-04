@@ -3,13 +3,7 @@ using SiteSettingEntity = Whyland.Domain.Model.Settings.SiteSetting.Entities.Sit
 
 namespace Whyland.Domain.Model.Settings.SiteSetting.Errors;
 
-/// <summary>
-/// Domain and handler errors for <see cref="SiteSettingEntity"/> configuration management (s4.11).
-/// </summary>
-/// <remarks>
-/// Each factory returns a parameterized <see cref="DomainError"/> whose Persian wording is resolved
-/// from <c>settings.fa-IR.localization.json</c> without hardcoding user-facing strings in C#.
-/// </remarks>
+/// <summary>Domain and handler errors for <see cref="SiteSettingEntity"/> configuration management.</summary>
 public static class SiteSettingErrors
 {
     /// <summary>The specified setting field is required but was submitted blank.</summary>

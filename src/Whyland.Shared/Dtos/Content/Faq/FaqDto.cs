@@ -1,8 +1,6 @@
 namespace Whyland.Shared.Dtos.Content.Faq;
 
-/// <summary>
-/// Read model representing a single FAQ item as returned to admin clients.
-/// </summary>
+/// <summary>Read model representing a single FAQ item as returned to admin clients.</summary>
 /// <param name="Id">The unique identifier of the FAQ.</param>
 /// <param name="Title">The question text.</param>
 /// <param name="Description">The answer text.</param>

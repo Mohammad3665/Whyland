@@ -1,10 +1,6 @@
 namespace Whyland.Shared.Dtos.Catalog.Course;
 
-/// <summary>
-/// One row of the admin course table. The listing carries everything the table and its badges
-/// show, so opening a row costs no extra round-trip; the edit form reads the richer details DTO
-/// through its own endpoint.
-/// </summary>
+/// <summary>One row of the admin course table.</summary>
 /// <param name="Id">The unique identifier of the course.</param>
 /// <param name="Name">The Persian/course display name.</param>
 /// <param name="LatinName">The Latin name used to build the slug.</param>

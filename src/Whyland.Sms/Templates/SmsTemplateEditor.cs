@@ -2,20 +2,21 @@ using System.Text.RegularExpressions;
 
 namespace Whyland.Sms.Templates;
 
-/// <summary>
-/// Create/edit rules for template definitions. Both the versioned API and the dashboard
-/// go through here, so the two surfaces can never drift into accepting different bodies.
-/// </summary>
+/// <summary>Create/edit rules for template definitions. Both the versioned API and the dashboard go through here, so the two surfaces can never drift into accepting different bodies.</summary>
 public static class SmsTemplateEditor
 {
     /// <summary>Template codes are short, URL-safe and compared case-insensitively.</summary>
     public const string CodePattern = "^[A-Za-z0-9-]{3,40}$";
 
     /// <summary>True when the code can be stored.</summary>
+    /// <param name="code">The code.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool IsAllowedCode(string? code) =>
         !string.IsNullOrWhiteSpace(code) && Regex.IsMatch(code, CodePattern, RegexOptions.CultureInvariant);
 
     /// <summary>First reason the definition is unusable, or null when it can be stored.</summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? Validate(SaveSmsTemplateRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Content))
@@ -52,6 +53,11 @@ public static class SmsTemplateEditor
     }
 
     /// <summary>Builds the record to store; only requests that passed <see cref="Validate"/> reach this.</summary>
+    /// <param name="code">The code.</param>
+    /// <param name="request">The request.</param>
+    /// <param name="createdAt">The created at.</param>
+    /// <param name="updatedAt">The updated at.</param>
+    /// <returns>The resulting value.</returns>
     public static SmsTemplateRecord Build(
         string code,
         SaveSmsTemplateRequest request,

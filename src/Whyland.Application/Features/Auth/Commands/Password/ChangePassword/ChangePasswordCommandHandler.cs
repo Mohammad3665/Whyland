@@ -1,14 +1,6 @@
 namespace Whyland.Application.Features.Auth.Password.ChangePassword;
 
-/// <summary>
-/// Handles <see cref="ChangePasswordCommand"/> (s13.2.3): replaces a password that already exists.
-/// <para>
-/// The old password must be proved, since this form is the way to replace a password the user still
-/// knows. An account that has none is sent to the set-password flow instead, and the phone number is
-/// never touched here: it is the recovery channel, and it gets bound while the first password is
-/// created (s5.4).
-/// </para>
-/// </summary>
+/// <summary>Handles <see cref="ChangePasswordCommand"/>: replaces a password that already exists.</summary>
 /// <param name="unitOfWork">Provides the tracked user row.</param>
 /// <param name="passwordHasher">Hashes the new password and verifies the old one.</param>
 public sealed class ChangePasswordCommandHandler(
@@ -17,6 +9,9 @@ public sealed class ChangePasswordCommandHandler(
 ) : ICommandHandler<ChangePasswordCommand>
 {
     /// <summary>Verifies the stored password and replaces it with the new one.</summary>
+    /// <param name="command">The command to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(ChangePasswordCommand command, CancellationToken ct)
     {
         var user = await unitOfWork.UserCommandRepository.GetTrackedByIdAsync(command.UserId, ct);
@@ -30,7 +25,7 @@ public sealed class ChangePasswordCommandHandler(
         if (!passwordHasher.Verify(command.CurrentPassword, user.PasswordHash))
             return UserErrors.WrongPassword();
 
-        // Storing the new password also clears any lockout the old one may have accumulated (s15.1.4).
+        // Storing the new password also clears any lockout the old one may have accumulated.
         user.SetPassword(passwordHasher.Hash(command.NewPassword));
 
         var saveResult = await unitOfWork.SaveAsync(ct);

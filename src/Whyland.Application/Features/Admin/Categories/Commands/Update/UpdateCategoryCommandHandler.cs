@@ -2,21 +2,14 @@
 
 namespace Whyland.Application.Features.Admin.Categories.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateCategoryCommand"/> by loading the category, checking the hierarchy rules
-/// that involve other rows (the new parent, loops, the depth of the whole branch, the sibling name),
-/// applying the domain updates, and persisting the change via the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="UpdateCategoryCommand"/> by checking the hierarchy rules and storing the change.</summary>
 /// <param name="unitOfWork">The unit of work providing access to category persistence.</param>
 /// <param name="cache">Invalidates cached category views after commit.</param>
 public sealed class UpdateCategoryCommandHandler(
     IUnitOfWork unitOfWork,
     ICacheService cache) : ICommandHandler<UpdateCategoryCommand>
 {
-    /// <summary>
-    /// Updates the requested category. Switching a category off also switches off its whole branch,
-    /// so a disabled parent never leaves live children above it on the site (s7.1.3).
-    /// </summary>
+    /// <summary>Updates the requested category. Switching a category off also switches off its whole branch, so a disabled parent never leaves live children above it on the site.</summary>
     /// <param name="command">The command with the updated category values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

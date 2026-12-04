@@ -1,14 +1,6 @@
 namespace Whyland.Shared.Dtos.Blog.BlogPost;
 
-/// <summary>
-/// One row of the admin blog post table, and at the same time everything the edit form and details
-/// modal need: the post's own fields, the resolved author and category, both public image URLs and
-/// the audit columns. Opening a row is therefore a lookup in the rows the table already holds and
-/// never a second round-trip.
-/// <para>
-/// The soft-delete columns are deliberately absent: a deleted row never reaches this list, and a
-/// live one has nothing to show there. They live on <see cref="BlogPostTrashItemDto"/> instead.
-/// </para>
+/// <summary>One row of the admin blog post table, and at the same time everything the edit form and details modal need: the post's own fields, the resolved author and category, both public image URLs and the audit columns.</summary>
 /// <param name="Id">The unique identifier of the post.</param>
 /// <param name="Title">The post title.</param>
 /// <param name="ShortDescription">The excerpt shown in listings.</param>

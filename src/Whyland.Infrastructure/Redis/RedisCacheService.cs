@@ -6,27 +6,13 @@ using Whyland.Application.Common.Abstractions.Caching;
 
 namespace Whyland.Infrastructure.Redis;
 
-/// <summary>
-/// Redis implementation of <see cref="ICacheService"/> (s2.2.4, s3.7).
-/// </summary>
-/// <remarks>
-/// <para>
-/// Values are stored as JSON so the cache survives a deployment as long as the shape of the type
-/// does; a value that no longer deserializes is treated as a miss and evicted. Entries live for the
-/// configured lifetime (24 hours by default) and are invalidated when the data behind them changes, so
-/// the cache does not need a short TTL to stay correct.
-/// </para>
-/// <para>
-/// Redis itself stays optional infrastructure: a failed round trip surfaces as a miss (or a silently
-/// skipped write) rather than as a request error, because losing the cache must not take the page down
-/// with it.
-/// </para>
-/// </remarks>
+/// <summary>Redis implementation of <see cref="ICacheService"/>.</summary>
 /// <param name="connection">The shared multiplexer; one connection serves the whole process.</param>
 /// <param name="options">Connection prefix and default lifetime.</param>
 public sealed class RedisCacheService(IConnectionMultiplexer connection, IOptions<RedisOptions> options)
     : ICacheService
 {
+    #region Helpers
     /// <summary>Web defaults keep the JSON casing identical to what the HTTP endpoints emit.</summary>
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
@@ -151,5 +137,7 @@ public sealed class RedisCacheService(IConnectionMultiplexer connection, IOption
 
     /// <summary>Applies the configured instance prefix exactly once.</summary>
     /// <param name="key">The logical key supplied by the caller.</param>
+    /// <returns>The resulting text.</returns>
     private string Prefixed(string key) => $"{prefix}{key}";
+    #endregion
 }

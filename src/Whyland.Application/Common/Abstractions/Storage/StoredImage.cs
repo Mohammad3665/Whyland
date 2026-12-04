@@ -1,10 +1,6 @@
 namespace Whyland.Application.Common.Abstractions.Storage;
 
-/// <summary>
-/// Metadata of an image accepted by the storage service.
-/// The caller persists <see cref="FileName"/> and builds public URLs from the relative paths, so the
-/// storage layout can change without rewriting database rows.
-/// </summary>
+/// <summary>Metadata of an image accepted by the storage service.</summary>
 /// <param name="FileName">The server-generated file name, used for deletion.</param>
 /// <param name="RelativePath">Path of the original image, relative to the storage root.</param>
 /// <param name="ThumbnailRelativePath">Path of the thumbnail, or null when none was requested.</param>

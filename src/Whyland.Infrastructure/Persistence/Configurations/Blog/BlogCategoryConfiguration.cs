@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Blog;
 
-/// <summary>
-/// Maps the hierarchical blog category entity.
-/// </summary>
+/// <summary>Maps the hierarchical blog category entity.</summary>
 public sealed class BlogCategoryConfiguration : IEntityTypeConfiguration<BlogCategory>
 {
+    /// <summary>Maps <see cref="BlogCategory"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<BlogCategory> builder)
     {
         builder.ToTable("BlogCategories", SchemaConstants.Blog);
@@ -41,7 +41,7 @@ public sealed class BlogCategoryConfiguration : IEntityTypeConfiguration<BlogCat
 
         #region Relations
 
-        // Self-referencing hierarchy; a root category has a null Parent (s4.10)
+        // Self-referencing hierarchy; a root category has a null Parent
         builder.HasOne(x => x.Parent)
             .WithMany(x => x.Children)
             .HasForeignKey(x => x.ParentId)

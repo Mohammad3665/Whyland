@@ -15,14 +15,10 @@ using Whyland.Domain.Model.Catalog.EpisodeAttachment.Identifiers;
 
 namespace Whyland.Web.Areas.Admin.Pages.Catalog.Courses.Episodes.EpisodeAttachments;
 
-/// <summary>
-/// «پیوست‌های اپیزود» page: the downloadable files of one episode, with the upload limits the server
-/// enforces (max count, max size, allowed extensions). Rows are loaded through ?handler=Rows; uploads
-/// and deletes run through their command handlers. See wwwroot/admin/js/episode-attachments.js.
-/// </summary>
+/// <summary>«پیوست‌های اپیزود» page: the downloadable files of one episode, with the upload limits the server enforces (max count, max size, allowed extensions).</summary>
 /// <param name="dispatcher">The interface used to dispatch commands and queries.</param>
 /// <param name="authorizationService">Checks the write key of each handler, which a page attribute cannot express.</param>
-/// <param name="options">The configured attachment limits (s7.8).</param>
+/// <param name="options">The configured attachment limits.</param>
 [HasPermission(Permissions.Courses.View)]
 public class IndexModel(
     IDispatcher dispatcher,
@@ -52,10 +48,10 @@ public class IndexModel(
     /// <summary>The episode title shown in the page header.</summary>
     public string EpisodeTitle { get; private set; } = string.Empty;
 
-    /// <summary>The configured maximum number of attachments per episode (s7.8).</summary>
+    /// <summary>The configured maximum number of attachments per episode.</summary>
     public int MaxAttachmentsPerEpisode => _options.MaxAttachmentsPerEpisode;
 
-    /// <summary>The configured maximum attachment size, in bytes (s7.8).</summary>
+    /// <summary>The configured maximum attachment size, in bytes.</summary>
     public long MaxAttachmentSizeBytes => _options.MaxAttachmentSizeBytes;
 
     /// <summary>The configured accepted extensions, each with its leading dot.</summary>
@@ -68,11 +64,9 @@ public class IndexModel(
     /// <summary>Comma-separated allowed extensions for the modal hint.</summary>
     public string AllowedExtensionsDisplay => string.Join("، ", AllowedAttachmentExtensions);
 
-    /// <summary>
-    /// Loads the page and resolves the course, section and episode titles; an unknown episode, a
-    /// mismatched section/course, or an unknown parent is a 404.
-    /// </summary>
+    /// <summary>Loads the page and resolves the course, section and episode titles; an unknown episode, a mismatched section/course, or an unknown parent is a 404.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The resulting value.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (CourseId <= 0 || SectionId <= 0 || EpisodeId <= 0)
@@ -105,10 +99,7 @@ public class IndexModel(
         return Page();
     }
 
-    /// <summary>
-    /// Returns the live attachments of the episode, in upload order, that the client-side DataTable
-    /// consumes.
-    /// </summary>
+    /// <summary>Returns the live attachments of the episode, in upload order, that the client-side DataTable consumes.</summary>
     /// <param name="episodeId">The episode whose attachments are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The attachment rows as JSON, or a 500 status with an error message.</returns>
@@ -127,10 +118,7 @@ public class IndexModel(
 
     #region Mutations
 
-    /// <summary>
-    /// Stores one uploaded attachment (?handler=Upload). The multipart shape is read here; the
-    /// application command only sees the stream.
-    /// </summary>
+    /// <summary>Stores one uploaded attachment (?handler=Upload). The multipart shape is read here; the application command only sees the stream.</summary>
     /// <param name="episodeId">The episode that receives the file.</param>
     /// <param name="file">The uploaded file.</param>
     /// <param name="ct">A token to cancel the operation.</param>

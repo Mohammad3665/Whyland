@@ -1,18 +1,11 @@
 namespace Whyland.Application.Features.Admin.CourseSections.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateCourseSectionCommand"/> by loading the section, applying the domain
-/// <c>Update</c> method, persisting the change via the unit of work, and compacting the order of
-/// its course.
-/// </summary>
+/// <summary>Handles <see cref="UpdateCourseSectionCommand"/> by loading the section, applying the domain <c>Update</c> method, persisting the change via the unit of work, and compacting the order of its course.</summary>
 /// <param name="unitOfWork">The unit of work providing access to section persistence.</param>
 public sealed class UpdateCourseSectionCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<UpdateCourseSectionCommand>
 {
-    /// <summary>
-    /// Updates the requested section, or returns an error when it does not exist, the domain update
-    /// is rejected, or persistence fails.
-    /// </summary>
+    /// <summary>Updates the requested section, or returns an error when it does not exist, the domain update is rejected, or persistence fails.</summary>
     /// <param name="command">The command with the updated section values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

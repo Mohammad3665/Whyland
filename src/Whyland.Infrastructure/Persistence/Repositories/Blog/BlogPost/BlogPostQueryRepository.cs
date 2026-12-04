@@ -6,9 +6,7 @@ using BlogPostEntity = Whyland.Domain.Model.Blog.BlogPost.Entities.BlogPost;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Blog.BlogPost;
 
-/// <summary>
-/// The Dapper query repository for the <c>BlogPost</c> aggregate.
-/// </summary>
+/// <summary>The Dapper query repository for the <c>BlogPost</c> aggregate.</summary>
 /// <param name="dataSource">
 /// The <see cref="NpgsqlDataSource"/> used to open pooled connections to the PostgreSQL database.
 /// </param>
@@ -19,11 +17,7 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
     /// <summary>The joined author is read under this alias, never through the audit join names.</summary>
     private const string AuthorAlias = "a";
 
-    /// <summary>
-    /// Public image URLs are derived in SQL from the one stored relative path, exactly like a course
-    /// image. Storing a URL would make the database own the web root, and moving the thumbnail
-    /// directory would need a data migration.
-    /// </summary>
+    /// <summary>Public image URLs are derived in SQL from the one stored relative path, exactly like a course image.</summary>
     private const string ImageUrlColumn = """
         CASE WHEN p."Image" IS NULL OR p."Image" = ''
              THEN NULL
@@ -40,11 +34,7 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
              ELSE replace('/uploads/images/' || p."Image", '/originals/', '/thumbnails/') END
         """;
 
-    /// <summary>
-    /// The visibility enum is stored as its numeric value by EF's convention, while the row DTO
-    /// carries the name so the table can dress it without knowing the numbers. The CASE also keeps
-    /// the generic picker working: it sends the name and compares it to this same text expression.
-    /// </summary>
+    /// <summary>The visibility enum is stored as its numeric value by EF's convention, while the row DTO carries the name so the table can dress it without knowing the numbers.</summary>
     private const string DisplayStatusColumn = """
         CASE p."DisplayStatus"
             WHEN 1 THEN 'Published'
@@ -64,11 +54,7 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
         du."FirstName" || ' ' || du."LastName"
         """;
 
-    /// <summary>
-    /// The joined source both lists read: the post, its category for the name column, its author and
-    /// the three audit/deleted authors for readable names instead of guids. The category join keeps a
-    /// deleted category: a post in the trash may point at one, and both lists still show its name.
-    /// </summary>
+    /// <summary>The joined source both lists read: the post, its category for the name column, its author and the three audit/deleted authors for readable names instead of guids.</summary>
     private static readonly string From = $"""
         {blog}."BlogPosts" p
         LEFT JOIN {blog}."BlogCategories" bc ON bc."Id" = p."CategoryId"
@@ -79,10 +65,8 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
         {SqlDataTableSpec.AuthorJoin("p", "du", "DeletedBy")}
         """;
 
-    /// <summary>
-    /// The whitelist both lists share. The row carries the article body, so the edit form and details
-    /// modal are filled from the page's row cache without another request.
-    /// </summary>
+    #region Helpers
+    /// <summary>The whitelist both lists share. The row carries the article body, so the edit form and details modal are filled from the page's row cache without another request.</summary>
     private static readonly IReadOnlyDictionary<string, SqlColumn> Columns = SqlDataTableSpec.WithExtras(
         SqlDataTableSpec.ColumnsOf<BlogPostEntity>("p"),
         [
@@ -117,13 +101,16 @@ public class BlogPostQueryRepository(NpgsqlDataSource dataSource) : IBlogPostQue
         defaultOrder: """p."DeletedAt" DESC, p."Id" DESC""",
         columns: Columns,
         searchColumns: SearchColumns);
+    #endregion
 
+    /// <inheritdoc/>
     public Task<DataTableResult<BlogPostListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
         CancellationToken ct = default)
         => TableSpec.GetDataTableAsync<BlogPostListItemDto>(dataSource, filter, conditions, ct);
 
+    /// <inheritdoc/>
     public Task<DataTableResult<BlogPostTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,

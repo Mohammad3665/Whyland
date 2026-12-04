@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Commerce.Admin.Payments;
 
-/// <summary>
-/// One row of the admin payment table: the attempt itself, plus enough of its order to read the row
-/// without a second request.
-/// </summary>
+/// <summary>One row of the admin payment table: the attempt itself, plus enough of its order to read the row without a second request.</summary>
 /// <param name="Id">The payment attempt identifier.</param>
 /// <param name="OrderId">The order being paid.</param>
 /// <param name="CustomerName">Full name of the purchasing account, or null when the row has none.</param>

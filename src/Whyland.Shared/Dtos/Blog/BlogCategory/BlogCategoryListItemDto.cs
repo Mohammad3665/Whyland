@@ -1,13 +1,6 @@
 namespace Whyland.Shared.Dtos.Blog.BlogCategory;
 
-/// <summary>
-/// One row of the admin blog category table, and at the same time everything the details modal shows:
-/// the category's own fields plus the audit columns, so opening the modal is a lookup in the rows
-/// the table already holds and never a second round-trip.
-/// <para>
-/// The soft-delete columns are deliberately absent: a deleted row never reaches this list, and a
-/// live one has nothing to show there. They live on <see cref="BlogCategoryTrashItemDto"/> instead.
-/// </para>
+/// <summary>One row of the admin blog category table, and at the same time everything the details modal shows: the category's own fields plus the audit columns, so opening the modal is a lookup in the rows the table already holds and never a second round-trip.</summary>
 /// <param name="Id">The unique identifier of the category.</param>
 /// <param name="Name">The Persian name shown in the blog taxonomy.</param>
 /// <param name="LatinName">The Latin equivalent of the name.</param>
@@ -15,7 +8,7 @@ namespace Whyland.Shared.Dtos.Blog.BlogCategory;
 /// <param name="DisplayOrder">Ordering weight; counts inside the sibling group, not globally.</param>
 /// <param name="ParentId">The parent category, or null for a root.</param>
 /// <param name="ParentName">The parent's name, or null when the row is a root.</param>
-/// <param name="Depth">The level the category sits on; a root is 1 and there is no ceiling (s12.1.1).</param>
+/// <param name="Depth">The level the category sits on; a root is 1 and there is no ceiling.</param>
 /// <param name="PostCount">How many live posts are filed under the category; the delete guard reads it.</param>
 /// <param name="IsActive">Whether the category is selectable for new posts.</param>
 /// <param name="CreatedAt">UTC creation timestamp.</param>

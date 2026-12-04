@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Blog.BlogCategory;
 
-/// <summary>
-/// One row of the blog category trash («سطل اشغال»): a soft-deleted category with the deletion stamp
-/// the normal listing no longer carries.
-/// </summary>
+/// <summary>One row of the blog category trash («سطل اشغال»): a soft-deleted category with the deletion stamp the normal listing no longer carries.</summary>
 /// <param name="Id">The unique identifier of the category.</param>
 /// <param name="Name">The Persian name shown in the blog taxonomy.</param>
 /// <param name="LatinName">The Latin equivalent of the name.</param>

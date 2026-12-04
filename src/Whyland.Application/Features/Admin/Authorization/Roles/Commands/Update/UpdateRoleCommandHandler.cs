@@ -1,17 +1,11 @@
 namespace Whyland.Application.Features.Admin.Authorization.Roles.Commands.Update;
 
-/// <summary>
-/// Handles <see cref="UpdateRoleCommand"/>: re-checks the name against the other roles, then lets the
-/// tracked entity apply its own invariants and persists the change through the unit of work.
-/// </summary>
+/// <summary>Handles <see cref="UpdateRoleCommand"/>: re-checks the name against the other roles, then lets the tracked entity apply its own invariants and persists the change through the unit of work.</summary>
 /// <param name="unitOfWork">The unit of work providing role persistence.</param>
 public sealed class UpdateRoleCommandHandler(
     IUnitOfWork unitOfWork) : ICommandHandler<UpdateRoleCommand>
 {
-    /// <summary>
-    /// Updates the role, or returns an error when it does not exist, is a system role, or the new
-    /// name belongs to another role. Persistence failures are masked behind a generic message.
-    /// </summary>
+    /// <summary>Updates the role, or returns an error when it does not exist, is a system role, or the new name belongs to another role. Persistence failures are masked behind a generic message.</summary>
     /// <param name="command">The values submitted in the edit modal.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A success result, or an error describing the failure.</returns>

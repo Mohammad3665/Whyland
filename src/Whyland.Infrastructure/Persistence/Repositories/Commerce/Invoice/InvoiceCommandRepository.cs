@@ -3,10 +3,7 @@ using InvoiceEntity = Whyland.Domain.Model.Commerce.Invoice.Entities.Invoice;
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Commerce.Invoice;
 
-/// <summary>
-/// The EF Core command repository for the <c>Invoice</c> aggregate. An invoice is written once; the
-/// only read it offers is the one settlement needs to stay idempotent (s10.3, s9.10).
-/// </summary>
+/// <summary>The EF Core command repository for the <c>Invoice</c> aggregate. An invoice is written once; the only read it offers is the one settlement needs to stay idempotent.</summary>
 public sealed class InvoiceCommandRepository(WhylandDbContext context) : IInvoiceCommandRepository
 {
     /// <inheritdoc />

@@ -4,6 +4,7 @@ namespace Whyland.Application.Features.Auth.Login.VerifyLoginCode;
 public sealed class VerifyLoginCodeCommandValidator : AbstractValidator<VerifyLoginCodeCommand>
 {
     /// <summary>Phone required; code required and exactly six digits.</summary>
+    /// <returns>The resulting value.</returns>
     public VerifyLoginCodeCommandValidator()
     {
         RuleFor(x => x.PhoneNumber).WhylandRequired().WithName("شماره تلفن");

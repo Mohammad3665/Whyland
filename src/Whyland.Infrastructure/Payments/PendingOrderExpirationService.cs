@@ -5,10 +5,7 @@ using Whyland.Application.Features.Commerce.Checkout.Services;
 
 namespace Whyland.Infrastructure.Payments;
 
-/// <summary>
-/// Periodic background worker that cancels expired pending orders, cancels their pending payment
-/// attempts, and releases their reserved coupon usages (s9.6.1).
-/// </summary>
+/// <summary>Periodic background worker that cancels expired pending orders, cancels their pending payment attempts, and releases their reserved coupon usages.</summary>
 /// <param name="scopeFactory">Creates an isolated DI scope per sweep for scoped DbContext/UoW lifetime.</param>
 /// <param name="options">Provides the configured sweep interval.</param>
 /// <param name="logger">Records startup, shutdown and unexpected sweep failures.</param>

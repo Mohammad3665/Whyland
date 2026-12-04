@@ -20,15 +20,7 @@ using UserProfileEntity = Whyland.Domain.Model.Identity.UserProfile.Entities.Use
 
 namespace Whyland.Infrastructure.Persistence.Repositories.Dashboard;
 
-/// <summary>
-/// Dapper-backed read repository performing permission-filtered multi-entity keyword search
-/// for the admin panel header using <see cref="DapperFluentQueryBuilder{TEntity}"/> and
-/// <see cref="DapperSqlBatch"/>.
-/// </summary>
-/// <remarks>
-/// Executes only the query builders belonging to caller-permitted categories in a single database
-/// round-trip and normalizes persisted relative media paths via the feature image stores.
-/// </remarks>
+/// <summary>Dapper-backed read repository performing permission-filtered multi-entity keyword search for the admin panel header using <see cref="DapperFluentQueryBuilder{TEntity}"/> and <see cref="DapperSqlBatch"/>.</summary>
 /// <param name="dataSource">The <see cref="NpgsqlDataSource"/> used to open pooled connections.</param>
 public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IAdminSearchQueryRepository
 {
@@ -60,14 +52,7 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
 
     #region Queries
 
-    /// <summary>
-    /// Searches every enabled entity category in a single batched database round-trip and returns
-    /// non-empty groups with navigation targets and pre-filled filter parameters.
-    /// </summary>
-    /// <remarks>
-    /// Normalizes Persian/Arabic numerals to ASCII Latin digits when matching code-, invoice-, coupon-,
-    /// or phone-shaped search keywords while leaving localized Persian titles intact.
-    /// </remarks>
+    /// <summary>Searches every enabled entity category in a single batched database round-trip and returns non-empty groups with navigation targets and pre-filled filter parameters.</summary>
     /// <param name="query">Trimmed search keyword entered by the user.</param>
     /// <param name="allowedCategories">Set of authorized and preference-enabled category keys.</param>
     /// <param name="limitPerCategory">Maximum records to read per category.</param>
@@ -142,7 +127,6 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
     #region Per-category query builders
 
     /// <summary>Builds the batched query and mapper for user accounts.</summary>
-    /// <remarks>Matches across given name, family name, combined full name, e-mail, and normalized phone number.</remarks>
     /// <param name="searchText">Trimmed keyword (with Latin digits normalized for phone matching).</param>
     /// <param name="limit">Maximum matched user rows to retrieve.</param>
     /// <returns>Batch task descriptor pairing the query builder with its DTO mapper.</returns>
@@ -199,7 +183,6 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
     }
 
     /// <summary>Builds the batched query and mapper for instructor profiles.</summary>
-    /// <remarks>Joins <c>Identity.Users</c> so searches match specialization alongside account identity fields.</remarks>
     /// <param name="searchText">Trimmed keyword (with Latin digits normalized for phone matching).</param>
     /// <param name="limit">Maximum matched instructor records to retrieve.</param>
     /// <returns>Batch task descriptor pairing the query builder with its DTO mapper.</returns>
@@ -259,7 +242,6 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
     }
 
     /// <summary>Builds the batched query and mapper for catalog courses.</summary>
-    /// <remarks>Matches case-insensitively across Persian title, Latin title, and URL slug.</remarks>
     /// <param name="searchText">Trimmed search keyword.</param>
     /// <param name="limit">Maximum matched course records to retrieve.</param>
     /// <returns>Batch task descriptor pairing the query builder with its DTO mapper.</returns>
@@ -310,7 +292,6 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
     }
 
     /// <summary>Builds the batched query and mapper for customer orders.</summary>
-    /// <remarks>Uses <paramref name="latinSearch"/> when the keyword looks like a code, phone, or <c>ORD-</c> reference.</remarks>
     /// <param name="latinSearch">Search keyword with Eastern digits converted to ASCII digits.</param>
     /// <param name="rawSearch">Original trimmed keyword preserving Persian characters.</param>
     /// <param name="limit">Maximum matched order records to retrieve.</param>
@@ -377,7 +358,6 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
     }
 
     /// <summary>Builds the batched query and mapper for issued purchase invoices.</summary>
-    /// <remarks>Searches invoice reference number, customer name, customer phone, and customer e-mail.</remarks>
     /// <param name="searchText">Trimmed keyword normalized for invoice and phone numbers when numeric.</param>
     /// <param name="limit">Maximum matched invoice records to retrieve.</param>
     /// <returns>Batch task descriptor pairing the query builder with its DTO mapper.</returns>
@@ -428,7 +408,6 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
     }
 
     /// <summary>Builds the batched query and mapper for promotional coupons.</summary>
-    /// <remarks>Uses ASCII-normalized input because coupon codes are stored using Latin alphanumerics.</remarks>
     /// <param name="latinSearch">Trimmed keyword with digits normalized to ASCII.</param>
     /// <param name="limit">Maximum matched coupon records to retrieve.</param>
     /// <returns>Batch task descriptor pairing the query builder with its DTO mapper.</returns>
@@ -476,7 +455,6 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
     }
 
     /// <summary>Builds the batched query and mapper for blog articles.</summary>
-    /// <remarks>Left-joins <c>Blog.BlogCategories</c> to match category names alongside post titles and slugs.</remarks>
     /// <param name="searchText">Trimmed search keyword.</param>
     /// <param name="limit">Maximum matched blog post records to retrieve.</param>
     /// <returns>Batch task descriptor pairing the query builder with its DTO mapper.</returns>
@@ -525,19 +503,13 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
 
     #region Helpers
 
-    /// <summary>
-    /// Determines whether the input looks like a numeric/code value (phone, invoice number, coupon)
-    /// so Persian/Arabic digits can be normalized to ASCII before <c>ILIKE</c> matching.
-    /// </summary>
-    /// <remarks>Prevents unintended ASCII conversion for ordinary descriptive Persian words.</remarks>
+    /// <summary>Determines whether the input looks like a numeric/code value (phone, invoice number, coupon) so Persian/Arabic digits can be normalized to ASCII before <c>ILIKE</c> matching.</summary>
     /// <param name="input">Raw search text entered by the operator.</param>
     /// <returns><see langword="true"/> when at least one digit is present; otherwise <see langword="false"/>.</returns>
     private static bool IsCodeOrPhoneLike(string input)
         => Digits.ContainsEasternDigits(input) || input.Any(char.IsAsciiDigit);
 
-    /// <summary>
-    /// Combines first and last names, returning <c>«—»</c> when both are empty.
-    /// </summary>
+    /// <summary>Combines first and last names, returning <c>«—»</c> when both are empty.</summary>
     /// <param name="firstName">Optional given name.</param>
     /// <param name="lastName">Optional family name.</param>
     /// <returns>Trimmed full name or an em-dash placeholder.</returns>
@@ -547,9 +519,7 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
         return string.IsNullOrEmpty(combined) ? "—" : combined;
     }
 
-    /// <summary>
-    /// Joins non-empty metadata parts using a middle-dot separator for clean dropdown subtitles.
-    /// </summary>
+    /// <summary>Joins non-empty metadata parts using a middle-dot separator for clean dropdown subtitles.</summary>
     /// <param name="parts">Candidate metadata fragments to display.</param>
     /// <returns>Joined metadata line, or <see langword="null"/> when every part is blank.</returns>
     private static string? JoinSubtitle(params string?[] parts)
@@ -558,17 +528,13 @@ public sealed class AdminSearchQueryRepository(NpgsqlDataSource dataSource) : IA
         return clean.Count == 0 ? null : string.Join(" · ", clean);
     }
 
-    /// <summary>
-    /// Formats a Toman currency value with thousands grouping and Persian numerals.
-    /// </summary>
+    /// <summary>Formats a Toman currency value with thousands grouping and Persian numerals.</summary>
     /// <param name="amount">Currency amount in Toman.</param>
     /// <returns>Formatted Persian price label ending with «تومان».</returns>
     private static string FormatToman(decimal amount)
         => $"{Digits.ToPersian(decimal.Truncate(amount).ToString("N0", CultureInfo.InvariantCulture))} تومان";
 
-    /// <summary>
-    /// Maps a persisted <see cref="OrderStatus"/> numeric value to a short Persian status label.
-    /// </summary>
+    /// <summary>Maps a persisted <see cref="OrderStatus"/> numeric value to a short Persian status label.</summary>
     /// <param name="statusValue">Numeric integer matching <see cref="OrderStatus"/>.</param>
     /// <returns>Localized Persian order status text.</returns>
     private static string OrderStatusLabel(int statusValue) => (OrderStatus)statusValue switch

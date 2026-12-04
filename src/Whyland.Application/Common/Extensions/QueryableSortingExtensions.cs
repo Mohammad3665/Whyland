@@ -2,16 +2,10 @@ using System.Linq.Expressions;
 
 namespace Whyland.Application.Common.Extensions;
 
-/// <summary>
-/// Provides extension methods for applying sorting to <see cref="IQueryable{T}"/> collections.
-/// Sorting is applied dynamically based on property names and sort directions using reflection.
-/// Compatible with Entity Framework and other LINQ providers supporting expression-based sorting.
-/// </summary>
+/// <summary>Provides extension methods for applying sorting to <see cref="IQueryable{T}"/> collections.</summary>
 public static class QueryableSortingExtensions
 {
-    /// <summary>
-    /// Applies sorting to the query based on the specified property name and sort direction.
-    /// </summary>
+    /// <summary>Applies sorting to the query based on the specified property name and sort direction.</summary>
     /// <typeparam name="T">The type of entities in the queryable collection.</typeparam>
     /// <param name="query">The queryable collection to apply sorting to.</param>
     /// <param name="sortBy">The name of the property to sort by; null/whitespace leaves the query unchanged.</param>

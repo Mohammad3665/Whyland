@@ -2,20 +2,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Whyland.Infrastructure.Persistence.UnitOfWork;
 
-/// <summary>
-/// Implements <see cref="IUnitOfWorkTransactionHandler"/> by opening an EF Core transaction
-/// around the executed work and committing on success or rolling back on failure or exception.
-/// </summary>
-/// <remarks>
-/// The whole begin/execute/commit sequence runs through the execution strategy the context is configured
-/// with, because a retrying strategy (<c>EnableRetryOnFailure</c>) refuses a transaction that was started
-/// outside it with "does not support user-initiated transactions".
-/// </remarks>
+/// <summary>Implements <see cref="IUnitOfWorkTransactionHandler"/> by opening an EF Core transaction around the executed work and committing on success or rolling back on failure or exception.</summary>
 
 public class UnitOfWorkTransactionHandler(IUnitOfWork unitOfWork) : IUnitOfWorkTransactionHandler
 {
     #region Execute (for Result)
 
+    /// <inheritdoc/>
     public Task<Result> ExecuteAsync(Func<IUnitOfWork, CancellationToken, Task<Result>> action, CancellationToken cancellationToken = default) =>
         unitOfWork.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
@@ -44,6 +37,10 @@ public class UnitOfWorkTransactionHandler(IUnitOfWork unitOfWork) : IUnitOfWorkT
 
     #region Execute (for Result<T> with data)
 
+    /// <summary>Runs the action in one transaction and returns its result.</summary>
+    /// <param name="action">The work to run inside the transaction.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>The result the action produced.</returns>
     public Task<Result<T>> ExecuteAsync<T>(Func<IUnitOfWork, CancellationToken, Task<Result<T>>> action, CancellationToken cancellationToken = default) =>
         unitOfWork.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
@@ -71,9 +68,7 @@ public class UnitOfWorkTransactionHandler(IUnitOfWork unitOfWork) : IUnitOfWorkT
     #endregion
 
     #region Dispose
-    /// <summary>
-    /// Disposes the wrapped unit of work.
-    /// </summary>
+    /// <summary>Disposes the wrapped unit of work.</summary>
     public async ValueTask DisposeAsync()
     {
         await unitOfWork.DisposeAsync();

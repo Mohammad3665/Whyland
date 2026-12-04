@@ -3,10 +3,7 @@ using Whyland.Domain.Model.Interactions.Comment.Errors;
 
 namespace Whyland.Application.Features.Public.Interactions.Comments.Commands.CreateBlogComment;
 
-/// <summary>
-/// Handles <see cref="CreateBlogCommentCommand"/>: the post must be published, a reply must
-/// answer a comment of the same article, and the comment itself is built by the domain.
-/// </summary>
+/// <summary>Handles <see cref="CreateBlogCommentCommand"/>: the post must be published, a reply must answer a comment of the same article, and the comment itself is built by the domain.</summary>
 /// <param name="unitOfWork">Gives access to the comment repositories.</param>
 public sealed class CreateBlogCommentCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<CreateBlogCommentCommand, long>

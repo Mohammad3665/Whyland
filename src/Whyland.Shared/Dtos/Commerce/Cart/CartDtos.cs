@@ -2,12 +2,9 @@ using Whyland.Shared.Enums;
 
 namespace Whyland.Shared.Dtos.Commerce.Cart;
 
-/// <summary>
-/// The cart as the page and the checkout summary render it: the lines in the order they were added and
-/// the totals the server computed from them, never a number the browser supplied (s9.3.3).
-/// </summary>
+/// <summary>The cart as the page and the checkout summary render it: the lines in the order they were added and the totals the server computed from them, never a number the browser supplied.</summary>
 /// <param name="Items">The purchasable lines of the cart.</param>
-/// <param name="Subtotal">Sum of the line totals after the course-level discounts (s9.4).</param>
+/// <param name="Subtotal">Sum of the line totals after the course-level discounts.</param>
 /// <param name="Count">How many courses the cart holds.</param>
 /// <param name="CouponCode">The applied coupon code, or null when none is applied.</param>
 /// <param name="CouponDiscount">The discount the coupon grants today; 0 without a valid coupon.</param>
@@ -39,11 +36,7 @@ public sealed record CartItemDto(
     decimal? Price,
     decimal? FinalPrice);
 
-/// <summary>
-/// One course row the cart flow reads from the catalog to decide whether a line can be bought and to
-/// price it. The purchasability and ownership flags are computed by the repository, so the handlers
-/// apply one rule instead of reassembling it.
-/// </summary>
+/// <summary>One course row the cart flow reads from the catalog to decide whether a line can be bought and to price it.</summary>
 /// <param name="CourseId">Identifier of the course.</param>
 /// <param name="Name">Course title.</param>
 /// <param name="Slug">Public slug.</param>
@@ -66,7 +59,7 @@ public sealed record CartCourseRowDto(
     decimal? FinalPrice,
     string? InstructorName)
 {
-    /// <summary>Whether the account already owns the course (s9.2). Set by the repository.</summary>
+    /// <summary>Whether the account already owns the course. Set by the repository.</summary>
     public bool IsOwned { get; init; }
 
     /// <summary>Whether the course is visible, on sale and not deleted, so it may enter a cart.</summary>
@@ -75,6 +68,6 @@ public sealed record CartCourseRowDto(
         && IsSaleActive
         && DisplayStatusValue == (int)DisplayStatus.Published;
 
-    /// <summary>Whether the course costs nothing; a free line adds nothing to the subtotal (s9.4).</summary>
+    /// <summary>Whether the course costs nothing; a free line adds nothing to the subtotal.</summary>
     public bool IsFree => Price is null;
 }

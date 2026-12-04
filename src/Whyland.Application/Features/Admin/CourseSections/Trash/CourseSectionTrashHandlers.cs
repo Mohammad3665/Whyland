@@ -19,6 +19,10 @@ public sealed class GetDeletedCourseSectionsQueryHandler(
     ILogger<GetDeletedCourseSectionsQueryHandler> logger)
     : IQueryHandler<GetDeletedCourseSectionsQuery, IReadOnlyList<CourseSectionTrashItemDto>>
 {
+    /// <summary>Handles <see cref="GetDeletedCourseSectionsQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<IReadOnlyList<CourseSectionTrashItemDto>>> Handle(
         GetDeletedCourseSectionsQuery query, CancellationToken ct)
     {
@@ -46,6 +50,10 @@ public sealed record RestoreCourseSectionCommand(CourseSectionId Id) : ICommand;
 public sealed class RestoreCourseSectionCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreCourseSectionCommand>
 {
+    /// <summary>Handles <see cref="RestoreCourseSectionCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(RestoreCourseSectionCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CourseSectionCommandRepository;
@@ -88,6 +96,10 @@ public sealed class PurgeCourseSectionCommandHandler(
     IAttachmentStorageService attachmentStorage)
     : ICommandHandler<PurgeCourseSectionCommand>
 {
+    /// <summary>Handles <see cref="PurgeCourseSectionCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(PurgeCourseSectionCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CourseSectionCommandRepository;

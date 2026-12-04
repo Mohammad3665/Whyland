@@ -1,9 +1,6 @@
 namespace Whyland.Shared.Dtos.Commerce.Admin.Orders;
 
-/// <summary>
-/// The order-details modal: the order header, the customer it was stamped with, the latest payment
-/// attempt and the purchased lines with their price snapshots.
-/// </summary>
+/// <summary>The order-details modal: the order header, the customer it was stamped with, the latest payment attempt and the purchased lines with their price snapshots.</summary>
 /// <param name="Id">The order identifier, shown as the order number.</param>
 /// <param name="CustomerName">Full name of the purchasing account, or null when the row has none.</param>
 /// <param name="CustomerPhone">The phone on the account at read time, when present.</param>

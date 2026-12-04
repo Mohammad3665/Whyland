@@ -1,13 +1,6 @@
 namespace Whyland.Web.Areas.Admin.Pages;
 
-/// <summary>
-/// The panel's page for a status code that no endpoint answered (s13.7.1–13.7.3).
-/// </summary>
-/// <remarks>
-/// It exists separately from the public page so an operator who mistypes an admin URL stays inside
-/// the panel instead of being dropped into the storefront, and it is anonymous for the same reason
-/// as <see cref="ErrorModel"/>: a 403 raised by the panel itself must still be readable.
-/// </remarks>
+/// <summary>The panel's page for a status code that no endpoint answered.</summary>
 [AllowAnonymous]
 public class StatusCodeModel : PageModel
 {

@@ -2,9 +2,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Admin.InstructorProfiles;
 
-/// <summary>
-/// The one place that knows where instructor images live and how a stored path becomes a URL.
-/// </summary>
+/// <summary>The one place that knows where instructor images live and how a stored path becomes a URL.</summary>
 public static class InstructorProfileImageStore
 {
     /// <summary>Logical area configured for instructor images under <c>FileStorage:Areas</c>.</summary>
@@ -17,6 +15,10 @@ public static class InstructorProfileImageStore
     private const string OriginalSegment = "/originals/";
 
     /// <summary>Stores one image, re-encoded and optimized by the storage service.</summary>
+    /// <param name="storage">The storage.</param>
+    /// <param name="upload">The upload.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public static Task<Result<StoredImage>> SaveAsync(
         IImageStorageService storage,
         InstructorProfileImageUpload upload,
@@ -36,6 +38,10 @@ public static class InstructorProfileImageStore
             ct);
 
     /// <summary>Deletes the file behind a stored path; foreign paths are ignored.</summary>
+    /// <param name="storage">The storage.</param>
+    /// <param name="storedPath">The stored path.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public static Task<Result> DeleteAsync(
         IImageStorageService storage,
         string? storedPath,
@@ -48,10 +54,6 @@ public static class InstructorProfileImageStore
     }
 
     /// <summary>Builds the public URL of a stored path, or null when there is no image.</summary>
-    /// <remarks>
-    /// Root-relative paths (such as seeded assets under <c>/seeding/...</c>) and external HTTP(S) URLs
-    /// are passed through untouched without prefixing the upload root.
-    /// </remarks>
     /// <param name="storedPath">The relative storage path or rooted URL persisted in the database.</param>
     /// <returns>The resolved public image URL, or <c>null</c> when blank.</returns>
     public static string? ToPublicUrl(string? storedPath)
@@ -71,6 +73,8 @@ public static class InstructorProfileImageStore
     }
 
     /// <summary>Returns the stored file name when the path belongs to the instructor image area.</summary>
+    /// <param name="storedPath">The stored path.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? FileNameOf(string? storedPath)
     {
         if (string.IsNullOrWhiteSpace(storedPath))
@@ -85,12 +89,16 @@ public static class InstructorProfileImageStore
     }
 
     /// <summary>Returns the stored original path, which is what the entity column keeps.</summary>
+    /// <param name="storedPath">The stored path.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? RelativePathOf(string? storedPath)
         => string.IsNullOrWhiteSpace(storedPath)
             ? null
             : storedPath.Trim().TrimStart('/');
 
     /// <summary>Whether a stored path is under the instructor originals directory.</summary>
+    /// <param name="storedPath">The stored path.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool IsOwnedPath(string? storedPath)
         => !string.IsNullOrWhiteSpace(storedPath) &&
            storedPath.Trim().Replace('\\', '/').TrimStart('/')

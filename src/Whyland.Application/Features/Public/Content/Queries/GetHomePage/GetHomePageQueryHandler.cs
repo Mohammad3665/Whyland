@@ -5,14 +5,7 @@ using Whyland.Shared.Dtos.Content.PublicHome;
 
 namespace Whyland.Application.Features.Public.Content.Queries.GetHomePage;
 
-/// <summary>
-/// Handles <see cref="GetHomePageQuery"/> by reading the promoted courses and
-/// the newest articles from their own read repositories.
-/// </summary>
-/// <remarks>
-/// The featured strip falls back to the newest courses when nothing is promoted, so a fresh install
-/// shows real courses instead of an empty row.
-/// </remarks>
+/// <summary>Handles <see cref="GetHomePageQuery"/> by reading the promoted courses and the newest articles from their own read repositories.</summary>
 /// <param name="unitOfWork">Gives access to the public catalog and blog read repositories.</param>
 public sealed class GetHomePageQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetHomePageQuery, PublicHomePageDto>

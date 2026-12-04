@@ -11,21 +11,12 @@ using Whyland.Web.Common.Options;
 
 namespace Whyland.Web.Common.Extensions;
 
-/// <summary>
-/// The observability stack from s14: health probes, distributed traces and a metrics endpoint.
-/// </summary>
-/// <remarks>
-/// Structured logging itself lives in the host (Serilog), because it must exist from the first line
-/// of startup; this class adds the optional sinks and probes around it. All of them are switched by
-/// the <c>Observability</c> configuration section, so running without the stack started stays quiet
-/// instead of failing.
-/// </remarks>
+/// <summary>The observability stack from s14: health probes, distributed traces and a metrics endpoint.</summary>
 public static class ObservabilityExtensions
 {
-    /// <summary>
-    /// Registers health probes and, when configured, trace export and the metrics endpoint.
-    /// </summary>
+    /// <summary>Registers health probes and, when configured, trace export and the metrics endpoint.</summary>
     /// <param name="builder">The web application builder.</param>
+    /// <returns>The resulting value.</returns>
     public static WebApplicationBuilder AddWhylandObservability(this WebApplicationBuilder builder)
     {
         var section = builder.Configuration.GetSection(ObservabilityOptions.SectionName);
@@ -55,7 +46,7 @@ public static class ObservabilityExtensions
                     .AddAspNetCoreInstrumentation(instrumentation => instrumentation.RecordException = true)
                     .AddHttpClientInstrumentation()
                     // The application's own spans: sign-in, registration and password flows today,
-                    // order and payment operations once that slice exists (s14.3).
+                    // order and payment operations once that slice exists.
                     .AddSource(WhylandTelemetry.AuthSourceName)
                     .AddSource(WhylandTelemetry.PaymentSourceName)
                     // Npgsql publishes its own ActivitySource, so database spans join the trace without
@@ -64,7 +55,7 @@ public static class ObservabilityExtensions
                     .AddOtlpExporter(exporter => exporter.Endpoint = new Uri(options.OtlpEndpoint)));
 
             // Metrics travel over the same OTLP connection; Alloy translates them into Prometheus'
-            // remote-write format next to the scraped endpoint (s14.4). Runtime instrumentation is
+            // remote-write format next to the scraped endpoint. Runtime instrumentation is
             // what makes CPU, GC and thread-pool pressure visible, and the Npgsql meter reports the
             // connection pool. Redis publishes no meter, so cache behaviour shows up through the
             // health probe and request latency instead.
@@ -83,6 +74,7 @@ public static class ObservabilityExtensions
 
     /// <summary>Collects HTTP metrics when the Prometheus endpoint is enabled.</summary>
     /// <param name="app">The application whose pipeline is being built.</param>
+    /// <returns>The resulting value.</returns>
     public static WebApplication UseWhylandObservability(this WebApplication app)
     {
         if (PrometheusEnabled(app))
@@ -91,11 +83,9 @@ public static class ObservabilityExtensions
         return app;
     }
 
-    /// <summary>
-    /// Maps <c>/health</c>, <c>/health/live</c>, <c>/health/ready</c> and, when enabled,
-    /// <c>/metrics</c>. The probes stay anonymous so a container orchestrator needs no credentials.
-    /// </summary>
+    /// <summary>Maps <c>/health</c>, <c>/health/live</c>, <c>/health/ready</c> and, when enabled, <c>/metrics</c>. The probes stay anonymous so a container orchestrator needs no credentials.</summary>
     /// <param name="app">The application whose endpoints are being mapped.</param>
+    /// <returns>The resulting value.</returns>
     public static WebApplication MapWhylandOperationalEndpoints(this WebApplication app)
     {
         app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = WriteHealthReportAsync });
@@ -122,13 +112,11 @@ public static class ObservabilityExtensions
 
     /// <summary>Reads the enabled flag from the already-bound options.</summary>
     /// <param name="app">The application holding the options.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool PrometheusEnabled(WebApplication app) =>
         app.Services.GetRequiredService<IOptions<ObservabilityOptions>>().Value.EnablePrometheus;
 
-    /// <summary>
-    /// Writes a small JSON report instead of the default plain text, so a probe dashboard can read
-    /// the status of each dependency without parsing prose.
-    /// </summary>
+    /// <summary>Writes a small JSON report instead of the default plain text, so a probe dashboard can read the status of each dependency without parsing prose.</summary>
     /// <param name="context">The probe request.</param>
     /// <param name="report">The aggregated result.</param>
     private static Task WriteHealthReportAsync(HttpContext context, HealthReport report)

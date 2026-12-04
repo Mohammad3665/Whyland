@@ -3,16 +3,10 @@ using Whyland.Infrastructure.Persistence.Conventions;
 
 namespace Whyland.Infrastructure.Extensions;
 
-/// <summary>
-/// Extension methods that automatically register value converters for every
-/// strongly-typed ID discovered in the supplied assemblies.
-/// </summary>
+/// <summary>Extension methods that automatically register value converters for every strongly-typed ID discovered in the supplied assemblies.</summary>
 public static class StronglyTypedIdConventionExtensions
 {
-    /// <summary>
-    /// Scans the given assemblies and registers a <see cref="ValueConverter{TModel,TProvider}"/>
-    /// for every type implementing <see cref="IStronglyTypedId{T}"/>.
-    /// </summary>
+    /// <summary>Scans the given assemblies and registers a <see cref="ValueConverter{TModel,TProvider}"/> for every type implementing <see cref="IStronglyTypedId{T}"/>.</summary>
     /// <param name="configurationBuilder">The EF Core <see cref="ModelConfigurationBuilder"/>.</param>
     /// <param name="assemblies">The assemblies to scan (typically the Domain assembly).</param>
     /// <returns>The same <paramref name="configurationBuilder"/> instance for fluent chaining.</returns>

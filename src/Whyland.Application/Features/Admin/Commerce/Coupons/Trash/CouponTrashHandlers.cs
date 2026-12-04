@@ -12,6 +12,10 @@ public sealed class GetDeletedCouponsQueryHandler(
     ILogger<GetDeletedCouponsQueryHandler> logger)
     : IQueryHandler<GetDeletedCouponsQuery, IReadOnlyList<CouponTrashItemDto>>
 {
+    /// <summary>Handles <see cref="GetDeletedCouponsQuery"/>.</summary>
+    /// <param name="query">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result<IReadOnlyList<CouponTrashItemDto>>> Handle(
         GetDeletedCouponsQuery query,
         CancellationToken ct)
@@ -40,6 +44,10 @@ public sealed record RestoreCouponCommand(CouponId Id) : ICommand;
 public sealed class RestoreCouponCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<RestoreCouponCommand>
 {
+    /// <summary>Handles <see cref="RestoreCouponCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(RestoreCouponCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CouponCommandRepository;
@@ -65,7 +73,7 @@ public sealed class RestoreCouponCommandHandler(IUnitOfWork unitOfWork)
     }
 }
 
-/// <summary>Permanently deletes a trashed coupon when no historical order references it (s13.5.2).</summary>
+/// <summary>Permanently deletes a trashed coupon when no historical order references it.</summary>
 /// <param name="Id">The coupon to purge.</param>
 public sealed record PurgeCouponCommand(CouponId Id) : ICommand;
 
@@ -73,6 +81,10 @@ public sealed record PurgeCouponCommand(CouponId Id) : ICommand;
 public sealed class PurgeCouponCommandHandler(IUnitOfWork unitOfWork)
     : ICommandHandler<PurgeCouponCommand>
 {
+    /// <summary>Handles <see cref="PurgeCouponCommand"/>.</summary>
+    /// <param name="command">The request to handle.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation.</returns>
     public async Task<Result> Handle(PurgeCouponCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CouponCommandRepository;

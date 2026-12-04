@@ -3,15 +3,10 @@ using Whyland.Application.Common.Helpers;
 
 namespace Whyland.Application.Common.Extensions;
 
-/// <summary>
-/// Provides extension methods for applying filter conditions to <see cref="IQueryable{T}"/> collections.
-/// </summary>
+/// <summary>Provides extension methods for applying filter conditions to <see cref="IQueryable{T}"/> collections.</summary>
 public static class QueryableFilterExtensions
 {
-    /// <summary>
-    /// Applies a collection of filter conditions to the query.
-    /// Conditions that cannot be resolved to a property/type are skipped defensively.
-    /// </summary>
+    /// <summary>Applies a collection of filter conditions to the query. Conditions that cannot be resolved to a property/type are skipped defensively.</summary>
     /// <typeparam name="T">The type of entities in the queryable collection.</typeparam>
     /// <param name="query">The queryable collection to apply filters to.</param>
     /// <param name="filters">The collection of filter conditions to apply.</param>

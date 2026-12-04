@@ -1,13 +1,10 @@
 namespace Whyland.Application.Features.Admin.Episodes.Commands.Reorder;
 
-/// <summary>
-/// Validates <see cref="ReorderEpisodesCommand"/> before executing the reorder.
-/// </summary>
+/// <summary>Validates <see cref="ReorderEpisodesCommand"/> before executing the reorder.</summary>
 public sealed class ReorderEpisodesCommandValidator : AbstractValidator<ReorderEpisodesCommand>
 {
-    /// <summary>
-    /// Configures the validation rules for the section and the episode ids sent by drag &amp; drop.
-    /// </summary>
+    /// <summary>Configures the validation rules for the section and the episode ids sent by drag &amp; drop.</summary>
+    /// <returns>The resulting value.</returns>
     public ReorderEpisodesCommandValidator()
     {
         RuleFor(x => x.SectionId.Value)

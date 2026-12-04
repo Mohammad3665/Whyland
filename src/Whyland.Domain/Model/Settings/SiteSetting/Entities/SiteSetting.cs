@@ -4,9 +4,7 @@ using Whyland.Shared.Results;
 
 namespace Whyland.Domain.Model.Settings.SiteSetting.Entities;
 
-/// <summary>
-/// An editable site configuration entry stored as a key/value pair with metadata (s4.11).
-/// </summary>
+/// <summary>An editable site configuration entry stored as a key/value pair with metadata.</summary>
 public class SiteSetting : BaseEntity<SiteSettingId>, ISoftDeletable
 {
     #region Limits
@@ -28,68 +26,42 @@ public class SiteSetting : BaseEntity<SiteSettingId>, ISoftDeletable
 
     #region Properties
 
-    /// <summary>
-    /// Unique lookup key of the setting (e.g. "site.title").
-    /// </summary>
+    /// <summary>Unique lookup key of the setting (e.g. "site.title").</summary>
     public string Key { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The stored value, to be interpreted according to <see cref="DataType"/>.
-    /// </summary>
+    /// <summary>The stored value, to be interpreted according to <see cref="DataType"/>.</summary>
     public string? Value { get; private set; }
 
-    /// <summary>
-    /// The section of the admin panel the setting is managed from.
-    /// </summary>
+    /// <summary>The section of the admin panel the setting is managed from.</summary>
     public SettingGroup Group { get; private set; }
 
-    /// <summary>
-    /// The logical type of <see cref="Value"/> (string, boolean, number, ...).
-    /// </summary>
+    /// <summary>The logical type of <see cref="Value"/> (string, boolean, number, ...).</summary>
     public SettingDataType DataType { get; private set; }
 
-    /// <summary>
-    /// Public settings are readable by the anonymous site, others only by managers.
-    /// </summary>
+    /// <summary>Public settings are readable by the anonymous site, others only by managers.</summary>
     public bool IsPublic { get; private set; }
 
-    /// <summary>
-    /// Human-readable explanation shown next to the setting in the admin panel.
-    /// </summary>
+    /// <summary>Human-readable explanation shown next to the setting in the admin panel.</summary>
     public string? Description { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
     #endregion
 
     #region Construction & Mutations
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
+    /// <returns>The resulting value.</returns>
     private SiteSetting() { }
 
-    /// <summary>
-    /// Creates a new <see cref="SiteSetting"/> entry after normalizing, validating and assigning all inputs.
-    /// </summary>
-    /// <remarks>
-    /// Key and description lengths are bounded by <see cref="MaxKeyLength"/> and
-    /// <see cref="MaxDescriptionLength"/>, and <paramref name="value"/> passes through the same
-    /// validation path used by <see cref="UpdateValue"/>.
-    /// </remarks>
+    /// <summary>Creates a new <see cref="SiteSetting"/> entry after normalizing, validating and assigning all inputs.</summary>
     /// <param name="key">Unique dot-delimited lookup key of the setting. Will be trimmed.</param>
     /// <param name="value">Optional initial value stored for the setting.</param>
     /// <param name="group">The admin-panel section that manages this setting.</param>
@@ -132,14 +104,7 @@ public class SiteSetting : BaseEntity<SiteSettingId>, ISoftDeletable
         return valueApplied.IsFailure ? valueApplied.Error : setting;
     }
 
-    /// <summary>
-    /// Normalizes, validates maximum length and updates the stored value of this setting.
-    /// </summary>
-    /// <remarks>
-    /// Empty or whitespace-only inputs normalize to <c>null</c> so callers can safely clear
-    /// optional settings and fall back to shipped defaults. On failure, <see cref="Value"/> is
-    /// left untouched.
-    /// </remarks>
+    /// <summary>Normalizes, validates maximum length and updates the stored value of this setting.</summary>
     /// <param name="value">The new setting value to validate and persist.</param>
     /// <returns>
     /// <see cref="Result.Success"/> when the value fits within <see cref="MaxValueLength"/>;

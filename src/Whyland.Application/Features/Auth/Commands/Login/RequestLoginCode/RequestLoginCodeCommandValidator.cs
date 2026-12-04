@@ -4,6 +4,7 @@ namespace Whyland.Application.Features.Auth.Login.RequestLoginCode;
 public sealed class RequestLoginCodeCommandValidator : AbstractValidator<RequestLoginCodeCommand>
 {
     /// <summary>Configures phone validation: required, digits only, 10–15 chars.</summary>
+    /// <returns>The resulting value.</returns>
     public RequestLoginCodeCommandValidator()
     {
         RuleFor(x => x.PhoneNumber)

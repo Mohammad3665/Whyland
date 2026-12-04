@@ -2,10 +2,7 @@ using Whyland.Shared.Dtos.Identity.Profile;
 
 namespace Whyland.Application.Features.Profile.Queries.GetAccount;
 
-/// <summary>
-/// Handles <see cref="GetProfileAccountQuery"/> by reading the one account row through the profile
-/// query repository.
-/// </summary>
+/// <summary>Handles <see cref="GetProfileAccountQuery"/> by reading the one account row through the profile query repository.</summary>
 /// <param name="unitOfWork">The unit of work providing access to profile query data.</param>
 public sealed class GetProfileAccountQueryHandler(IUnitOfWork unitOfWork)
     : IQueryHandler<GetProfileAccountQuery, ProfileAccountDto>

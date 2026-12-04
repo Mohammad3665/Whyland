@@ -5,17 +5,12 @@ using Whyland.Web.Common.Options;
 
 namespace Whyland.Web.Common.Extensions;
 
-/// <summary>
-/// Middleware pipeline helpers for the web application.
-/// </summary>
+/// <summary>Middleware pipeline helpers for the web application.</summary>
 public static class ApplicationBuilderExtensions
 {
-    /// <summary>
-    /// Configures the HTTP request pipeline: error pages, browser-hardening headers, Serilog request
-    /// logging, static files, rate limiting, HTTPS redirection, authentication/authorization and the
-    /// MVC/Razor Pages routing plus the operational probes (s13.7, s8.4, s14).
-    /// </summary>
+    /// <summary>Configures the HTTP request pipeline: error pages, browser-hardening headers, Serilog request logging, static files, rate limiting, HTTPS redirection, authentication/authorization and the MVC/Razor Pages routing plus the operational probes.</summary>
     /// <param name="app">The web application whose pipeline is configured.</param>
+    /// <returns>The resulting value.</returns>
     public static async Task<IApplicationBuilder> UseApplicationMiddlewares(this WebApplication app)
     {
         if (!app.Environment.IsDevelopment())
@@ -25,7 +20,7 @@ public static class ApplicationBuilderExtensions
         app.UseMiddleware<SecurityHeadersMiddleware>();
 
         // The path is logged without its query string: password reset links carry a live single-use
-        // token there, and the log pipeline must not accumulate credentials (s14.2).
+        // token there, and the log pipeline must not accumulate credentials.
         var slowRequestThreshold = app.Services
             .GetRequiredService<IOptions<ObservabilityOptions>>()
             .Value.SlowRequestThresholdMs;
@@ -36,7 +31,7 @@ public static class ApplicationBuilderExtensions
                 "HTTP {RequestMethod} {SafePath} responded {StatusCode} in {Elapsed:0.0000} ms";
 
             // A slow endpoint is a warn line an operator can alert on without opening a dashboard
-            // (s14.4); everything else stays informational.
+            //; everything else stays informational.
             options.GetLevel = (_, elapsedMilliseconds, exception) =>
                 exception is not null || elapsedMilliseconds > slowRequestThreshold
                     ? LogEventLevel.Warning
@@ -46,7 +41,7 @@ public static class ApplicationBuilderExtensions
             {
                 enricher.Set("SafePath", httpContext.Request.Path.ToString());
 
-                // TraceId is what links a log line to its trace in Tempo (s14.3).
+                // TraceId is what links a log line to its trace in Tempo.
                 if (Activity.Current is { } activity)
                 {
                     enricher.Set("TraceId", activity.TraceId.ToHexString());
@@ -61,12 +56,12 @@ public static class ApplicationBuilderExtensions
 
         // Error pages are chosen per request (public vs panel) and re-executed through the rest of the
         // pipeline, so they are real pages with the right layout and the original status code
-        // (s13.7). Placed before static files so a missing asset URL answers with a page too.
+        //. Placed before static files so a missing asset URL answers with a page too.
         app.UseMiddleware<ErrorPagesMiddleware>();
 
         // The protected media root holds episode videos and attachments. Static serving must never
-        // reach it: files are only readable through /media endpoints after the access check (s8.1.1,
-        // s8.2.1). The guard sits before UseStaticFiles so nothing is served on a cache miss either.
+        // reach it: files are only readable through /media endpoints after the access check. The guard
+        // sits before UseStaticFiles so nothing is served on a cache miss either.
         app.Use(async (context, next) =>
         {
             if (context.Request.Path.StartsWithSegments(

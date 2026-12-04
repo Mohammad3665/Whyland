@@ -1,13 +1,11 @@
 namespace Whyland.Sms.Controllers;
 
-/// <summary>
-/// Landing page: counters over the stored window plus the newest traffic, so an operator can
-/// see whether sends are landing before drilling into a table.
-/// </summary>
+/// <summary>Landing page: counters over the stored window plus the newest traffic, so an operator can see whether sends are landing before drilling into a table.</summary>
 /// <param name="store">In-memory traffic store.</param>
 public class DashboardController(ISmsStore store) : PanelController
 {
     /// <summary>Builds the counters and recent lists.</summary>
+    /// <returns>The resulting value.</returns>
     public IActionResult Index()
     {
         var messages = store.ListMessages(limit: PanelLimits.Summary);

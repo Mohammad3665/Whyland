@@ -4,14 +4,7 @@ using Whyland.Infrastructure.Observability;
 
 namespace Whyland.Infrastructure.Storage;
 
-/// <summary>
-/// Downloads a provider-published image over HTTP so the avatar pipeline can store it locally.
-/// </summary>
-/// <remarks>
-/// The connection is this process's, not the visitor's, which is the point: the picture is fetched
-/// once while the account is created and is then served from the storage root like every other
-/// avatar, whatever the visitor's browser can reach.
-/// </remarks>
+/// <summary>Downloads a provider-published image over HTTP so the avatar pipeline can store it locally.</summary>
 /// <param name="httpClientFactory">Named client factory providing pooled, instrumented connections.</param>
 /// <param name="logger">Reports a picture that could not be downloaded.</param>
 public sealed class RemoteImageFetcher(
@@ -24,6 +17,7 @@ public sealed class RemoteImageFetcher(
     /// <summary>Downloads the image, or answers null when it cannot be used.</summary>
     /// <param name="url">The URL the provider published.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     public async Task<RemoteImage?> FetchAsync(string url, CancellationToken ct = default)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
@@ -79,18 +73,9 @@ public sealed class RemoteImageFetcher(
         }
     }
 
-    /// <summary>
-    /// Tells whether a downloaded picture is the letter picture a provider draws for an account that
-    /// has no picture of its own, rather than a photograph the person chose.
-    /// <para>
-    /// Google publishes that picture under the same claim as a real one and no longer marks it as
-    /// default, so the image itself is the only thing that separates them: a flat background with one
-    /// glyph is painted from a handful of colours, while a photograph spreads over hundreds, even on a
-    /// plain studio backdrop. Bytes that cannot be decoded are treated as a real picture — the storage
-    /// pipeline re-validates whatever is stored anyway.
-    /// </para>
-    /// </summary>
+    /// <summary>Tells whether a downloaded picture is the letter picture a provider draws for an account that has no picture of its own, rather than a photograph the person chose.</summary>
     /// <param name="bytes">The downloaded image.</param>
+    /// <returns>True when the condition holds.</returns>
     private static bool IsGeneratedLetterAvatar(byte[] bytes)
     {
         try
@@ -139,11 +124,9 @@ public sealed class RemoteImageFetcher(
         }
     }
 
-    /// <summary>
-    /// The upload file name for a media type, or null when the image pipeline does not accept it.
-    /// The extension has to agree with the bytes, because the upload validator re-decodes them.
-    /// </summary>
+    /// <summary>The upload file name for a media type, or null when the image pipeline does not accept it. The extension has to agree with the bytes, because the upload validator re-decodes them.</summary>
     /// <param name="mediaType">The media type the provider answered with.</param>
+    /// <returns>The requested value, or null when it does not exist.</returns>
     private static string? FileNameFor(string? mediaType) => mediaType switch
     {
         "image/png" => "provider-avatar.png",

@@ -2,12 +2,7 @@ using Whyland.Application.Common.Helpers;
 
 namespace Whyland.Application.Features.Admin.BlogPosts.Queries.GetFilterFields;
 
-/// <summary>
-/// Handles <see cref="GetBlogPostFilterFieldsQuery"/> by reading the post properties through the
-/// shared <see cref="FilterFieldCatalog"/> and adding the joined/computed columns.
-/// A new scalar column shows up in the picker by itself — it only has to be in the query
-/// repository's whitelist — so only its Persian label belongs here.
-/// </summary>
+/// <summary>Handles <see cref="GetBlogPostFilterFieldsQuery"/> by reading the post properties through the shared <see cref="FilterFieldCatalog"/> and adding the joined/computed columns.</summary>
 public sealed class GetBlogPostFilterFieldsQueryHandler :
     IQueryHandler<GetBlogPostFilterFieldsQuery, IReadOnlyList<FilterFieldDto>>
 {
@@ -35,31 +30,21 @@ public sealed class GetBlogPostFilterFieldsQueryHandler :
         ["IsDeleted"] = "حذف‌شده",
     };
 
-    /// <summary>
-    /// Computed or joined columns that are not CLR properties of the entity. Their names must match
-    /// the extras whitelisted by <c>BlogPostQueryRepository</c>.
-    /// </summary>
+    /// <summary>Computed or joined columns that are not CLR properties of the entity. Their names must match the extras whitelisted by <c>BlogPostQueryRepository</c>.</summary>
     private static readonly FilterFieldDto[] Computed =
     [
         new("AuthorName", Labels["AuthorName"], "string", FilterFieldCatalog.Text),
         new("CategoryName", Labels["CategoryName"], "string", FilterFieldCatalog.Text),
     ];
 
-    /// <summary>
-    /// The soft-delete columns are never offered by the live listing: a deleted row does not reach
-    /// it, and a live one has all of them empty. The trash page reads the same picker, where
-    /// filtering by them would be equally pointless.
-    /// </summary>
+    /// <summary>The soft-delete columns are never offered by the live listing: a deleted row does not reach it, and a live one has all of them empty.</summary>
     private static readonly HashSet<string> SoftDeleteFields =
         new(StringComparer.OrdinalIgnoreCase) { "IsDeleted", "DeletedAt", "DeletedBy", "DeletedByName" };
 
-    /// <summary>
-    /// Returns the filterable fields of a blog post: the entity's scalar properties, then the
-    /// joined/computed columns. The category and author ids are exposed as pickers fed by the same
-    /// option lists the form uses, instead of asking an operator to paste a numeric id or a guid.
-    /// </summary>
+    /// <summary>Returns the filterable fields of a blog post: the entity's scalar properties, then the joined/computed columns.</summary>
     /// <param name="query">The query (carries no parameters).</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetBlogPostFilterFieldsQuery query, CancellationToken ct)
     {
@@ -76,10 +61,10 @@ public sealed class GetBlogPostFilterFieldsQueryHandler :
         return Task.FromResult(Result<IReadOnlyList<FilterFieldDto>>.Success(fields));
     }
 
-    /// <summary>
-    /// Replaces one described field with the same metadata under a page-specific picker kind. The
-    /// property name and operators stay identical; only the value control changes.
-    /// </summary>
+    /// <summary>Replaces one described field with the same metadata under a page-specific picker kind. The property name and operators stay identical; only the value control changes.</summary>
+    /// <param name="fields">The fields.</param>
+    /// <param name="property">The property.</param>
+    /// <param name="kind">The kind.</param>
     private static void ReplaceKind(
         List<FilterFieldDto> fields, string property, string kind)
     {

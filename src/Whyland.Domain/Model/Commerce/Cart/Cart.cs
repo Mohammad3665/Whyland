@@ -1,27 +1,10 @@
 namespace Whyland.Domain.Model.Commerce.Cart;
 
-/// <summary>
-/// The signed-in user's temporary basket of courses (s9.3). It is held in Redis, never in PostgreSQL,
-/// and holds nothing but the course ids and their quantity: prices, discounts and every total are
-/// recomputed by the server each time the cart is read (s9.3.3).
-/// </summary>
-/// <remarks>
-/// <para>
-/// The cart is an immutable value: <see cref="Add"/> and <see cref="Remove"/> return a new cart and
-/// leave the instance they were called on alone. That is what lets the store apply a change to the
-/// stored copy with a compare-and-set, so two clicks in two tabs cannot overwrite each other.
-/// </para>
-/// <para>
-/// At most one coupon code is carried (s9.3.3), and only the code: the discount it grants is recomputed
-/// from the catalog on every read, so a stored amount can never go stale or be trusted from the browser.
-/// </para>
-/// </remarks>
+/// <summary>The signed-in user's temporary basket of courses.</summary>
+/// <remarks>The cart is immutable: <c>Add</c> and <c>Remove</c> return a new instance.</remarks>
 public sealed class Cart
 {
-    /// <summary>
-    /// The quantity of one course line. A course is an entitlement, so it is bought once; any
-    /// quantity a client sends is normalized to this value instead of being rejected (s9.3.1).
-    /// </summary>
+    /// <summary>The quantity of one course line. A course is an entitlement, so it is bought once; any quantity a client sends is normalized to this value instead of being rejected.</summary>
     public const int QuantityPerCourse = 1;
 
     private readonly List<CartItem> _items;
@@ -38,7 +21,7 @@ public sealed class Cart
     /// <summary>The lines of the cart in the order they were added.</summary>
     public IReadOnlyList<CartItem> Items => _items;
 
-    /// <summary>The code of the coupon applied to the cart, or null when none is applied (s9.3.3).</summary>
+    /// <summary>The code of the coupon applied to the cart, or null when none is applied.</summary>
     public string? CouponCode { get; }
 
     /// <summary>True when the cart holds no course.</summary>
@@ -46,12 +29,10 @@ public sealed class Cart
 
     /// <summary>Whether the course is already in the cart.</summary>
     /// <param name="courseId">The course to look for.</param>
+    /// <returns>True when the condition holds.</returns>
     public bool Contains(CourseId courseId) => _items.Any(x => x.CourseId == courseId);
 
-    /// <summary>
-    /// Adds the course, or returns an equal cart when it is already there. The position of an existing
-    /// line is kept, so a repeated click never reorders the basket.
-    /// </summary>
+    /// <summary>Adds the course, or returns an equal cart when it is already there. The position of an existing line is kept, so a repeated click never reorders the basket.</summary>
     /// <param name="courseId">The course to add.</param>
     /// <returns>The cart with the course on it.</returns>
     public Cart Add(CourseId courseId)
@@ -67,19 +48,18 @@ public sealed class Cart
             ? new Cart(_items.Where(x => x.CourseId != courseId), CouponCode)
             : this;
 
-    /// <summary>
-    /// Applies one coupon code, replacing any code that was applied before (s9.3.3).
-    /// </summary>
+    /// <summary>Applies one coupon code, replacing any code that was applied before.</summary>
     /// <param name="code">The code, already trimmed and upper-cased by the handler.</param>
+    /// <returns>The same instance, for chaining.</returns>
     public Cart WithCoupon(string code) => new(_items, code);
 
     /// <summary>Removes the applied coupon, as the «حذف کد تخفیف» action asks.</summary>
+    /// <returns>The same instance, for chaining.</returns>
     public Cart WithoutCoupon() => CouponCode is null ? this : new(_items, null);
 
-    /// <summary>
-    /// Whether both carts hold the same lines in the same order and the same coupon, so no write is needed.
-    /// </summary>
+    /// <summary>Whether both carts hold the same lines in the same order and the same coupon, so no write is needed.</summary>
     /// <param name="other">The cart to compare with.</param>
+    /// <returns>True when the condition holds.</returns>
     public bool IsEquivalentTo(Cart other) =>
         string.Equals(CouponCode, other.CouponCode, StringComparison.Ordinal)
         && _items.SequenceEqual(other._items);

@@ -2,16 +2,7 @@ using Whyland.Application.Common.Abstractions.Storage;
 
 namespace Whyland.Application.Features.Admin.SiteSettings;
 
-/// <summary>
-/// Manages uploaded branding and SEO images (<c>logo_dark</c>, <c>logo_light</c>, <c>favicon</c>,
-/// <c>og_image</c>) for <c>SiteSetting</c> entries.
-/// </summary>
-/// <remarks>
-/// Setting rows persist complete web URLs rather than storage-relative paths so seeded static theme
-/// assets (under <c>/public/...</c> or <c>/admin/...</c>) and uploaded admin media (under
-/// <c>/uploads/images/settings/originals/...</c>) resolve uniformly across views and meta tags, while
-/// cleanup only ever deletes files under our owned managed prefix.
-/// </remarks>
+/// <summary>Manages uploaded branding and SEO images (<c>logo_dark</c>, <c>logo_light</c>, <c>favicon</c>, <c>og_image</c>) for <c>SiteSetting</c> entries.</summary>
 public static class SiteSettingImageStore
 {
     #region Constants
@@ -29,13 +20,7 @@ public static class SiteSettingImageStore
 
     #region Operations
 
-    /// <summary>
-    /// Stores an uploaded site-setting image using the shared storage service while preserving its format.
-    /// </summary>
-    /// <remarks>
-    /// WebP conversion and thumbnails are intentionally disabled so favicons and transparent PNG logos retain
-    /// their exact format without generating unused thumbnail files.
-    /// </remarks>
+    /// <summary>Stores an uploaded site-setting image using the shared storage service while preserving its format.</summary>
     /// <param name="storage">The image storage abstraction validating and persisting the file.</param>
     /// <param name="upload">The buffered image stream, file name and content metadata from the admin form.</param>
     /// <param name="ct">A token to cancel the asynchronous write operation.</param>
@@ -58,13 +43,7 @@ public static class SiteSettingImageStore
             },
             ct);
 
-    /// <summary>
-    /// Deletes a previously uploaded settings image when replaced or cleared.
-    /// </summary>
-    /// <remarks>
-    /// Seeded static theme assets (e.g. <c>/public/assets/images/logo.png</c>) do not start with
-    /// <see cref="ManagedUrlPrefix"/> and are safely ignored so static assets are never deleted.
-    /// </remarks>
+    /// <summary>Deletes a previously uploaded settings image when replaced or cleared.</summary>
     /// <param name="storage">The image storage abstraction performing deletion inside the <c>Settings</c> area.</param>
     /// <param name="url">The stored public URL currently persisted on the setting row, or <c>null</c>.</param>
     /// <param name="ct">A token to cancel the asynchronous delete operation.</param>
@@ -81,17 +60,13 @@ public static class SiteSettingImageStore
         return storage.DeleteAsync(AreaKey, fileName, ct);
     }
 
-    /// <summary>
-    /// Converts a storage-relative path returned by <see cref="IImageStorageService"/> into a public web URL.
-    /// </summary>
+    /// <summary>Converts a storage-relative path returned by <see cref="IImageStorageService"/> into a public web URL.</summary>
     /// <param name="storedRelativePath">Relative path returned in <see cref="StoredImage.RelativePath"/>.</param>
     /// <returns>Root-relative public URL starting with <see cref="PublicRoot"/>.</returns>
     public static string ToPublicUrl(string storedRelativePath)
         => PublicRoot + storedRelativePath.Trim().TrimStart('/');
 
-    /// <summary>
-    /// Extracts the managed file name from a setting URL when it belongs to this store's upload directory.
-    /// </summary>
+    /// <summary>Extracts the managed file name from a setting URL when it belongs to this store's upload directory.</summary>
     /// <param name="value">Stored URL value to inspect.</param>
     /// <returns>The bare file name if managed by this store; otherwise <c>null</c>.</returns>
     public static string? FileNameOf(string? value)
@@ -110,12 +85,7 @@ public static class SiteSettingImageStore
     #endregion
 }
 
-/// <summary>
-/// Stream upload wrapper carrying an uploaded logo, favicon, or Open Graph image from the admin panel.
-/// </summary>
-/// <remarks>
-/// Wraps framework-neutral stream metadata so the Application layer stays decoupled from <c>IFormFile</c>.
-/// </remarks>
+/// <summary>Stream upload wrapper carrying an uploaded logo, favicon, or Open Graph image from the admin panel.</summary>
 /// <param name="Content">Readable stream of the uploaded image payload.</param>
 /// <param name="FileName">Original client file name used for extension checks.</param>
 /// <param name="ContentType">Reported MIME type of the uploaded file.</param>

@@ -5,11 +5,7 @@ using Whyland.Shared.Results;
 
 namespace Whyland.Domain.Model.Catalog.Episode.Entities;
 
-/// <summary>
-/// An individual educational lesson within a section (s7.7).
-/// Note: per-user watch status is NOT stored here; it lives in a dedicated
-/// per-user progress entity (s7.7.4).
-/// </summary>
+/// <summary>An individual educational lesson within a section. Note: per-user watch status is NOT stored here; it lives in a dedicated per-user progress entity.</summary>
 public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
 {
     #region Limits
@@ -27,10 +23,7 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
     /// <summary>Maximum allowed length of a stored video key.</summary>
     public const int MaxVideoLength = 512;
 
-    /// <summary>
-    /// Maximum allowed length of an external video link. The <see cref="Video"/> column is sized for
-    /// this, because it holds either a server-generated key or an absolute URL.
-    /// </summary>
+    /// <summary>Maximum allowed length of an external video link. The <see cref="Video"/> column is sized for this, because it holds either a server-generated key or an absolute URL.</summary>
     public const int MaxVideoUrlLength = 1024;
 
     /// <summary>Longest video duration the platform accepts for one episode.</summary>
@@ -40,89 +33,55 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
 
     #region Properties
 
-    /// <summary>
-    /// The section the episode belongs to.
-    /// </summary>
+    /// <summary>The section the episode belongs to.</summary>
     public CourseSectionId SectionId { get; private set; }
 
-    /// <summary>
-    /// The section the episode belongs to.
-    /// </summary>
+    /// <summary>The section the episode belongs to.</summary>
     public CourseSectionEntity Section { get; private set; } = null!;
 
-    /// <summary>
-    /// The episode title.
-    /// </summary>
+    /// <summary>The episode title.</summary>
     public string Title { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Optional short description of the episode's content.
-    /// </summary>
+    /// <summary>Optional short description of the episode's content.</summary>
     public string? Description { get; private set; }
 
-    /// <summary>
-    /// Reference to the episode video: either a server-generated storage key of a protected MP4
-    /// (served through the permission-checked endpoint, s8.1) or an absolute http(s) link to an
-    /// externally hosted video. <see cref="HasExternalVideo"/> tells the two apart.
-    /// </summary>
+    /// <summary>Reference to the episode video: either a server-generated storage key of a protected MP4 (served through the permission-checked endpoint) or an absolute http(s) link to an externally hosted video.</summary>
     public string? Video { get; private set; }
 
-    /// <summary>
-    /// Whether <see cref="Video"/> is an external link rather than a key inside protected storage.
-    /// External videos are not stored, verified or streamed by this platform.
-    /// </summary>
+    /// <summary>Whether <see cref="Video"/> is an external link rather than a key inside protected storage. External videos are not stored, verified or streamed by this platform.</summary>
+    /// <returns>The resulting value.</returns>
     public bool HasExternalVideo => IsExternalVideo(Video);
 
-    /// <summary>
-    /// Required when a video exists.
-    /// </summary>
+    /// <summary>Required when a video exists.</summary>
     public TimeSpan? Duration { get; private set; }
 
-    /// <summary>
-    /// A paid course can expose episodes as free previews (s7.7.3).
-    /// Free preview access must not grant ownership of the whole course.
-    /// </summary>
+    /// <summary>A paid course can expose episodes as free previews. Free preview access must not grant ownership of the whole course.</summary>
     public bool IsFree { get; private set; }
 
-    /// <summary>
-    /// Manual ordering weight; episodes are shown in ascending order within the section.
-    /// </summary>
+    /// <summary>Manual ordering weight; episodes are shown in ascending order within the section.</summary>
     public int DisplayOrder { get; private set; }
 
-    /// <summary>
-    /// The identifier of the user who performed the soft-delete operation.
-    /// </summary>
+    /// <summary>The identifier of the user who performed the soft-delete operation.</summary>
     public UserId? DeletedBy { get; private set; }
 
-    /// <summary>
-    /// Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.
-    /// </summary>
+    /// <summary>Indicates whether the entity has been soft-deleted and must be excluded from ordinary queries.</summary>
     public bool IsDeleted { get; private set; }
 
-    /// <summary>
-    /// The UTC time at which the entity was soft-deleted.
-    /// </summary>
+    /// <summary>The UTC time at which the entity was soft-deleted.</summary>
     public DateTime? DeletedAt { get; private set; }
 
-    /// <summary>
-    /// The downloadable attachments of this episode.
-    /// </summary>
+    /// <summary>The downloadable attachments of this episode.</summary>
     public ICollection<EpisodeAttachmentEntity> Attachments { get; } = [];
 
     #endregion
 
     #region Construction
 
-    /// <summary>
-    /// Parameterless constructor required by ORMs (e.g. EF Core).
-    /// Not intended for direct use — create instances via <see cref="Create"/>.
-    /// </summary>
+    /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
+    /// <returns>The resulting value.</returns>
     private Episode() { }
 
-    /// <summary>
-    /// Creates a new <see cref="Episode"/> after trimming, validating and assigning the inputs.
-    /// The video is attached separately once the uploaded file has passed validation (s8.3.2).
-    /// </summary>
+    /// <summary>Creates a new <see cref="Episode"/> after trimming, validating and assigning the inputs. The video is attached separately once the uploaded file has passed validation.</summary>
     /// <param name="sectionId">The section the episode belongs to.</param>
     /// <param name="title">The episode title. Will be trimmed.</param>
     /// <param name="description">The optional description. Will be trimmed; blank clears it.</param>
@@ -149,10 +108,7 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
 
     #region Behaviour
 
-    /// <summary>
-    /// Updates the editable fields after trimming, validating and assigning them. The video is not
-    /// part of this: it changes through <see cref="SetVideo"/> or <see cref="ClearVideo"/>.
-    /// </summary>
+    /// <summary>Updates the editable fields after trimming, validating and assigning them. The video is not part of this: it changes through <see cref="SetVideo"/> or <see cref="ClearVideo"/>.</summary>
     /// <param name="title">The new title. Will be trimmed.</param>
     /// <param name="description">The new description. Will be trimmed; blank clears it.</param>
     /// <param name="displayOrder">The new ordering weight; must be zero or greater.</param>
@@ -164,10 +120,7 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
     public Result Update(string title, string? description, int displayOrder, bool isFree)
         => Apply(title, description, displayOrder, isFree);
 
-    /// <summary>
-    /// Moves the episode to a new position inside its section, as the reorder operation rewrites
-    /// the weight of every episode in the list.
-    /// </summary>
+    /// <summary>Moves the episode to a new position inside its section, as the reorder operation rewrites the weight of every episode in the list.</summary>
     /// <param name="displayOrder">The new ordering weight; must be zero or greater.</param>
     /// <returns>A success result, or a validation failure for a negative position.</returns>
     public Result SetDisplayOrder(int displayOrder)
@@ -179,10 +132,7 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>
-    /// Links the episode to a stored MP4 file. The key is generated by the storage layer, never sent
-    /// by the browser, and the duration comes from the file itself (s7.7.1, s8.1.1).
-    /// </summary>
+    /// <summary>Links the episode to a stored MP4 file. The key is generated by the storage layer, never sent by the browser, and the duration comes from the file itself.</summary>
     /// <param name="videoKey">The server-generated storage key of the video.</param>
     /// <param name="duration">The duration read from the MP4 header.</param>
     /// <returns>A success result, or a validation failure when the key or duration is not acceptable.</returns>
@@ -203,12 +153,7 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>
-    /// Links the episode to a video hosted elsewhere. The platform does not download or re-host it;
-    /// the duration is optional metadata read from the provider and is left empty when the provider
-    /// does not expose it. Playback is redirected only after the caller passes the same access check
-    /// as a protected file (s7.7.1).
-    /// </summary>
+    /// <summary>Links the episode to a video hosted elsewhere.</summary>
     /// <param name="videoUrl">The absolute http(s) link to the video.</param>
     /// <param name="duration">The duration reported by the provider, when available.</param>
     /// <returns>A success result, or a validation failure when the link or duration is not acceptable.</returns>
@@ -237,39 +182,29 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
         return Result.Success();
     }
 
-    /// <summary>
-    /// Whether a video value points outside this platform. Storage keys are relative and never carry
-    /// a scheme, so a value with an http(s) scheme is always an external link.
-    /// </summary>
+    /// <summary>Whether a video value points outside this platform. Storage keys are relative and never carry a scheme, so a value with an http(s) scheme is always an external link.</summary>
     /// <param name="video">The value stored in <see cref="Video"/>.</param>
+    /// <returns>True when the condition holds.</returns>
     public static bool IsExternalVideo(string? video)
         => !string.IsNullOrWhiteSpace(video)
             && Uri.TryCreate(video, UriKind.Absolute, out var uri)
             && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
-    /// <summary>
-    /// Detaches the video (stored file or external link) so the episode becomes an attachment-only
-    /// lesson. A stored file itself is removed by the storage layer after this is called.
-    /// </summary>
+    /// <summary>Detaches the video (stored file or external link) so the episode becomes an attachment-only lesson. A stored file itself is removed by the storage layer after this is called.</summary>
     public void ClearVideo()
     {
         Video = null;
         Duration = null;
     }
 
-    /// <summary>
-    /// Marks the episode as deleted so the global query filter hides it. The first deletion time
-    /// wins; re-deleting an already hidden row leaves its original stamp intact.
-    /// </summary>
+    /// <summary>Marks the episode as deleted so the global query filter hides it. The first deletion time wins; re-deleting an already hidden row leaves its original stamp intact.</summary>
     public void MarkDeleted()
     {
         IsDeleted = true;
         DeletedAt ??= DateTime.UtcNow;
     }
 
-    /// <summary>
-    /// Brings a soft-deleted episode back into the live list by clearing every deletion stamp.
-    /// </summary>
+    /// <summary>Brings a soft-deleted episode back into the live list by clearing every deletion stamp.</summary>
     public void Restore()
     {
         IsDeleted = false;
@@ -277,10 +212,7 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
         DeletedBy = null;
     }
 
-    /// <summary>
-    /// Trims, validates and assigns every editable value. Shared by create and update so both paths
-    /// enforce exactly the same rules; on failure the instance is left unchanged.
-    /// </summary>
+    /// <summary>Trims, validates and assigns every editable value. Shared by create and update so both paths enforce exactly the same rules; on failure the instance is left unchanged.</summary>
     /// <param name="title">The episode title. Will be trimmed.</param>
     /// <param name="description">The optional description. Will be trimmed; blank clears it.</param>
     /// <param name="displayOrder">The ordering weight; must be zero or greater.</param>

@@ -1,9 +1,6 @@
 namespace Whyland.Application.Features.Admin.BlogCategories.Commands.Create;
 
-/// <summary>
-/// Command that creates a new blog category in the hierarchy, returning the identifier of the
-/// created row.
-/// </summary>
+/// <summary>Command that creates a new blog category in the hierarchy, returning the identifier of the created row.</summary>
 /// <param name="Name">The category name shown on the site.</param>
 /// <param name="LatinName">The Latin equivalent of the name.</param>
 /// <param name="Slug">The unique URL segment of the category.</param>

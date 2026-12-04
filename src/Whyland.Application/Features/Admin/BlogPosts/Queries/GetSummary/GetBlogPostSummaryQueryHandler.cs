@@ -11,6 +11,7 @@ public sealed class GetBlogPostSummaryQueryHandler(IUnitOfWork unitOfWork)
     /// <summary>Resolves the post summary or returns <see cref="BlogPostErrors.NotFound"/>.</summary>
     /// <param name="query">The post identifier query.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The result of the operation, or the reason it failed.</returns>
     public async Task<Result<BlogPostSummaryDto>> Handle(
         GetBlogPostSummaryQuery query,
         CancellationToken ct)

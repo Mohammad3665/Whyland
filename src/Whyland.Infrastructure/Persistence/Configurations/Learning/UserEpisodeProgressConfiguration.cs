@@ -1,10 +1,10 @@
 namespace Whyland.Infrastructure.Persistence.Configurations.Learning;
 
-/// <summary>
-/// Maps the per-user playback progress of a single episode (s4.7).
-/// </summary>
+/// <summary>Maps the per-user playback progress of a single episode.</summary>
 public sealed class UserEpisodeProgressConfiguration : IEntityTypeConfiguration<UserEpisodeProgress>
 {
+    /// <summary>Maps <see cref="UserEpisodeProgress"/> to its table, keys and constraints.</summary>
+    /// <param name="builder">The builder for the entity.</param>
     public void Configure(EntityTypeBuilder<UserEpisodeProgress> builder)
     {
         builder.ToTable("UserEpisodeProgresses", SchemaConstants.Learning);
@@ -26,7 +26,7 @@ public sealed class UserEpisodeProgressConfiguration : IEntityTypeConfiguration<
 
         #region Indexes
 
-        // Progress listings are filtered/watch-ordered by user (s4.7)
+        // Progress listings are filtered/watch-ordered by user
         builder.HasIndex(x => new { x.UserId, x.LastWatchedAt });
 
         builder.HasIndex(x => new { x.UserId, x.Status });

@@ -1,25 +1,16 @@
 namespace Whyland.Application.Features.Auth.Password;
 
-/// <summary>
-/// Attaches a phone number to a signed-in account once an SMS code of the
-/// <see cref="OtpPurpose.PhoneBinding"/> purpose proves the number belongs to it (s5.4).
-/// <para>
-/// Both flows that bind a number — storing the first password, and proving the number on its own
-/// from the profile page — go through this one implementation, so the rules cannot drift apart.
-/// </para>
-/// </summary>
+/// <summary>Attaches a phone number to a signed-in account once an SMS code of the <see cref="OtpPurpose.PhoneBinding"/> purpose proves the number belongs to it.</summary>
 internal static class PhoneBinder
 {
-    /// <summary>
-    /// Proves <paramref name="phoneNumber"/> with <paramref name="code"/> and stores it on
-    /// <paramref name="user"/>. Nothing is saved here: the caller's save is what writes the binding.
-    /// </summary>
+    /// <summary>Proves <paramref name="phoneNumber"/> with <paramref name="code"/> and stores it on <paramref name="user"/>. Nothing is saved here: the caller's save is what writes the binding.</summary>
     /// <param name="unitOfWork">Provides the OTP row and the other accounts' numbers.</param>
     /// <param name="passwordHasher">Verifies the code against its stored hash.</param>
     /// <param name="user">The tracked account the number is attached to.</param>
     /// <param name="phoneNumber">The number as typed, in any Persian/international spelling.</param>
     /// <param name="code">The six-digit code, already reduced to Latin digits by the web layer.</param>
     /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public static async Task<Result> BindAsync(
         IUnitOfWork unitOfWork,
         IPasswordHashService passwordHasher,
