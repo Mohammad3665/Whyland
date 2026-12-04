@@ -298,3 +298,15 @@ dotnet ef <command> --project src/Whyland.Infrastructure --startup-project src/W
 | ![Admin Payments](screenshots/admin/admin-payments.png) | ![Sales Report](screenshots/admin/admin-sales-report.png) |
 
 ---
+
+### SMS Management Panel | پنل مدیریت پیامک
+
+| SMS Dashboard | Messages |
+|---|---|
+| ![SMS Dashboard](screenshots/sms-panel/sms-panel.png) | ![Messages](screenshots/sms-panel/messages.png) |
+
+### Message Templates | قالب‌های پیام
+
+![SMS Templates](screenshots/sms-panel/templates.png)
+
+---
