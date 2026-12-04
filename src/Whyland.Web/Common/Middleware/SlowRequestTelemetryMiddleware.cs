@@ -13,7 +13,7 @@ public sealed class SlowRequestTelemetryMiddleware(
     IOptions<ObservabilityOptions> options)
 {
     /// <summary>Times the downstream pipeline and records a slow HTTP metric if the threshold is crossed.</summary>
-    /// <param name="context">The context.</param>
+    /// <param name="context">The current request context.</param>
     public async Task InvokeAsync(HttpContext context)
     {
         var started = Stopwatch.GetTimestamp();

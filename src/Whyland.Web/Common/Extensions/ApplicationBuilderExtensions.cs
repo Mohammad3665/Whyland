@@ -10,7 +10,7 @@ public static class ApplicationBuilderExtensions
 {
     /// <summary>Configures the HTTP request pipeline: error pages, browser-hardening headers, Serilog request logging, static files, rate limiting, HTTPS redirection, authentication/authorization and the MVC/Razor Pages routing plus the operational probes.</summary>
     /// <param name="app">The web application whose pipeline is configured.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same pipeline builder, so the next middleware can be added.</returns>
     public static async Task<IApplicationBuilder> UseApplicationMiddlewares(this WebApplication app)
     {
         if (!app.Environment.IsDevelopment())

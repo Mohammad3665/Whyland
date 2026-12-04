@@ -52,7 +52,6 @@ public class ExternalLogin
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — link accounts through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private ExternalLogin() { }
 
     /// <summary>Links one provider identity to a local account, after trimming and validating the two claims the provider released.</summary>

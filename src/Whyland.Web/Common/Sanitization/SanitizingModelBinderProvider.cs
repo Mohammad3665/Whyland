@@ -30,7 +30,7 @@ public sealed class SanitizingModelBinderProvider(IList<IModelBinderProvider> pr
 
     /// <summary>True when the model is text the browser sent, rather than infrastructure.</summary>
     /// <param name="context">The provider context for one model type.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the model carries text the browser sent.</returns>
     private static bool CarriesUserText(ModelBinderProviderContext context)
     {
         var type = context.Metadata.ModelType;

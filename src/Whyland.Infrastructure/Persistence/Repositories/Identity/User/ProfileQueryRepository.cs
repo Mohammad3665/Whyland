@@ -333,7 +333,7 @@ public sealed class ProfileQueryRepository(NpgsqlDataSource dataSource) : IProfi
     /// <summary>Quotes one column of a table alias, so a select expression can name it.</summary>
     /// <param name="alias">Alias the table was joined under.</param>
     /// <param name="column">Property name of that table.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The quoted column, ready to appear in a select list.</returns>
     private static string Quote(string alias, string column) => $"\"{alias}\".\"{column}\"";
 
     /// <summary>The header row of an invoice, read before its lines.</summary>

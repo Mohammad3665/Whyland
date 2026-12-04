@@ -7,7 +7,6 @@ public abstract class BaseResult
     /// <param name="isSuccess"><c>true</c> if the operation succeeded; otherwise <c>false</c>.</param>
     /// <param name="error">The error associated with the result. Must be <see cref="Errors.Error.None"/> when <paramref name="isSuccess"/> is <c>true</c> and must not be <see cref="Errors.Error.None"/> when <paramref name="isSuccess"/> is <c>false</c>.</param>
     /// <exception cref="ArgumentException">Thrown when the combination of <paramref name="isSuccess"/> and <paramref name="error"/> is invalid.</exception>
-    /// <returns>The resulting value.</returns>
     protected BaseResult(bool isSuccess, Errors.Error error)
     {
         if ((isSuccess && error != Errors.Error.None) || (!isSuccess && error == Errors.Error.None))

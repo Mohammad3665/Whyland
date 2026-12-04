@@ -9,7 +9,7 @@ public interface ICartStore
     /// <summary>Reads the account's cart, or an empty cart when nothing is stored yet.</summary>
     /// <param name="userId">The account whose cart is read.</param>
     /// <param name="ct">A token to cancel the round trip.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the cart, or the reason the operation failed.</returns>
     Task<Result<Cart>> GetAsync(UserId userId, CancellationToken ct = default);
 
     /// <summary>Applies <paramref name="mutate"/> to the stored cart and saves the result atomically, retrying when another request changed the cart in between.</summary>

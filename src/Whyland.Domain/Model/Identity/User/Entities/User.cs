@@ -81,7 +81,6 @@ public class User : BaseEntity<UserId>
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create accounts through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private User() { }
 
     /// <summary>Opens an account from already-normalised values: the number is the one the caller verified, the hash the one the caller produced (an external-login account has none), and neither is re-checked here.</summary>
@@ -219,7 +218,7 @@ public class User : BaseEntity<UserId>
 
     /// <summary>Whether password sign-in is currently blocked by too many failures.</summary>
     /// <param name="utcNow">The current UTC time compared against the lockout window.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True while too many failed attempts keep sign-in blocked.</returns>
     public bool IsLockedOut(DateTime utcNow) => LockoutUntilUtc is { } until && until > utcNow;
 
     #endregion

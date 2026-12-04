@@ -8,7 +8,7 @@ internal static class OtpCodeIssuer
     /// <param name="codeGenerator">The code generator.</param>
     /// <param name="sms">The sms.</param>
     /// <param name="passwordHasher">The password hasher.</param>
-    /// <param name="options">The options.</param>
+    /// <param name="options">The authentication options.</param>
     /// <param name="phoneNumber">The phone number.</param>
     /// <param name="purpose">The purpose.</param>
     /// <param name="ct">A token to cancel the operation.</param>

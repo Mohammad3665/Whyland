@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Courses.Commands.Update;
 public sealed class UpdateCourseCommandValidator : AbstractValidator<UpdateCourseCommand>
 {
     /// <summary>Configures the validation rules for every editable course field.</summary>
-    /// <returns>The resulting value.</returns>
     public UpdateCourseCommandValidator()
     {
         RuleFor(x => x.Id.Value)

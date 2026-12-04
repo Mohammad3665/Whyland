@@ -14,7 +14,7 @@ public sealed class CreateInstructorProfileCommandHandler(
     /// <summary>Handles <see cref="CreateInstructorProfileCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result holding the instructor profile id, or the reason the operation failed.</returns>
     public async Task<Result<InstructorProfileId>> Handle(
         CreateInstructorProfileCommand command,
         CancellationToken ct)

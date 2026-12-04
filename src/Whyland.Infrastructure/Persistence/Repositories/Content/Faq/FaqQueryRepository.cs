@@ -49,7 +49,7 @@ public class FaqQueryRepository(NpgsqlDataSource dataSource) : IFaqQueryReposito
 
     /// <summary>Returns the soft-deleted FAQs, newest deletion first.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted FAQ items.</returns>
     public Task<IReadOnlyList<FaqTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
         => DapperFluentQueryBuilder<FaqEntity>.Create(
                 $"{content}.Faqs",

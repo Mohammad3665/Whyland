@@ -51,7 +51,7 @@ public static class ServiceCollectionExtensions
 
     /// <summary>Single source of truth for "may we offer Google sign-in". Registration below and the login page both ask this, so a deployment without keys renders no button instead of an error page.</summary>
     /// <param name="configuration">The application configuration.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the Google client id and secret are configured.</returns>
     public static bool HasGoogleCredentials(IConfiguration configuration) =>
         !string.IsNullOrWhiteSpace(configuration[GoogleClientIdKey]) &&
         !string.IsNullOrWhiteSpace(configuration[GoogleClientSecretKey]);
@@ -72,7 +72,7 @@ public static class ServiceCollectionExtensions
     /// <param name="configuration">Application configuration used by the infrastructure registration.</param>
     /// <param name="environment">The hosting environment, used to decide whether the auth cookie should require HTTPS (production) or not (development).
     /// </param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same service collection, so registrations can be chained.</returns>
     public static IServiceCollection AddApplicationServices(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -169,7 +169,7 @@ public static class ServiceCollectionExtensions
     /// <param name="builder">The authentication builder already holding the cookie scheme.</param>
     /// <param name="configuration">Reads Auth:GoogleClientId and Auth:GoogleClientSecret.</param>
     /// <param name="environment">Decides whether the temporary external cookie may run over plain http.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so other schemes can be registered.</returns>
     private static AuthenticationBuilder AddGoogleExternalLogin(
         this AuthenticationBuilder builder,
         IConfiguration configuration,

@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Profile.Commands.RemoveFavorite;
 public sealed class RemoveFavoriteCommandValidator : AbstractValidator<RemoveFavoriteCommand>
 {
     /// <summary>Configures the validation rules for the target course.</summary>
-    /// <returns>The resulting value.</returns>
     public RemoveFavoriteCommandValidator()
     {
         RuleFor(x => x.CourseId.Value)

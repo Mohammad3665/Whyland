@@ -21,14 +21,14 @@ public interface IBlogCategoryCommandRepository
 
     /// <summary>Returns every live blog category, tracked.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>Every category that is not soft-deleted.</returns>
     Task<IReadOnlyList<BlogCategoryEntity>> GetLiveAllAsync(CancellationToken ct = default);
 
     /// <summary>Whether another live blog category already uses this slug. The slug is the segment the public blog URL is built from, so it is unique across the whole taxonomy rather than per sibling group.</summary>
     /// <param name="slug">The slug to look for, already trimmed and lower-cased.</param>
     /// <param name="excludeId">A row that must not count against itself, when editing.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when another live blog category already uses the slug.</returns>
     Task<bool> IsSlugTakenAsync(
         string slug,
         BlogCategoryId? excludeId = null,
@@ -37,7 +37,7 @@ public interface IBlogCategoryCommandRepository
     /// <summary>Counts the live posts filed under the category; a non-zero count blocks deletion.</summary>
     /// <param name="id">The category whose posts are counted.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The computed count.</returns>
     Task<int> CountLivePostsAsync(BlogCategoryId id, CancellationToken ct = default);
 
     #endregion

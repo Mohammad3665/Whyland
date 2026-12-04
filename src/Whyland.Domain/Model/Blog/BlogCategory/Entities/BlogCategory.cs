@@ -81,7 +81,6 @@ public class BlogCategory : BaseEntity<BlogCategoryId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private BlogCategory() { }
 
     /// <summary>Creates a new <see cref="BlogCategory"/> after trimming, validating and assigning the inputs.</summary>

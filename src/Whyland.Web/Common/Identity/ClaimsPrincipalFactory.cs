@@ -7,7 +7,7 @@ public static class ClaimsPrincipalFactory
 {
     /// <summary>Creates an authenticated principal carrying identity + permission claims.</summary>
     /// <param name="user">The login result (id, name, permissions).</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The principal carrying the identity and permission claims.</returns>
     public static ClaimsPrincipal Create(AuthenticatedUserDto user)
     {
         var claims = new List<Claim>

@@ -13,7 +13,7 @@ public static class SmsProviderServiceCollectionExtensions
     /// <param name="configuration">Application configuration.</param>
     /// <param name="sectionName">Section name; defaults to "SmsProvider".</param>
     /// <exception cref="InvalidOperationException">Thrown when the base URL is missing or not absolute.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same service collection, so registrations can be chained.</returns>
     public static IServiceCollection AddWhylandSmsProvider(
         this IServiceCollection services,
         IConfiguration configuration,

@@ -20,7 +20,7 @@ public static class RateLimitingExtensions
     /// <summary>Registers the limiter and its two named policies, reading the ceilings from configuration.</summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configuration">Source of the <c>RateLimiting</c> section.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same service collection, so registrations can be chained.</returns>
     public static IServiceCollection AddWhylandRateLimiting(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -66,7 +66,7 @@ public static class RateLimitingExtensions
     /// <summary>Builds one fixed-window partition, keyed by the signed-in user when there is one and by the client address otherwise.</summary>
     /// <param name="context">The request being limited.</param>
     /// <param name="options">Ceiling and window for this policy.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The fixed-window partition for the request.</returns>
     private static RateLimitPartition<string> Partition(HttpContext context, RateLimitPolicyOptions options)
     {
         // The user id is stable across devices, so a signed-in caller cannot multiply the budget by

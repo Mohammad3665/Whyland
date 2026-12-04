@@ -48,7 +48,7 @@ public sealed class RoleQueryRepository(NpgsqlDataSource dataSource) : IRoleQuer
 
     /// <summary>Returns the soft-deleted roles, newest deletion first, with the same counts and author names the live catalog shows.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted roles.</returns>
     public Task<IReadOnlyList<RoleTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
     {
         var idColumn = DapperFluentQueryBuilder<RoleEntity>.RootColumn(nameof(RoleEntity.Id));

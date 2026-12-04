@@ -31,7 +31,6 @@ public sealed class QuestPdfInvoiceRenderer : IInvoiceRenderer
     private static readonly PersianCalendar Persian = new();
 
     /// <summary>Sets the license and registers the embedded Persian font once per process. QuestPDF refuses to generate a document until a license mode is chosen, and the font manager is process-wide.</summary>
-    /// <returns>The resulting value.</returns>
     static QuestPdfInvoiceRenderer() => FontRegistry.EnsureRegistered();
 
     /// <summary>Renders the invoice to a PDF file.</summary>
@@ -265,31 +264,31 @@ public sealed class QuestPdfInvoiceRenderer : IInvoiceRenderer
 
     /// <summary>The grey header row of the line table.</summary>
     /// <param name="container">The header cell.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The container composing the header row.</returns>
     private static IContainer HeaderCell(IContainer container) =>
         container.Background(Panel).PaddingVertical(7).PaddingHorizontal(6);
 
     /// <summary>One body cell, separated from the next row by a hairline.</summary>
     /// <param name="container">The body cell.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The container composing one body cell.</returns>
     private static IContainer BodyCell(IContainer container) =>
         container.BorderBottom(1).BorderColor(Line).PaddingVertical(7).PaddingHorizontal(6);
 
     /// <summary>Formats an amount with a thousands separator and Persian digits, e.g. <c>۲۹,۰۰۰ تومان</c>.</summary>
     /// <param name="amount">Amount in tomans.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The amount written with Persian digits and a thousands separator.</returns>
     private static string Toman(decimal amount) =>
         $"{Digits.ToPersian(decimal.Truncate(amount).ToString("N0", CultureInfo.InvariantCulture))} تومان";
 
     /// <summary>Formats a plain count with Persian digits.</summary>
     /// <param name="value">Any whole number.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The count written with Persian digits.</returns>
     private static string Count(int value) =>
         Digits.ToPersian(value.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>Formats a UTC instant as a Jalali date, e.g. <c>۱۲ شهریور ۱۴۰۴</c>.</summary>
     /// <param name="value">The instant as stored (UTC).</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The instant written as a Jalali date.</returns>
     private static string Jalali(DateTime value)
     {
         var utc = DateTime.SpecifyKind(value, DateTimeKind.Utc);
@@ -301,13 +300,13 @@ public sealed class QuestPdfInvoiceRenderer : IInvoiceRenderer
 
     /// <summary>Substitutes a dash for a snapshot value the invoice does not have.</summary>
     /// <param name="value">The stored text, when there is one.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The value, or a dash when the snapshot has none.</returns>
     private static string OrDash(string? value) =>
         string.IsNullOrWhiteSpace(value) ? "—" : value;
 
     /// <summary>Persian label of the gateway a payment went through.</summary>
     /// <param name="method">The stored <see cref="PaymentMethod"/> value.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The Persian label of the gateway.</returns>
     private static string GatewayLabel(int method) => (PaymentMethod)method switch
     {
         PaymentMethod.ZarinPal => "زرین‌پال",
@@ -317,7 +316,7 @@ public sealed class QuestPdfInvoiceRenderer : IInvoiceRenderer
 
     /// <summary>Invoice wording of a payment state.</summary>
     /// <param name="status">The stored <see cref="PaymentStatus"/> value.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The invoice wording of the payment state.</returns>
     private static string StatusLabel(int status) => (PaymentStatus)status switch
     {
         PaymentStatus.Successful => "پرداخت شده",

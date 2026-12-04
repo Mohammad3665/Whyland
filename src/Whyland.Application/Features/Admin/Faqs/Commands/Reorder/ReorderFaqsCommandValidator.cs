@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Faqs.Commands.Reorder;
 public sealed class ReorderFaqsCommandValidator : AbstractValidator<ReorderFaqsCommand>
 {
     /// <summary>Defines the validation rules for <see cref="ReorderFaqsCommand"/>.</summary>
-    /// <returns>The resulting value.</returns>
     public ReorderFaqsCommandValidator()
     {
         RuleFor(x => x.OrderedIds.Select(id => id.Value))

@@ -7,7 +7,6 @@ namespace Whyland.Application.Features.Admin.InstructorProfiles.Commands.Create;
 public sealed class CreateInstructorProfileCommandValidator : AbstractValidator<CreateInstructorProfileCommand>
 {
     /// <summary>Defines the validation rules for <see cref="CreateInstructorProfileCommand"/>.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateInstructorProfileCommandValidator()
     {
         RuleFor(x => x.UserId)

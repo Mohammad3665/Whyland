@@ -22,7 +22,7 @@ public sealed class CourseCommandRepository(WhylandDbContext context) : ICourseC
     /// <param name="slug">The slug.</param>
     /// <param name="excludeId">The exclude id.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when a live course already uses the slug.</returns>
     public Task<bool> IsSlugTakenAsync(
         string slug,
         CourseId? excludeId = null,

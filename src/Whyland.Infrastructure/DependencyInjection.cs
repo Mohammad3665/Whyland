@@ -173,7 +173,7 @@ public static class DependencyInjection
     /// <summary>Selects the payment gateway from the "Payment:Provider" setting: "ZarinPal" wires the provider's v4 API, anything else keeps the in-process simulator that must never run in production.</summary>
     /// <param name="services">The service collection to populate.</param>
     /// <param name="configuration">Application configuration holding the selected provider.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same service collection, so registrations can be chained.</returns>
     private static IServiceCollection AddPaymentGateway(
         IServiceCollection services,
         IConfiguration configuration)
@@ -196,7 +196,7 @@ public static class DependencyInjection
     /// <summary>Selects the SMS implementation from the "Sms:Provider" setting: "WhylandSms" wires the HTTP client for the standalone SMS service, anything else keeps the development stub.</summary>
     /// <param name="services">The services.</param>
     /// <param name="configuration">The configuration.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same service collection, so registrations can be chained.</returns>
     private static IServiceCollection AddSmsService(this IServiceCollection services, IConfiguration configuration)
     {
         if (string.Equals(configuration["Sms:Provider"], "WhylandSms", StringComparison.OrdinalIgnoreCase))

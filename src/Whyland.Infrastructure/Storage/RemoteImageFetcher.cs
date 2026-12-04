@@ -75,7 +75,7 @@ public sealed class RemoteImageFetcher(
 
     /// <summary>Tells whether a downloaded picture is the letter picture a provider draws for an account that has no picture of its own, rather than a photograph the person chose.</summary>
     /// <param name="bytes">The downloaded image.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the picture is the provider's letter avatar.</returns>
     private static bool IsGeneratedLetterAvatar(byte[] bytes)
     {
         try

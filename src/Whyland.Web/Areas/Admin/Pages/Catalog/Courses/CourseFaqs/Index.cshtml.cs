@@ -27,7 +27,7 @@ public class IndexModel(
 
     /// <summary>Loads the page and resolves the course title; an unknown course is a 404.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered page.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (CourseId <= 0)

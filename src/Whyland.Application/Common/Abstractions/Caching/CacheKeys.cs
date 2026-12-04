@@ -34,7 +34,7 @@ public static class CacheKeys
     /// <summary>Reduces a primitive or strongly-typed id to the bare value Redis sees.</summary>
     /// <param name="id">The identifier to render.</param>
     /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The bare key value Redis stores.</returns>
     private static string Normalize(object id) => id switch
     {
         // A strongly-typed id must never be formatted through ToString(): a record struct renders as

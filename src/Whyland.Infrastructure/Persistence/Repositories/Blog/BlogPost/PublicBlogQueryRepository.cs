@@ -15,7 +15,6 @@ public sealed class PublicBlogQueryRepository(NpgsqlDataSource dataSource) : IPu
     #endregion
 
     /// <summary>Every column a card needs; shared by the listing, the sidebar and the neighbours.</summary>
-    /// <returns>The resulting value.</returns>
     private const string CardColumns = """
         p."Id",
         p."Title",

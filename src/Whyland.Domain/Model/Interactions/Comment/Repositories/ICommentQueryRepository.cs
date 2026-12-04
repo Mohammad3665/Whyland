@@ -10,13 +10,13 @@ public interface ICommentQueryRepository
     /// <summary>Returns every live comment of one course with its author and, for a reply, the name of the author it answers. Ordering and the nesting depth are decided by the caller.</summary>
     /// <param name="courseId">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The visible comments on the course, with their replies.</returns>
     Task<IReadOnlyList<PublicCommentDto>> GetForCourseAsync(long courseId, CancellationToken ct = default);
 
     /// <summary>Returns every live comment of one blog post with its author and, for a reply, the name of the author it answers. Ordering and the nesting depth are decided by the caller.</summary>
     /// <param name="blogPostId">Blog post identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The visible comments on the post, with their replies.</returns>
     Task<IReadOnlyList<PublicCommentDto>> GetForBlogPostAsync(long blogPostId, CancellationToken ct = default);
 
     /// <summary>Returns one page of rows for the admin comment table scoped to a course or blog post.</summary>
@@ -25,7 +25,7 @@ public interface ICommentQueryRepository
     /// <param name="courseId">Optional course filter confining results to one course.</param>
     /// <param name="blogPostId">Optional blog post filter confining results to one article.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of comments for the admin table scoped to a course or post.</returns>
     Task<DataTableResult<CommentListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -39,7 +39,7 @@ public interface ICommentQueryRepository
     /// <param name="courseId">Optional course filter confining results to one course.</param>
     /// <param name="blogPostId">Optional blog post filter confining results to one article.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of trashed comments scoped to a course or post.</returns>
     Task<DataTableResult<CommentTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -56,12 +56,12 @@ public interface ICommentQueryRepository
     /// <summary>Whether a published course with the given id exists, so a comment may be posted on it.</summary>
     /// <param name="courseId">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when a published course with that id exists.</returns>
     Task<bool> CourseExistsAsync(long courseId, CancellationToken ct = default);
 
     /// <summary>Whether a published blog post with the given id exists, so a comment may be posted on it.</summary>
     /// <param name="blogPostId">Blog post identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when a published post with that id exists.</returns>
     Task<bool> BlogPostExistsAsync(long blogPostId, CancellationToken ct = default);
 }

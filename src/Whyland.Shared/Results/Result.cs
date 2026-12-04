@@ -18,8 +18,8 @@ public class Result : BaseResult
     public static Result Failure(Errors.Error error) => new(false, error);
 
     /// <summary>Enables implicit conversion of an <see cref="Errors.Error"/> to a failure result, allowing a method to return an error directly where a <see cref="Result"/> is expected.</summary>
-    /// <param name="error">The error.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="error">The error to wrap.</param>
+    /// <returns>The failure result carrying the error.</returns>
     public static implicit operator Result(Errors.Error error) => Failure(error);
 }
 
@@ -41,21 +41,21 @@ public class Result<TData> : BaseResult
 
     /// <summary>Creates a successful result containing the provided data.</summary>
     /// <param name="data">The data to return with the success result.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the tdata, or the reason the operation failed.</returns>
     public static Result<TData> Success(TData data) => new(data, true, Errors.Error.None);
 
     /// <summary>Creates a failure result with the specified error.</summary>
     /// <param name="error">The error describing the failure. Must not be <see cref="Errors.Error.None"/>.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the tdata, or the reason the operation failed.</returns>
     public static Result<TData> Failure(Errors.Error error) => new(default, false, error);
 
     /// <summary>Enables implicit conversion of a data value to a successful result, allowing a method to return a value directly where a <see cref="Result{TData}"/> is expected.</summary>
     /// <param name="data">The data.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The successful result holding the value.</returns>
     public static implicit operator Result<TData>(TData data) => Success(data);
 
     /// <summary>Enables implicit conversion of an <see cref="Errors.Error"/> to a failure result, allowing a method to return an error directly where a <see cref="Result{TData}"/> is expected.</summary>
-    /// <param name="error">The error.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="error">The error to wrap.</param>
+    /// <returns>The failure result carrying the error.</returns>
     public static implicit operator Result<TData>(Errors.Error error) => Failure(error);
 }

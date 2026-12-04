@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Episodes.Commands.Delete;
 public sealed class DeleteEpisodeCommandValidator : AbstractValidator<DeleteEpisodeCommand>
 {
     /// <summary>Configures the validation rule for the episode identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public DeleteEpisodeCommandValidator()
     {
         RuleFor(x => x.Id.Value)

@@ -4,8 +4,7 @@ namespace Whyland.Application.Features.Admin.Users.Commands.Create;
 public sealed class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
 {
     /// <summary>Configures the validation rules for every new account field.</summary>
-    /// <param name="options">The options.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="options">The authentication options.</param>
     public CreateUserCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.FirstName)

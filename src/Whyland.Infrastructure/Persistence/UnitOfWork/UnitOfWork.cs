@@ -55,12 +55,10 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
 
     private IFaqCommandRepository? _faqCommandRepository;
     /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IFaqCommandRepository"/>.</summary>
-    /// <returns>The resulting value.</returns>
     public IFaqCommandRepository FaqCommandRepository => _faqCommandRepository ??= new FaqCommandRepository(context);
 
     private IFaqQueryRepository? _faqQueryRepository;
     /// <summary>Lazily creates the singleton-per-unit-of-work <see cref="IFaqQueryRepository"/>, built on the pooled Npgsql data source for Dapper queries.</summary>
-    /// <returns>The resulting value.</returns>
     public IFaqQueryRepository FaqQueryRepository => _faqQueryRepository ??= new FaqQueryRepository(dataSource);
 
     private ICategoryCommandRepository? _categoryCommandRepository;

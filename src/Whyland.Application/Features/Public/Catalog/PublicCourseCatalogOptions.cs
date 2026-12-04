@@ -22,12 +22,12 @@ public static class PublicCourseCatalogOptions
 
     /// <summary>Clamps a requested page to one or greater.</summary>
     /// <param name="page">The page the query string asked for.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The page number clamped to at least one.</returns>
     public static int NormalizePage(int page) => page < 1 ? 1 : page;
 
     /// <summary>Maps a requested sort key to a known token, defaulting to newest first.</summary>
     /// <param name="sort">The sort value from the query string.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The sort token, defaulting to newest first.</returns>
     public static string NormalizeSort(string? sort)
     {
         var normalized = (sort ?? string.Empty).Trim().ToLowerInvariant();
@@ -37,7 +37,7 @@ public static class PublicCourseCatalogOptions
 
     /// <summary>Maps the price filter to all, free or paid.</summary>
     /// <param name="price">The price value from the query string.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The price mode: <c>all</c>, <c>free</c> or <c>paid</c>.</returns>
     public static string NormalizePriceMode(string? price)
     {
         var normalized = (price ?? string.Empty).Trim().ToLowerInvariant();
@@ -47,7 +47,7 @@ public static class PublicCourseCatalogOptions
 
     /// <summary>Describes the fields the public filter picker offers: the properties a visitor actually filters by, never an identifier, a slug, an audit column or the visibility status.</summary>
     /// <param name="sidebar">The sidebar entries whose ids the list fields select from.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The filter fields the public catalog offers.</returns>
     public static IReadOnlyList<PublicCourseFilterFieldDto> BuildFilterFields(
         PublicCourseCatalogSidebarDto sidebar)
     {

@@ -35,7 +35,6 @@ public sealed class SqlDataTableSpec
     /// Columns a free-text search is matched against when the request names no field. With none,
     /// the first text column of the whitelist is used.
     /// </param>
-    /// <returns>The resulting value.</returns>
     public SqlDataTableSpec(
         string from,
         string baseWhere,
@@ -91,7 +90,7 @@ public sealed class SqlDataTableSpec
     /// by (a password hash, for example) has to be listed here, because a whitelisted column is
     /// reachable by name from a request.
     /// </param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The column map of the entity, keyed by property name.</returns>
     public static Dictionary<string, SqlColumn> ColumnsOf<TEntity>(
         string alias,
         IEnumerable<string>? exclude = null)
@@ -124,7 +123,7 @@ public sealed class SqlDataTableSpec
     /// <c>{value}</c> hole its filter binds, so a relationship is whitelisted like any other
     /// field and still never reaches the statement as text.
     /// </param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A copy of the map with the extra columns added.</returns>
     public static IReadOnlyDictionary<string, SqlColumn> WithExtras(
         Dictionary<string, SqlColumn> columns,
         IEnumerable<(string Name, string Expression, Type ClrType)> extras,
@@ -153,7 +152,7 @@ public sealed class SqlDataTableSpec
     /// <param name="table">Alias of the audited table.</param>
     /// <param name="alias">Alias to join the account under, <see cref="CreatedByAlias"/> or <see cref="UpdatedByAlias"/>.</param>
     /// <param name="column">Audit column of the audited table: <c>CreatedBy</c> or <c>UpdatedBy</c>.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The JOIN clause that reads the author of a row.</returns>
     public static string AuthorJoin(string table, string alias, string column)
         => $"LEFT JOIN {SchemaConstants.Identity}.\"Users\" {alias} ON {alias}.\"Id\" = {table}.\"{column}\"";
 
@@ -166,7 +165,7 @@ public sealed class SqlDataTableSpec
 
     /// <summary>How an account is written out: given name, space, family name.</summary>
     /// <param name="alias">The alias.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The SQL that renders an account as its full name.</returns>
     private static string FullName(string alias)
         => $"{alias}.\"FirstName\" || ' ' || {alias}.\"LastName\"";
 

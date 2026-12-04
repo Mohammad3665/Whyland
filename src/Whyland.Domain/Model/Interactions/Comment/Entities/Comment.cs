@@ -64,7 +64,6 @@ public class Comment : BaseEntity<CommentId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Comment() { }
 
     /// <summary>Creates a comment on one target after validating the body and the target.</summary>

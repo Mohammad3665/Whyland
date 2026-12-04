@@ -8,7 +8,7 @@ public sealed class CreateCouponCommandHandler(IUnitOfWork unitOfWork)
     /// <summary>Creates the coupon, or returns the reason it was refused.</summary>
     /// <param name="command">The values submitted in the create modal.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the coupon id, or the reason the operation failed.</returns>
     public async Task<Result<CouponId>> Handle(CreateCouponCommand command, CancellationToken ct)
     {
         // The code is normalized before the lookup, so «welcome10» and «WELCOME10» are the same code

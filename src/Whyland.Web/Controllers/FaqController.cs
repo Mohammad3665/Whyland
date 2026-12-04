@@ -10,7 +10,7 @@ public sealed class FaqController(IDispatcher dispatcher) : Controller
 {
     /// <summary>Renders the active FAQs.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {

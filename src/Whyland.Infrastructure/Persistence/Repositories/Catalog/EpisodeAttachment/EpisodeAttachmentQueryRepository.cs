@@ -17,7 +17,7 @@ public sealed class EpisodeAttachmentQueryRepository(NpgsqlDataSource dataSource
     /// <summary>Returns every live attachment of one episode, oldest first, so the admin list matches the upload order and two rows sharing a timestamp still come back in a stable order.</summary>
     /// <param name="episodeId">The episode whose attachments are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The attachments of one episode.</returns>
     public Task<IReadOnlyList<EpisodeAttachmentListItemDto>> GetForEpisodeAsync(
         EpisodeId episodeId,
         CancellationToken ct = default)
@@ -37,7 +37,7 @@ public sealed class EpisodeAttachmentQueryRepository(NpgsqlDataSource dataSource
     /// <summary>Returns the soft-deleted attachments of one episode, newest deletion first. The storage path is not read: the trash only shows the metadata the live listing shows.</summary>
     /// <param name="episodeId">The episode whose trashed attachments are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted attachments.</returns>
     public Task<IReadOnlyList<EpisodeAttachmentTrashItemDto>> GetDeletedAsync(
         EpisodeId episodeId,
         CancellationToken ct = default)

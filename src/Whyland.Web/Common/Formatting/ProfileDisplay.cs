@@ -9,7 +9,7 @@ public static class ProfileDisplay
 {
     /// <summary>Persian label of a payment state.</summary>
     /// <param name="status">The stored <see cref="PaymentStatus"/> value.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The Persian label of the payment state.</returns>
     public static string StatusLabel(int status) => (PaymentStatus)status switch
     {
         PaymentStatus.Successful => "موفق",
@@ -20,7 +20,7 @@ public static class ProfileDisplay
 
     /// <summary>Invoice wording of a payment state; an invoice says «پرداخت شده» rather than «موفق».</summary>
     /// <param name="status">The stored <see cref="PaymentStatus"/> value.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The invoice wording of the payment state.</returns>
     public static string InvoiceStatusLabel(int status) => (PaymentStatus)status switch
     {
         PaymentStatus.Successful => "پرداخت شده",
@@ -31,7 +31,7 @@ public static class ProfileDisplay
 
     /// <summary>The <c>payment-status-*</c> modifier of the badge.</summary>
     /// <param name="status">The stored <see cref="PaymentStatus"/> value.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The badge modifier for the state.</returns>
     public static string StatusClass(int status) => (PaymentStatus)status switch
     {
         PaymentStatus.Successful => "payment-status-success",
@@ -41,7 +41,7 @@ public static class ProfileDisplay
 
     /// <summary>The value the status filter of the payment table groups rows by.</summary>
     /// <param name="status">The stored <see cref="PaymentStatus"/> value.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The filter value the state belongs to.</returns>
     public static string StatusFilter(int status) => (PaymentStatus)status switch
     {
         PaymentStatus.Successful => "موفق",
@@ -51,7 +51,7 @@ public static class ProfileDisplay
 
     /// <summary>Persian label of the gateway a payment went through.</summary>
     /// <param name="method">The stored <see cref="PaymentMethod"/> value.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The Persian label of the gateway.</returns>
     public static string GatewayLabel(int method) => (PaymentMethod)method switch
     {
         PaymentMethod.ZarinPal => "زرین‌پال",
@@ -61,7 +61,7 @@ public static class ProfileDisplay
 
     /// <summary>Persian label of the gender the edit form offers.</summary>
     /// <param name="gender">The stored <see cref="Gender"/> value, when the account filled it in.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The Persian label of the gender.</returns>
     public static string GenderLabel(int? gender) => (Gender?)gender switch
     {
         Gender.Male => "مرد",

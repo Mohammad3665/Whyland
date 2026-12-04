@@ -53,7 +53,6 @@ public class UserProfile : BaseEntity<UserProfileId>
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create rows through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private UserProfile() { }
 
     /// <summary>Opens the profile row of an account.</summary>

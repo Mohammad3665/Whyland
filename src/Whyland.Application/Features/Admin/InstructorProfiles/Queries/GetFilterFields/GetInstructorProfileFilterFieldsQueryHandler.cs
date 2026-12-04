@@ -33,7 +33,7 @@ public sealed class GetInstructorProfileFilterFieldsQueryHandler
     /// <summary>Handles <see cref="GetInstructorProfileFilterFieldsQuery"/>.</summary>
     /// <param name="query">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetInstructorProfileFilterFieldsQuery query,
         CancellationToken ct)

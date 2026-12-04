@@ -45,7 +45,7 @@ internal static class SkiaImageEncoder
     /// <param name="source">The image to scale.</param>
     /// <param name="maxDimension">Longest allowed edge, in pixels.</param>
     /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The scaled copy of the bitmap.</returns>
     public static SKBitmap ResizeDown(SKBitmap source, int maxDimension)
     {
         var longestEdge = Math.Max(source.Width, source.Height);

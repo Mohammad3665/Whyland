@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Create;
 public sealed class CreateBlogPostCommandValidator : AbstractValidator<CreateBlogPostCommand>
 {
     /// <summary>Configures the validation rules for every new blog post field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateBlogPostCommandValidator()
     {
         RuleFor(x => x.Title)

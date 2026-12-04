@@ -14,7 +14,7 @@ public interface IPublicBlogQueryRepository
     /// <param name="categoryId">Optional category the post must belong to.</param>
     /// <param name="sort">Normalized sort key: <c>newest</c>, <c>popular</c> or <c>oldest</c>.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of published posts matching the criteria.</returns>
     Task<PagedResult<PublicBlogCardDto>> GetListAsync(
         int page,
         int pageSize,
@@ -25,13 +25,13 @@ public interface IPublicBlogQueryRepository
 
     /// <summary>Returns the active categories that hold at least one published post.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The categories that have published posts.</returns>
     Task<IReadOnlyList<PublicBlogCategoryDto>> GetCategoriesAsync(CancellationToken ct = default);
 
     /// <summary>Returns the newest published posts, for the sidebar.</summary>
     /// <param name="count">How many posts to return.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The most recent published posts.</returns>
     Task<IReadOnlyList<PublicBlogCardDto>> GetRecentAsync(int count, CancellationToken ct = default);
 
     /// <summary>Returns one published post by its slug, or null when it is not public.</summary>
@@ -44,7 +44,7 @@ public interface IPublicBlogQueryRepository
     /// <param name="createdAt">Creation time of the post being read.</param>
     /// <param name="id">Identifier of the post being read, used to break a tie on the same instant.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The published post before and the one after the given post.</returns>
     Task<PublicBlogNeighboursDto> GetNeighboursAsync(
         DateTime createdAt,
         long id,

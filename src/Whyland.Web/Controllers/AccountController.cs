@@ -37,7 +37,7 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     private const string GoogleGenderClaim = "gender";
     #endregion
     /// <summary>Renders the single login page (step 1 shown; steps 2 and 3 are toggled by JS).</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpGet]
     public IActionResult Login()
     {
@@ -50,14 +50,14 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>The page the cookie handler sends a signed-in request to when a policy rejects it (AccessDeniedPath).</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public IActionResult AccessDenied() => View();
 
     /// <summary>Step 1 — issues and sends a login code. Returns the normalized phone so every later step talks about the exact value stored in the database.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     [HttpPost]
     public async Task<IActionResult> SendCode([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -76,9 +76,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>Step 2 — verifies the code. Existing, active account → signs in and returns the index as redirect target; brand-new phone → returns a registration ticket (no navigation).</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     [HttpPost]
     public async Task<IActionResult> VerifyCode([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -110,9 +110,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>Step 3 — creates the account from the ticket and signs the user in.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     [HttpPost]
     public async Task<IActionResult> CompleteRegistration([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -147,9 +147,9 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>Password tab — signs in with the locally stored password, by phone number only.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     [HttpPost]
     public async Task<IActionResult> LoginWithPassword([FromBody] LoginViewModel model, CancellationToken ct)
     {
@@ -171,7 +171,7 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
 
     /// <summary>Starts the Google round trip. The provider never signs anyone in directly: it produces a temporary external principal that <see cref="ExternalCallback"/> resolves to a local account .</summary>
     /// <param name="provider">Authentication scheme to challenge, currently always "Google".</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered page, or a not-found response.</returns>
     [HttpGet]
     public IActionResult ExternalChallenge(string provider = GoogleProvider)
     {
@@ -183,7 +183,7 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
 
     /// <summary>Receives the external principal after Google redirected back and signs in the account it resolves to — an existing link, or a fresh phone-less one created on this first visit.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpGet]
     public async Task<IActionResult> ExternalCallback(CancellationToken ct)
     {
@@ -246,7 +246,7 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>Signs the user out and returns to the public index.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -268,7 +268,7 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
     }
 
     /// <summary>CSRF guard for the token-less JSON endpoints: the Origin header (or Referer as fallback) must point back at this same host. Requests carrying neither are rejected.</summary>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the Origin header names this host.</returns>
     private bool IsSameOriginRequest()
     {
         var origin = Request.Headers.Origin.FirstOrDefault();
@@ -284,20 +284,20 @@ public class AccountController(IDispatcher dispatcher, ILogger<AccountController
 
     /// <summary>True when the given absolute URL targets the host serving this request.</summary>
     /// <param name="url">The url.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the absolute URL targets this host.</returns>
     private bool IsThisHost(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
         string.Equals(uri.Host, Request.Host.Host, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The claim as a calendar date; a missing or malformed value simply means "not released".</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The submitted date text.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     private static DateOnly? ParseBirthDate(string? value) =>
         DateOnly.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
     /// <summary>Normalizes Persian/international formats to 09xxxxxxxxx (idempotent; the same helper the command handlers use, so one number has exactly one spelling everywhere).</summary>
     /// <param name="phone">The phone.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The number in <c>09xxxxxxxxx</c> form.</returns>
     private static string Normalize(string phone) => PhoneNormalizer.Normalize(phone);
     #endregion
 }

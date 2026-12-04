@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Profile.Queries.GetInvoices;
 public sealed class GetProfileInvoicesQueryValidator : AbstractValidator<GetProfileInvoicesQuery>
 {
     /// <summary>Configures the validation rules for the account identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public GetProfileInvoicesQueryValidator()
     {
         RuleFor(x => x.UserId.Value)

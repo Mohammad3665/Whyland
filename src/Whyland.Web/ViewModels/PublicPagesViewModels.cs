@@ -16,7 +16,7 @@ public static class BlogUrl
     /// <param name="search">Free text, when any.</param>
     /// <param name="categoryId">Selected category, when any.</param>
     /// <param name="sort">Sort key (<c>newest</c> is omitted for cleaner URLs).</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The listing URL for the state.</returns>
     public static string Build(
         int page = 1,
         string? search = null,
@@ -64,20 +64,20 @@ public sealed class BlogListViewModel
 
     /// <summary>The URL of one page of this exact listing.</summary>
     /// <param name="page">The page to link to.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL of the requested page of this listing.</returns>
     public string PageUrl(int page) => BlogUrl.Build(page, Search, CategoryId, Sort);
 
     /// <summary>The URL with a category selected.</summary>
     /// <param name="categoryId">The category to keep.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL with the category selected.</returns>
     public string CategoryUrl(long categoryId) => BlogUrl.Build(1, Search, categoryId, Sort);
 
     /// <summary>The URL with the category filter removed.</summary>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL without the category filter.</returns>
     public string ClearCategoryUrl() => BlogUrl.Build(1, Search, sort: Sort);
 
     /// <summary>The URL of the unfiltered first page.</summary>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL of the unfiltered first page.</returns>
     public string AllUrl() => BlogUrl.Build();
 }
 

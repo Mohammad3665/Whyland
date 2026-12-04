@@ -17,7 +17,6 @@ public static class DapperStronglyTypedIdHandlers
 
     /// <summary>The identifier types and the raw key each one wraps, read off <see cref="IStronglyTypedId{T}"/>.</summary>
     /// <param name="assemblies">Assemblies to scan.</param>
-    /// <returns>The resulting value.</returns>
     private static IEnumerable<(Type IdType, Type KeyType)> Discover(IEnumerable<Assembly> assemblies)
         => from assembly in assemblies
            from idType in assembly.GetTypes()
@@ -46,7 +45,7 @@ public static class DapperStronglyTypedIdHandlers
         /// <summary>Wraps the raw key the data reader returned.</summary>
         /// <param name="type">The member type Dapper is filling; always <c>idType</c> here.</param>
         /// <param name="value">The column value, never <see cref="DBNull"/>.</param>
-        /// <returns>The resulting value.</returns>
+        /// <returns>The identifier built around the raw key.</returns>
         public object Parse(Type type, object value) => _constructor.Invoke([value]);
 
         /// <summary>Binds the inner key, so the driver only ever sees a type it knows.</summary>

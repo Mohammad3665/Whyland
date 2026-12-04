@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.CourseFaqs.Commands.Reorder;
 public sealed class ReorderCourseFaqsCommandValidator : AbstractValidator<ReorderCourseFaqsCommand>
 {
     /// <summary>Configures the validation rules for the course and the question ids sent by drag &amp; drop.</summary>
-    /// <returns>The resulting value.</returns>
     public ReorderCourseFaqsCommandValidator()
     {
         RuleFor(x => x.CourseId.Value)

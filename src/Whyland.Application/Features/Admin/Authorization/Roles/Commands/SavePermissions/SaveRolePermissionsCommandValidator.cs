@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Authorization.Roles.Commands.SavePe
 public sealed class SaveRolePermissionsCommandValidator : AbstractValidator<SaveRolePermissionsCommand>
 {
     /// <summary>Configures the validation rules for the grant set.</summary>
-    /// <returns>The resulting value.</returns>
     public SaveRolePermissionsCommandValidator()
     {
         RuleFor(x => x.RoleId.Value)

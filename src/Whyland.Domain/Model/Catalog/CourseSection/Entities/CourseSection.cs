@@ -42,7 +42,6 @@ public class CourseSection : BaseEntity<CourseSectionId>, ISoftDeletable
     public const int MaxTitleLength = 200;
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private CourseSection() { }
 
     /// <summary>Creates a new <see cref="CourseSection"/> after trimming, validating and assigning the inputs.</summary>

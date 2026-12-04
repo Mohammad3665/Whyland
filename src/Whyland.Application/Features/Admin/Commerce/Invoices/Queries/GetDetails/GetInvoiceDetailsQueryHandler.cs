@@ -8,7 +8,7 @@ public sealed class GetInvoiceDetailsQueryHandler(IUnitOfWork unitOfWork)
     /// <summary>Returns the invoice details, or a not-found failure.</summary>
     /// <param name="query">The invoice to read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the admin invoice details, or the reason the operation failed.</returns>
     public async Task<Result<AdminInvoiceDetailsDto>> Handle(GetInvoiceDetailsQuery query, CancellationToken ct)
     {
         var details = await unitOfWork.InvoiceQueryRepository.GetDetailsAsync(query.InvoiceId, ct);

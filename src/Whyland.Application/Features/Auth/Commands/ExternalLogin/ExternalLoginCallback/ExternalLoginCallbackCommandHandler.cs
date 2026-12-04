@@ -19,7 +19,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <summary>Returns the linked account, or the one just created for this provider identity.</summary>
     /// <param name="command">The command to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the authenticated user, or the reason the operation failed.</returns>
     public async Task<Result<AuthenticatedUserDto>> Handle(ExternalLoginCallbackCommand command, CancellationToken ct)
     {
         using var activity = WhylandTelemetry.Auth.StartActivity("auth.login.external");
@@ -61,7 +61,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <summary>Creates the account a first-time Google sign-in stands for: the names and e-mail the provider released, no phone, no password, plus the link that makes the next sign-in resolve to this row.</summary>
     /// <param name="identity">The identity.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the authenticated user, or the reason the operation failed.</returns>
     private async Task<Result<AuthenticatedUserDto>> ProvisionAsync(ExternalIdentityDto identity, CancellationToken ct)
     {
         var email = string.IsNullOrWhiteSpace(identity.Email) ? null : identity.Email.Trim();
@@ -137,7 +137,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <param name="user">The tracked account already using the address.</param>
     /// <param name="identity">The claims the provider released.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the authenticated user, or the reason the operation failed.</returns>
     private async Task<Result<AuthenticatedUserDto>> LinkAsync(
         User user,
         ExternalIdentityDto identity,
@@ -177,7 +177,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
     /// <summary>Shapes the cookie payload for a user, including its effective permissions.</summary>
     /// <param name="user">The user.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the authenticated user, or the reason the operation failed.</returns>
     private async Task<Result<AuthenticatedUserDto>> AuthenticatedAsync(
         User user,
         CancellationToken ct)
@@ -292,7 +292,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
 
     /// <summary>Tells whether the provider picture may replace the account's current avatar.</summary>
     /// <param name="profile">The tracked profile row, when the account has one.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the provider picture may replace the account avatar.</returns>
     private static bool WantsProviderAvatar(UserProfile? profile) =>
         profile is null ||
         (!profile.AvatarIsUserChoice &&
@@ -356,7 +356,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
 
     /// <summary>Tells whether a stored avatar is a URL the provider published rather than a path this server wrote, which is how avatars were stored before the picture was downloaded and kept locally.</summary>
     /// <param name="avatar">The value in the avatar column.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the avatar is a URL published by the provider.</returns>
     private static bool IsProviderUrl(string? avatar) =>
         avatar is not null &&
         (avatar.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
@@ -397,7 +397,7 @@ public sealed class ExternalLoginCallbackCommandHandler(
             : null;
 
     /// <summary>Cuts a provider-supplied value to the column length instead of failing the insert.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The text to clip.</param>
     /// <param name="maxLength">The max length.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     private static string? Clip(string? value, int maxLength) =>

@@ -38,7 +38,7 @@ public class CoursesModel(
     /// engine.
     /// </param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter,
         List<FilterCondition>? filters,
@@ -55,7 +55,7 @@ public class CoursesModel(
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCourseFilterFieldsQuery(), ct);
@@ -69,7 +69,7 @@ public class CoursesModel(
 
     /// <summary>Returns the active categories and the instructors the form edits and the generic filter picker selects from.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCourseFormOptionsQuery(), ct);
@@ -84,7 +84,7 @@ public class CoursesModel(
     /// <summary>Returns the editable course with its selected category and instructor ids.</summary>
     /// <param name="id">The course identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetDetailsAsync(long id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCourseByIdQuery(CourseId.From(id)), ct);
@@ -102,7 +102,7 @@ public class CoursesModel(
     /// <summary>Creates a course from the full-screen form (<c>?handler=Create</c>).</summary>
     /// <param name="input">The multipart form fields, including the optional cover image.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the course form acts on.</returns>
     public async Task<IActionResult> OnPostCreateAsync([FromForm] CourseFormInput input, CancellationToken ct)
     {
         var denied = await DenyUnlessAsync(Permissions.Courses.Create);
@@ -154,7 +154,7 @@ public class CoursesModel(
     /// <summary>Updates a course from the full-screen form (<c>?handler=Update</c>).</summary>
     /// <param name="input">The multipart form fields, including the optional replacement image.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the course form acts on.</returns>
     public async Task<IActionResult> OnPostUpdateAsync([FromForm] CourseFormInput input, CancellationToken ct)
     {
         var denied = await DenyUnlessAsync(Permissions.Courses.Edit);
@@ -210,7 +210,7 @@ public class CoursesModel(
     /// <summary>Stores an image inserted in the description editor and returns its public URL (<c>?handler=UploadImage</c>).</summary>
     /// <param name="file">The image chosen or pasted in the editor.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnPostUploadImageAsync(IFormFile? file, CancellationToken ct)
     {
         // The same editor is used by the create and the edit form, so either key allows the upload.
@@ -243,7 +243,7 @@ public class CoursesModel(
     /// <summary>Soft-deletes a course from the confirmation modal (<c>?handler=Delete</c>).</summary>
     /// <param name="id">The identifier of the course to delete.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the course table acts on.</returns>
     public async Task<IActionResult> OnPostDeleteAsync([FromForm] long id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Courses.Delete)
             ?? ToJson(await dispatcher.Send(new DeleteCourseCommand(CourseId.From(id)), ct));

@@ -41,7 +41,6 @@ public class Faq : BaseEntity<FaqId>, ISoftDeletable
     public const int MaxDescriptionLength = 2000;
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Faq() { }
 
     /// <summary>Creates a new <see cref="Faq"/> after trimming, validating and assigning the inputs.</summary>

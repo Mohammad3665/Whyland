@@ -5,7 +5,7 @@ namespace Whyland.Sms.Controllers;
 public class DashboardController(ISmsStore store) : PanelController
 {
     /// <summary>Builds the counters and recent lists.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     public IActionResult Index()
     {
         var messages = store.ListMessages(limit: PanelLimits.Summary);

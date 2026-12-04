@@ -61,7 +61,7 @@ public class BlogCategoriesModel(
 
     /// <summary>Returns the fields the table can be filtered or sorted on, with the operators each of them accepts, so the picker is built from the model instead of from markup.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogCategoryFilterFieldsQuery(), ct);
@@ -76,7 +76,7 @@ public class BlogCategoriesModel(
     /// <summary>Returns the accounts that hold the permission behind the requested author field, so the «ایجاد شده توسط» / «ویرایش شده توسط» filters list the people who could have done it — not every account — and are set by picking a name instead of pasting a guid.</summary>
     /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);

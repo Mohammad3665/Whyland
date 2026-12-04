@@ -26,7 +26,7 @@ public sealed class CheckoutController(
 
     /// <summary>Renders the customer fields, the coupon card and the order summary.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -48,7 +48,7 @@ public sealed class CheckoutController(
     /// <summary>Applies a discount code to the cart from the checkout page, with the same rules as the cart page .</summary>
     /// <param name="code">The code the customer typed.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimitingExtensions.CouponPolicy)]
@@ -70,7 +70,7 @@ public sealed class CheckoutController(
 
     /// <summary>Removes the coupon from the cart, restoring the undiscounted total.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveCoupon(CancellationToken ct)
@@ -95,7 +95,7 @@ public sealed class CheckoutController(
 
     /// <summary>Renders the payment method and the order summary.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Payment(CancellationToken ct)
     {
@@ -127,7 +127,7 @@ public sealed class CheckoutController(
     /// <summary>Creates the pending order and its payment attempt, then sends the browser to the gateway.</summary>
     /// <param name="paymentMethod">The method the customer chose.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Pay(PaymentMethod paymentMethod, CancellationToken ct)
@@ -178,7 +178,7 @@ public sealed class CheckoutController(
     /// <param name="authority">The provider's handle for the attempt.</param>
     /// <param name="status">The provider's own outcome flag; <c>OK</c> when it says the money was taken.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> Callback(string? authority, string? status, CancellationToken ct)
@@ -201,7 +201,7 @@ public sealed class CheckoutController(
     /// <summary>Renders the paid or failed state of one order and links to its invoice.</summary>
     /// <param name="id">The order the customer is coming back to.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpGet]
     public async Task<IActionResult> Result(Guid id, CancellationToken ct)
     {
@@ -228,7 +228,7 @@ public sealed class CheckoutController(
 
     /// <summary>The local stand-in of a payment page: it serves the demo bank-gateway and SnappPay attempts, which are opened by the in-process simulator even when ZarinPal is the real provider.</summary>
     /// <param name="authority">The attempt the page belongs to.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [AllowAnonymous]
     [HttpGet("checkout/simulate/{authority}")]
     public IActionResult Simulate(string authority)
@@ -248,7 +248,7 @@ public sealed class CheckoutController(
 
     /// <summary>Sends the customer back to the cart with the reason the checkout could not open.</summary>
     /// <param name="error">The message to show.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     private IActionResult BackToCart(string? error)
     {
         TempData["CartError"] = error;
@@ -256,19 +256,19 @@ public sealed class CheckoutController(
     }
 
     /// <summary>Whether this deployment runs the in-process simulator instead of a real provider.</summary>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the in-process simulator handles payments.</returns>
     private bool UsesSimulator() =>
         !string.Equals(paymentOptions.Value.Provider, "ZarinPal", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The methods this checkout offers.</summary>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The payment methods the shop accepts.</returns>
     private IReadOnlyList<PaymentMethod> AvailableMethods() =>
         UsesSimulator()
             ? [PaymentMethod.BankGateway]
             : [PaymentMethod.BankGateway, PaymentMethod.ZarinPal, PaymentMethod.SnappPay];
 
     /// <summary>Sends a request without a usable session back to the sign-in page.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the sign-in page.</returns>
     private IActionResult SignInAgain() =>
         RedirectToAction(nameof(AccountController.Login), "Account");
 }

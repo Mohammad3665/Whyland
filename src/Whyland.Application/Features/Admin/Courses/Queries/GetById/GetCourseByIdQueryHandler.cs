@@ -10,7 +10,7 @@ public sealed class GetCourseByIdQueryHandler(
     /// <summary>Returns the course, or a not-found/unexpected error.</summary>
     /// <param name="query">The query to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the course details, or the reason the operation failed.</returns>
     public async Task<Result<CourseDetailsDto>> Handle(GetCourseByIdQuery query, CancellationToken ct)
     {
         try

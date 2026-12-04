@@ -17,7 +17,7 @@ public interface IProfileQueryRepository
     /// <param name="page">The one-based page to read.</param>
     /// <param name="pageSize">How many rows one page holds.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of the account's courses, newest purchase first.</returns>
     Task<PagedResult<ProfileCourseItemDto>> GetCoursesAsync(
         UserId userId,
         int page,
@@ -29,7 +29,7 @@ public interface IProfileQueryRepository
     /// <param name="page">The one-based page to read.</param>
     /// <param name="pageSize">How many rows one page holds.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of the account's favorite courses, newest first.</returns>
     Task<PagedResult<ProfileFavoriteItemDto>> GetFavoritesAsync(
         UserId userId,
         int page,
@@ -39,13 +39,13 @@ public interface IProfileQueryRepository
     /// <summary>Returns the account's payments, newest first.</summary>
     /// <param name="userId">The signed-in account.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The account's payment attempts.</returns>
     Task<IReadOnlyList<ProfilePaymentItemDto>> GetPaymentsAsync(UserId userId, CancellationToken ct = default);
 
     /// <summary>Returns the account's invoices, newest first.</summary>
     /// <param name="userId">The signed-in account.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The account's invoices.</returns>
     Task<IReadOnlyList<ProfileInvoiceItemDto>> GetInvoicesAsync(UserId userId, CancellationToken ct = default);
 
     /// <summary>Returns one invoice with its lines, or null when it does not exist or belongs to someone else. The account id is part of the condition, so a guessed identifier reads nothing.</summary>

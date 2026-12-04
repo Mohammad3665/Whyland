@@ -36,14 +36,14 @@ public sealed record SendSmsResponse
 
     /// <summary>Successful send carrying the new message id.</summary>
     /// <param name="messageId">The message id.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The contract describing an accepted send.</returns>
     public static SendSmsResponse Sent(string messageId) =>
         new() { Success = true, MessageId = messageId, Status = SmsStatus.Sent };
 
     /// <summary>Rejected send carrying a documented error code.</summary>
     /// <param name="errorCode">The error code.</param>
     /// <param name="errorMessage">The error message.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The contract describing a rejected send.</returns>
     public static SendSmsResponse Failed(string errorCode, string errorMessage) =>
         new() { Success = false, Status = SmsStatus.Failed, ErrorCode = errorCode, ErrorMessage = errorMessage };
 }

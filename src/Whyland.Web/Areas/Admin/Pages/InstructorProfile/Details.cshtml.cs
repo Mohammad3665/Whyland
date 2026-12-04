@@ -16,7 +16,7 @@ public class DetailsModel(
     /// <summary>Loads the profile or answers 404 when it does not exist.</summary>
     /// <param name="id">The identifier of the record.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered page.</returns>
     public async Task<IActionResult> OnGetAsync(InstructorProfileId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInstructorProfileByIdQuery(id), ct);

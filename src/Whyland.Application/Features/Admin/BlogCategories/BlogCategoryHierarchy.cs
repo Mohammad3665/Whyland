@@ -7,7 +7,7 @@ internal static class BlogCategoryHierarchy
     /// <param name="candidateId">The row proposed as the new parent.</param>
     /// <param name="ancestorId">The row that would become its own descendant.</param>
     /// <param name="byId">Every live category, keyed by identifier.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the candidate sits anywhere below the ancestor.</returns>
     internal static bool IsDescendant(
         BlogCategoryId candidateId,
         BlogCategoryId ancestorId,

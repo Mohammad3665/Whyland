@@ -10,7 +10,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="builder">Finished builder.</param>
     /// <param name="connection">Open connection to run on.</param>
     /// <param name="ct">Token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>Every matching row.</returns>
     public static async Task<IReadOnlyList<T>> GetAllAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -60,7 +60,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="request">Page, page size and requested sort.</param>
     /// <param name="defaultSort">Sort key used when the request names none or an unregistered one.</param>
     /// <param name="ct">Token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of rows together with the total count.</returns>
     public static async Task<PagedResult<T>> GetPagedAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -88,7 +88,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="builder">Finished builder.</param>
     /// <param name="dataSource">Source the connection is opened from.</param>
     /// <param name="ct">Token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>Every matching row, read over a pooled connection.</returns>
     public static async Task<IReadOnlyList<T>> GetAllAsync<T>(
         this IDapperFluentQueryBuilder builder,
         NpgsqlDataSource dataSource,
@@ -121,7 +121,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="request">Page, page size and requested sort.</param>
     /// <param name="defaultSort">Sort key used when the request names none or an unregistered one.</param>
     /// <param name="ct">Token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of rows and the total count, read over a pooled connection.</returns>
     public static async Task<PagedResult<T>> GetPagedAsync<T>(
         this IDapperFluentQueryBuilder builder,
         NpgsqlDataSource dataSource,
@@ -140,7 +140,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">Token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of rows with both the unfiltered and the filtered totals.</returns>
     public static Task<DataTableResult<T>> GetDataTableAsync<T>(
         this IDapperFluentQueryBuilder builder,
         IDbConnection connection,
@@ -161,7 +161,7 @@ public static class DapperFluentQueryExtensions
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">Token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of rows with both totals, read over a pooled connection.</returns>
     public static Task<DataTableResult<T>> GetDataTableAsync<T>(
         this IDapperFluentQueryBuilder builder,
         NpgsqlDataSource dataSource,

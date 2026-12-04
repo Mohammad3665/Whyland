@@ -209,13 +209,13 @@ public sealed class LocalVideoStorageService(
     }
 
     /// <summary>Copies the upload to the target file, refusing anything beyond the configured ceiling or inconsistent with the declared length, and returns the number of bytes actually read.</summary>
-    /// <param name="source">The source.</param>
+    /// <param name="source">The stream to read.</param>
     /// <param name="destinationPath">The destination path.</param>
     /// <param name="expectedLength">The expected length.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <exception cref="ImageStorageFileTooLargeException">Thrown when the uploaded image exceeds the allowed size.</exception>
     /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The number of bytes written to the file.</returns>
     private async Task<long> CopyToBoundedFileAsync(
         Stream source,
         string destinationPath,

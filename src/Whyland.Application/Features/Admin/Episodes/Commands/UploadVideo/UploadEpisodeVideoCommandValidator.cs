@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Episodes.Commands.UploadVideo;
 public sealed class UploadEpisodeVideoCommandValidator : AbstractValidator<UploadEpisodeVideoCommand>
 {
     /// <summary>Configures the validation rules for the episode identifier and the uploaded file.</summary>
-    /// <returns>The resulting value.</returns>
     public UploadEpisodeVideoCommandValidator()
     {
         RuleFor(x => x.Id.Value)

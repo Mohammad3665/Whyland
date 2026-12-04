@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Delete;
 public sealed class DeleteBlogPostCommandValidator : AbstractValidator<DeleteBlogPostCommand>
 {
     /// <summary>Configures the validation rules for the post identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public DeleteBlogPostCommandValidator()
     {
         RuleFor(x => x.Id.Value)

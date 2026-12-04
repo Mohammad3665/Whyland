@@ -27,7 +27,6 @@ public class Role : BaseEntity<RoleId>, ISoftDeletable
     #region Construction
 
     /// <summary>ORM constructor. New records are built through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Role() { }
 
     /// <summary>Creates a role after trimming, validating and assigning the inputs. The identifier comes from the database sequence and the audit columns from the interceptor, so neither is set here.</summary>

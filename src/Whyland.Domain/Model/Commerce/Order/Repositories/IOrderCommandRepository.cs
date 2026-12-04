@@ -26,7 +26,7 @@ public interface IOrderCommandRepository
     /// <param name="utcNow">The current UTC time.</param>
     /// <param name="batchSize">Maximum number of candidate orders to read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The pending orders that have passed their payment window.</returns>
     Task<IReadOnlyList<ExpiredPendingOrder>> GetExpiredPendingAsync(
         DateTime utcNow,
         int batchSize,
@@ -36,21 +36,21 @@ public interface IOrderCommandRepository
     /// <param name="orderId">The order to cancel.</param>
     /// <param name="utcNow">The current UTC time.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the order was pending and got cancelled.</returns>
     Task<bool> TryCancelIfExpiredAsync(OrderId orderId, DateTime utcNow, CancellationToken ct = default);
 
     /// <summary>Atomically transitions a single pending, non-expired order to <see cref="OrderStatus.Paid"/>.</summary>
     /// <param name="orderId">The order being paid.</param>
     /// <param name="utcNow">The UTC time the payment settled.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the order was pending and got marked paid.</returns>
     Task<bool> TryMarkPaidAsync(OrderId orderId, DateTime utcNow, CancellationToken ct = default);
 
     /// <summary>Atomically transitions a single pending order to <see cref="OrderStatus.Failed"/>.</summary>
     /// <param name="orderId">The order whose payment failed.</param>
     /// <param name="utcNow">The current UTC time.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the order was pending and got marked failed.</returns>
     Task<bool> TryMarkFailedAsync(OrderId orderId, DateTime utcNow, CancellationToken ct = default);
 
     /// <summary>Stages a new order and its lines; persisted on SaveAsync.</summary>

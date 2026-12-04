@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Profile.Queries.GetPayments;
 public sealed class GetProfilePaymentsQueryValidator : AbstractValidator<GetProfilePaymentsQuery>
 {
     /// <summary>Configures the validation rules for the account identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public GetProfilePaymentsQueryValidator()
     {
         RuleFor(x => x.UserId.Value)

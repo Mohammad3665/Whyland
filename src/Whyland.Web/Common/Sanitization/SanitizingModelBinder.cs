@@ -46,7 +46,7 @@ public sealed class SanitizingModelBinder(IModelBinder inner, InputSanitizer san
 
     /// <summary>True when the bound member is an editor field, marked with <see cref="RichTextAttribute"/>, so its HTML is cleaned with the rich profile instead of being flattened to plain text.</summary>
     /// <param name="metadata">The metadata of the value being bound.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the member is an editor field.</returns>
     private static bool IsRichText(ModelMetadata metadata) =>
         metadata.ContainerType?.GetProperty(metadata.PropertyName ?? string.Empty)
             ?.IsDefined(typeof(RichTextAttribute), inherit: true) == true;

@@ -127,7 +127,7 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
     /// <param name="codec">The open codec, which knows the scaling it supports.</param>
     /// <param name="sourceWidth">Width of the source file.</param>
     /// <param name="sourceHeight">Height of the source file.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The size the image is decoded at.</returns>
     private SKSizeI GetDecodeSize(SKCodec codec, int sourceWidth, int sourceHeight)
     {
         var longestEdge = Math.Max(sourceWidth, sourceHeight);
@@ -148,7 +148,7 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
     /// <summary>Rotates or mirrors the decoded bitmap into the orientation the EXIF metadata described, so the stored file looks right in a browser that ignores EXIF.</summary>
     /// <param name="source">The decoded bitmap.</param>
     /// <param name="origin">The orientation read from the file.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The bitmap rotated into the orientation the EXIF data describes.</returns>
     private static SKBitmap ApplyOrigin(SKBitmap source, SKEncodedOrigin origin)
     {
         var swapsSides = origin is
@@ -242,7 +242,7 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
     /// <param name="filePath">The file path.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The format detected from the file signature.</returns>
     private static async Task<ImageFileFormat> DetectFormatAsync(
         string filePath,
         CancellationToken cancellationToken)
@@ -310,7 +310,7 @@ public sealed class ImageUploadValidator(IOptions<LocalImageStorageOptions> opti
     /// <summary>Maps the codec's format onto the formats this application accepts.</summary>
     /// <param name="format">The format the codec reports.</param>
     /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The accepted format matching the codec, or unknown when it has none.</returns>
     private static ImageFileFormat MapFormat(SKEncodedImageFormat format) => format switch
     {
         SKEncodedImageFormat.Jpeg => ImageFileFormat.Jpeg,

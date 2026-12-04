@@ -5,7 +5,6 @@ namespace Whyland.Domain.Model.Commerce.Payment.Enums;
 public enum PaymentMethod
 {
     /// <summary>Direct bank gateway (display-only: settled by the in-process demo gateway).</summary>
-    /// <returns>The resulting value.</returns>
     BankGateway = 0,
 
     /// <summary>ZarinPal payment provider, opened and verified through its API (sandbox by default).</summary>

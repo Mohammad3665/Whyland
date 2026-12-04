@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Faqs.Commands.Update;
 public sealed class UpdateFaqCommandValidator : AbstractValidator<UpdateFaqCommand>
 {
     /// <summary>Configures the validation rules for every updatable FAQ field.</summary>
-    /// <returns>The resulting value.</returns>
     public UpdateFaqCommandValidator()
     {
         RuleFor(x => x.Id.Value)

@@ -10,7 +10,7 @@ public interface ICouponQueryRepository
     /// <param name="filter">Paging, ordering and free-text search sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of coupons for the admin table, with their derived status.</returns>
     Task<DataTableResult<CouponListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -18,6 +18,6 @@ public interface ICouponQueryRepository
 
     /// <summary>Returns the soft-deleted coupons, newest deletion first, along with historical order count and audit user display names for the coupon trash page.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted coupons.</returns>
     Task<IReadOnlyList<CouponTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
 }

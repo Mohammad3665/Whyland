@@ -21,7 +21,7 @@ public interface IPaymentCommandRepository
     /// <param name="orderId">The expired order identifier.</param>
     /// <param name="utcNow">The current UTC time.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The number of payment attempts cancelled.</returns>
     Task<int> CancelPendingByOrderAsync(OrderId orderId, DateTime utcNow, CancellationToken ct = default);
 
     /// <summary>Stages a new payment attempt; persisted on SaveAsync.</summary>

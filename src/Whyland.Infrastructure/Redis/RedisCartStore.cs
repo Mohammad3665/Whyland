@@ -96,7 +96,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
 
     /// <summary>Reads the stored document, treating a missing or unreadable value as an empty cart.</summary>
     /// <param name="stored">The raw value Redis returned.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The stored cart, or an empty one when nothing readable was found.</returns>
     private static Cart Read(RedisValue stored)
     {
         if (stored.IsNullOrEmpty)
@@ -133,7 +133,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
 
     /// <summary>Renders the cart as the document Redis holds; only ids and quantity are stored.</summary>
     /// <param name="cart">The cart to store.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The document written to Redis.</returns>
     private static string Serialize(Cart cart) =>
         JsonSerializer.Serialize(
             new CartDocument(
@@ -143,7 +143,7 @@ public sealed class RedisCartStore(IConnectionMultiplexer connection, IOptions<R
 
     /// <summary>The physical key of one account's cart, prefixed like every other key of this instance.</summary>
     /// <param name="userId">The account the cart belongs to.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The prefixed key of the account's cart.</returns>
     private string Key(UserId userId) => $"{prefix}cart:{userId.Value}";
 
     /// <summary>The stored shape of a cart: the lines and the optional coupon code.</summary>

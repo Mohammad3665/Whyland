@@ -7,6 +7,6 @@ public interface IPaymentGatewaySelector
 {
     /// <summary>Returns the gateway responsible for the chosen method.</summary>
     /// <param name="method">The method the customer picked.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The gateway that handles the method.</returns>
     IPaymentGateway For(PaymentMethod method);
 }

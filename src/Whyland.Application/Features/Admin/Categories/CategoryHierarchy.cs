@@ -9,7 +9,7 @@ internal static class CategoryHierarchy
     /// <summary>The level a category sits on: a root is 1, its child 2, and so on. An identifier that is not in the listing stops the walk, so a broken reference returns the depth reached instead of throwing.</summary>
     /// <param name="id">The category whose level is wanted.</param>
     /// <param name="byId">Every live category, keyed by identifier.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The level the category sits on, counting a root as one.</returns>
     internal static int DepthOf(CategoryId id, IReadOnlyDictionary<CategoryId, Category> byId)
     {
         var depth = 0;
@@ -32,7 +32,7 @@ internal static class CategoryHierarchy
     /// <param name="id">The top of the branch.</param>
     /// <param name="byParent">Every live category, grouped by its parent (roots under <see cref="NoParent"/>).</param>
     /// <param name="limit">Stops the walk on a corrupted cycle.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The number of levels the branch occupies, counting its root as one.</returns>
     internal static int HeightOf(CategoryId id, ILookup<CategoryId, Category> byParent, int limit = Category.MaxDepth)
     {
         if (limit <= 1)
@@ -48,7 +48,7 @@ internal static class CategoryHierarchy
     /// <summary>Whether a parent can still take one more child.</summary>
     /// <param name="all">Every live category.</param>
     /// <param name="parentId">The parent whose children are counted.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the parent is still below the depth limit.</returns>
     internal static bool HasRoomForChild(IReadOnlyList<Category> all, CategoryId parentId) =>
         all.Count(x => x.ParentId == parentId) < Category.MaxChildren;
 
@@ -56,7 +56,7 @@ internal static class CategoryHierarchy
     /// <param name="candidateId">The row proposed as the new parent.</param>
     /// <param name="ancestorId">The row that would become its own descendant.</param>
     /// <param name="byId">Every live category, keyed by identifier.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the candidate sits anywhere below the ancestor.</returns>
     internal static bool IsDescendant(
         CategoryId candidateId,
         CategoryId ancestorId,

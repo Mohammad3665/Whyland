@@ -10,7 +10,7 @@ public sealed class StronglyTypedIdConverter<TId, TValue>()
     where TId : struct, IStronglyTypedId<TValue>
 {
     /// <summary>Builds the expression used to convert <typeparamref name="TId"/> to <typeparamref name="TValue"/> when writing to the database. Equivalent to: <c>id => id.Value</c>.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The expression converting the identifier to its raw value.</returns>
     private static Expression<Func<TId, TValue>> CreateToProviderExpression()
         => id => id.Value;
 
@@ -18,7 +18,7 @@ public sealed class StronglyTypedIdConverter<TId, TValue>()
     /// <exception cref="InvalidOperationException">
     /// Thrown when <typeparamref name="TId"/> does not declare a constructor accepting <typeparamref name="TValue"/>.
     /// </exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The expression converting the raw value back to the identifier.</returns>
     private static Expression<Func<TValue, TId>> CreateFromProviderExpression()
     {
         // Locate the constructor that accepts the underlying value type via reflection.

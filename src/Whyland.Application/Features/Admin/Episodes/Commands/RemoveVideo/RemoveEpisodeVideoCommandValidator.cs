@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Episodes.Commands.RemoveVideo;
 public sealed class RemoveEpisodeVideoCommandValidator : AbstractValidator<RemoveEpisodeVideoCommand>
 {
     /// <summary>Configures the validation rule for the episode identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public RemoveEpisodeVideoCommandValidator()
     {
         RuleFor(x => x.Id.Value)

@@ -14,7 +14,7 @@ public interface IEpisodeQueryRepository
     /// <summary>Returns the soft-deleted episodes of one section, newest deletion first.</summary>
     /// <param name="sectionId">The section whose trashed episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted episodes.</returns>
     Task<IReadOnlyList<EpisodeTrashItemDto>> GetDeletedAsync(
         CourseSectionId sectionId,
         CancellationToken ct = default);

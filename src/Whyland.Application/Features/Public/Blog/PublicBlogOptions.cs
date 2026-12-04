@@ -7,7 +7,7 @@ public static class PublicBlogOptions
 
     /// <summary>Normalizes a requested sort token to a known value, defaulting to <c>newest</c>.</summary>
     /// <param name="sort">The sort parameter from the query string.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The sort token, defaulting to <c>newest</c> when unknown.</returns>
     public static string NormalizeSort(string? sort)
     {
         var normalized = (sort ?? string.Empty).Trim().ToLowerInvariant();

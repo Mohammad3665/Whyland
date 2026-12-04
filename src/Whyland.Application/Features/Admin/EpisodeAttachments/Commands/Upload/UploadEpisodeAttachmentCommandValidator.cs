@@ -5,7 +5,6 @@ public sealed class UploadEpisodeAttachmentCommandValidator
     : AbstractValidator<UploadEpisodeAttachmentCommand>
 {
     /// <summary>Configures the validation rules for the episode identifier and the uploaded file.</summary>
-    /// <returns>The resulting value.</returns>
     public UploadEpisodeAttachmentCommandValidator()
     {
         RuleFor(x => x.EpisodeId.Value)

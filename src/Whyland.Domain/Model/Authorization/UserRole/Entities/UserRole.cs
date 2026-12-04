@@ -9,7 +9,6 @@ public class UserRole
     #region Construction
 
     /// <summary>ORM constructor. New records are built through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private UserRole() { }
 
     /// <summary>Links a user to a role. This row is not <see cref="IAuditable"/>, so its own timestamp is taken from the property initialiser rather than from the audit interceptor.</summary>

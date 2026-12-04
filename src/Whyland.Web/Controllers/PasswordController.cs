@@ -18,16 +18,16 @@ namespace Whyland.Web.Controllers;
 public class PasswordController(IDispatcher dispatcher, ICurrentUserService currentUser) : Controller
 {
     /// <summary>Renders the "forgot password" page: the number first, then its code and the new password.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered password page.</returns>
     [AllowAnonymous]
     [HttpGet]
     public IActionResult Forgot() =>
         View(new ForgotPasswordViewModel { PhoneNumber = TempData["ForgotPhone"] as string ?? string.Empty });
 
     /// <summary>Texts the recovery code to the number. The answer is identical for an existing and an unknown account, so this page cannot be used to enumerate users.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -51,9 +51,9 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     }
 
     /// <summary>Proves the recovery code and stores the new password in the same request.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -74,7 +74,7 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
 
     /// <summary>Renders the first-password form for the signed-in account.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [Authorize]
     [HttpGet]
     public async Task<IActionResult> SetPassword(CancellationToken ct)
@@ -91,9 +91,9 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     }
 
     /// <summary>Stores the first password of the signed-in account, binding the phone number it is missing once that number has proved itself with an SMS code.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -122,7 +122,7 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
 
     /// <summary>Renders the change form for a signed-in account that already has a password.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [Authorize]
     [HttpGet]
     public async Task<IActionResult> Change(CancellationToken ct)
@@ -139,9 +139,9 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     }
 
     /// <summary>Replaces the password of the signed-in account. The phone number is not part of this flow: it is the recovery channel and gets bound while the first password is created.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -169,9 +169,9 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     }
 
     /// <summary>Sends the SMS code proving the signed-in user owns the number being attached to the account. The user id comes from the cookie only, and the antiforgery token travels as a header.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -191,9 +191,9 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     }
 
     /// <summary>Proves the number with the code that was just sent and stores it on the signed-in account.</summary>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -220,7 +220,7 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     /// <param name="message">The message.</param>
     /// <param name="phoneNumber">The phone number.</param>
     /// <param name="code">The code.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     private IActionResult ForgotWithError(string? message, string phoneNumber, string? code = null)
     {
         ViewData["Error"] = message;
@@ -234,9 +234,9 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     /// <summary>Redisplays the first-password form with an error toast, keeping the entered number.</summary>
     /// <param name="message">The message.</param>
     /// <param name="userId">The user id.</param>
-    /// <param name="model">The model.</param>
+    /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     private async Task<IActionResult> SetPasswordWithErrorAsync(
         string? message,
         UserId userId,
@@ -255,7 +255,7 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
 
     /// <summary>Redisplays the change form with an error toast.</summary>
     /// <param name="message">The message.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     private IActionResult ChangeWithError(string? message)
     {
         ViewData["Error"] = message;
@@ -265,7 +265,7 @@ public class PasswordController(IDispatcher dispatcher, ICurrentUserService curr
     /// <summary>Reads which signed-in password page the account belongs to. If the read fails the change page is assumed; both commands re-check the account state server-side either way.</summary>
     /// <param name="userId">The user id.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The page the account belongs to.</returns>
     private async Task<PasswordPageStateDto> ReadStateAsync(UserId userId, CancellationToken ct)
     {
         var state = await dispatcher.Send(new GetPasswordPageStateQuery(userId), ct);

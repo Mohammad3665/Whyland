@@ -24,7 +24,7 @@ public class InvoicesModel(
     /// <param name="filter">Paging, ordering and search parameters sent by the table.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
     {
@@ -46,7 +46,7 @@ public class InvoicesModel(
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInvoiceFilterFieldsQuery(), ct);
@@ -61,7 +61,7 @@ public class InvoicesModel(
     /// <summary>Returns one invoice with its frozen snapshots and lines (?handler=Details).</summary>
     /// <param name="id">The invoice the details modal is showing.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetDetailsAsync([FromQuery] InvoiceId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInvoiceDetailsQuery(id), ct);
@@ -76,7 +76,7 @@ public class InvoicesModel(
     /// <summary>Downloads one invoice as the same PDF the customer receives (?handler=Pdf).</summary>
     /// <param name="id">The invoice to render.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The file response.</returns>
     public async Task<IActionResult> OnGetPdfAsync([FromQuery] InvoiceId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetAdminInvoicePdfQuery(id), ct);

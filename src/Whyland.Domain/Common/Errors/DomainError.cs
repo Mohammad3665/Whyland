@@ -22,7 +22,7 @@ public sealed record DomainError : Error
     /// <param name="type">The category of the error.</param>
     /// <param name="field">The field the error is bound to, if any.</param>
     /// <param name="arguments">Key/value arguments that fill the placeholders of the resolved message.</param>
-    /// <returns>The error describing the failure.</returns>
+    /// <returns>The error namespaced under the entity.</returns>
     public static DomainError For<TEntity>(
         string name,
         ErrorType type,
@@ -37,7 +37,7 @@ public sealed record DomainError : Error
     /// <param name="type">The category of the error.</param>
     /// <param name="field">The field the error is bound to, if any.</param>
     /// <param name="arguments">Key/value arguments that fill the placeholders of the resolved message.</param>
-    /// <returns>The error describing the failure.</returns>
+    /// <returns>The error namespaced under the catalog.</returns>
     public static DomainError For(
         string prefix,
         string name,

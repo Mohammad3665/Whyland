@@ -61,7 +61,6 @@ public class QueryRequest : IValidatableObject
 public class FilterCondition : IValidatableObject
 {
     /// <summary>The name of the property to filter on. Supports dot notation for nested properties (e.g., "Address.City"). Must be a valid property path containing only alphanumeric characters and underscores.</summary>
-    /// <returns>The resulting value.</returns>
     [Required(ErrorMessage = "Property is Required")]
     [StringLength(100, ErrorMessage = "Property must not exceed 100 characters")]
     [RegularExpression(@"^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)*$",

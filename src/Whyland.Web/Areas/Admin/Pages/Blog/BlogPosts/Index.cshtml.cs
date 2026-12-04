@@ -38,7 +38,7 @@ public class BlogPostsModel(
     /// <param name="filter">Paging, sorting and free-text search parameters.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
     {
@@ -54,7 +54,7 @@ public class BlogPostsModel(
 
     /// <summary>Returns the fields the table can be filtered or sorted on, with the operators each of them accepts, so the picker is built from the model instead of from markup.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogPostFilterFieldsQuery(), ct);
@@ -68,7 +68,7 @@ public class BlogPostsModel(
 
     /// <summary>Returns the two option lists the category form field and the category/author filter kinds need: the blog taxonomy in display order (with its level) and the accounts that may author a post.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         // The taxonomy is uncapped and small; a single big page keeps the tree order the form shows.

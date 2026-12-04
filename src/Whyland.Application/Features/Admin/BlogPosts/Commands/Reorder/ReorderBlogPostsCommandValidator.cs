@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Reorder;
 public sealed class ReorderBlogPostsCommandValidator : AbstractValidator<ReorderBlogPostsCommand>
 {
     /// <summary>Configures the rules for the reorder payload.</summary>
-    /// <returns>The resulting value.</returns>
     public ReorderBlogPostsCommandValidator()
     {
         RuleFor(x => x.Ordering)

@@ -9,7 +9,7 @@ public interface IUserCourseCommandRepository
     /// <param name="userId">The account.</param>
     /// <param name="courseId">The course.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the account already owns the course.</returns>
     Task<bool> ExistsAsync(UserId userId, CourseId courseId, CancellationToken ct = default);
 
     /// <summary>Stages a new enrollment; persisted on SaveAsync.</summary>

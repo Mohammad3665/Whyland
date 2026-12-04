@@ -37,7 +37,7 @@ public static class FilterFieldCatalog
     /// <param name="entityType">The entity whose properties build the picker.</param>
     /// <param name="labels">Persian labels; anything missing keeps its property name.</param>
     /// <param name="hidden">Properties that must never be offered (secrets, soft-delete bookkeeping).</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The filter fields the entity exposes.</returns>
     public static IReadOnlyList<FilterFieldDto> Describe(
         Type entityType,
         IReadOnlyDictionary<string, string> labels,

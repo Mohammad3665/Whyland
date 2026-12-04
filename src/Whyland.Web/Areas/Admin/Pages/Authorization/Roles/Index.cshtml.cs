@@ -65,7 +65,7 @@ public class IndexModel(
 
     /// <summary>The module prefix of a permission key: everything before the first dot.</summary>
     /// <param name="key">The permission key, e.g. <c>role.create</c>.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The module prefix of the key.</returns>
     public static string ModuleOf(string key)
     {
         var dot = key.IndexOf('.');
@@ -74,7 +74,7 @@ public class IndexModel(
 
     /// <summary>The Persian heading a permission key is grouped under.</summary>
     /// <param name="key">The permission key, e.g. <c>role.create</c>.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The Persian heading the key is grouped under.</returns>
     public static string GroupTitle(string key)
     {
         var module = ModuleOf(key);
@@ -100,7 +100,7 @@ public class IndexModel(
 
     /// <summary>Returns the fields the table can be filtered or sorted on, with the operators each of them accepts — including the two counted columns, which are computed rather than stored.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetRoleFilterFieldsQuery(), ct);
@@ -115,7 +115,7 @@ public class IndexModel(
     /// <summary>Returns the permission identifiers the role already holds, so the modal can tick them before the operator touches the tree.</summary>
     /// <param name="id">The role whose grants are read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetGrantedAsync([FromQuery] RoleId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetRoleGrantedPermissionsQuery(id), ct);

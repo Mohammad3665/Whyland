@@ -18,7 +18,7 @@ public static class CourseCatalogUrl
     /// <param name="instructorProfileId">Selected instructor, when any.</param>
     /// <param name="price">Price mode; all is left out of the URL.</param>
     /// <param name="filters">Generic conditions currently applied.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The listing URL for the state.</returns>
     public static string Build(
         int page = 1,
         string? search = null,
@@ -99,44 +99,44 @@ public sealed class CourseCatalogViewModel
 
     /// <summary>The URL of one page of this exact listing.</summary>
     /// <param name="page">The page to link to.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL of the requested page of this listing.</returns>
     public string PageUrl(int page) => Build(page: page);
 
     /// <summary>The URL of the unfiltered first page.</summary>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL of the unfiltered first page.</returns>
     public string AllUrl() => CourseCatalogUrl.Build();
 
     /// <summary>The URL with a category selected.</summary>
     /// <param name="categoryId">The category to keep.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL with the category selected.</returns>
     public string CategoryUrl(long categoryId) => Build(categoryId: categoryId, page: 1);
 
     /// <summary>The URL with the category filter removed.</summary>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL without the category filter.</returns>
     public string ClearCategoryUrl() => Build(clearCategory: true, page: 1);
 
     /// <summary>The URL with an instructor selected.</summary>
     /// <param name="instructorProfileId">The instructor to keep.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL with the instructor selected.</returns>
     public string InstructorUrl(Guid instructorProfileId) =>
         Build(instructorProfileId: instructorProfileId, page: 1);
 
     /// <summary>The URL with the instructor filter removed.</summary>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL without the instructor filter.</returns>
     public string ClearInstructorUrl() => Build(clearInstructor: true, page: 1);
 
     /// <summary>The URL with a price mode selected.</summary>
     /// <param name="price">free or paid.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL with the price mode selected.</returns>
     public string PriceUrl(string price) => Build(price: price, page: 1);
 
     /// <summary>The URL with all generic conditions removed.</summary>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL with every generic condition removed.</returns>
     public string ClearFiltersUrl() => Build(filters: [], page: 1);
 
     /// <summary>The URL without one generic condition.</summary>
     /// <param name="index">Position of the condition to drop.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The URL without the condition at that position.</returns>
     public string RemoveFilterUrl(int index) =>
         Build(filters: [.. Filters.Where((_, position) => position != index)], page: 1);
 
@@ -148,7 +148,7 @@ public sealed class CourseCatalogViewModel
     /// <param name="filters">Conditions built by the filter picker.</param>
     /// <param name="clearCategory">The clear category.</param>
     /// <param name="clearInstructor">The clear instructor.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The query string for the state.</returns>
     private string Build(
         int page = 1,
         long? categoryId = null,

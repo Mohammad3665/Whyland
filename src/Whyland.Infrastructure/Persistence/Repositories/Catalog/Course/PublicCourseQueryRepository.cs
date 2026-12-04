@@ -622,7 +622,7 @@ public sealed class PublicCourseQueryRepository(NpgsqlDataSource dataSource) : I
 
     /// <summary>Formats a number for a condition value without depending on the host culture.</summary>
     /// <param name="value">The number.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The condition value formatted with the invariant culture.</returns>
     private static string Text(long value) => value.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>One section header read before its episodes.</summary>

@@ -15,7 +15,7 @@ public sealed class RegistrationTicketService(IOptions<AuthOptions> options) : I
 
     /// <summary>Issues a new single-use ticket bound to the given verified phone number.</summary>
     /// <param name="phoneNumber">The phone number.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The ticket code issued to the phone number.</returns>
     public string Issue(string phoneNumber)
     {
         // Crypto-random, URL-safe opaque token; never derived from the phone number.

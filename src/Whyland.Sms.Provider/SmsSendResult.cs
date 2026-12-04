@@ -36,22 +36,22 @@ public sealed record SmsSendResult(
 {
     /// <summary>A confirmed delivery.</summary>
     /// <param name="messageId">The message id.</param>
-    /// <param name="status">The status.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="status">The provider status, when one was reported.</param>
+    /// <returns>The result describing a confirmed delivery.</returns>
     public static SmsSendResult Sent(string? messageId, string? status) =>
         new(true, messageId, status);
 
     /// <summary>A definite rejection.</summary>
     /// <param name="errorCode">The error code.</param>
     /// <param name="errorMessage">The error message.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The result describing a definite rejection.</returns>
     public static SmsSendResult Failed(string errorCode, string errorMessage) =>
         new(false, ErrorCode: errorCode, ErrorMessage: errorMessage);
 
     /// <summary>A failure where the message may or may not have reached the service.</summary>
     /// <param name="errorCode">The error code.</param>
     /// <param name="errorMessage">The error message.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The result describing an outcome that may still have been delivered.</returns>
     public static SmsSendResult Indeterminate(string errorCode, string errorMessage) =>
         new(false, ErrorCode: errorCode, ErrorMessage: errorMessage, DeliveryUnknown: true);
 }

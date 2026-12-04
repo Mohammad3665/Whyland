@@ -9,7 +9,7 @@ public interface ICartQueryRepository
     /// <param name="userId">The account the cart belongs to.</param>
     /// <param name="courseIds">The courses to resolve.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The purchasable rows behind the cart's courses.</returns>
     Task<IReadOnlyList<CartCourseRowDto>> GetCoursesAsync(
         UserId userId,
         IReadOnlyCollection<CourseId> courseIds,

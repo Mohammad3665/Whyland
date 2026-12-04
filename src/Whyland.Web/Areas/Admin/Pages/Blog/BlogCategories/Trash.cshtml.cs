@@ -47,7 +47,7 @@ public class TrashModel(
 
     /// <summary>Returns the fields the trash table can be filtered or sorted on.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogCategoryFilterFieldsQuery(), ct);
@@ -62,7 +62,7 @@ public class TrashModel(
     /// <summary>Returns the accounts the author filters pick from.</summary>
     /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);

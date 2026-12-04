@@ -81,7 +81,6 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>The bare form used for a spec-built query, where the SQL text comes from the spec.</summary>
-    /// <returns>The resulting value.</returns>
     private DapperFluentQueryBuilder()
     {
         _fromSql = string.Empty;
@@ -96,7 +95,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Starts a builder over one table, guarding the soft-deleted rows only when the entity has a soft-delete flag.</summary>
     /// <param name="fromTable">Table name, with its schema when the schema is not the default.</param>
     /// <param name="selectProperties">Output columns; with none, every scalar property of the entity.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public static DapperFluentQueryBuilder<TEntity> Create(
         string fromTable,
         params Expression<Func<TEntity, object?>>[] selectProperties)
@@ -108,7 +107,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="fromTable">Table name, with its schema when the schema is not the default.</param>
     /// <param name="isDeletedColumnName">Column holding the soft-delete flag.</param>
     /// <param name="selectProperties">Output columns; with none, every scalar property of the entity.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public static DapperFluentQueryBuilder<TEntity> Create(
         string fromTable,
         string isDeletedColumnName,
@@ -117,7 +116,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
     /// <summary>Starts a builder from a declarative list definition.</summary>
     /// <param name="spec">The table, joins and column whitelist of the list.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public static DapperFluentQueryBuilder<TEntity> FromSpec(SqlDataTableSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
@@ -149,14 +148,14 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Adds one column of the root table to the output.</summary>
     /// <param name="column">Property of the root entity.</param>
     /// <param name="outputName">Result column name; the property name when null.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Select(Expression<Func<TEntity, object?>> column, string? outputName = null)
         => SelectFrom(column, outputName);
 
     /// <summary>Adds one column of the root table or of a joined table to the output.</summary>
     /// <param name="column">Property of the table the expression is typed to.</param>
     /// <param name="outputName">Result column name; the property name when null.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> SelectFrom<TSource>(Expression<Func<TSource, object?>> column, string? outputName = null)
     {
         var property = GetPropertyName(column);
@@ -171,7 +170,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Adds an already-resolved <c>alias.Column</c> expression under a chosen result name.</summary>
     /// <param name="column">Qualified column, e.g. <c>t0.FirstName</c>.</param>
     /// <param name="outputName">Name the column is returned under.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> SelectColumn(string column, string outputName)
         => AddSelect(QuoteColumn(column), outputName, typeof(string), clientFacing: false);
 
@@ -179,7 +178,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="expression">Raw SQL expression, e.g. <c>t0."FirstName" || ' ' || t0."LastName"</c>.</param>
     /// <param name="outputName">Name the column is returned under.</param>
     /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> SelectExpression(string expression, string outputName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(expression);
@@ -194,7 +193,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>Selects every scalar property of the entity, skipping navigations and collections.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     private DapperFluentQueryBuilder<TEntity> SelectScalarColumns()
     {
         foreach (var property in typeof(TEntity).GetProperties(BindingFlags.Public | BindingFlags.Instance))
@@ -213,7 +212,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>Empties the output list.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> ClearSelect()
     {
         _selectColumns.Clear();
@@ -224,7 +223,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
     /// <summary>The quoted column of the root table - <c>"t0"."FirstName"</c> - for a computed expression written with <see cref="SelectExpression"/> or <see cref="SortableExpression"/>.</summary>
     /// <param name="propertyName">Property of the root entity.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The quoted root-table column for the property.</returns>
     public static string RootColumn(string propertyName) => QuoteColumn(RootAlias, propertyName);
 
     private DapperFluentQueryBuilder<TEntity> AddSelect(
@@ -256,7 +255,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="table">Table to add.</param>
     /// <param name="leftColumn">Root-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Join<TJoin>(string table, Expression<Func<TEntity, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn)
     {
         AddJoin(table, leftColumn, rightColumn, false, null);
@@ -268,7 +267,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="leftColumn">Root-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
     /// <param name="alias">SQL alias, so the same table can be joined more than once.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The join table reference, ready for another join.</returns>
     public TableRef<TJoin> Join<TJoin>(string table, Expression<Func<TEntity, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn, string alias)
         => new(this, AddJoin(table, leftColumn, rightColumn, false, alias));
 
@@ -276,7 +275,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="table">Table to add.</param>
     /// <param name="leftColumn">Root-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> LeftJoin<TJoin>(string table, Expression<Func<TEntity, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn)
     {
         AddJoin(table, leftColumn, rightColumn, true, null);
@@ -288,7 +287,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="leftColumn">Root-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
     /// <param name="alias">SQL alias, so the same table can be joined more than once.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The join table reference, ready for another join.</returns>
     public TableRef<TJoin> LeftJoin<TJoin>(string table, Expression<Func<TEntity, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn, string alias)
         => new(this, AddJoin(table, leftColumn, rightColumn, true, alias));
 
@@ -296,7 +295,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="table">Table to add.</param>
     /// <param name="leftColumn">Left-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so more clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Join<TLeft, TJoin>(string table, Expression<Func<TLeft, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn)
     {
         AddJoin(table, leftColumn, rightColumn, false, null);
@@ -308,7 +307,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="leftColumn">Left-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
     /// <param name="alias">SQL alias, so the same table can be joined more than once.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The joined table, ready for more joins or columns.</returns>
     public TableRef<TJoin> Join<TLeft, TJoin>(string table, Expression<Func<TLeft, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn, string alias)
         => new(this, AddJoin(table, leftColumn, rightColumn, false, alias));
 
@@ -316,7 +315,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="table">Table to add.</param>
     /// <param name="leftColumn">Left-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so more clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> LeftJoin<TLeft, TJoin>(string table, Expression<Func<TLeft, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn)
     {
         AddJoin(table, leftColumn, rightColumn, true, null);
@@ -328,7 +327,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="leftColumn">Left-side join property.</param>
     /// <param name="rightColumn">New-table join property.</param>
     /// <param name="alias">SQL alias, so the same table can be joined more than once.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The joined table, ready for more joins or columns.</returns>
     public TableRef<TJoin> LeftJoin<TLeft, TJoin>(string table, Expression<Func<TLeft, object?>> leftColumn, Expression<Func<TJoin, object?>> rightColumn, string alias)
         => new(this, AddJoin(table, leftColumn, rightColumn, true, alias));
 
@@ -390,7 +389,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
         /// <summary>Adds one column of this table to the output.</summary>
         /// <param name="column">Property of this table.</param>
         /// <param name="outputName">Result column name; the property name when null.</param>
-        /// <returns>The resulting value.</returns>
+        /// <returns>The join table reference, ready for another join.</returns>
         public TableRef<TOther> Select(Expression<Func<TOther, object?>> column, string? outputName = null)
         {
             var property = GetPropertyName(column);
@@ -406,8 +405,8 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
         /// <summary>Adds an equality condition on a column of this table.</summary>
         /// <param name="column">The column.</param>
-        /// <param name="value">The value.</param>
-        /// <returns>The resulting value.</returns>
+        /// <param name="value">The value the column is compared with.</param>
+        /// <returns>The join table reference, ready for another join.</returns>
         public TableRef<TOther> Where(Expression<Func<TOther, object?>> column, object? value)
             => Where(column, SqlComparisonType.Equal, value);
 
@@ -415,7 +414,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
         /// <param name="column">Property of this table.</param>
         /// <param name="comparison">How the bound value is compared.</param>
         /// <param name="value">Value to bind; null becomes an IS [NOT] NULL test.</param>
-        /// <returns>The resulting value.</returns>
+        /// <returns>The join table reference, ready for another join.</returns>
         public TableRef<TOther> Where(Expression<Func<TOther, object?>> column, SqlComparisonType comparison, object? value)
         {
             _owner.AddWhere(QuoteColumn(_alias, GetPropertyName(column)), comparison, value);
@@ -425,7 +424,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
         /// <summary>Registers one column of this table so a request may sort and filter by it.</summary>
         /// <param name="column">Property of this table.</param>
         /// <param name="key">Name a request uses; the property name when null.</param>
-        /// <returns>The resulting value.</returns>
+        /// <returns>The join table reference, ready for another join.</returns>
         public TableRef<TOther> Sortable(Expression<Func<TOther, object?>> column, string? key = null)
         {
             var property = GetPropertyName(column);
@@ -437,7 +436,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
         /// <summary>Counts distinct values of this table's column instead of rows.</summary>
         /// <param name="column">The column.</param>
-        /// <returns>The resulting value.</returns>
+        /// <returns>The join table reference, ready for another join.</returns>
         public TableRef<TOther> CountDistinct(Expression<Func<TOther, object?>> column)
         {
             _owner._countExpression = $"COUNT(DISTINCT {QuoteColumn(_alias, GetPropertyName(column))})";
@@ -448,7 +447,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
         /// <summary>Uses this table's column as the stable secondary sort.</summary>
         /// <param name="column">The column.</param>
-        /// <returns>The resulting value.</returns>
+        /// <returns>The join table reference, ready for another join.</returns>
         public TableRef<TOther> TieBreakBy(Expression<Func<TOther, object?>> column)
         {
             _owner._tieBreaker = QuoteColumn(_alias, GetPropertyName(column));
@@ -463,7 +462,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Adds an equality condition on a root-table column.</summary>
     /// <param name="column">Root property.</param>
     /// <param name="value">Value to bind.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Where(Expression<Func<TEntity, object?>> column, object? value)
         => Where(column, SqlComparisonType.Equal, value);
 
@@ -471,7 +470,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="column">Root property.</param>
     /// <param name="comparison">How the bound value is compared.</param>
     /// <param name="value">Value to bind; null becomes an IS [NOT] NULL test.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Where(Expression<Func<TEntity, object?>> column, SqlComparisonType comparison, object? value)
     {
         AddWhere(QuoteColumn(GetAlias(typeof(TEntity)), GetPropertyName(column)), comparison, value);
@@ -481,7 +480,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Adds an equality condition on a column of any registered table.</summary>
     /// <param name="column">Property of the table the expression is typed to.</param>
     /// <param name="value">Value to bind.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereFrom<TSource>(Expression<Func<TSource, object?>> column, object? value)
         => WhereFrom(column, SqlComparisonType.Equal, value);
 
@@ -489,7 +488,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="column">Property of the table the expression is typed to.</param>
     /// <param name="comparison">How the bound value is compared.</param>
     /// <param name="value">Value to bind; null becomes an IS [NOT] NULL test.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereFrom<TSource>(Expression<Func<TSource, object?>> column, SqlComparisonType comparison, object? value)
     {
         AddWhere(QuoteColumn(GetAlias(typeof(TSource)), GetPropertyName(column)), comparison, value);
@@ -500,7 +499,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="condition">Whether the condition is added at all.</param>
     /// <param name="column">Root property.</param>
     /// <param name="value">Value to bind.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereIf(bool condition, Expression<Func<TEntity, object?>> column, object? value)
         => condition ? Where(column, value) : this;
 
@@ -508,14 +507,14 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="condition">Whether the condition is added at all.</param>
     /// <param name="column">Property of the table the expression is typed to.</param>
     /// <param name="value">Value to bind.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereIfFrom<TSource>(bool condition, Expression<Func<TSource, object?>> column, object? value)
         => condition ? WhereFrom(column, value) : this;
 
     /// <summary>Adds a set-membership test on a root-table column.</summary>
     /// <param name="column">Root property.</param>
     /// <param name="values">Values the column must equal one of; an empty set appends nothing.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereIn(Expression<Func<TEntity, object?>> column, IEnumerable<object?> values)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -530,7 +529,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Adds a set-membership test on a column of any registered table.</summary>
     /// <param name="column">Property of the table the expression is typed to.</param>
     /// <param name="values">Values the column must equal one of; an empty set appends nothing.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereInFrom<TSource>(Expression<Func<TSource, object?>> column, IEnumerable<object?> values)
     {
         ArgumentNullException.ThrowIfNull(values);
@@ -546,7 +545,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="column">Root property.</param>
     /// <param name="from">Inclusive lower bound; null appends nothing.</param>
     /// <param name="to">Inclusive upper bound; null appends nothing.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereBetween(Expression<Func<TEntity, object?>> column, object? from, object? to)
     {
         var quoted = QuoteColumn(GetAlias(typeof(TEntity)), GetPropertyName(column));
@@ -561,7 +560,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="name">A name registered with <see cref="SortableFrom{TSource}"/>.</param>
     /// <param name="operatorName">How the value is compared.</param>
     /// <param name="value">The text sent by the client.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> WhereColumn(string name, FilterOperator operatorName, string? value)
     {
         _where.Apply(Find(name), operatorName, value);
@@ -573,7 +572,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="predicateTemplate">Already-quoted predicate containing the <c>{value}</c> hole.</param>
     /// <param name="clrType">Type of the values the hole receives, used to convert them.</param>
     /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Membership(string key, string predicateTemplate, Type clrType)
     {
         ValidateIdentifier(key);
@@ -593,7 +592,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Searches a text across several root-table columns.</summary>
     /// <param name="value">Text to look for; empty or null adds nothing.</param>
     /// <param name="columns">Columns the text is matched against, ORed.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Search(string? value, params Expression<Func<TEntity, object?>>[] columns)
         => SearchFrom(value, columns);
 
@@ -601,7 +600,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="value">Text to look for; empty or null adds nothing.</param>
     /// <param name="columns">Columns the text is matched against, ORed.</param>
     /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> SearchFrom<TSource>(string? value, params Expression<Func<TSource, object?>>[] columns)
     {
         ArgumentNullException.ThrowIfNull(columns);
@@ -625,7 +624,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="value">Text to look for; empty or null adds nothing.</param>
     /// <param name="names">Whitelisted column names the text is matched against, ORed.</param>
     /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> SearchColumns(string? value, params string[] names)
     {
         ArgumentNullException.ThrowIfNull(names);
@@ -640,9 +639,9 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>ORs one bound pattern over the given columns; a non-text column is skipped.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The text the user typed.</param>
     /// <param name="columns">The columns.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     private DapperFluentQueryBuilder<TEntity> AddSearch(string value, List<SqlColumn> columns)
     {
         _where.ApplyTextAcross(columns, FilterOperator.Contains, value.Trim());
@@ -689,14 +688,14 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Registers a root-table column so a request may sort and filter by it.</summary>
     /// <param name="column">Root property.</param>
     /// <param name="key">Name a request uses; the property name when null.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Sortable(Expression<Func<TEntity, object?>> column, string? key = null)
         => SortableFrom(column, key);
 
     /// <summary>Registers a column of any registered table so a request may sort and filter by it.</summary>
     /// <param name="column">Property of the table the expression is typed to.</param>
     /// <param name="key">Name a request uses; the property name when null.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> SortableFrom<TSource>(Expression<Func<TSource, object?>> column, string? key = null)
     {
         var property = GetPropertyName(column);
@@ -710,7 +709,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <param name="expression">Raw SQL expression, or a quoted output alias such as <c>"Name"</c>.</param>
     /// <param name="key">Name a request uses.</param>
     /// <param name="clrType">Type the expression yields, needed when the column is filtered.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> SortableExpression(string expression, string key, Type? clrType = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(expression);
@@ -724,7 +723,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Picks the fixed ORDER BY from a root-table column.</summary>
     /// <param name="column">Root property.</param>
     /// <param name="descending">Descending when true.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> OrderBy(Expression<Func<TEntity, object?>> column, bool descending = false)
     {
         _sortExpression = QuoteColumn(RootAlias, GetPropertyName(column));
@@ -737,7 +736,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Picks the fixed ORDER BY from a whitelisted column.</summary>
     /// <param name="key">A name registered with <see cref="SortableFrom{TSource}"/>.</param>
     /// <param name="descending">Descending when true.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> OrderBy(string key, bool descending = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
@@ -751,13 +750,13 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
     /// <summary>Adds a stable secondary sort key so two pages never repeat or skip a row.</summary>
     /// <param name="column">Root property.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> TieBreakBy(Expression<Func<TEntity, object?>> column)
         => TieBreakByFrom(column);
 
     /// <summary>Adds a stable secondary sort key from any registered table.</summary>
     /// <param name="column">Property of the table the expression is typed to.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> TieBreakByFrom<TSource>(Expression<Func<TSource, object?>> column)
     {
         _tieBreaker = QuoteColumn(GetAlias(typeof(TSource)), GetPropertyName(column));
@@ -766,7 +765,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
     /// <summary>Overrides the ORDER BY a page falls back to when the client picks no column.</summary>
     /// <param name="orderBy">Raw ORDER BY body, e.g. <c>"t0"."CreatedAt" DESC</c>.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> DefaultOrder(string orderBy)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(orderBy);
@@ -780,7 +779,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     #region Shape
 
     /// <summary>Returns each row once; the page counts mirror it by counting the same set.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Distinct()
     {
         _distinct = true;
@@ -789,7 +788,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
     /// <summary>Caps the plain statement at a fixed number of rows.</summary>
     /// <param name="rows">Number of rows the statement may read.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> Limit(int rows)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(rows, 1);
@@ -800,13 +799,13 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
 
     /// <summary>Counts distinct values of a root column instead of rows, for one-to-many joins.</summary>
     /// <param name="column">Root property.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> CountDistinct(Expression<Func<TEntity, object?>> column)
         => CountDistinctFrom(column);
 
     /// <summary>Counts distinct values of any registered column instead of rows.</summary>
     /// <param name="column">Property of the table the expression is typed to.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> CountDistinctFrom<TSource>(Expression<Func<TSource, object?>> column)
     {
         _countExpression = $"COUNT(DISTINCT {QuoteColumn(GetAlias(typeof(TSource)), GetPropertyName(column))})";
@@ -816,7 +815,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>Drops the automatic soft-delete predicate for this statement only.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same builder, so further clauses can be chained.</returns>
     public DapperFluentQueryBuilder<TEntity> IgnoreQueryFilters()
     {
         _ignoreQueryFilters = true;
@@ -831,7 +830,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     public const int MaxPageSize = SqlPaging.MaxPageSize;
 
     /// <summary>Builds the finished statement.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The finished statement, ready to run.</returns>
     public DapperSqlQuery Build()
     {
         var where = Compose();
@@ -853,7 +852,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Builds the count statement and the page statement as one batch.</summary>
     /// <param name="request">Page, page size, requested sort and field conditions.</param>
     /// <param name="defaultSort">Sort key used when the request names none, or names one that is not registered.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The count and page statements grouped as one batch.</returns>
     public PagedSqlQuery BuildPaged(QueryRequest request, string defaultSort = "Id")
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -890,13 +889,13 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>Hands the builder to the data-table engine: the FROM clause, the fixed conditions, the whitelist the registrations built and the fallback order all come from here.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The source the data-table engine pages, searches and sorts.</returns>
     public SqlDataTableSource ToDataTableSource()
         => new(_fromSql, Compose(), _columns,
             _defaultOrder ?? BuildOrderByBody(_sortKey, _sortDescending), _distinct, _searchColumns);
 
     /// <summary>The base predicate plus every condition the code fixed, as one writer.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The base predicate combined with every fixed condition.</returns>
     private SqlConditionWriter Compose()
     {
         var where = _where.Clone();
@@ -913,7 +912,7 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>The count statement, de-duplicated the same way the rows are.</summary>
     /// <param name="whereSql">The where sql.</param>
     /// <param name="selectList">The select list.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The de-duplicated count statement.</returns>
     private string BuildCount(string whereSql, string selectList)
     {
         var where = whereSql.Length == 0 ? "TRUE" : whereSql;
@@ -976,10 +975,10 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>The ORDER BY body: the requested key - or the fixed expression, or the fallback order - then the tiebreaker when it differs, so two pages never show the same row twice.</summary>
-    /// <param name="key">The key.</param>
+    /// <param name="key">The requested sort key, when one was given.</param>
     /// <param name="descending">The descending.</param>
     /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The ORDER BY body, ending with the tie-breaking key.</returns>
     private string BuildOrderByBody(string? key, bool descending)
     {
         string? column;
@@ -1059,8 +1058,8 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     }
 
     /// <summary>The type a property is stored as: nullability removed and, for an identifier, the raw key it wraps substituted — the driver binds a number or a guid, never the wrapper struct.</summary>
-    /// <param name="type">The type.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="type">The type to inspect.</param>
+    /// <returns>The raw type the property is stored as.</returns>
     private static Type Unwrap(Type type) => StronglyTypedIds.Unwrap(type);
 
     private static string QuoteTable(string table)

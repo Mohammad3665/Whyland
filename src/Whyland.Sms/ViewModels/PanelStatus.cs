@@ -15,8 +15,8 @@ public static class PanelStatus
     };
 
     /// <summary>Badge for any stored status string, falling back to the raw value.</summary>
-    /// <param name="status">The status.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="status">The stored status value.</param>
+    /// <returns>The badge describing the status.</returns>
     public static Badge BadgeOf(string? status) =>
         status is not null && Badges.TryGetValue(status, out var badge)
             ? badge

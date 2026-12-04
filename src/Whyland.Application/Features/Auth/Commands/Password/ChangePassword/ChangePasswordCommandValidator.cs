@@ -4,8 +4,7 @@ namespace Whyland.Application.Features.Auth.Password.ChangePassword;
 public sealed class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCommand>
 {
     /// <summary>Current password is required; new password must satisfy the strength rules.</summary>
-    /// <param name="options">The options.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="options">The authentication options.</param>
     public ChangePasswordCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.CurrentPassword)

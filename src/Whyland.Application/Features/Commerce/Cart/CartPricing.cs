@@ -18,7 +18,7 @@ public sealed class CartPricing(
     /// <summary>Returns the priced cart, an empty result when nothing is stored, or the failure the store or the catalog reported.</summary>
     /// <param name="userId">The account whose cart is priced.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the priced cart, or the reason the operation failed.</returns>
     public async Task<Result<PricedCart>> PriceAsync(UserId userId, CancellationToken ct)
     {
         var stored = await cartStore.GetAsync(userId, ct);
@@ -156,11 +156,11 @@ public sealed record PricedCart(
 
     /// <summary>A cart whose lines are all gone, with the coupon state the caller can render.</summary>
     /// <param name="cart">The pruned cart.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The cart with its lines and coupon state resolved for display.</returns>
     public static PricedCart WithRemovedCouponIfNeeded(CartEntity cart) =>
         new(cart, [], 0m, null, null, 0m, 0m, cart.CouponCode is not null);
 
     /// <summary>The cart as the cart page and the checkout summary render it.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The cart projected into the shape the pages render.</returns>
     public CartDto ToCartDto() => new(Items, Subtotal, Items.Count, CouponCode, CouponDiscount, TotalAmount);
 }

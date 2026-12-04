@@ -38,7 +38,6 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
         """;
 
     /// <summary>Counts the live attachments of an episode on every read, so no counter has to be kept in sync.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly string AttachmentCountColumn = $"""
         (SELECT COUNT(*)::int
          FROM {catalog}."EpisodeAttachments" a
@@ -49,7 +48,7 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
     /// <summary>Returns the live episodes of one section with their video state and attachment count, ordered by DisplayOrder and then by Id so two rows that share a position still come back in a stable order.</summary>
     /// <param name="sectionId">The section whose episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The episodes of one section in display order.</returns>
     public Task<IReadOnlyList<EpisodeListItemDto>> GetForSectionAsync(
         CourseSectionId sectionId,
         CancellationToken ct = default)
@@ -74,7 +73,7 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
     /// <summary>Returns the soft-deleted episodes of one section, newest deletion first. The attachment count covers every child row still attached, since the cascade moves the whole branch to the trash.</summary>
     /// <param name="sectionId">The section whose trashed episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted episodes.</returns>
     public Task<IReadOnlyList<EpisodeTrashItemDto>> GetDeletedAsync(
         CourseSectionId sectionId,
         CancellationToken ct = default)
@@ -189,7 +188,7 @@ public sealed class EpisodeQueryRepository(NpgsqlDataSource dataSource) : IEpiso
     /// <param name="courseId">The course being checked.</param>
     /// <param name="userId">The authenticated user's identifier; anonymous callers are refused before this point.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the account is entitled to the course.</returns>
     public async Task<bool> HasCourseAccessAsync(
         CourseId courseId,
         UserId userId,

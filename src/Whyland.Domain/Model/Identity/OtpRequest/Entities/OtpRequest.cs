@@ -45,7 +45,6 @@ public class OtpRequest : BaseEntity<OtpRequestId>
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — issue codes through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private OtpRequest() { }
 
     /// <summary>Issues a fresh, unused code out of values the calling flow already produced: the hash is the one the caller hashed — the plaintext never reaches this entity — and the expiry the instant the caller measured from its own clock.</summary>

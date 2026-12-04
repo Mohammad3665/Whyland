@@ -42,7 +42,6 @@ public class UserCourse
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private UserCourse() { }
 
     /// <summary>Grants access to one course of a settled order.</summary>
@@ -50,7 +49,7 @@ public class UserCourse
     /// <param name="courseId">The purchased course.</param>
     /// <param name="orderId">The order that was paid.</param>
     /// <param name="purchasedAtUtc">The UTC time of the confirmed payment.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The new enrollment granting the course.</returns>
     public static UserCourse Grant(UserId userId, CourseId courseId, OrderId orderId, DateTime purchasedAtUtc) =>
         new()
         {

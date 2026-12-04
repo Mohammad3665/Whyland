@@ -15,7 +15,7 @@ public sealed class WhylandSmsService(
     /// <param name="phoneNumber">The phone number.</param>
     /// <param name="message">The message.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The outcome of the send, including the provider reference.</returns>
     public async Task<SendSmsResult> SendAsync(string phoneNumber, string message, CancellationToken ct = default)
     {
         var result = await client.SendAsync(phoneNumber, message, ct);
@@ -35,9 +35,9 @@ public sealed class WhylandSmsService(
     /// <summary>Sends a template-based SMS and reports the outcome to the caller.</summary>
     /// <param name="phoneNumber">The phone number.</param>
     /// <param name="templateCode">The template code.</param>
-    /// <param name="parameters">The parameters.</param>
+    /// <param name="parameters">The template parameter values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The outcome of the send, including the provider reference.</returns>
     public Task<SendSmsResult> SendTemplateAsync(
         string phoneNumber, string templateCode,
         IReadOnlyDictionary<string, object?> parameters, CancellationToken ct = default)

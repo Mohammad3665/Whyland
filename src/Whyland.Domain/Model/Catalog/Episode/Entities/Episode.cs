@@ -49,7 +49,6 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
     public string? Video { get; private set; }
 
     /// <summary>Whether <see cref="Video"/> is an external link rather than a key inside protected storage. External videos are not stored, verified or streamed by this platform.</summary>
-    /// <returns>The resulting value.</returns>
     public bool HasExternalVideo => IsExternalVideo(Video);
 
     /// <summary>Required when a video exists.</summary>
@@ -78,7 +77,6 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Episode() { }
 
     /// <summary>Creates a new <see cref="Episode"/> after trimming, validating and assigning the inputs. The video is attached separately once the uploaded file has passed validation.</summary>
@@ -184,7 +182,7 @@ public class Episode : BaseEntity<EpisodeId>, ISoftDeletable
 
     /// <summary>Whether a video value points outside this platform. Storage keys are relative and never carry a scheme, so a value with an http(s) scheme is always an external link.</summary>
     /// <param name="video">The value stored in <see cref="Video"/>.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the video value points outside the platform.</returns>
     public static bool IsExternalVideo(string? video)
         => !string.IsNullOrWhiteSpace(video)
             && Uri.TryCreate(video, UriKind.Absolute, out var uri)

@@ -11,7 +11,7 @@ public sealed class GetInvoicesForDataTableQueryHandler(
     /// <summary>Runs the listing and returns the paged result, or a masked failure.</summary>
     /// <param name="query">The query carrying the DataTable filter.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the data table result, or the reason the operation failed.</returns>
     public async Task<Result<DataTableResult<AdminInvoiceListItemDto>>> Handle(
         GetInvoicesForDataTableQuery query,
         CancellationToken ct)

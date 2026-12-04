@@ -15,7 +15,7 @@ public sealed class GetDeletedCouponsQueryHandler(
     /// <summary>Handles <see cref="GetDeletedCouponsQuery"/>.</summary>
     /// <param name="query">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public async Task<Result<IReadOnlyList<CouponTrashItemDto>>> Handle(
         GetDeletedCouponsQuery query,
         CancellationToken ct)
@@ -47,7 +47,7 @@ public sealed class RestoreCouponCommandHandler(IUnitOfWork unitOfWork)
     /// <summary>Handles <see cref="RestoreCouponCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(RestoreCouponCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CouponCommandRepository;
@@ -84,7 +84,7 @@ public sealed class PurgeCouponCommandHandler(IUnitOfWork unitOfWork)
     /// <summary>Handles <see cref="PurgeCouponCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(PurgeCouponCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CouponCommandRepository;

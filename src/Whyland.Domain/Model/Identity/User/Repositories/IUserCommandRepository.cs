@@ -48,7 +48,7 @@ public interface IUserCommandRepository
     /// <param name="userId">The account whose role membership is checked.</param>
     /// <param name="roleName">The role name to check for.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the account holds the role.</returns>
     Task<bool> IsInRoleAsync(UserId userId, string roleName, CancellationToken ct = default);
 
     /// <summary>Returns the tracked profile row of an account, or null when the account has none yet.</summary>

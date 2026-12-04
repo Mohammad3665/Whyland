@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Profile.Queries.GetAccount;
 public sealed class GetProfileAccountQueryValidator : AbstractValidator<GetProfileAccountQuery>
 {
     /// <summary>Configures the validation rules for the account identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public GetProfileAccountQueryValidator()
     {
         RuleFor(x => x.UserId.Value)

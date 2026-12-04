@@ -21,7 +21,7 @@ public interface ICategoryCommandRepository
 
     /// <summary>Returns every live category, tracked.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>Every category that is not soft-deleted.</returns>
     Task<IReadOnlyList<CategoryEntity>> GetLiveAllAsync(CancellationToken ct = default);
 
     /// <summary>Whether another live category already uses this name inside the same sibling group.</summary>
@@ -29,7 +29,7 @@ public interface ICategoryCommandRepository
     /// <param name="parentId">The sibling group to look in; null means the root level.</param>
     /// <param name="excludeId">A row that must not count against itself, when editing.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when another live category already uses the name at that level.</returns>
     Task<bool> IsNameTakenAsync(
         string name,
         CategoryId? parentId,

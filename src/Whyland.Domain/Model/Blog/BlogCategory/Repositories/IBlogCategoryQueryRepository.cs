@@ -14,7 +14,7 @@ public interface IBlogCategoryQueryRepository
     /// of reaching the SQL.
     /// </param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of blog categories for the admin table.</returns>
     Task<DataTableResult<BlogCategoryListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -24,7 +24,7 @@ public interface IBlogCategoryQueryRepository
     /// <param name="filter">Pagination, ordering and search criteria.</param>
     /// <param name="conditions">Generic field/operator/value conditions, ANDed together.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of the soft-deleted blog categories in the trash list.</returns>
     Task<DataTableResult<BlogCategoryTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,

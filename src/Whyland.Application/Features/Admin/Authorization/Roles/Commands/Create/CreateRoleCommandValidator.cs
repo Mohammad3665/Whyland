@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Authorization.Roles.Commands.Create
 public sealed class CreateRoleCommandValidator : AbstractValidator<CreateRoleCommand>
 {
     /// <summary>Configures the validation rules for every new role field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateRoleCommandValidator()
     {
         RuleFor(x => x.Name)

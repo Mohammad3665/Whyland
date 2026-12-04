@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Auth.Login.LoginWithPassword;
 public sealed class LoginWithPasswordCommandValidator : AbstractValidator<LoginWithPasswordCommand>
 {
     /// <summary>A phone-shaped number and a password are both required.</summary>
-    /// <returns>The resulting value.</returns>
     public LoginWithPasswordCommandValidator()
     {
         RuleFor(x => x.PhoneNumber).WhylandRequired().WithName("شماره موبایل");

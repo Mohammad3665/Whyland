@@ -19,7 +19,6 @@ public class FavoriteCourse
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private FavoriteCourse() { }
 
     /// <summary>Creates the wishlist link of one account and one course. Whether the course is public, and whether the link already exists, are questions about other rows the handler answers.</summary>

@@ -27,7 +27,6 @@ public sealed class InputSanitizer
 
     #region Construction
     /// <summary>Creates the two profiles once, for the lifetime of the application.</summary>
-    /// <returns>The resulting value.</returns>
     public InputSanitizer()
     {
         _plainText = CreatePlainTextSanitizer();
@@ -136,7 +135,7 @@ public sealed class InputSanitizer
 
     /// <summary>True when the name belongs to a credential, which must keep the exact value the user typed.</summary>
     /// <param name="name">A property or field name.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the name belongs to a credential field.</returns>
     public static bool IsCredentialName(string? name) =>
         !string.IsNullOrEmpty(name)
         && CredentialNameFragments.Any(fragment =>
@@ -144,7 +143,7 @@ public sealed class InputSanitizer
 
     /// <summary>True for the types this walk may enter: the form objects and view models of the web project and the commands built from them. Framework, domain and injected service objects are left alone.</summary>
     /// <param name="type">The type to test.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the type is one the sanitizing walk may enter.</returns>
     public static bool CarriesUserInput(Type type) =>
         !type.IsPointer
         && !type.IsAbstract
@@ -153,7 +152,7 @@ public sealed class InputSanitizer
 
     /// <summary>Collects the properties that can be read and written, ignoring indexers.</summary>
     /// <param name="type">The type to inspect.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The writable properties of the type.</returns>
     private static PropertyInfo[] FindWritableProperties(Type type) =>
         type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(property => property.CanRead
@@ -162,7 +161,7 @@ public sealed class InputSanitizer
             .ToArray();
 
     /// <summary>The plain-text profile: no tag and no attribute survives, while the words inside a harmless tag are kept.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The sanitizer that strips all markup.</returns>
     private static HtmlSanitizer CreatePlainTextSanitizer()
     {
         var sanitizer = new HtmlSanitizer { KeepChildNodes = true };
@@ -183,7 +182,7 @@ public sealed class InputSanitizer
     }
 
     /// <summary>The rich-HTML profile: the markup the admin editor can produce, with no scripts, no event handlers and no <c>javascript:</c> URLs.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The sanitizer that keeps only the allowed editor markup.</returns>
     private static HtmlSanitizer CreateRichHtmlSanitizer()
     {
         var sanitizer = new HtmlSanitizer { KeepChildNodes = true };

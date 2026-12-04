@@ -68,7 +68,7 @@ public static class PermissionClaimRefresh
     /// <summary>True when the stored check moment is missing or older than the allowed age.</summary>
     /// <param name="identity">The identity of the incoming principal.</param>
     /// <param name="now">The moment compared against the stored timestamp.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the stored check moment is missing or too old.</returns>
     private static bool IsStale(ClaimsIdentity identity, DateTimeOffset now)
     {
         var raw = identity.FindFirst(CustomClaimTypes.PermissionsCheckedAt)?.Value;

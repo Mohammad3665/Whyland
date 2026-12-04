@@ -11,7 +11,7 @@ public static class ResultFactory
     /// <exception cref="InvalidOperationException">
     /// Thrown when <typeparamref name="TFailure"/> is neither <see cref="Result"/> nor <see cref="Result{TData}"/>.
     /// </exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The failure result carrying the error.</returns>
     public static TFailure Failure<TFailure>(Error error)
         where TFailure : BaseResult
     {

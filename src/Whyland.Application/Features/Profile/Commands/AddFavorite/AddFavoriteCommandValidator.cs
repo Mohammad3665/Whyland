@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Profile.Commands.AddFavorite;
 public sealed class AddFavoriteCommandValidator : AbstractValidator<AddFavoriteCommand>
 {
     /// <summary>Configures the validation rules for the target course.</summary>
-    /// <returns>The resulting value.</returns>
     public AddFavoriteCommandValidator()
     {
         RuleFor(x => x.CourseId.Value)

@@ -30,7 +30,6 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
     /// <param name="environment">Resolves the content root the files are stored under.</param>
     /// <param name="imageUploadValidator">Validates the uploaded bytes before they are stored.</param>
     /// <param name="logger">Records rejected uploads and storage failures.</param>
-    /// <returns>The resulting value.</returns>
     public LocalImageStorageService(
         IOptions<LocalImageStorageOptions> options,
         IHostEnvironment environment,
@@ -117,16 +116,16 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
 
     #region Helpers
     /// <summary>Validates the upload, writes the processed image and its optional thumbnail, and moves both into place only after every step succeeded.</summary>
-    /// <param name="content">The content.</param>
+    /// <param name="content">The stream to read.</param>
     /// <param name="fileName">The file name.</param>
     /// <param name="contentType">The content type.</param>
     /// <param name="contentLength">The content length.</param>
     /// <param name="areaKey">The area key.</param>
-    /// <param name="options">The options.</param>
+    /// <param name="options">The options controlling the save.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     /// <exception cref="ImageStorageFileTooLargeException">Thrown when the uploaded image exceeds the allowed size.</exception>
     /// <exception cref="InvalidDataException">Thrown when the stored or uploaded data is not valid.</exception>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the stored image, or the reason the operation failed.</returns>
     private async Task<Result<StoredImage>> SaveCoreAsync(
         Stream content,
         string fileName,
@@ -260,7 +259,7 @@ public sealed class LocalImageStorageService : IImageStorageService, IDisposable
     }
 
     /// <summary>Copies the upload to a bounded temporary file. The real byte count is enforced, not just the declared Content-Length, so a lying request cannot fill the disk.</summary>
-    /// <param name="source">The source.</param>
+    /// <param name="source">The stream to read.</param>
     /// <param name="destinationPath">The destination path.</param>
     /// <param name="expectedLength">The expected length.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>

@@ -44,7 +44,6 @@ public class InvoiceItem : BaseEntity<InvoiceItemId>
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private InvoiceItem() { }
 
     /// <summary>Freezes one invoice line from the values that were true at issue time.</summary>

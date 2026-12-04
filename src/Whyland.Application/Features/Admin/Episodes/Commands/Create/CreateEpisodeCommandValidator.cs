@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Episodes.Commands.Create;
 public sealed class CreateEpisodeCommandValidator : AbstractValidator<CreateEpisodeCommand>
 {
     /// <summary>Configures the validation rules for every new episode field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateEpisodeCommandValidator()
     {
         RuleFor(x => x.SectionId.Value)

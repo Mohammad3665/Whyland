@@ -98,7 +98,7 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
     /// <summary>Executes the shared public comment-thread query filtered to one target entity.</summary>
     /// <param name="applyTargetFilter">The apply target filter.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The visible comments of one thread.</returns>
     private Task<IReadOnlyList<PublicCommentDto>> GetThreadAsync(
         Action<DapperFluentQueryBuilder<CommentEntity>> applyTargetFilter,
         CancellationToken ct)
@@ -157,7 +157,7 @@ public class CommentQueryRepository(NpgsqlDataSource dataSource) : ICommentQuery
     /// <param name="spec">The spec.</param>
     /// <param name="courseId">The course id.</param>
     /// <param name="blogPostId">The blog post id.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A source constrained to one course or blog post when scoped.</returns>
     private static SqlDataTableSource CreateScopedSource(
         SqlDataTableSpec spec,
         long? courseId,

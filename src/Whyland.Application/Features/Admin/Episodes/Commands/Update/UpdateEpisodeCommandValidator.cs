@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Episodes.Commands.Update;
 public sealed class UpdateEpisodeCommandValidator : AbstractValidator<UpdateEpisodeCommand>
 {
     /// <summary>Configures the validation rules for every updatable episode field.</summary>
-    /// <returns>The resulting value.</returns>
     public UpdateEpisodeCommandValidator()
     {
         RuleFor(x => x.Id.Value)

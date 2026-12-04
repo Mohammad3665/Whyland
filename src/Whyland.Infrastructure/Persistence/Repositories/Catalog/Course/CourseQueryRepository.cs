@@ -136,7 +136,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     /// against the spec's whitelist, so an unknown one is dropped instead of reaching the SQL.
     /// </param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of courses for the admin table.</returns>
     public Task<DataTableResult<CourseListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -145,7 +145,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
 
     /// <summary>The trash list: the courses the live listing hides, with their deletion stamp and the same display columns, newest deletion first.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted courses.</returns>
     public Task<IReadOnlyList<CourseTrashItemDto>> GetDeletedAsync(CancellationToken ct = default)
     {
         var idColumn = DapperFluentQueryBuilder<CourseEntity>.RootColumn(nameof(CourseEntity.Id));
@@ -289,7 +289,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
 
     /// <summary>Reads the active categories and every instructor whose account is still active, over one pooled connection.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The categories and instructors the course form offers.</returns>
     public async Task<CourseFormOptionsDto> GetFormOptionsAsync(CancellationToken ct = default)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
@@ -326,7 +326,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     /// <summary>Returns the subset of the ids that are still active and not soft-deleted.</summary>
     /// <param name="ids">Category identifiers sent by the form.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The category ids the call returns.</returns>
     public async Task<IReadOnlySet<CategoryId>> GetActiveCategoryIdsAsync(
         IReadOnlyCollection<CategoryId> ids,
         CancellationToken ct = default)
@@ -346,7 +346,7 @@ public sealed class CourseQueryRepository(NpgsqlDataSource dataSource) : ICourse
     /// <summary>Returns the subset of instructor profiles whose accounts are still active.</summary>
     /// <param name="ids">Instructor profile identifiers sent by the form.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The instructor profile ids the call returns.</returns>
     public async Task<IReadOnlySet<InstructorProfileId>> GetInstructorProfileIdsAsync(
         IReadOnlyCollection<InstructorProfileId> ids,
         CancellationToken ct = default)

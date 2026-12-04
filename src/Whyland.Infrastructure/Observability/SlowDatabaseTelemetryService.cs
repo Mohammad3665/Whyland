@@ -79,7 +79,7 @@ public sealed partial class SlowDatabaseTelemetryService(
     /// <summary>Extracts a bounded verb + table label from raw SQL while stripping all literal values.</summary>
     /// <param name="statement">The statement.</param>
     /// <param name="fallback">The fallback.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>A short verb-and-table label for the statement.</returns>
     internal static string SummarizeSql(string? statement, string? fallback)
     {
         if (!string.IsNullOrWhiteSpace(statement))

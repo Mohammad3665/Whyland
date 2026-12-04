@@ -48,7 +48,7 @@ public class Order : BaseEntity<OrderId>, ISoftDeletable
 
     /// <summary>Whether the order can still be paid: pending and inside its window.</summary>
     /// <param name="utcNow">The current UTC time.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the order is pending and still inside its payment window.</returns>
     public bool IsPayable(DateTime utcNow) =>
         IsPending && (ExpiresAt is null || ExpiresAt > utcNow);
 
@@ -73,7 +73,6 @@ public class Order : BaseEntity<OrderId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create orders through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Order() { }
 
     /// <summary>Creates a pending order from the priced cart lines and the coupon discount the server already validated.</summary>
@@ -192,7 +191,7 @@ public class Order : BaseEntity<OrderId>, ISoftDeletable
 
     /// <summary>Whether the pending window has closed while the order is still unpaid.</summary>
     /// <param name="utcNow">The current UTC time.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the payment window closed while the order is still pending.</returns>
     public bool IsExpired(DateTime utcNow) =>
         IsPending && ExpiresAt is { } expiresAt && expiresAt <= utcNow;
 

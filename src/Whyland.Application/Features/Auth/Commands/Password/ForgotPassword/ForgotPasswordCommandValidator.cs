@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Auth.Password.ForgotPassword;
 public sealed class ForgotPasswordCommandValidator : AbstractValidator<ForgotPasswordCommand>
 {
     /// <summary>A phone-shaped number is required.</summary>
-    /// <returns>The resulting value.</returns>
     public ForgotPasswordCommandValidator()
     {
         RuleFor(x => x.PhoneNumber).WhylandRequired().WithName("شماره موبایل");

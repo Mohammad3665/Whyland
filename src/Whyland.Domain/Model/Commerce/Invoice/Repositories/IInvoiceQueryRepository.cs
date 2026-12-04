@@ -10,7 +10,7 @@ public interface IInvoiceQueryRepository
     /// <param name="filter">Paging, ordering and free-text search sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of invoices for the admin table.</returns>
     Task<DataTableResult<AdminInvoiceListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,

@@ -18,7 +18,7 @@ public class TrashModel(
 
     /// <summary>Returns one page of rows for the server-side table.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The action result..</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetDeletedCouponsQuery(), ct);
@@ -31,7 +31,7 @@ public class TrashModel(
     }
 
     /// <summary>Returns the fields the filter picker can use.</summary>
-    /// <returns>The action result..</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public IActionResult OnGetFields()
         => new JsonResult(new
         {
@@ -57,7 +57,7 @@ public class TrashModel(
     /// <summary>Restores the row with the given identifier.</summary>
     /// <param name="id">The identifier of the record.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The action result..</returns>
+    /// <returns>The JSON envelope the trash table acts on.</returns>
     public async Task<IActionResult> OnPostRestoreAsync([FromForm] CouponId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Coupons.Delete)
             ?? ToJson(await dispatcher.Send(new RestoreCouponCommand(id), ct));
@@ -65,7 +65,7 @@ public class TrashModel(
     /// <summary>Permanently deletes the row with the given identifier.</summary>
     /// <param name="id">The identifier of the record.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The action result..</returns>
+    /// <returns>The JSON envelope the trash table acts on.</returns>
     public async Task<IActionResult> OnPostPurgeAsync([FromForm] CouponId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Coupons.Delete)
             ?? ToJson(await dispatcher.Send(new PurgeCouponCommand(id), ct));

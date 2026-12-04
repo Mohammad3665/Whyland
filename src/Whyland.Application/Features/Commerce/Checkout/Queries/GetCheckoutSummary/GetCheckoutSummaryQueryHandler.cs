@@ -12,7 +12,7 @@ public sealed class GetCheckoutSummaryQueryHandler(CartPricing pricing, IUnitOfW
     /// <summary>Returns the priced cart with the customer it will be stamped with.</summary>
     /// <param name="query">The account checking out.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the checkout summary, or the reason the operation failed.</returns>
     public async Task<Result<CheckoutSummaryDto>> Handle(
         GetCheckoutSummaryQuery query,
         CancellationToken ct)

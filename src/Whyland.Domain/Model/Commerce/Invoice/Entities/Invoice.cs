@@ -109,7 +109,6 @@ public class Invoice : BaseEntity<InvoiceId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — issue invoices through <see cref="Issue"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Invoice() { }
 
     /// <summary>Issues the invoice for a confirmed payment, freezing the customer, money and coupon values it is given.</summary>

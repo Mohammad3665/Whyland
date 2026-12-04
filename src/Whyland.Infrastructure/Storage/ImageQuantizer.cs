@@ -118,7 +118,7 @@ internal static class ImageQuantizer
     /// <param name="red">The red.</param>
     /// <param name="green">The green.</param>
     /// <param name="blue">The blue.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The index of the closest palette colour.</returns>
     private static int NearestIndex(SKColor[] palette, int[] lookup, int red, int green, int blue)
     {
         var shift = 8 - BucketBits;
@@ -156,7 +156,7 @@ internal static class ImageQuantizer
     /// <summary>Builds at most <paramref name="maxColors"/> representative colours with median cut: repeatedly split the box with the widest channel at its weighted median.</summary>
     /// <param name="pixels">The pixels.</param>
     /// <param name="maxColors">The max colors.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>At most the requested number of representative colours.</returns>
     private static SKColor[] BuildPalette(SKColor[] pixels, int maxColors)
     {
         var histogram = new Dictionary<uint, int>();
@@ -242,9 +242,9 @@ internal static class ImageQuantizer
     /// <summary>Returns the widest channel range of one box and names that channel in <paramref name="channel"/>.</summary>
     /// <param name="entries">The entries.</param>
     /// <param name="start">The start.</param>
-    /// <param name="length">The length.</param>
+    /// <param name="length">The maximum length.</param>
     /// <param name="channel">The channel.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The widest channel range, with the channel named in the out parameter.</returns>
     private static int GetChannels(ColorCount[] entries, int start, int length, out int channel)
     {
         int minRed = 255, maxRed = 0;
@@ -287,8 +287,8 @@ internal static class ImageQuantizer
     /// <summary>Weighted average colour of one box, so a large flat area dominates its palette entry.</summary>
     /// <param name="entries">The entries.</param>
     /// <param name="start">The start.</param>
-    /// <param name="length">The length.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="length">The maximum length.</param>
+    /// <returns>The weighted average colour of the box.</returns>
     private static SKColor AverageColor(ColorCount[] entries, int start, int length)
     {
         long red = 0, green = 0, blue = 0, weight = 0;
@@ -313,9 +313,9 @@ internal static class ImageQuantizer
     }
 
     /// <summary>Pulls one 8-bit channel out of the packed RGB key.</summary>
-    /// <param name="key">The key.</param>
+    /// <param name="key">The packed RGB key.</param>
     /// <param name="channel">The channel.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The value of the requested channel.</returns>
     private static int GetChannel(uint key, int channel) => channel switch
     {
         0 => (int)((key >> 16) & 0xFF),

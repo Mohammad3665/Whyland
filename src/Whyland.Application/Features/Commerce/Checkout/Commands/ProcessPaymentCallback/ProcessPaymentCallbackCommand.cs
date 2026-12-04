@@ -36,7 +36,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
     /// <summary>Settles the attempt and reports the order and its outcome.</summary>
     /// <param name="command">The handle and the browser's claim about the outcome.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the payment callback result, or the reason the operation failed.</returns>
     public Task<Result<PaymentCallbackResult>> Handle(
         ProcessPaymentCallbackCommand command,
         CancellationToken ct) =>
@@ -177,7 +177,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
     /// <param name="gateway">The gateway the attempt belongs to.</param>
     /// <param name="payment">The attempt that was refused.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the payment callback result, or the reason the operation failed.</returns>
     private async Task<Result<PaymentCallbackResult>> FailAsync(
         IUnitOfWork uow,
         IPaymentGateway gateway,
@@ -255,7 +255,7 @@ public sealed class ProcessPaymentCallbackCommandHandler(
     /// <summary>Builds the human-readable invoice number: the issue date plus a slice of the order identifier, which is unique because an order is invoiced once.</summary>
     /// <param name="orderId">The settled order.</param>
     /// <param name="utcNow">The UTC time of issue.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The invoice number built from the issue date and the order id.</returns>
     private static string InvoiceNumberFor(OrderId orderId, DateTime utcNow) =>
         $"WL-{utcNow:yyyyMMdd}-{orderId.Value.ToString("N")[..12].ToUpperInvariant()}";
     #endregion

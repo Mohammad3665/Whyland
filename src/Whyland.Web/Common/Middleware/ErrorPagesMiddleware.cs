@@ -69,7 +69,7 @@ public sealed class ErrorPagesMiddleware(
     #region Helpers
     /// <summary>Whether the failed response deserves an HTML page rather than staying empty.</summary>
     /// <param name="context">The request that produced the status code.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the failure deserves an HTML page.</returns>
     private static bool ShouldRenderStatusPage(HttpContext context)
     {
         var response = context.Response;
@@ -108,7 +108,7 @@ public sealed class ErrorPagesMiddleware(
 
     /// <summary>Whether the original request belonged to the admin panel.</summary>
     /// <param name="path">The path that failed.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the request belonged to the admin panel.</returns>
     private static bool IsAdmin(PathString path) =>
         path.StartsWithSegments(AdminPrefix, StringComparison.OrdinalIgnoreCase);
 

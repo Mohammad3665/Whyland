@@ -26,7 +26,7 @@ public class CouponsModel(
     /// <param name="filter">Paging, ordering and search parameters sent by the table.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
     {
@@ -41,7 +41,7 @@ public class CouponsModel(
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCouponFilterFieldsQuery(), ct);
@@ -60,7 +60,7 @@ public class CouponsModel(
     /// <summary>Creates a coupon from the create modal (?handler=Create).</summary>
     /// <param name="command">The values submitted in the modal form.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the coupon table acts on.</returns>
     public async Task<IActionResult> OnPostCreateAsync(CreateCouponCommand command, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Coupons.Create)
             ?? ToJson(await dispatcher.Send(command, ct));
@@ -68,7 +68,7 @@ public class CouponsModel(
     /// <summary>Updates an existing coupon from the edit modal (?handler=Update).</summary>
     /// <param name="command">The values submitted in the modal form, including the coupon id.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the coupon table acts on.</returns>
     public async Task<IActionResult> OnPostUpdateAsync(UpdateCouponCommand command, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Coupons.Edit)
             ?? ToJson(await dispatcher.Send(command, ct));
@@ -77,7 +77,7 @@ public class CouponsModel(
     /// <param name="id">The coupon to change.</param>
     /// <param name="isActive">The state the operator asked for.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the coupon table acts on.</returns>
     public async Task<IActionResult> OnPostToggleAsync(
         [FromForm] CouponId id, [FromForm] bool isActive, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Coupons.Edit)
@@ -86,7 +86,7 @@ public class CouponsModel(
     /// <summary>Soft-deletes a coupon from the delete modal (?handler=Delete).</summary>
     /// <param name="id">The coupon to remove from the panel.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the coupon table acts on.</returns>
     public async Task<IActionResult> OnPostDeleteAsync([FromForm] CouponId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Coupons.Delete)
             ?? ToJson(await dispatcher.Send(new DeleteCouponCommand(id), ct));

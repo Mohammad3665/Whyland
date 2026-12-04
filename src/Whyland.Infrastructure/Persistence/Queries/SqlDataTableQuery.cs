@@ -53,7 +53,7 @@ public sealed class SqlDataTableSource(
 
     /// <summary>Turns the row type's properties into the SELECT list. A member with no whitelisted column is a mapping mistake, so it fails with the name instead of returning a silent null.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The SELECT list built from the row type.</returns>
     public string BuildSelect<TResult>()
     {
         var columns = new List<string>();
@@ -78,7 +78,7 @@ public sealed class SqlDataTableSource(
 
     /// <summary>Builds the ORDER BY from the requested column, falling back to the source default. The key column is appended as a tiebreaker so two pages never show the same row twice.</summary>
     /// <param name="filter">Paging, sorting and search parameters.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The ORDER BY clause for the requested column.</returns>
     public string BuildOrder(DataTableFilter filter)
     {
         ArgumentNullException.ThrowIfNull(filter);
@@ -105,7 +105,7 @@ public sealed class SqlDataTableSource(
     /// <summary>One count statement, de-duplicated the same way the rows are when the list is distinct.</summary>
     /// <param name="whereSql">The where sql.</param>
     /// <param name="selectList">The select list.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The de-duplicated count statement.</returns>
     private string BuildCount(string whereSql, string selectList)
         => Distinct
             ? $"SELECT COUNT(*) FROM (SELECT DISTINCT {selectList} FROM {From} WHERE {whereSql}) __distinct_rows;"
@@ -180,7 +180,7 @@ public static class SqlDataTableQuery
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of rows with both record counts.</returns>
     public static async Task<DataTableResult<TResult>> RunAsync<TResult>(
         this SqlDataTableSource source,
         IDbConnection connection,
@@ -213,7 +213,7 @@ public static class SqlDataTableQuery
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of rows with both counts, read over a pooled connection.</returns>
     public static async Task<DataTableResult<TResult>> RunAsync<TResult>(
         this SqlDataTableSource source,
         NpgsqlDataSource dataSource,
@@ -239,7 +239,7 @@ public static class SqlDataTableSpecExtensions
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of the list the spec describes, with both counts.</returns>
     public static Task<DataTableResult<TResult>> GetDataTableAsync<TResult>(
         this SqlDataTableSpec spec,
         NpgsqlDataSource dataSource,
@@ -256,7 +256,7 @@ public static class SqlDataTableSpecExtensions
     /// <param name="filter">Paging, sorting and search parameters sent by the table.</param>
     /// <param name="conditions">Extra field/operator/value conditions, ANDed with the search.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of the spec's list, read on the caller's connection.</returns>
     public static Task<DataTableResult<TResult>> GetDataTableAsync<TResult>(
         this SqlDataTableSpec spec,
         IDbConnection connection,

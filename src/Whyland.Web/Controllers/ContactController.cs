@@ -5,7 +5,7 @@ namespace Whyland.Web.Controllers;
 public sealed class ContactController : Controller
 {
     /// <summary>Renders the contact page.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet("")]
     public IActionResult Index() => View();
 }

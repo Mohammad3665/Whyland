@@ -28,7 +28,7 @@ public class IndexModel(
 
     /// <summary>Loads the page and resolves the course title; an unknown course is a 404.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered page.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (CourseId <= 0)
@@ -45,7 +45,7 @@ public class IndexModel(
     }
 
     /// <summary>Describes the section properties the generic filter picker can filter on. The table is client-side, so these descriptors drive filtering over the rows already loaded.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public IActionResult OnGetFields()
         => new JsonResult(new
         {

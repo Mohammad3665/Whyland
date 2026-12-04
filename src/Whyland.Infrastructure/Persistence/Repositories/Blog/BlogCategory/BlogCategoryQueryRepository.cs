@@ -20,7 +20,6 @@ public class BlogCategoryQueryRepository(NpgsqlDataSource dataSource) : IBlogCat
     // filters through one flat SELECT over its result.
 
     /// <summary>One row per live category with the level it sits on and the path that sorts the tree.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly string TreeSource = $"""
         (
             WITH RECURSIVE tree AS (
@@ -51,7 +50,6 @@ public class BlogCategoryQueryRepository(NpgsqlDataSource dataSource) : IBlogCat
         """;
 
     /// <summary>How many live posts still point at the category; the delete guard reads this number.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly string PostCountColumn = $"""
         (SELECT COUNT(*) FROM {blog}."BlogPosts" bp
          WHERE bp."CategoryId" = c."Id" AND bp."IsDeleted" = FALSE)::int

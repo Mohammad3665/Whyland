@@ -21,7 +21,7 @@ public sealed class GetDeletedCoursesQueryHandler(
     /// <summary>Handles <see cref="GetDeletedCoursesQuery"/>.</summary>
     /// <param name="query">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public async Task<Result<IReadOnlyList<CourseTrashItemDto>>> Handle(
         GetDeletedCoursesQuery query, CancellationToken ct)
     {
@@ -52,7 +52,7 @@ public sealed class RestoreCourseCommandHandler(IUnitOfWork unitOfWork)
     /// <summary>Handles <see cref="RestoreCourseCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(RestoreCourseCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CourseCommandRepository;
@@ -94,7 +94,7 @@ public sealed class PurgeCourseCommandHandler(
     /// <summary>Handles <see cref="PurgeCourseCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(PurgeCourseCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CourseCommandRepository;

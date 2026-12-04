@@ -38,7 +38,7 @@ public sealed class GetOrderFilterFieldsQueryHandler :
     /// <summary>Returns the filterable fields of an order. The three payment entries describe the order's latest attempt, which the list reads as its own columns.</summary>
     /// <param name="query">The query to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetOrderFilterFieldsQuery query,
         CancellationToken ct)

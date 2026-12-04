@@ -10,7 +10,7 @@ public static class DependencyInjection
 {
     /// <summary>Registers presentation-layer services: authorization handlers and the dynamic permission-based policy provider.</summary>
     /// <param name="services">The services.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same service collection, so registrations can be chained.</returns>
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
         // Authorization: dynamic permission-based policies.

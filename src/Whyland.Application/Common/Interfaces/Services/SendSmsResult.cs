@@ -20,7 +20,7 @@ public sealed record SendSmsResult(
 {
     /// <summary>The message was accepted by the provider.</summary>
     /// <param name="messageId">The message id.</param>
-    /// <param name="status">The status.</param>
+    /// <param name="status">The provider status, when one was reported.</param>
     /// <returns>The same instance, for chaining.</returns>
     public static SendSmsResult Sent(string? messageId = null, string? status = null) =>
         new(true, messageId, status);

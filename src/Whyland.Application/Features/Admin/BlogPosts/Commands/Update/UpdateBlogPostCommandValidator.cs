@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.BlogPosts.Commands.Update;
 public sealed class UpdateBlogPostCommandValidator : AbstractValidator<UpdateBlogPostCommand>
 {
     /// <summary>Configures the validation rules for every updatable blog post field.</summary>
-    /// <returns>The resulting value.</returns>
     public UpdateBlogPostCommandValidator()
     {
         RuleFor(x => x.Id.Value)

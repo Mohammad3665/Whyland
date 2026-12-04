@@ -33,7 +33,7 @@ public sealed class GetUserFilterFieldsQueryHandler :
     /// <summary>Returns the filterable fields of the account, in declaration order, followed by the relationships the list can be narrowed by.</summary>
     /// <param name="query">The query (carries no parameters).</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetUserFilterFieldsQuery query, CancellationToken ct)
     {

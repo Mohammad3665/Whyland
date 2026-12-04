@@ -21,7 +21,7 @@ public interface IBlogPostCommandRepository
     /// <param name="slug">The slug to look for, already trimmed and lower-cased.</param>
     /// <param name="excludeId">A row that must not count against itself, when editing.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when another live post already uses the slug.</returns>
     Task<bool> IsSlugTakenAsync(
         string slug,
         BlogPostId? excludeId = null,

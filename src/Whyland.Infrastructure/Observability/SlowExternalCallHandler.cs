@@ -14,9 +14,9 @@ public sealed class SlowExternalCallHandler(
     IOptions<PerformanceOptions> options) : DelegatingHandler
 {
     /// <summary>Forwards the request and records slow calls once it finishes or times out.</summary>
-    /// <param name="request">The request.</param>
+    /// <param name="request">The request being forwarded.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The response from the wrapped handler.</returns>
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)

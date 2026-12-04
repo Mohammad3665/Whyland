@@ -17,7 +17,6 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
     private const string UploadsRoot = "/uploads/images/";
 
     /// <summary>The ordinary account avatar, resolved to a public URL.</summary>
-    /// <returns>The resulting value.</returns>
     private const string ProfileAvatarExpression = """
         CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
              WHEN TRIM(p."Avatar") LIKE '/%' OR TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
@@ -25,7 +24,6 @@ public sealed class InstructorProfileQueryRepository(NpgsqlDataSource dataSource
         """;
 
     /// <summary>The image the list shows for an instructor: the picture of the instructor profile when it has one, otherwise the avatar of the owning account, which is where a teacher's own upload lives.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly string ProfileImageExpression = $$"""
         COALESCE(
             CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL

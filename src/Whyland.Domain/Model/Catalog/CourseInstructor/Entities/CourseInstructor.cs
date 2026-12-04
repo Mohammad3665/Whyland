@@ -7,7 +7,6 @@ namespace Whyland.Domain.Model.Catalog.CourseInstructor.Entities;
 public class CourseInstructor
 {
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private CourseInstructor() { }
 
     /// <summary>Creates the link between a course and an instructor profile. The course navigation is set as well, so EF can fix up the foreign key while a new course still has no generated identifier.</summary>

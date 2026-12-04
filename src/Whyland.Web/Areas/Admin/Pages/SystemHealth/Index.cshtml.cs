@@ -10,7 +10,6 @@ namespace Whyland.Web.Areas.Admin.Pages.SystemHealth;
 public class IndexModel(HealthCheckService healthCheckService) : PageModel
 {
     /// <summary>The aggregated report the view renders, one row per check.</summary>
-    /// <returns>The resulting value.</returns>
     public HealthReport Report { get; private set; } = new(new Dictionary<string, HealthReportEntry>(), TimeSpan.Zero);
 
     /// <summary>Runs every registered check and keeps the report for the view.</summary>
@@ -22,7 +21,7 @@ public class IndexModel(HealthCheckService healthCheckService) : PageModel
 
     /// <summary>Bootstrap badge class for one check status.</summary>
     /// <param name="status">The status of the check.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The Bootstrap badge class for the status.</returns>
     public static string BadgeClass(HealthStatus status) => status switch
     {
         HealthStatus.Healthy => "badge-light-success",
@@ -32,7 +31,7 @@ public class IndexModel(HealthCheckService healthCheckService) : PageModel
 
     /// <summary>Persian label for one check status.</summary>
     /// <param name="status">The status of the check.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The Persian label of the status.</returns>
     public static string StatusLabel(HealthStatus status) => status switch
     {
         HealthStatus.Healthy => "سالم",

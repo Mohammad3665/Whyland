@@ -11,7 +11,7 @@ public static class SmsApiEndpoints
 
     /// <summary>Registers the SMS API routes on the application.</summary>
     /// <param name="app">The app.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same application, so middleware can be chained.</returns>
     public static WebApplication MapSmsApi(this WebApplication app)
     {
         var api = app.MapGroup(Group).RequireAuthorization(SmsAuthentication.Policy);

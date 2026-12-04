@@ -20,7 +20,7 @@ public sealed class GetDeletedEpisodeAttachmentsQueryHandler(
     /// <summary>Handles <see cref="GetDeletedEpisodeAttachmentsQuery"/>.</summary>
     /// <param name="query">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public async Task<Result<IReadOnlyList<EpisodeAttachmentTrashItemDto>>> Handle(
         GetDeletedEpisodeAttachmentsQuery query, CancellationToken ct)
     {
@@ -52,7 +52,7 @@ public sealed class RestoreEpisodeAttachmentCommandHandler(IUnitOfWork unitOfWor
     /// <summary>Handles <see cref="RestoreEpisodeAttachmentCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(RestoreEpisodeAttachmentCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.EpisodeAttachmentCommandRepository;
@@ -91,7 +91,7 @@ public sealed class PurgeEpisodeAttachmentCommandHandler(
     /// <summary>Handles <see cref="PurgeEpisodeAttachmentCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(PurgeEpisodeAttachmentCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.EpisodeAttachmentCommandRepository;

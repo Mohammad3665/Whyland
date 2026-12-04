@@ -18,7 +18,6 @@ public sealed class CourseSectionQueryRepository(NpgsqlDataSource dataSource) : 
         DapperFluentQueryBuilder<CourseSectionEntity>.RootColumn(nameof(CourseSectionEntity.Id));
 
     /// <summary>Counts the live episodes of a section on every read, so no counter has to be kept in sync.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly string EpisodeCountColumn = $"""
         (SELECT COUNT(*)::int
          FROM {catalog}."Episodes" e
@@ -29,7 +28,7 @@ public sealed class CourseSectionQueryRepository(NpgsqlDataSource dataSource) : 
     /// <summary>Returns the live sections of one course with their episode count, ordered by DisplayOrder and then by Id so two rows that share a position still come back in a stable order.</summary>
     /// <param name="courseId">The course whose sections are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The sections of one course in display order.</returns>
     public Task<IReadOnlyList<CourseSectionListItemDto>> GetForCourseAsync(
         CourseId courseId,
         CancellationToken ct = default)
@@ -49,7 +48,7 @@ public sealed class CourseSectionQueryRepository(NpgsqlDataSource dataSource) : 
     /// <summary>Returns the soft-deleted sections of one course, newest deletion first.</summary>
     /// <param name="courseId">The course whose trashed sections are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted course sections.</returns>
     public Task<IReadOnlyList<CourseSectionTrashItemDto>> GetDeletedAsync(
         CourseId courseId,
         CancellationToken ct = default)

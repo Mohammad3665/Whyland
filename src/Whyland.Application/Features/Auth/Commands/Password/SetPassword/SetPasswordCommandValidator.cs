@@ -4,8 +4,7 @@ namespace Whyland.Application.Features.Auth.Password.SetPassword;
 public sealed class SetPasswordCommandValidator : AbstractValidator<SetPasswordCommand>
 {
     /// <summary>New password is required and must satisfy the strength rules.</summary>
-    /// <param name="options">The options.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="options">The authentication options.</param>
     public SetPasswordCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.NewPassword)

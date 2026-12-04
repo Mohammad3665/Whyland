@@ -154,8 +154,8 @@ public sealed partial class SmsTemplateRenderer
     internal static partial Regex TokenPattern();
 
     /// <summary>Lists the distinct placeholder names a template body uses.</summary>
-    /// <param name="content">The content.</param>
-    /// <returns>The requested rows.</returns>
+    /// <param name="content">The text.</param>
+    /// <returns>The distinct token names used in the content.</returns>
     public static IReadOnlyList<string> TokensIn(string content) =>
         TokenPattern().Matches(content)
             .Select(match => match.Groups["name"].Value)

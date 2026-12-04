@@ -23,7 +23,7 @@ public class OrdersModel(
     /// <param name="filter">Paging, ordering and search parameters sent by the table.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter, List<FilterCondition>? filters, CancellationToken ct)
     {
@@ -45,7 +45,7 @@ public class OrdersModel(
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetOrderFilterFieldsQuery(), ct);
@@ -60,7 +60,7 @@ public class OrdersModel(
     /// <summary>Returns one order with its customer, its lines and its latest payment (?handler=Details).</summary>
     /// <param name="id">The order the details modal is showing.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetDetailsAsync([FromQuery] OrderId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetOrderDetailsQuery(id), ct);

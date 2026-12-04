@@ -10,7 +10,7 @@ public sealed class UploadEditorImageCommandHandler(IImageStorageService imageSt
     /// <summary>Stores the image, or returns the storage error (too large, invalid image, write failure).</summary>
     /// <param name="command">The command to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the string, or the reason the operation failed.</returns>
     public async Task<Result<string>> Handle(UploadEditorImageCommand command, CancellationToken ct)
     {
         var saved = await RichTextImageStore.SaveAsync(

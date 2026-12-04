@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Episodes.Commands.Reorder;
 public sealed class ReorderEpisodesCommandValidator : AbstractValidator<ReorderEpisodesCommand>
 {
     /// <summary>Configures the validation rules for the section and the episode ids sent by drag &amp; drop.</summary>
-    /// <returns>The resulting value.</returns>
     public ReorderEpisodesCommandValidator()
     {
         RuleFor(x => x.SectionId.Value)

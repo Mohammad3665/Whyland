@@ -22,7 +22,7 @@ public interface ICourseQueryRepository
 
     /// <summary>Returns the soft-deleted courses — the trash list — newest deletion first.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted courses.</returns>
     Task<IReadOnlyList<CourseTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
 
     /// <summary>Returns the editable course, including its selected category and instructor ids.</summary>

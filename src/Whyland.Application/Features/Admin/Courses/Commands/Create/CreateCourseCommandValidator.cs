@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Courses.Commands.Create;
 public sealed class CreateCourseCommandValidator : AbstractValidator<CreateCourseCommand>
 {
     /// <summary>Configures the validation rules for every new course field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateCourseCommandValidator()
     {
         RuleFor(x => x.Name)

@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Faqs.Commands.Delete;
 public sealed class DeleteFaqCommandValidator : AbstractValidator<DeleteFaqCommand>
 {
     /// <summary>Configures the validation rules for the FAQ identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public DeleteFaqCommandValidator()
     {
         RuleFor(x => x.Id.Value)

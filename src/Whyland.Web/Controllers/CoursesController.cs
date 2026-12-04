@@ -41,7 +41,7 @@ public sealed class CoursesController(
     /// <param name="newOperator">Operator of the condition being added.</param>
     /// <param name="newValue">Value of the condition being added.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered course listing.</returns>
     [HttpGet("")]
     public async Task<IActionResult> Index(
         [FromQuery] int page = 1,
@@ -114,7 +114,7 @@ public sealed class CoursesController(
     /// <param name="slug">The URL segment of the course.</param>
     /// <param name="episode">The episode the visitor asked the player to open, when any.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet("{slug}")]
     public async Task<IActionResult> Details(string slug, [FromQuery] long? episode, CancellationToken ct)
     {
@@ -154,7 +154,7 @@ public sealed class CoursesController(
     /// <param name="episodeId">The episode being watched.</param>
     /// <param name="positionSeconds">Playback position the player reports, in whole seconds.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON status confirming the saved position.</returns>
     [HttpPost("{courseId:long}/progress")]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -196,7 +196,7 @@ public sealed class CoursesController(
     /// <param name="slug">The course page to return to.</param>
     /// <param name="intent">add or remove.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost("{courseId:long}/wishlist")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Wishlist(
@@ -236,7 +236,7 @@ public sealed class CoursesController(
     /// <param name="body">The comment text.</param>
     /// <param name="parentId">The comment being answered, when this is a reply.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost("{courseId:long}/comments")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(
@@ -268,7 +268,7 @@ public sealed class CoursesController(
     /// <param name="commentId">The comment to remove.</param>
     /// <param name="slug">The course page to return to.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost("{courseId:long}/comments/{commentId:long}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteComment(
@@ -296,7 +296,7 @@ public sealed class CoursesController(
 
     /// <summary>Whether a wishlist failure only says the link was already in the requested state.</summary>
     /// <param name="code">The stable error code of the failed command.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the failure only says the link already existed.</returns>
     private static bool IsAlreadyInThatState(string? code) =>
         code is "AlreadyInWishlist" or "NotInWishlist";
 }

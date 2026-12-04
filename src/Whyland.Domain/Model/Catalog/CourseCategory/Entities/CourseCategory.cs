@@ -8,7 +8,6 @@ namespace Whyland.Domain.Model.Catalog.CourseCategory.Entities;
 public class CourseCategory
 {
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private CourseCategory() { }
 
     /// <summary>Creates the link between a course and a category. The course navigation is set as well, so EF can fix up the foreign key while a new course still has no generated identifier.</summary>

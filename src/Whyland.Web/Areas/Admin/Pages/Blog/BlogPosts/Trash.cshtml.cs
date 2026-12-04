@@ -50,7 +50,7 @@ public class TrashModel(
 
     /// <summary>Returns the fields the trash table can be filtered or sorted on.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetBlogPostFilterFieldsQuery(), ct);
@@ -64,7 +64,7 @@ public class TrashModel(
 
     /// <summary>Returns the two option lists the category/author filter kinds need. The trash picker is the same widget as the live page's, so it reads the same lists.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         var categoryFilter = new DataTableFilter { Length = "10000", Start = "0" };

@@ -10,7 +10,6 @@ public class RolePermission
     #region Construction
 
     /// <summary>ORM constructor. New records are built through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private RolePermission() { }
 
     /// <summary>Grants a permission to a role. This row is not <see cref="IAuditable"/>, so its own timestamp is taken from the property initialiser rather than from the audit interceptor.</summary>

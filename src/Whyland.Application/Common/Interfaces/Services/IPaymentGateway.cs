@@ -10,7 +10,7 @@ public interface IPaymentGateway
     /// <summary>Opens a payment attempt for the amount and returns its handle and redirect address.</summary>
     /// <param name="request">The amount, description, callback address and customer contact.</param>
     /// <param name="ct">A token to cancel the round trip.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the payment gateway request, or the reason the operation failed.</returns>
     Task<Result<PaymentGatewayRequest>> RequestAsync(
         PaymentGatewayRequestInput request,
         CancellationToken ct = default);
@@ -18,7 +18,7 @@ public interface IPaymentGateway
     /// <summary>Asks the provider whether the attempt was paid. The amount must match the one that was requested.</summary>
     /// <param name="request">The handle and the amount to verify.</param>
     /// <param name="ct">A token to cancel the round trip.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the payment gateway verification, or the reason the operation failed.</returns>
     Task<Result<PaymentGatewayVerification>> VerifyAsync(
         PaymentGatewayVerificationInput request,
         CancellationToken ct = default);

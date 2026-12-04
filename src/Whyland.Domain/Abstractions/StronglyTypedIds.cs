@@ -7,7 +7,7 @@ public static class StronglyTypedIds
 
     /// <summary>The type a column is stored as: the wrapped type itself when it is not an identifier, and the raw key type when it is (a nullable wrapper is unwrapped first).</summary>
     /// <param name="type">The CLR type of a property or a field.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The raw key type the identifier is stored as.</returns>
     public static Type Unwrap(Type type)
     {
         var bare = Nullable.GetUnderlyingType(type) ?? type;

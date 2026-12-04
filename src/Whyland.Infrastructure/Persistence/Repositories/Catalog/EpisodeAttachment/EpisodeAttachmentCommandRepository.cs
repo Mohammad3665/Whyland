@@ -51,7 +51,7 @@ public sealed class EpisodeAttachmentCommandRepository(WhylandDbContext context)
     /// <summary>Counts the live attachments of one episode, against the configured maximum.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The computed count.</returns>
     public Task<int> CountForEpisodeAsync(EpisodeId episodeId, CancellationToken ct = default)
         => context.EpisodeAttachments.CountAsync(x => x.EpisodeId == episodeId, ct);
 }

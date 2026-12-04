@@ -11,7 +11,7 @@ public sealed class RestoreCommentCommandHandler(IUnitOfWork unitOfWork)
     /// <summary>Handles <see cref="RestoreCommentCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(RestoreCommentCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.CommentCommandRepository;

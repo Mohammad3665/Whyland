@@ -6,7 +6,6 @@ namespace Whyland.Application.Features.Profile.Commands.UpdateProfile;
 public sealed class UpdateProfileCommandValidator : AbstractValidator<UpdateProfileCommand>
 {
     /// <summary>Configures the validation rules for every editable profile field.</summary>
-    /// <returns>The resulting value.</returns>
     public UpdateProfileCommandValidator()
     {
         RuleFor(x => x.FirstName)

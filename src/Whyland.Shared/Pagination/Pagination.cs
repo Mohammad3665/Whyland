@@ -5,7 +5,6 @@ namespace Whyland.Shared.Pagination;
 public class Pagination<T>
 {
     /// <summary>Initializes a new instance of the <see cref="Pagination{T}"/> class with default values.</summary>
-    /// <returns>The resulting value.</returns>
     public Pagination() { }
 
     /// <summary>Initializes a new instance of the <see cref="Pagination{T}"/> class with the specified items, current page number, total item count, and page size.</summary>
@@ -13,7 +12,6 @@ public class Pagination<T>
     /// <param name="currentPage">The 1-based page number of the returned items.</param>
     /// <param name="totalCount">The total number of items across all pages.</param>
     /// <param name="pageSize">The number of items per page. Used to calculate <see cref="TotalPages"/>.</param>
-    /// <returns>The resulting value.</returns>
     public Pagination(IReadOnlyList<T> items, int currentPage, int totalCount, int pageSize)
     {
         Items = items;

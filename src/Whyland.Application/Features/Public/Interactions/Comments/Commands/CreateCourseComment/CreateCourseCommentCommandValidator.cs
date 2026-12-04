@@ -6,7 +6,6 @@ namespace Whyland.Application.Features.Public.Interactions.Comments.Commands.Cre
 public sealed class CreateCourseCommentCommandValidator : AbstractValidator<CreateCourseCommentCommand>
 {
     /// <summary>Defines the validation rules for <see cref="CreateCourseCommentCommand"/>.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateCourseCommentCommandValidator()
     {
         RuleFor(x => x.CourseId)

@@ -29,7 +29,6 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
         """;
 
     /// <summary>The profile avatar is stored as a relative path, while the table renders an image source: the expression owns that conversion so the browser receives a usable URL.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly string ProfileAvatarColumn = $$"""
         CASE WHEN NULLIF(TRIM(p."Avatar"), '') IS NULL THEN NULL
              WHEN TRIM(p."Avatar") LIKE '/%' OR TRIM(p."Avatar") LIKE 'http://%' OR TRIM(p."Avatar") LIKE 'https://%' THEN TRIM(p."Avatar")
@@ -37,7 +36,6 @@ public sealed class UserQueryRepository(NpgsqlDataSource dataSource) : IUserQuer
         """;
 
     /// <summary>The instructor image and the profile avatar, both resolved to a public URL; the expression owns that conversion so the browser receives a usable source.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly string AvatarColumn = $$"""
         COALESCE(
             CASE WHEN NULLIF(TRIM(ip."ProfileImage"), '') IS NULL THEN NULL

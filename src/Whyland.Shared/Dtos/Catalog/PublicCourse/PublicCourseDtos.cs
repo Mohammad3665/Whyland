@@ -9,7 +9,6 @@ namespace Whyland.Shared.Dtos.Catalog.PublicCourse;
 public static class PublicCourseFilterProperties
 {
     /// <summary>The full set of filterable public properties.</summary>
-    /// <returns>The resulting value.</returns>
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "Name", "ShortDescription", "Price", "IsFree", "IsFeatured", "IsAmazing",

@@ -58,7 +58,6 @@ public class SiteSetting : BaseEntity<SiteSettingId>, ISoftDeletable
     #region Construction & Mutations
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private SiteSetting() { }
 
     /// <summary>Creates a new <see cref="SiteSetting"/> entry after normalizing, validating and assigning all inputs.</summary>

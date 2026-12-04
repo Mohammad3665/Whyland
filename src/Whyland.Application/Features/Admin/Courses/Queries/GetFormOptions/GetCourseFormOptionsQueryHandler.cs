@@ -11,7 +11,7 @@ public sealed class GetCourseFormOptionsQueryHandler(
     /// <summary>Returns both option lists, or an unexpected error when the read fails.</summary>
     /// <param name="query">The query to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the course form options, or the reason the operation failed.</returns>
     public async Task<Result<CourseFormOptionsDto>> Handle(
         GetCourseFormOptionsQuery query,
         CancellationToken ct)

@@ -29,7 +29,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the dashboard: identity, contact data and the membership date.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -42,7 +42,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the edit form filled with the stored values.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Edit(CancellationToken ct)
     {
@@ -56,7 +56,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Renders one page of the purchased courses with their learning progress.</summary>
     /// <param name="page">The page to show; out-of-range numbers are settled by the query.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Courses(int page = 1, CancellationToken ct = default)
     {
@@ -78,7 +78,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Renders one page of the wishlist.</summary>
     /// <param name="page">The page to show; out-of-range numbers are settled by the query.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Favorites(int page = 1, CancellationToken ct = default)
     {
@@ -99,7 +99,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the payment history of every order the account placed.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Payments(CancellationToken ct)
     {
@@ -118,7 +118,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>Renders the invoices issued for the account.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Invoices(CancellationToken ct)
     {
@@ -138,7 +138,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Renders one invoice with its lines. The account id is part of the query, so an invoice that belongs to somebody else reads nothing and is answered with a 404 like a non-existent one.</summary>
     /// <param name="id">The invoice identifier from the route.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Invoice(Guid id, CancellationToken ct)
     {
@@ -162,7 +162,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Downloads one invoice as a PDF rendered from its stored snapshot. Like the page, the account id is part of the query, so somebody else's invoice answers 404.</summary>
     /// <param name="id">The invoice identifier from the route.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The file response.</returns>
     [HttpGet]
     public async Task<IActionResult> InvoicePdf(Guid id, CancellationToken ct)
     {
@@ -186,7 +186,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Stores the editable details: name and e-mail on the account, birth date and gender on the profile row, and an optional new avatar.</summary>
     /// <param name="model">The submitted form.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the edit form acts on.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(ProfileEditFormModel model, CancellationToken ct)
@@ -247,7 +247,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <summary>Removes one course from the wishlist and returns to the same page.</summary>
     /// <param name="courseId">The course the remove button belonged to.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveFavorite(long courseId, CancellationToken ct)
@@ -286,12 +286,12 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
 
     /// <summary>The account id of a row that was just read, for the queries that need one.</summary>
     /// <param name="account">The account row.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The account id of the row.</returns>
     private static UserId UserIdOf(ProfileAccountDto account) => UserId.From(account.Id);
 
     /// <summary>Builds the edit form from a stored account.</summary>
     /// <param name="account">The account row.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The edit form built from the account.</returns>
     private static ProfileEditViewModel ToEditViewModel(ProfileAccountDto account) => new()
     {
         Account = account,
@@ -309,7 +309,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <param name="message">The error to show.</param>
     /// <param name="model">The submitted form.</param>
     /// <param name="account">The account row the sidebar renders.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     private IActionResult EditWithError(string? message, ProfileEditFormModel model, ProfileAccountDto account)
     {
         ViewData["Error"] = message;
@@ -324,7 +324,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     }
 
     /// <summary>Sends a request without a usable session back to the sign-in page.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the sign-in page.</returns>
     private IActionResult SignInAgain() =>
         RedirectToAction(nameof(AccountController.Login), "Account");
 }

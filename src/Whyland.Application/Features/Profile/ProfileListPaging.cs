@@ -8,6 +8,6 @@ public static class ProfileListPaging
 
     /// <summary>Clamps a page number to the first page or above.</summary>
     /// <param name="page">The page the browser asked for.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The page number clamped to at least one.</returns>
     public static int NormalizePage(int page) => page < 1 ? 1 : page;
 }

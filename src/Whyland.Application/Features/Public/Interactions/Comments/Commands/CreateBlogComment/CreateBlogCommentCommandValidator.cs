@@ -6,7 +6,6 @@ namespace Whyland.Application.Features.Public.Interactions.Comments.Commands.Cre
 public sealed class CreateBlogCommentCommandValidator : AbstractValidator<CreateBlogCommentCommand>
 {
     /// <summary>Configures validation rules for blog post comments.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateBlogCommentCommandValidator()
     {
         RuleFor(x => x.BlogPostId)

@@ -31,7 +31,7 @@ public static class RichTextImageStore
     /// <param name="contentType">Declared content type, when the transport provides one.</param>
     /// <param name="length">Declared length, re-checked against the bytes actually read.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the stored image, or the reason the operation failed.</returns>
     public static Task<Result<StoredImage>> SaveAsync(
         IImageStorageService storage,
         Stream content,
@@ -55,7 +55,7 @@ public static class RichTextImageStore
 
     /// <summary>Builds the URL an editor image is inserted with.</summary>
     /// <param name="relativePath">The stored path returned by <see cref="SaveAsync"/>.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The public URL the editor inserts for the stored image.</returns>
     public static string ToPublicUrl(string relativePath)
         => PublicRoot + relativePath.Trim().TrimStart('/');
 
@@ -92,7 +92,7 @@ public static class RichTextImageStore
 
     /// <summary>Returns the stored file names of the editor images the HTML references.</summary>
     /// <param name="html">Rich HTML stored in a column or submitted by the editor.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The file names the HTML still references.</returns>
     public static IReadOnlyList<string> ExtractFileNames(string? html)
     {
         if (string.IsNullOrWhiteSpace(html))
@@ -111,10 +111,10 @@ public static class RichTextImageStore
     }
 
     /// <summary>Deletes the given files one by one, collecting the failures instead of stopping.</summary>
-    /// <param name="storage">The storage.</param>
+    /// <param name="storage">The image storage the file is written through.</param>
     /// <param name="fileNames">The file names.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The files that were removed.</returns>
     private static async Task<IReadOnlyList<string>> DeleteFilesAsync(
         IImageStorageService storage,
         IEnumerable<string> fileNames,
@@ -133,7 +133,7 @@ public static class RichTextImageStore
     }
 
     /// <summary>Returns the generated file name when the URL belongs to the editor image area.</summary>
-    /// <param name="source">The source.</param>
+    /// <param name="source">The markup the file name is read from.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     private static string? FileNameOf(string? source)
     {

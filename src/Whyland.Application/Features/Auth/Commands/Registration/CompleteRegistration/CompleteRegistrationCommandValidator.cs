@@ -4,8 +4,7 @@ namespace Whyland.Application.Features.Auth.Registration.CompleteRegistration;
 public sealed class CompleteRegistrationCommandValidator : AbstractValidator<CompleteRegistrationCommand>
 {
     /// <summary>Configures rules: ticket required, first/last name required, password optional but strong when set.</summary>
-    /// <param name="options">The options.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="options">The authentication options.</param>
     public CompleteRegistrationCommandValidator(IOptions<AuthOptions> options)
     {
         RuleFor(x => x.Ticket)

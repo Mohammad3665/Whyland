@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Categories.Commands.Create;
 public sealed class CreateCategoryCommandValidator : AbstractValidator<CreateCategoryCommand>
 {
     /// <summary>Configures the validation rules for every new category field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateCategoryCommandValidator()
     {
         RuleFor(x => x.Name)

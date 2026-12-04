@@ -34,7 +34,7 @@ public sealed class GetPaymentFilterFieldsQueryHandler :
     /// <summary>Returns the filterable fields of a payment attempt.</summary>
     /// <param name="query">The query to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetPaymentFilterFieldsQuery query,
         CancellationToken ct)

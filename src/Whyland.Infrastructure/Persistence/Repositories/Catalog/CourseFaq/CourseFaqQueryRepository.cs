@@ -16,7 +16,7 @@ public sealed class CourseFaqQueryRepository(NpgsqlDataSource dataSource) : ICou
     /// <summary>Returns the live FAQs of one course ordered by DisplayOrder, then by Id so two rows that share a position still come back in a stable order.</summary>
     /// <param name="courseId">The course whose FAQ items are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The FAQ items of one course.</returns>
     public Task<IReadOnlyList<CourseFaqListItemDto>> GetForCourseAsync(
         CourseId courseId,
         CancellationToken ct = default)
@@ -37,7 +37,7 @@ public sealed class CourseFaqQueryRepository(NpgsqlDataSource dataSource) : ICou
     /// <summary>Returns the soft-deleted questions of one course, newest deletion first.</summary>
     /// <param name="courseId">The course whose trashed questions are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted course FAQ items.</returns>
     public Task<IReadOnlyList<CourseFaqTrashItemDto>> GetDeletedAsync(
         CourseId courseId,
         CancellationToken ct = default)

@@ -137,7 +137,7 @@ public sealed class RedisCacheService(IConnectionMultiplexer connection, IOption
 
     /// <summary>Applies the configured instance prefix exactly once.</summary>
     /// <param name="key">The logical key supplied by the caller.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The key with the instance prefix applied.</returns>
     private string Prefixed(string key) => $"{prefix}{key}";
     #endregion
 }

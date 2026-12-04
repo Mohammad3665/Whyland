@@ -10,7 +10,7 @@ public interface IInstructorProfileQueryRepository
     /// <param name="filter">The paging, sorting, and search parameters for the data table.</param>
     /// <param name="conditions">Additional filter conditions to apply, if any.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of instructor profiles for the admin table.</returns>
     Task<DataTableResult<InstructorProfileListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -30,6 +30,6 @@ public interface IInstructorProfileQueryRepository
 
     /// <summary>Returns active accounts that do not already have an instructor profile.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The accounts that can still become instructors.</returns>
     Task<IReadOnlyList<InstructorUserOptionDto>> GetEligibleUsersAsync(CancellationToken ct = default);
 }

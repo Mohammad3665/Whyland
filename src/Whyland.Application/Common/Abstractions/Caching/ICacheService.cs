@@ -42,7 +42,7 @@ public interface ICacheService
     /// <param name="factory">Produces the value when it is not cached yet.</param>
     /// <param name="expiration">Lifetime of a freshly produced entry; the configured default when omitted.</param>
     /// <param name="cancellationToken">A token to cancel the round trip.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The cached or newly produced value.</returns>
     Task<T> GetOrSetAsync<T>(
         string key,
         Func<CancellationToken, Task<T>> factory,

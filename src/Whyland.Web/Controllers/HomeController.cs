@@ -10,7 +10,7 @@ public class HomeController : Controller
     /// <summary>Renders the public home page.</summary>
     /// <param name="dispatcher">Sends the home page query.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Index([FromServices] IDispatcher dispatcher, CancellationToken ct)
     {
@@ -25,7 +25,7 @@ public class HomeController : Controller
     }
 
     /// <summary>The 500 page an unhandled exception is re-executed into outside development.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
@@ -37,7 +37,7 @@ public class HomeController : Controller
 
     /// <summary>Renders the page for a status code no endpoint answered (400, 403, 404, ...).</summary>
     /// <param name="code">The original status code supplied by the re-execution.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     [ActionName("StatusCode")]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

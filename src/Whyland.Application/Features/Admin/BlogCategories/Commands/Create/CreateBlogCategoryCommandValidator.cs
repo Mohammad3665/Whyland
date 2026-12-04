@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.BlogCategories.Commands.Create;
 public sealed class CreateBlogCategoryCommandValidator : AbstractValidator<CreateBlogCategoryCommand>
 {
     /// <summary>Configures the validation rules for every new blog category field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateBlogCategoryCommandValidator()
     {
         RuleFor(x => x.Name)

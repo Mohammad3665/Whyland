@@ -10,12 +10,12 @@ public static class SmsTemplateEditor
 
     /// <summary>True when the code can be stored.</summary>
     /// <param name="code">The code.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the code can be stored.</returns>
     public static bool IsAllowedCode(string? code) =>
         !string.IsNullOrWhiteSpace(code) && Regex.IsMatch(code, CodePattern, RegexOptions.CultureInvariant);
 
     /// <summary>First reason the definition is unusable, or null when it can be stored.</summary>
-    /// <param name="request">The request.</param>
+    /// <param name="request">The submitted template form.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? Validate(SaveSmsTemplateRequest request)
     {
@@ -54,10 +54,10 @@ public static class SmsTemplateEditor
 
     /// <summary>Builds the record to store; only requests that passed <see cref="Validate"/> reach this.</summary>
     /// <param name="code">The code.</param>
-    /// <param name="request">The request.</param>
+    /// <param name="request">The submitted template form.</param>
     /// <param name="createdAt">The created at.</param>
     /// <param name="updatedAt">The updated at.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The record to store.</returns>
     public static SmsTemplateRecord Build(
         string code,
         SaveSmsTemplateRequest request,

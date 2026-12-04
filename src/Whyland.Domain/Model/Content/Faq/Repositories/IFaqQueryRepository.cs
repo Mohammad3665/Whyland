@@ -22,7 +22,7 @@ public interface IFaqQueryRepository
 
     /// <summary>Returns the soft-deleted FAQs, newest deletion first.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The soft-deleted FAQ items.</returns>
     Task<IReadOnlyList<FaqTrashItemDto>> GetDeletedAsync(CancellationToken ct = default);
 
     /// <summary>Returns all active FAQs ordered by DisplayOrder (ascending), for the public site FAQ section.</summary>

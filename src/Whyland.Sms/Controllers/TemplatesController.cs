@@ -14,7 +14,7 @@ public class TemplatesController(
 {
     /// <summary>All templates, ordered by code.</summary>
     /// <param name="saved">The saved.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     public IActionResult Index(string? saved)
     {
         if (saved is not null)
@@ -26,13 +26,13 @@ public class TemplatesController(
     }
 
     /// <summary>Blank create form.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public IActionResult Create() => View("Edit", new TemplateFormViewModel { IsNew = true });
 
     /// <summary>Stores a new template.</summary>
     /// <param name="form">The form.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(TemplateFormViewModel form)
@@ -60,7 +60,7 @@ public class TemplatesController(
 
     /// <summary>Loads an existing template into the form.</summary>
     /// <param name="code">The code.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The edit page pre-filled with the stored template.</returns>
     [HttpGet]
     public IActionResult Edit(string code) =>
         store.FindTemplate(code) is { } template
@@ -70,7 +70,7 @@ public class TemplatesController(
     /// <summary>Replaces an existing template's fields.</summary>
     /// <param name="code">The code.</param>
     /// <param name="form">The form.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Edit(string code, TemplateFormViewModel form)
@@ -99,7 +99,7 @@ public class TemplatesController(
 
     /// <summary>Renders the submitted body with sample values so the curator sees the result.</summary>
     /// <param name="form">The form.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Preview(TemplateFormViewModel form)
@@ -121,7 +121,7 @@ public class TemplatesController(
 
     /// <summary>Removes a template; sending with it then fails as TemplateNotFound.</summary>
     /// <param name="code">The code.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Delete(string code)
@@ -148,7 +148,7 @@ public class TemplatesController(
 
     /// <summary>Placeholder values for the preview: the declared default when it parses as the declared type, otherwise a sample. Nothing here is ever stored or sent.</summary>
     /// <param name="template">The template.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The sample values for every declared placeholder.</returns>
     private static IReadOnlyDictionary<string, JsonElement> SampleValues(SmsTemplateRecord template)
     {
         var values = new Dictionary<string, JsonElement>(StringComparer.Ordinal);

@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Authorization.Roles.Commands.Update
 public sealed class UpdateRoleCommandValidator : AbstractValidator<UpdateRoleCommand>
 {
     /// <summary>Configures the validation rules for every updatable role field.</summary>
-    /// <returns>The resulting value.</returns>
     public UpdateRoleCommandValidator()
     {
         RuleFor(x => x.Id.Value)

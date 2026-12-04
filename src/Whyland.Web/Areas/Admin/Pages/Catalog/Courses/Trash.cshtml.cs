@@ -18,7 +18,7 @@ public class TrashModel(
 
     /// <summary>Returns every soft-deleted course for the client-side table.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetDeletedCoursesQuery(), ct);
@@ -31,7 +31,7 @@ public class TrashModel(
     }
 
     /// <summary>Describes the columns the trash picker filters on.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public IActionResult OnGetFields()
         => new JsonResult(new
         {
@@ -55,7 +55,7 @@ public class TrashModel(
     /// <summary>Restores the row with the given identifier.</summary>
     /// <param name="id">The identifier of the record.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The action result..</returns>
+    /// <returns>The JSON envelope the trash table acts on.</returns>
     public async Task<IActionResult> OnPostRestoreAsync([FromForm] CourseId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Courses.Delete)
             ?? ToJson(await dispatcher.Send(new RestoreCourseCommand(id), ct));
@@ -63,7 +63,7 @@ public class TrashModel(
     /// <summary>Permanently deletes the row with the given identifier.</summary>
     /// <param name="id">The identifier of the record.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The action result..</returns>
+    /// <returns>The JSON envelope the trash table acts on.</returns>
     public async Task<IActionResult> OnPostPurgeAsync([FromForm] CourseId id, CancellationToken ct)
         => await DenyUnlessAsync(Permissions.Courses.Delete)
             ?? ToJson(await dispatcher.Send(new PurgeCourseCommand(id), ct));

@@ -32,7 +32,6 @@ public sealed class UpdateSiteSettingGroupCommandHandler(
         bool IsImage = false);
 
     /// <summary>Whitelist of every configurable key across all four settings groups and its validation rules.</summary>
-    /// <returns>The resulting value.</returns>
     private static readonly IReadOnlyDictionary<string, SettingSpec> Catalog =
         new Dictionary<string, SettingSpec>(StringComparer.Ordinal)
         {

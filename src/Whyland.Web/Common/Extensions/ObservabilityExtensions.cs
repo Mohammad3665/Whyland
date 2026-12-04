@@ -16,7 +16,7 @@ public static class ObservabilityExtensions
 {
     /// <summary>Registers health probes and, when configured, trace export and the metrics endpoint.</summary>
     /// <param name="builder">The web application builder.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same application, so middleware can be chained.</returns>
     public static WebApplicationBuilder AddWhylandObservability(this WebApplicationBuilder builder)
     {
         var section = builder.Configuration.GetSection(ObservabilityOptions.SectionName);
@@ -74,7 +74,7 @@ public static class ObservabilityExtensions
 
     /// <summary>Collects HTTP metrics when the Prometheus endpoint is enabled.</summary>
     /// <param name="app">The application whose pipeline is being built.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same application, so middleware can be chained.</returns>
     public static WebApplication UseWhylandObservability(this WebApplication app)
     {
         if (PrometheusEnabled(app))
@@ -85,7 +85,7 @@ public static class ObservabilityExtensions
 
     /// <summary>Maps <c>/health</c>, <c>/health/live</c>, <c>/health/ready</c> and, when enabled, <c>/metrics</c>. The probes stay anonymous so a container orchestrator needs no credentials.</summary>
     /// <param name="app">The application whose endpoints are being mapped.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The same application, so middleware can be chained.</returns>
     public static WebApplication MapWhylandOperationalEndpoints(this WebApplication app)
     {
         app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = WriteHealthReportAsync });
@@ -112,7 +112,7 @@ public static class ObservabilityExtensions
 
     /// <summary>Reads the enabled flag from the already-bound options.</summary>
     /// <param name="app">The application holding the options.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the Prometheus endpoint is enabled.</returns>
     private static bool PrometheusEnabled(WebApplication app) =>
         app.Services.GetRequiredService<IOptions<ObservabilityOptions>>().Value.EnablePrometheus;
 

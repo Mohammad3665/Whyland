@@ -70,7 +70,6 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create coupons through <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Coupon() { }
 
     /// <summary>Creates a coupon after trimming and normalizing its code.</summary>
@@ -162,7 +161,7 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
 
     /// <summary>Normalizes a typed code: trimmed and upper-cased, so matching ignores case and surrounding spaces while the stored value stays unique under its case-sensitive index.</summary>
     /// <param name="code">The code as the customer typed it.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The code trimmed and upper-cased.</returns>
     public static string NormalizeCode(string? code) =>
         (code ?? string.Empty).Trim().ToUpperInvariant();
 
@@ -172,7 +171,7 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
     /// <summary>Whether the coupon is applicable at the given moment for a cart of the given subtotal: it exists, is enabled, sits inside its window, has usage left and the subtotal reaches its minimum.</summary>
     /// <param name="utcNow">The current UTC time.</param>
     /// <param name="subtotal">The cart subtotal, after course-level discounts.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the coupon applies at that moment for that subtotal.</returns>
     public bool IsApplicableAt(DateTime utcNow, decimal subtotal) =>
         !IsDeleted
         && IsActive
@@ -183,7 +182,7 @@ public class Coupon : BaseEntity<CouponId>, ISoftDeletable
 
     /// <summary>Computes the discount this coupon grants on the given subtotal, the one documented rule for the whole application.</summary>
     /// <param name="subtotal">The cart subtotal, after course-level discounts.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The computed count.</returns>
     public decimal CalculateDiscount(decimal subtotal)
     {
         if (subtotal <= 0m)

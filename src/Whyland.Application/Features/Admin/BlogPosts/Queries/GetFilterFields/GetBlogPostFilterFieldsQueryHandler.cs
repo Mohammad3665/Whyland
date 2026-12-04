@@ -44,7 +44,7 @@ public sealed class GetBlogPostFilterFieldsQueryHandler :
     /// <summary>Returns the filterable fields of a blog post: the entity's scalar properties, then the joined/computed columns.</summary>
     /// <param name="query">The query (carries no parameters).</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetBlogPostFilterFieldsQuery query, CancellationToken ct)
     {

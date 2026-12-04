@@ -26,7 +26,7 @@ public class IndexModel(
     /// <param name="filter">Paging, sorting and search parameters.</param>
     /// <param name="filters">Conditions built by the filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter,
         List<FilterCondition>? filters,
@@ -50,7 +50,7 @@ public class IndexModel(
 
     /// <summary>Returns the fields the generic filter picker can build conditions for.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInstructorProfileFilterFieldsQuery(), ct);
@@ -64,7 +64,7 @@ public class IndexModel(
 
     /// <summary>Returns active accounts that do not have an instructor profile yet.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFormOptionsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInstructorProfileFormOptionsQuery(), ct);
@@ -79,7 +79,7 @@ public class IndexModel(
     /// <summary>Returns one instructor profile for the edit form.</summary>
     /// <param name="id">The identifier of the record.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetDetailsAsync(InstructorProfileId id, CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetInstructorProfileByIdQuery(id), ct);
@@ -97,7 +97,7 @@ public class IndexModel(
     /// <summary>Creates an instructor profile from the full-screen form.</summary>
     /// <param name="input">The submitted form values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnPostCreateAsync(
         [FromForm] InstructorProfileFormInput input,
         CancellationToken ct)
@@ -135,7 +135,7 @@ public class IndexModel(
     /// <summary>Updates an instructor profile from the full-screen form.</summary>
     /// <param name="input">The submitted form values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnPostUpdateAsync(
         [FromForm] InstructorProfileFormInput input,
         CancellationToken ct)

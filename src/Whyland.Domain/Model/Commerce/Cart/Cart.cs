@@ -29,7 +29,7 @@ public sealed class Cart
 
     /// <summary>Whether the course is already in the cart.</summary>
     /// <param name="courseId">The course to look for.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the course is already in the cart.</returns>
     public bool Contains(CourseId courseId) => _items.Any(x => x.CourseId == courseId);
 
     /// <summary>Adds the course, or returns an equal cart when it is already there. The position of an existing line is kept, so a repeated click never reorders the basket.</summary>
@@ -59,7 +59,7 @@ public sealed class Cart
 
     /// <summary>Whether both carts hold the same lines in the same order and the same coupon, so no write is needed.</summary>
     /// <param name="other">The cart to compare with.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when both carts hold the same lines in the same order.</returns>
     public bool IsEquivalentTo(Cart other) =>
         string.Equals(CouponCode, other.CouponCode, StringComparison.Ordinal)
         && _items.SequenceEqual(other._items);

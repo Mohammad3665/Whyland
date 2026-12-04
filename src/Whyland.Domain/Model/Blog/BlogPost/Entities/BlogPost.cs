@@ -88,7 +88,6 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private BlogPost() { }
 
     /// <summary>Creates a new <see cref="BlogPost"/> after trimming, validating and assigning the inputs.</summary>
@@ -189,7 +188,7 @@ public class BlogPost : BaseEntity<BlogPostId>, ISoftDeletable
     /// <summary>Trims, validates and assigns every editable value. Shared by create and update so both paths enforce exactly the same rules; on failure the instance is left unchanged.</summary>
     /// <param name="title">The title.</param>
     /// <param name="shortDescription">The short description.</param>
-    /// <param name="content">The content.</param>
+    /// <param name="content">The text.</param>
     /// <param name="authorId">The author id.</param>
     /// <param name="categoryId">The category id.</param>
     /// <param name="slug">The slug.</param>

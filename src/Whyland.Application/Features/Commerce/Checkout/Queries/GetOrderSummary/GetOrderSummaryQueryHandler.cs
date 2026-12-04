@@ -10,7 +10,7 @@ public sealed class GetOrderSummaryQueryHandler(IUnitOfWork unitOfWork)
     /// <summary>Returns the order summary, or a not-found failure.</summary>
     /// <param name="query">The account and the order.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the order summary, or the reason the operation failed.</returns>
     public async Task<Result<OrderSummaryDto>> Handle(GetOrderSummaryQuery query, CancellationToken ct)
     {
         var order = await unitOfWork.CheckoutQueryRepository.GetOrderSummaryAsync(

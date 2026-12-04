@@ -12,7 +12,7 @@ public sealed class GetCoursesForDataTableQueryHandler(
     /// <summary>Runs the DataTable listing and masks infrastructure failures behind a generic error instead of bubbling them up as exceptions.</summary>
     /// <param name="query">The query to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the data table result, or the reason the operation failed.</returns>
     public async Task<Result<DataTableResult<CourseListItemDto>>> Handle(
         GetCoursesForDataTableQuery query,
         CancellationToken ct)

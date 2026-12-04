@@ -45,7 +45,7 @@ public interface ICouponCommandRepository
     /// <param name="normalizedCode">The code after <c>Coupon.NormalizeCode</c>.</param>
     /// <param name="exceptId">The coupon allowed to hold this code, or null for a new one.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when a live coupon already uses the code.</returns>
     Task<bool> CodeExistsAsync(
         string normalizedCode,
         CouponId? exceptId = null,
@@ -68,7 +68,7 @@ public interface ICouponCommandRepository
     /// <summary>Checks whether any order (including archived ones) still references this coupon.</summary>
     /// <param name="id">The coupon identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when any order still references the coupon.</returns>
     Task<bool> HasOrdersAsync(CouponId id, CancellationToken ct = default);
 
     /// <summary>Clears the coupon's deletion marker so it returns to the active list.</summary>

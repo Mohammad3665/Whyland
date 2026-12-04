@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Public.Catalog.Queries.GetCoursePage;
 public sealed class GetCoursePageQueryValidator : AbstractValidator<GetCoursePageQuery>
 {
     /// <summary>Configures the bounds of the slug and the optional episode.</summary>
-    /// <returns>The resulting value.</returns>
     public GetCoursePageQueryValidator()
     {
         RuleFor(x => x.Slug)

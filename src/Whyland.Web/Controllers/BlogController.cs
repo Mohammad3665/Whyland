@@ -21,7 +21,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
     /// <param name="category">Category selected in the sidebar.</param>
     /// <param name="sort">Sort order: <c>newest</c>, <c>popular</c> or <c>oldest</c>.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet("")]
     public async Task<IActionResult> Index(
         [FromQuery] int page = 1,
@@ -49,7 +49,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
     /// <summary>Renders one published article along with its comment thread.</summary>
     /// <param name="slug">The URL segment of the post.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet("{slug}")]
     public async Task<IActionResult> Details(string slug, CancellationToken ct)
     {
@@ -78,7 +78,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
     /// <param name="body">The comment text.</param>
     /// <param name="parentId">The comment being answered, when this is a reply.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost("{blogPostId:long}/comments")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddComment(
@@ -110,7 +110,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
     /// <param name="commentId">The comment to remove.</param>
     /// <param name="slug">The article page to return to.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost("{blogPostId:long}/comments/{commentId:long}/delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteComment(
@@ -136,7 +136,7 @@ public sealed class BlogController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Redirects back to the article's comment section when the slug resolves.</summary>
     /// <param name="slug">The article URL slug carried by the form.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     private IActionResult RedirectToPostComments(string? slug)
     {
         var destination = !string.IsNullOrWhiteSpace(slug)

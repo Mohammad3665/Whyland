@@ -20,7 +20,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Renders the cart, or its empty state.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered view.</returns>
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
@@ -47,7 +47,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
     /// <param name="courseId">The course the button belonged to.</param>
     /// <param name="quantity">Seats requested; normalized to one.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Add(long courseId, int quantity = 1, CancellationToken ct = default)
@@ -70,7 +70,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
     /// <summary>Removes one course from the cart.</summary>
     /// <param name="courseId">The course the remove button belonged to.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Remove(long courseId, CancellationToken ct)
@@ -93,7 +93,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
     /// <summary>Applies a discount code to the cart. The discount itself is never stored or accepted from the browser: only the code is kept and the amount is recomputed by the server.</summary>
     /// <param name="code">The code the customer typed.</param>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(RateLimitingExtensions.CouponPolicy)]
@@ -115,7 +115,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Removes the applied discount code; the totals go back to the undiscounted amount.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RemoveCoupon(CancellationToken ct)
@@ -136,7 +136,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
 
     /// <summary>Empties the cart.</summary>
     /// <param name="ct">A token to cancel the request.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Clear(CancellationToken ct)
@@ -158,7 +158,7 @@ public sealed class CartController(IDispatcher dispatcher, ICurrentUserService c
     #endregion
 
     /// <summary>Sends a request without a usable session back to the sign-in page.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the sign-in page.</returns>
     private IActionResult SignInAgain() =>
         RedirectToAction(nameof(AccountController.Login), "Account");
 }

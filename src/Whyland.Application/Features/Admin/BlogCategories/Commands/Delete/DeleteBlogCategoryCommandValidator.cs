@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.BlogCategories.Commands.Delete;
 public sealed class DeleteBlogCategoryCommandValidator : AbstractValidator<DeleteBlogCategoryCommand>
 {
     /// <summary>Configures the validation rules for the category identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public DeleteBlogCategoryCommandValidator()
     {
         RuleFor(x => x.Id.Value)

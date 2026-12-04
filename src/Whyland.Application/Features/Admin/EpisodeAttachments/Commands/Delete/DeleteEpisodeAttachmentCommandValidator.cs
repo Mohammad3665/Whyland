@@ -5,7 +5,6 @@ public sealed class DeleteEpisodeAttachmentCommandValidator
     : AbstractValidator<DeleteEpisodeAttachmentCommand>
 {
     /// <summary>Configures the validation rule for the attachment identifier.</summary>
-    /// <returns>The resulting value.</returns>
     public DeleteEpisodeAttachmentCommandValidator()
     {
         RuleFor(x => x.Id.Value)

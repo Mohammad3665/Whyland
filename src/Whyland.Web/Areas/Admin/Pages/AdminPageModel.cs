@@ -43,7 +43,7 @@ public abstract class AdminPageModel(IAuthorizationService authorizationService)
 
     /// <summary>Flattens any <see cref="BaseResult"/> (with or without data) into the JSON envelope the admin pages consume: 200 with <c>isSuccess=true</c> on success, 400 with the server-side error message (validation, not-found, ...) otherwise.</summary>
     /// <param name="result">The dispatched command outcome.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON envelope the table script acts on.</returns>
     protected static JsonResult ToJson(BaseResult result)
         => result.IsSuccess
             ? new JsonResult(new { isSuccess = true, message = (string?)null })
@@ -54,7 +54,7 @@ public abstract class AdminPageModel(IAuthorizationService authorizationService)
 
     /// <summary>Builds a readable message out of an <see cref="Error"/>: aggregated validation failures carry the individual errors in <c>Arguments["Errors"]</c>, everything else uses the plain description.</summary>
     /// <param name="error">The error to describe.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The single message shown to the user.</returns>
     protected static string MainMessage(Error error)
     {
         if (error.Arguments?.TryGetValue("Errors", out var value) == true &&

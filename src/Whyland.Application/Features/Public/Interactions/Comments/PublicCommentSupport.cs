@@ -18,7 +18,7 @@ internal static class PublicCommentSupport
     /// <summary>Nests flat comment rows into a pre-ordered thread for rendering on public pages.</summary>
     /// <param name="rows">Live comments returned for one target.</param>
     /// <param name="viewerId">Signed-in viewer identifier, used to compute <c>CanDelete</c>.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The comments arranged into their reply threads.</returns>
     internal static IReadOnlyList<PublicCommentThreadItemDto> BuildThread(
         IReadOnlyList<PublicCommentDto> rows,
         Guid? viewerId)
@@ -72,7 +72,7 @@ internal static class PublicCommentSupport
     /// <param name="requestedParentId">Parent comment identifier when replying, or null.</param>
     /// <param name="parentBelongsToTarget">Predicate ensuring the parent belongs to the same target entity.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the long, or the reason the operation failed.</returns>
     internal static async Task<Result<long>> CreateAsync(
         IUnitOfWork unitOfWork,
         string body,

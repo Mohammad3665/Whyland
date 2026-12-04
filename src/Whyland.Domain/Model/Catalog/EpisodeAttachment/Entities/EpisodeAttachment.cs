@@ -58,7 +58,6 @@ public class EpisodeAttachment : BaseEntity<EpisodeAttachmentId>, ISoftDeletable
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private EpisodeAttachment() { }
 
     /// <summary>Creates a new attachment after validating the metadata produced by the storage layer. The storage key is generated server-side and is never the browser's file name.</summary>

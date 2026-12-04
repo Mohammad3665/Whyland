@@ -23,7 +23,7 @@ public interface IRoleCommandRepository
     /// <param name="name">The name to look for.</param>
     /// <param name="excludeId">A row that must not count against itself, when editing.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when another live role already uses the name.</returns>
     Task<bool> IsNameTakenAsync(string name, RoleId? excludeId = null, CancellationToken ct = default);
 
     /// <summary>The identifiers that do not resolve to a live permission.</summary>

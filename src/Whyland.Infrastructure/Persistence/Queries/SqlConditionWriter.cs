@@ -11,7 +11,6 @@ public sealed class SqlConditionWriter
     #region Construction
     /// <summary>Creates a writer; the base predicate is the fragment every query starts from.</summary>
     /// <param name="baseWhere">Already-quoted predicate such as <c>"t0"."IsDeleted" = FALSE</c>, or null.</param>
-    /// <returns>The resulting value.</returns>
     public SqlConditionWriter(string? baseWhere = null) => BaseWhere = baseWhere;
     #endregion
 
@@ -117,9 +116,9 @@ public sealed class SqlConditionWriter
 
     #region Helpers
     /// <summary>The LIKE pattern an operator implies, with the wildcards inside the value escaped.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The value the user typed.</param>
     /// <param name="operatorName">The operator name.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The LIKE pattern for the operator, with wildcards escaped.</returns>
     private static string LikePattern(string value, FilterOperator operatorName)
     {
         var escaped = value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
@@ -222,7 +221,7 @@ public sealed class SqlConditionWriter
 
     /// <summary>Maps a request operator onto its SQL symbol.</summary>
     /// <param name="operatorName">The operator name.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The SQL symbol of the operator.</returns>
     public static string OperatorSql(FilterOperator operatorName) => operatorName switch
     {
         FilterOperator.NotEquals => "<>",
@@ -234,7 +233,7 @@ public sealed class SqlConditionWriter
     };
 
     /// <summary>Turns a value into something Npgsql can send for a PostgreSQL column: an identifier opens into the key it wraps, an enum becomes its stored number, and a date without a kind is read as UTC the way every other read in this layer does.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The value from the request.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     public static object? Normalize(object? value) => value switch
     {
@@ -247,9 +246,9 @@ public sealed class SqlConditionWriter
 
     /// <summary>Converts one client value to something Npgsql can send for this column type. Anything unparsable is reported as unsupported so the caller drops the condition.</summary>
     /// <param name="column">The column.</param>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The raw value from the request.</param>
     /// <param name="converted">The converted.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the value converted to the column's type.</returns>
     public static bool TryConvert(SqlColumn column, string value, out object converted)
     {
         converted = value;

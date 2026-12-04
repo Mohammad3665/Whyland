@@ -9,7 +9,7 @@ internal static class Mp4ContainerProbe
     /// <summary>Whether the stream carries an MP4 <c>ftyp</c> box near its start.</summary>
     /// <param name="stream">The stream positioned at the start of the file.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the stream carries an MP4 <c>ftyp</c> box near its start.</returns>
     public static async Task<bool> HasFtypAsync(Stream stream, CancellationToken ct)
     {
         // A file whose ftyp is farther away than this is not a layout any supported encoder emits;
@@ -107,7 +107,7 @@ internal static class Mp4ContainerProbe
 
     /// <summary>Walks the box list of one level of the container and returns the box with <paramref name="type"/>.</summary>
     /// <param name="stream">The stream.</param>
-    /// <param name="type">The type.</param>
+    /// <param name="type">The text.</param>
     /// <param name="end">The end.</param>
     /// <param name="start">The start.</param>
     /// <param name="ct">A token to cancel the operation.</param>

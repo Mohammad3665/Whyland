@@ -85,14 +85,14 @@ public sealed class MediaController(
     }
 
     /// <summary>Whether the caller may preview protected material as staff. The page gate is not enough: this endpoint is outside the admin area, so the permission is checked here again.</summary>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the caller may preview protected material.</returns>
     private async Task<bool> IsStaffAsync()
         => (await authorizationService.AuthorizeAsync(User, null, Permissions.Courses.View)).Succeeded;
 
     /// <summary>Builds the streaming response of a video file with the required headers.</summary>
-    /// <param name="content">The content.</param>
+    /// <param name="content">The stream to read.</param>
     /// <param name="contentType">The content type.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The streaming response of the video file.</returns>
     private FileStreamResult MediaFile(Stream content, string contentType)
     {
         SetProtectedHeaders();
@@ -111,7 +111,7 @@ public sealed class MediaController(
 
     /// <summary>Maps an application failure to the matching status code. Details stay in the logs; the body carries no path or storage information.</summary>
     /// <param name="error">The failure returned by the media query.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The status-code response for the failure.</returns>
     private IActionResult MediaError(Error error) => error.Type switch
     {
         ErrorType.NotFound => NotFound(),

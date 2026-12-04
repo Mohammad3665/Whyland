@@ -52,7 +52,6 @@ public class IndexModel(
     #region Properties
 
     /// <summary>Loaded dashboard snapshot consumed by the Razor view.</summary>
-    /// <returns>The resulting value.</returns>
     public AdminDashboardDto Dashboard { get; private set; } = new(
         new AdminDashboardStatsDto(0, 0, 0, 0, 0, 0, 0m, 0, 0),
         [],

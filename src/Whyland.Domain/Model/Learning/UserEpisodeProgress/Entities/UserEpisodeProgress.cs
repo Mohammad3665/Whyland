@@ -37,7 +37,6 @@ public class UserEpisodeProgress
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private UserEpisodeProgress() { }
 
     /// <summary>Opens the progress record of an episode this account has just started.</summary>

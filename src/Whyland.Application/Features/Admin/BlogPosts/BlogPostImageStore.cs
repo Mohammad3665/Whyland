@@ -18,10 +18,10 @@ public static class BlogPostImageStore
     private const string ThumbnailSegment = "/thumbnails/";
 
     /// <summary>Stores one uploaded cover image with a thumbnail. Validation, re-encoding and local failures belong to the storage service, so its error is returned unchanged.</summary>
-    /// <param name="storage">The storage.</param>
+    /// <param name="storage">The image storage the file is written through.</param>
     /// <param name="upload">The upload.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the stored image, or the reason the operation failed.</returns>
     public static Task<Result<StoredImage>> SaveAsync(
         IImageStorageService storage,
         BlogPostImageUpload upload,
@@ -41,7 +41,7 @@ public static class BlogPostImageStore
             ct);
 
     /// <summary>Deletes the file behind a stored relative path. Only paths this store owns are touched; anything else is ignored.</summary>
-    /// <param name="storage">The storage.</param>
+    /// <param name="storage">The image storage the file is written through.</param>
     /// <param name="storedPath">The stored path.</param>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>A successful result, or the reason the operation failed.</returns>

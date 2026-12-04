@@ -14,7 +14,7 @@ public interface ICategoryQueryRepository
     /// of reaching the SQL.
     /// </param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of categories for the admin table, each with its parent name.</returns>
     Task<DataTableResult<CategoryListItemDto>> GetForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,
@@ -24,7 +24,7 @@ public interface ICategoryQueryRepository
     /// <param name="filter">Pagination, ordering and search criteria.</param>
     /// <param name="conditions">Generic field/operator/value conditions, ANDed together.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>One page of the soft-deleted categories in the trash list.</returns>
     Task<DataTableResult<CategoryTrashItemDto>> GetDeletedForDataTableAsync(
         DataTableFilter filter,
         IReadOnlyList<FilterCondition>? conditions = null,

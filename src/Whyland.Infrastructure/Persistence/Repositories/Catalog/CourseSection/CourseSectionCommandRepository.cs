@@ -84,7 +84,7 @@ public sealed class CourseSectionCommandRepository(WhylandDbContext context) : I
     /// <summary>Checks whether the section still has a live episode.</summary>
     /// <param name="sectionId">Section identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the section still has a live episode.</returns>
     public Task<bool> HasEpisodesAsync(CourseSectionId sectionId, CancellationToken ct = default)
         => context.Episodes.AnyAsync(x => x.SectionId == sectionId, ct);
 

@@ -26,6 +26,6 @@ public interface IVideoStorageService
     /// <summary>Opens a stored video for streaming. The caller closes the returned stream when done, and is responsible for having authorized the request before opening it.</summary>
     /// <param name="videoKey">The server-generated relative path returned by <see cref="SaveAsync"/>.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the video file stream, or the reason the operation failed.</returns>
     Task<Result<VideoFileStream>> OpenAsync(string videoKey, CancellationToken ct = default);
 }

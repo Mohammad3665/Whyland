@@ -53,7 +53,7 @@ public class CommentCommandRepository(WhylandDbContext context) : ICommentComman
     /// <param name="rootId">The root id.</param>
     /// <param name="includeDeleted">The include deleted.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The comment together with every reply below it.</returns>
     private async Task<List<CommentEntity>> CollectDescendantsAsync(
         CommentId rootId,
         bool includeDeleted,

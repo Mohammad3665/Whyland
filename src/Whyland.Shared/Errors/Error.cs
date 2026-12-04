@@ -9,7 +9,6 @@ namespace Whyland.Shared.Errors;
 public record Error(string Code, string? Description = null, ErrorType Type = ErrorType.None, string? Field = null, IReadOnlyDictionary<string, object?>? Arguments = null)
 {
     /// <summary>A predefined instance representing no error, with an empty code and <see cref="ErrorType.None"/>.</summary>
-    /// <returns>The resulting value.</returns>
     public static readonly Error None = new Error(string.Empty);
 
     /// <summary>Returns the string representation of the error. If a description is provided, the format is "Code: Description"; otherwise, only the code is returned.</summary>

@@ -128,13 +128,13 @@ public sealed class ZarinPalPaymentGateway(
 
     /// <summary>Rounds the stored Toman amount to the integer the provider accepts.</summary>
     /// <param name="amount">The amount in Toman.</param>
-    /// <returns>The resulting number.</returns>
+    /// <returns>The amount as the integer the provider expects.</returns>
     private static long ToGatewayAmount(decimal amount) =>
         (long)Math.Round(amount, MidpointRounding.AwayFromZero);
 
     /// <summary>Turns the provider's numeric error code into a message for the log, never for the user.</summary>
     /// <param name="code">The code ZarinPal answered with.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The log message describing the provider code.</returns>
     private static string GetErrorMessage(int code) => code switch
     {
         -1 => "Invalid parameters",

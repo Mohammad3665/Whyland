@@ -8,14 +8,14 @@ namespace Whyland.Sms.Controllers;
 public class AccountController(IOptions<SmsServiceOptions> options) : Controller
 {
     /// <summary>Shows the sign-in form, or a configuration notice when no password exists.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The sign-in page, or the configuration notice when no password is set.</returns>
     [HttpGet]
     public IActionResult Login() =>
         View(new LoginPanelViewModel { CredentialsConfigured = PanelAuthentication.IsConfigured(options.Value) });
 
     /// <summary>Verifies the pair against configuration and issues the panel cookie.</summary>
-    /// <param name="model">The model.</param>
-    /// <returns>The resulting value.</returns>
+    /// <param name="model">The submitted form.</param>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginPanelViewModel model)
@@ -43,7 +43,7 @@ public class AccountController(IOptions<SmsServiceOptions> options) : Controller
     }
 
     /// <summary>Drops the panel cookie.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>A redirect to the follow-up action.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()

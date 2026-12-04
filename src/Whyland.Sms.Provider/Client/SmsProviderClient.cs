@@ -12,7 +12,7 @@ public sealed class SmsProviderClient(ISmsApiClient api, ILogger<SmsProviderClie
     /// <param name="phoneNumber">The phone number.</param>
     /// <param name="message">The message.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The outcome of the send, as the application sees it.</returns>
     public Task<SmsSendResult> SendAsync(
         string phoneNumber,
         string message,
@@ -22,9 +22,9 @@ public sealed class SmsProviderClient(ISmsApiClient api, ILogger<SmsProviderClie
     /// <summary>Sends a template with parameter values.</summary>
     /// <param name="phoneNumber">The phone number.</param>
     /// <param name="templateCode">The template code.</param>
-    /// <param name="parameters">The parameters.</param>
+    /// <param name="parameters">The template parameter values.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The outcome of the send, as the application sees it.</returns>
     public Task<SmsSendResult> SendTemplateAsync(
         string phoneNumber,
         string templateCode,

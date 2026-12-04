@@ -48,7 +48,7 @@ public sealed class GetCommentFilterFieldsQueryHandler :
     /// <summary>Returns the filterable fields for scoped comment moderation tables.</summary>
     /// <param name="query">Empty filter-fields query.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public Task<Result<IReadOnlyList<FilterFieldDto>>> Handle(
         GetCommentFilterFieldsQuery query, CancellationToken ct)
     {

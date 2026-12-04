@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Users.Commands.Update;
 public sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
 {
     /// <summary>Configures the validation rules for every editable account field.</summary>
-    /// <returns>The resulting value.</returns>
     public UpdateUserCommandValidator()
     {
         RuleFor(x => x.FirstName)

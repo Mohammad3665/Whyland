@@ -20,22 +20,22 @@ public static class DisplayFormat
 
     /// <summary>Formats an amount with a thousands separator and Persian digits, e.g. <c>۲۹,۰۰۰ تومان</c>.</summary>
     /// <param name="amount">Amount in tomans.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The amount written with Persian digits and a thousands separator.</returns>
     public static string Toman(decimal amount) => $"{WithSeparator(amount)} تومان";
 
     /// <summary>Formats a nullable amount, falling back to <see cref="Empty"/>.</summary>
     /// <param name="amount">Amount in tomans, or null when the course is free.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The amount, or a dash when it is null.</returns>
     public static string Toman(decimal? amount) => amount is null ? Empty : Toman(amount.Value);
 
     /// <summary>Formats a plain count with Persian digits.</summary>
     /// <param name="value">Any whole number.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The count written with Persian digits.</returns>
     public static string Count(int value) => Digits.ToPersian(value.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>Formats a UTC instant as a Jalali date, e.g. <c>۱۲ شهریور ۱۴۰۴</c>.</summary>
     /// <param name="value">The instant as stored (UTC).</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The instant written as a Jalali date.</returns>
     public static string Jalali(DateTime value)
     {
         var utc = value.Kind == DateTimeKind.Local
@@ -52,19 +52,19 @@ public static class DisplayFormat
 
     /// <summary>Formats a nullable date as a Jalali date, falling back to <see cref="Empty"/>.</summary>
     /// <param name="value">The date, or null.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The date as a Jalali date, or a dash when it is null.</returns>
     public static string Jalali(DateOnly? value)
         => value is null ? Empty : Jalali(value.Value.ToDateTime(TimeOnly.MinValue));
 
     /// <summary>Formats the ISO form of a UTC instant, the shape <c>data-jalali-date</c> expects.</summary>
     /// <param name="value">The instant as stored (UTC).</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The instant in ISO form.</returns>
     public static string IsoDate(DateTime value)
         => DateTime.SpecifyKind(value, DateTimeKind.Utc).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
     /// <summary>Formats a date the way the Jalali picker writes it into its input, <c>۱۴۰۵/۰۶/۱۵</c>, so an existing birth date is shown in the same shape the picker produces.</summary>
     /// <param name="value">The date, or null.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The date in the form the picker reads back.</returns>
     public static string JalaliInput(DateOnly? value)
     {
         if (value is null)
@@ -110,7 +110,7 @@ public static class DisplayFormat
 
     /// <summary>Groups a whole amount and writes it with Persian digits.</summary>
     /// <param name="amount">Amount in tomans.</param>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The amount grouped by thousands, with Persian digits.</returns>
     private static string WithSeparator(decimal amount)
         => Digits.ToPersian(decimal.Truncate(amount).ToString("N0", CultureInfo.InvariantCulture));
 }

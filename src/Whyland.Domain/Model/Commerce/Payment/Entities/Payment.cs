@@ -59,7 +59,6 @@ public class Payment : BaseEntity<PaymentId>
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private Payment() { }
 
     /// <summary>Opens a pending attempt for the order's payable amount.</summary>

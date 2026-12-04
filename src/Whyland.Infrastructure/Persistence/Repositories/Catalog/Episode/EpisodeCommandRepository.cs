@@ -76,7 +76,7 @@ public sealed class EpisodeCommandRepository(WhylandDbContext context) : IEpisod
     /// <summary>Checks whether the episode still has a live attachment.</summary>
     /// <param name="episodeId">Episode identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the episode still has a live attachment.</returns>
     public Task<bool> HasAttachmentsAsync(EpisodeId episodeId, CancellationToken ct = default)
         => context.EpisodeAttachments.AnyAsync(x => x.EpisodeId == episodeId, ct);
 

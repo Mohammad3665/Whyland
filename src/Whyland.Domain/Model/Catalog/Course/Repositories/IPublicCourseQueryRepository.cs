@@ -17,7 +17,7 @@ public interface IPublicCourseQueryRepository
 
     /// <summary>Returns the sidebar entries and the price counts of the published catalog: categories and instructors that actually hold a published course, and how many courses are free and paid.</summary>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The catalog sidebar entries and the price counts behind them.</returns>
     Task<PublicCourseCatalogSidebarDto> GetCatalogSidebarAsync(CancellationToken ct = default);
 
     /// <summary>Returns one published course by its slug, or null when it is not public.</summary>
@@ -29,7 +29,7 @@ public interface IPublicCourseQueryRepository
     /// <summary>Returns the live sections and episodes of a course, in display order.</summary>
     /// <param name="courseId">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The sections of the course in display order.</returns>
     Task<IReadOnlyList<PublicCourseSectionDto>> GetSectionsAsync(
         CourseId courseId,
         CancellationToken ct = default);
@@ -37,7 +37,7 @@ public interface IPublicCourseQueryRepository
     /// <summary>Returns the instructors assigned to a course with their public profile data.</summary>
     /// <param name="courseId">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The instructors teaching the course.</returns>
     Task<IReadOnlyList<PublicCourseInstructorDetailsDto>> GetInstructorsAsync(
         CourseId courseId,
         CancellationToken ct = default);
@@ -45,7 +45,7 @@ public interface IPublicCourseQueryRepository
     /// <summary>Returns the active, non-deleted FAQs of a course in display order.</summary>
     /// <param name="courseId">Course identifier.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The FAQ items shown on the course page.</returns>
     Task<IReadOnlyList<PublicCourseFaqDto>> GetFaqsAsync(
         CourseId courseId,
         CancellationToken ct = default);
@@ -53,21 +53,21 @@ public interface IPublicCourseQueryRepository
     /// <summary>Whether the identifier names a published, non-deleted course.</summary>
     /// <param name="courseId">Course being checked.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the id names a published course.</returns>
     Task<bool> ExistsPublishedAsync(CourseId courseId, CancellationToken ct = default);
 
     /// <summary>Whether the account owns the course through a purchase.</summary>
     /// <param name="courseId">Course being checked.</param>
     /// <param name="userId">The signed-in account.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the account owns the course.</returns>
     Task<bool> IsEnrolledAsync(CourseId courseId, UserId userId, CancellationToken ct = default);
 
     /// <summary>Whether the account already put the course on its wishlist.</summary>
     /// <param name="courseId">Course being checked.</param>
     /// <param name="userId">The signed-in account.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the course is already on the account's wishlist.</returns>
     Task<bool> IsInWishlistAsync(CourseId courseId, UserId userId, CancellationToken ct = default);
 
     /// <summary>Returns the course and the free-preview flag of one episode, or null when the episode does not belong to a live section. Used to decide whether a progress report may be stored.</summary>
@@ -87,7 +87,7 @@ public interface IPublicCourseQueryRepository
     /// <param name="userId">The signed-in account.</param>
     /// <param name="courseId">The course whose episodes are read.</param>
     /// <param name="ct">Cancellation token.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The account's progress for each episode it has touched, keyed by episode id.</returns>
     Task<IReadOnlyDictionary<long, PublicEpisodeProgressDto>> GetEpisodeProgressAsync(
         UserId userId,
         CourseId courseId,

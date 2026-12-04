@@ -5,7 +5,7 @@ internal static class IncomingRequest
 {
     /// <summary>True for the methods that carry a submitted body.</summary>
     /// <param name="request">The incoming request.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the method carries a submitted body.</returns>
     public static bool HasUserPayload(HttpRequest request) =>
         HttpMethods.IsPost(request.Method)
         || HttpMethods.IsPut(request.Method)

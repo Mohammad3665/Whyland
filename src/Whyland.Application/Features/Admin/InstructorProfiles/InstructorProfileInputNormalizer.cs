@@ -4,7 +4,7 @@ namespace Whyland.Application.Features.Admin.InstructorProfiles;
 internal static class InstructorProfileInputNormalizer
 {
     /// <summary>Trims a value and turns whitespace into null.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The submitted text.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? Text(string? value)
     {
@@ -13,7 +13,7 @@ internal static class InstructorProfileInputNormalizer
     }
 
     /// <summary>Converts Persian/Arabic digits to Latin, removes spaces, dashes and an optional IR prefix, then returns null when nothing is left.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The submitted digits.</param>
     /// <param name="stripIrPrefix">The strip ir prefix.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? Digits(string? value, bool stripIrPrefix = false)
@@ -30,7 +30,7 @@ internal static class InstructorProfileInputNormalizer
     }
 
     /// <summary>Adds https:// when the user typed a host without a scheme.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The submitted URL.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? Url(string? value)
     {
@@ -45,8 +45,8 @@ internal static class InstructorProfileInputNormalizer
     }
 
     /// <summary>True when the optional value is an absolute http(s) URL.</summary>
-    /// <param name="value">The value.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <param name="value">The value to inspect.</param>
+    /// <returns>True when the value is an absolute http(s) URL.</returns>
     public static bool IsHttpUrl(string? value)
     {
         var normalized = Url(value);
@@ -56,10 +56,10 @@ internal static class InstructorProfileInputNormalizer
     }
 
     /// <summary>True when the optional value, after digit normalization, has exactly the given length.</summary>
-    /// <param name="value">The value.</param>
-    /// <param name="length">The length.</param>
+    /// <param name="value">The value to inspect.</param>
+    /// <param name="length">The maximum length.</param>
     /// <param name="stripIrPrefix">The strip ir prefix.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the value is digits of the expected length.</returns>
     public static bool IsDigitsOfLength(string? value, int length, bool stripIrPrefix = false)
     {
         var normalized = Digits(value, stripIrPrefix);
@@ -67,10 +67,10 @@ internal static class InstructorProfileInputNormalizer
     }
 
     /// <summary>True when the optional value, after digit normalization, is a digit string in the range.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The value to inspect.</param>
     /// <param name="min">The min.</param>
     /// <param name="max">The max.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the value is digits within the length range.</returns>
     public static bool IsDigitsBetween(string? value, int min, int max)
     {
         var normalized = Digits(value);

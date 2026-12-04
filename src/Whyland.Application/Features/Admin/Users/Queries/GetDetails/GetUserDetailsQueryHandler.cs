@@ -10,7 +10,7 @@ public sealed class GetUserDetailsQueryHandler(
     /// <summary>Returns the details, a not-found error when the account does not exist, or a masked error when the read fails.</summary>
     /// <param name="query">The query naming the account.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the user details, or the reason the operation failed.</returns>
     public async Task<Result<UserDetailsDto>> Handle(GetUserDetailsQuery query, CancellationToken ct)
     {
         try

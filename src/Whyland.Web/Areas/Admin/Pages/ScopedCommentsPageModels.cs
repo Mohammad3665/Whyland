@@ -31,7 +31,7 @@ public abstract class ScopedCommentsBasePageModel(
 
     /// <summary>Returns the filterable fields available to scoped comment DataTables (?handler=Fields).</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCommentFilterFieldsQuery(), ct);
@@ -63,7 +63,7 @@ public abstract class ScopedCommentsBasePageModel(
     }
 
     /// <summary>Uniform 404 JSON response returned when a comment does not belong to the page's target.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The 404 JSON envelope.</returns>
     protected static JsonResult ScopedNotFoundJson()
         => new(new { isSuccess = false, message = "دیدگاه مورد نظر در این بخش یافت نشد." })
         {
@@ -83,7 +83,7 @@ public abstract class ScopedCommentListPageModel(
     /// <param name="filter">Paging, ordering and search parameters.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter,
         List<FilterCondition>? filters,
@@ -103,7 +103,7 @@ public abstract class ScopedCommentListPageModel(
     /// <summary>Reads one comment in full for the details modal (?handler=Details).</summary>
     /// <param name="id">Comment identifier.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetDetailsAsync(long id, CancellationToken ct)
     {
         var comment = await FindScopedCommentAsync(id, ct);
@@ -115,7 +115,7 @@ public abstract class ScopedCommentListPageModel(
     /// <summary>Soft-deletes a scoped comment and its descendant replies (?handler=Delete).</summary>
     /// <param name="id">Identifier of the comment to remove.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnPostDeleteAsync([FromForm] CommentId id, CancellationToken ct)
     {
         if (await DenyUnlessAsync(Permissions.Comments.Delete) is { } denied)
@@ -140,7 +140,7 @@ public abstract class ScopedCommentTrashPageModel(
     /// <param name="filter">Paging, ordering and search parameters.</param>
     /// <param name="filters">Conditions built by the generic filter picker.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnGetRowsAsync(
         DataTableFilter filter,
         List<FilterCondition>? filters,
@@ -166,7 +166,7 @@ public abstract class ScopedCommentTrashPageModel(
     /// <summary>Restores a soft-deleted comment belonging to the current target (?handler=Restore).</summary>
     /// <param name="id">Identifier of the comment to restore.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnPostRestoreAsync([FromForm] CommentId id, CancellationToken ct)
     {
         if (await DenyUnlessAsync(Permissions.Comments.Delete) is { } denied)
@@ -181,7 +181,7 @@ public abstract class ScopedCommentTrashPageModel(
     /// <summary>Permanently removes a trashed comment belonging to the current target (?handler=Purge).</summary>
     /// <param name="id">Identifier of the comment to purge.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON payload, or a failure status.</returns>
     public async Task<IActionResult> OnPostPurgeAsync([FromForm] CommentId id, CancellationToken ct)
     {
         if (await DenyUnlessAsync(Permissions.Comments.Delete) is { } denied)

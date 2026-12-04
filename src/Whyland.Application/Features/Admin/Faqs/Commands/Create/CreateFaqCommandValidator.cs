@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.Faqs.Commands.Create;
 public sealed class CreateFaqCommandValidator : AbstractValidator<CreateFaqCommand>
 {
     /// <summary>Configures the validation rules for every new FAQ field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateFaqCommandValidator()
     {
         RuleFor(x => x.Title)

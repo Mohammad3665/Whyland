@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Admin.CourseSections.Commands.Create;
 public sealed class CreateCourseSectionCommandValidator : AbstractValidator<CreateCourseSectionCommand>
 {
     /// <summary>Configures the validation rules for every new section field.</summary>
-    /// <returns>The resulting value.</returns>
     public CreateCourseSectionCommandValidator()
     {
         RuleFor(x => x.CourseId.Value)

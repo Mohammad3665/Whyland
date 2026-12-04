@@ -109,7 +109,6 @@ public class Course : BaseEntity<CourseId>, ISoftDeletable
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core). Not intended for direct use — create instances via <see cref="Create"/>.</summary>
-    /// <returns>The resulting value.</returns>
     private Course() { }
 
     /// <summary>Creates a new course after trimming and validating the inputs. Relations and the uploaded image are attached by the caller once the row exists.</summary>

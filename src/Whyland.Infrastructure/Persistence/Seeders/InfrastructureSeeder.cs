@@ -68,7 +68,7 @@ public static class InfrastructureSeeder
     }
 
     /// <summary>Gives the ordinary-user role to every live account that does not hold it.</summary>
-    /// <param name="context">The context.</param>
+    /// <param name="context">The database context to work through.</param>
     private static async Task BackfillDefaultRoleAsync(WhylandDbContext context)
     {
         var defaultRole = await context.Roles.FirstOrDefaultAsync(x => x.Name == RoleNames.User);
@@ -92,7 +92,7 @@ public static class InfrastructureSeeder
     }
 
     /// <summary>Seeds the default system roles if none exist.</summary>
-    /// <param name="context">The context.</param>
+    /// <param name="context">The database context to work through.</param>
     private static async Task SeedRolesAsync(WhylandDbContext context)
     {
         if (await context.Roles.IgnoreQueryFilters().AnyAsync())
@@ -111,7 +111,7 @@ public static class InfrastructureSeeder
     }
 
     /// <summary>Seeds the system permissions, keyed on the permission key so keys added later reach existing databases.</summary>
-    /// <param name="context">The context.</param>
+    /// <param name="context">The database context to work through.</param>
     private static async Task SeedPermissionsAsync(WhylandDbContext context)
     {
         var wanted = GetPermissionsList();
@@ -130,7 +130,7 @@ public static class InfrastructureSeeder
     }
 
     /// <summary>Creates or keeps the super admin account.</summary>
-    /// <param name="context">The context.</param>
+    /// <param name="context">The database context to work through.</param>
     /// <param name="admin">The admin.</param>
     /// <param name="logger">The logger.</param>
     private static async Task SeedSuperAdminAsync(
@@ -244,7 +244,7 @@ public static class InfrastructureSeeder
     }
 
     /// <summary>Grants the seeded roles their permissions (permission-role assignment).</summary>
-    /// <param name="context">The context.</param>
+    /// <param name="context">The database context to work through.</param>
     /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
     private static async Task SeedRolePermissionsAsync(WhylandDbContext context)
     {
@@ -308,7 +308,7 @@ public static class InfrastructureSeeder
     }
 
     /// <summary>The initial system permission list, which evolves with the admin panel modules.</summary>
-    /// <returns>The requested rows.</returns>
+    /// <returns>The permissions the seeder inserts.</returns>
     private static List<Permission> GetPermissionsList() =>
         [
             // Course
@@ -377,7 +377,7 @@ public static class InfrastructureSeeder
     /// <typeparam name="TEntity">The entity the factory was building.</typeparam>
     /// <param name="result">The result of the entity factory.</param>
     /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The entity the factory produced.</returns>
     private static TEntity Created<TEntity>(Result<TEntity> result) =>
         result.IsFailure
             ? throw new InvalidOperationException(

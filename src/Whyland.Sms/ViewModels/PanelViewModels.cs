@@ -97,7 +97,7 @@ public sealed class TemplateFormViewModel
 
     /// <summary>Renders the stored record into the form.</summary>
     /// <param name="template">The template.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The form model built from the record.</returns>
     public static TemplateFormViewModel From(SmsTemplateRecord template) =>
         new()
         {
@@ -120,7 +120,7 @@ public sealed class TemplateFormViewModel
         };
 
     /// <summary>Maps the submitted form onto the same contract the API uses.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The request contract carrying the submitted values.</returns>
     public SaveSmsTemplateRequest ToRequest() =>
         new(
             Code,

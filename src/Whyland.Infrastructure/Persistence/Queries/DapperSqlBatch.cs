@@ -12,7 +12,7 @@ public static class DapperSqlBatch
     /// <param name="ct">A token to cancel the operation.</param>
     /// <param name="builders">The statements, each already carrying its own fixed conditions.</param>
     /// <exception cref="ArgumentException">Thrown when an argument is invalid.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The value the read callback produced.</returns>
     public static async Task<TResult> RunAsync<TResult>(
         NpgsqlDataSource dataSource,
         Func<SqlMapper.GridReader, TResult> read,

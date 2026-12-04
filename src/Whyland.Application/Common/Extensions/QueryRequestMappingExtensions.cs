@@ -52,7 +52,7 @@ public static class QueryRequestMappingExtensions
 
     /// <summary>Checks whether a property exists on the specified entity type.</summary>
     /// <param name="propertyName">The property name.</param>
-    /// <returns>True when the condition holds.</returns>
+    /// <returns>True when the entity type has a property with that name.</returns>
     private static bool PropertyExists<TEntity>(string propertyName)
     {
         return typeof(TEntity).GetProperty(
@@ -61,7 +61,7 @@ public static class QueryRequestMappingExtensions
     }
 
     /// <summary>Gets the default search field for the specified entity type.</summary>
-    /// <returns>The resulting text.</returns>
+    /// <returns>The property name used as the default search field.</returns>
     private static string GetDefaultField<TEntity>()
     {
         var properties = typeof(TEntity).GetProperties(BindingFlags.Public | BindingFlags.Instance);

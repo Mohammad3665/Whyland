@@ -39,7 +39,6 @@ public class OrderItem : BaseEntity<OrderItemId>
     #region Construction
 
     /// <summary>Parameterless constructor required by ORMs (e.g. EF Core).</summary>
-    /// <returns>The resulting value.</returns>
     private OrderItem() { }
 
     /// <summary>Builds the line and freezes the price it was bought at.</summary>

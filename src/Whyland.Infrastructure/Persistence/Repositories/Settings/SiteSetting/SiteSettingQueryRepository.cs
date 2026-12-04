@@ -30,7 +30,6 @@ public sealed class SiteSettingQueryRepository(NpgsqlDataSource dataSource) : IS
     private const string CreatedByAlias = "cb";
 
     /// <summary>SQL expression selecting the display name (full name or fallback phone number) of the account that most recently updated — or initially seeded — each setting entry.</summary>
-    /// <returns>The resulting value.</returns>
     private const string LastModifiedByNameExpression = $$"""
         COALESCE(
             NULLIF(TRIM(CONCAT({{UpdatedByAlias}}."FirstName", ' ', {{UpdatedByAlias}}."LastName")), ''),

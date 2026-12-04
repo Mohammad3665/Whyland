@@ -20,7 +20,7 @@ public sealed class GetDeletedEpisodesQueryHandler(
     /// <summary>Handles <see cref="GetDeletedEpisodesQuery"/>.</summary>
     /// <param name="query">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result holding the iread only list, or the reason the operation failed.</returns>
     public async Task<Result<IReadOnlyList<EpisodeTrashItemDto>>> Handle(
         GetDeletedEpisodesQuery query, CancellationToken ct)
     {
@@ -51,7 +51,7 @@ public sealed class RestoreEpisodeCommandHandler(IUnitOfWork unitOfWork)
     /// <summary>Handles <see cref="RestoreEpisodeCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(RestoreEpisodeCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.EpisodeCommandRepository;
@@ -96,7 +96,7 @@ public sealed class PurgeEpisodeCommandHandler(
     /// <summary>Handles <see cref="PurgeEpisodeCommand"/>.</summary>
     /// <param name="command">The request to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation.</returns>
+    /// <returns>A successful result, or the reason the operation failed.</returns>
     public async Task<Result> Handle(PurgeEpisodeCommand command, CancellationToken ct)
     {
         var repository = unitOfWork.EpisodeCommandRepository;

@@ -93,7 +93,6 @@ public sealed class PagerViewModel
     /// <param name="totalPages">How many pages the list fills.</param>
     /// <param name="action">The action that renders the list.</param>
     /// <param name="controller">The controller that action belongs to.</param>
-    /// <returns>The resulting value.</returns>
     public PagerViewModel(int page, int totalPages, string action, string controller)
     {
         Page = page;

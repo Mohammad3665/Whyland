@@ -27,7 +27,7 @@ public class IndexModel(
 
     /// <summary>Resolves the article title and slug; returns 404 when the post does not exist.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The rendered page.</returns>
     public async Task<IActionResult> OnGetAsync(CancellationToken ct)
     {
         if (BlogPostId <= 0)

@@ -74,7 +74,7 @@ public sealed partial class JsonErrorLocalizer(ILogger<JsonErrorLocalizer> logge
 
     /// <summary>Reads every embedded <c>*.localization.json</c> into one map. A code defined twice is a bug that would otherwise pick a winner by file order, so it is raised instead of silently resolved.</summary>
     /// <exception cref="InvalidOperationException">Thrown when the operation is not valid in the current state.</exception>
-    /// <returns>The resulting value.</returns>
+    /// <returns>Every embedded template merged into one code-to-message map.</returns>
     private static IReadOnlyDictionary<string, string> LoadTemplates()
     {
         var assembly = typeof(JsonErrorLocalizer).Assembly;

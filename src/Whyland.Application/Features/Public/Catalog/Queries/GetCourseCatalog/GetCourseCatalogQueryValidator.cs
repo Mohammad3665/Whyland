@@ -4,7 +4,6 @@ namespace Whyland.Application.Features.Public.Catalog.Queries.GetCourseCatalog;
 public sealed class GetCourseCatalogQueryValidator : AbstractValidator<GetCourseCatalogQuery>
 {
     /// <summary>Configures the bounds.</summary>
-    /// <returns>The resulting value.</returns>
     public GetCourseCatalogQueryValidator()
     {
         RuleFor(x => x.Page)

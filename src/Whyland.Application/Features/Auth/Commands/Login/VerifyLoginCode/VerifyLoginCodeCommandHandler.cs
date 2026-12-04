@@ -18,7 +18,7 @@ public sealed class VerifyLoginCodeCommandHandler(
     /// <summary>Verifies the login code and returns either the signed-in user or a registration ticket.</summary>
     /// <param name="command">The command to handle.</param>
     /// <param name="ct">A token to cancel the operation.</param>
-    /// <returns>The result of the operation, or the reason it failed.</returns>
+    /// <returns>A successful result holding the verify login result, or the reason the operation failed.</returns>
     public async Task<Result<VerifyLoginResultDto>> Handle(VerifyLoginCodeCommand command, CancellationToken ct)
     {
         // One span per sign-in attempt: the trace then shows whether the code was rejected before

@@ -9,7 +9,7 @@ namespace Whyland.Sms.Application;
 public sealed record SendOutcome(int StatusCode, SendSmsResponse Response)
 {
     /// <summary>Materializes the outcome as a JSON HTTP result.</summary>
-    /// <returns>The resulting value.</returns>
+    /// <returns>The JSON result carrying the send outcome and its status code.</returns>
     public IResult ToResult() => Results.Json(Response, statusCode: StatusCode);
 }
 
@@ -29,7 +29,7 @@ public sealed class SmsSendService(
     private long _sequence;
 
     /// <summary>Processes one send request and returns the status/body to hand back.</summary>
-    /// <param name="request">The request.</param>
+    /// <param name="request">The send request to dispatch.</param>
     /// <param name="endpoint">The endpoint.</param>
     /// <param name="requestId">The request id.</param>
     /// <returns>The same instance, for chaining.</returns>
@@ -170,7 +170,7 @@ public sealed class SmsSendService(
 public static class PhoneNumber
 {
     /// <summary>Returns the normalized number, or null when the input is not a mobile number.</summary>
-    /// <param name="value">The value.</param>
+    /// <param name="value">The text to normalize.</param>
     /// <returns>The requested value, or null when it does not exist.</returns>
     public static string? Normalize(string? value)
     {
