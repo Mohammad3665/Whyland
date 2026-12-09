@@ -19,7 +19,7 @@ public sealed class GetCourseFilterFieldsQueryHandler :
         ["Price"] = "قیمت",
         ["DiscountType"] = "نوع تخفیف",
         ["DiscountValue"] = "مقدار تخفیف",
-        ["IsSaleActive"] = "فروش فعال",
+        ["IsSaleActive"] = "وضعیت فروش",
         ["DisplayStatus"] = "وضعیت نمایش",
         ["IsFeatured"] = "ویژه",
         ["IsAmazing"] = "شگفت‌انگیز",
@@ -32,6 +32,7 @@ public sealed class GetCourseFilterFieldsQueryHandler :
     /// <summary>Computed or non-column properties that must never be offered: a filter on them would name a column the table does not have.</summary>
     private static readonly string[] Hidden =
     [
+        "Id",
         "MainImage",
         "MainImageUrl",
         "ThumbnailUrl",

@@ -44,7 +44,7 @@ public class TrashModel(
                 new FilterFieldDto("categoryNames", "دسته‌بندی", "string", FilterFieldCatalog.Text),
                 new FilterFieldDto("instructorNames", "مدرس", "string", FilterFieldCatalog.Text),
                 new FilterFieldDto("price", "قیمت", "number", FilterFieldCatalog.Range),
-                new FilterFieldDto("isSaleActive", "فروش فعال", "boolean", FilterFieldCatalog.Equality),
+                new FilterFieldDto("isSaleActive", "وضعیت فروش", "boolean", FilterFieldCatalog.Equality),
                 new FilterFieldDto("createdAt", "تاریخ ایجاد", "date", FilterFieldCatalog.Range),
                 new FilterFieldDto("deletedAt", "تاریخ حذف", "date", FilterFieldCatalog.Range),
             },

@@ -169,6 +169,17 @@
                       <span class="flex-1">فاکتورها</span>
                     </a>
                   </li>
+                  <li>
+                    <a asp-controller="Profile" asp-action="Tickets"
+                      class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                      <span class="flex-1">تیکت‌های پشتیبانی</span>
+                      <span data-customer-ticket-badge class="hidden rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">۰</span>
+                    </a>
+                  </li>
                   <li class="my-2 border-t border-border"></li>
                   <li>
                     <a href="/Cart"
@@ -478,7 +489,31 @@
                         <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" />
                         <path d="M13.5 6.5l3 3" />
                       </svg>
-                      ویرایش
+                      مشاهده
+                    </a>
+                  </div>
+                </div>
+
+                <!-- Support Tickets -->
+                <div id="edit-profile-tickets" class="scroll-mt-24 p-4 sm:p-5">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-4">
+                      <div class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f8f9fa] text-dark">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                          stroke-width="1.8" class="size-5">
+                          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                        </svg>
+                      </div>
+                      <div class="text-right">
+                        <h4 class="text-sm font-bold text-dark">تیکت‌های پشتیبانی</h4>
+                        <p class="mt-1 text-xs text-body">
+                          ثبت درخواست پشتیبانی و گفتگوی لحظه‌ای با کارشناسان
+                        </p>
+                      </div>
+                    </div>
+                    <a asp-controller="Profile" asp-action="Tickets"
+                      class="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-primary transition-colors hover:text-dark">
+                      مشاهده
                     </a>
                   </div>
                 </div>

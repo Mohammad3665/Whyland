@@ -25,6 +25,7 @@ public sealed class GetRoleFilterFieldsQueryHandler :
     /// <summary>Soft-delete bookkeeping is not offered: deleted roles never appear in this listing, so a condition on those columns could only ever return nothing.</summary>
     private static readonly string[] Hidden =
     [
+        nameof(Role.Id),
         nameof(Role.IsDeleted),
         nameof(Role.DeletedAt),
         nameof(Role.DeletedBy),

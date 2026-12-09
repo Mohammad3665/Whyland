@@ -45,6 +45,9 @@ using Whyland.Infrastructure.Persistence.Repositories.Identity.User;
 using Whyland.Infrastructure.Persistence.Repositories.Interactions.Comment;
 using Whyland.Infrastructure.Persistence.Repositories.Interactions.FavoriteCourse;
 using Whyland.Infrastructure.Persistence.Repositories.Settings.SiteSetting;
+using Whyland.Infrastructure.Persistence.Repositories.Support.Ticket;
+using Whyland.Infrastructure.Persistence.Repositories.Support.TicketDepartment;
+using Whyland.Infrastructure.Persistence.Repositories.Support.TicketTopic;
 
 namespace Whyland.Infrastructure.Persistence.UnitOfWork;
 
@@ -341,6 +344,42 @@ public class UnitOfWork(WhylandDbContext context, NpgsqlDataSource dataSource) :
     /// <summary>Lazily-initialized Dapper repository aggregating sales KPIs, Jalali timelines, course rankings, coupon impact, and payment splits.</summary>
     public ISalesReportQueryRepository SalesReportQueryRepository =>
         _salesReportQueryRepository ??= new SalesReportQueryRepository(dataSource);
+
+    private ITicketDepartmentCommandRepository? _ticketDepartmentCommandRepository;
+
+    /// <summary>Lazily-initialized EF Core repository for support department writes.</summary>
+    public ITicketDepartmentCommandRepository TicketDepartmentCommandRepository =>
+        _ticketDepartmentCommandRepository ??= new TicketDepartmentCommandRepository(context);
+
+    private ITicketDepartmentQueryRepository? _ticketDepartmentQueryRepository;
+
+    /// <summary>Lazily-initialized Dapper repository for support department reads.</summary>
+    public ITicketDepartmentQueryRepository TicketDepartmentQueryRepository =>
+        _ticketDepartmentQueryRepository ??= new TicketDepartmentQueryRepository(dataSource);
+
+    private ITicketTopicCommandRepository? _ticketTopicCommandRepository;
+
+    /// <summary>Lazily-initialized EF Core repository for support topic writes.</summary>
+    public ITicketTopicCommandRepository TicketTopicCommandRepository =>
+        _ticketTopicCommandRepository ??= new TicketTopicCommandRepository(context);
+
+    private ITicketTopicQueryRepository? _ticketTopicQueryRepository;
+
+    /// <summary>Lazily-initialized Dapper repository for support topic reads.</summary>
+    public ITicketTopicQueryRepository TicketTopicQueryRepository =>
+        _ticketTopicQueryRepository ??= new TicketTopicQueryRepository(dataSource);
+
+    private ITicketCommandRepository? _ticketCommandRepository;
+
+    /// <summary>Lazily-initialized EF Core repository for support ticket aggregate writes.</summary>
+    public ITicketCommandRepository TicketCommandRepository =>
+        _ticketCommandRepository ??= new TicketCommandRepository(context);
+
+    private ITicketQueryRepository? _ticketQueryRepository;
+
+    /// <summary>Lazily-initialized Dapper repository for support ticket reads and unread counters.</summary>
+    public ITicketQueryRepository TicketQueryRepository =>
+        _ticketQueryRepository ??= new TicketQueryRepository(dataSource);
     #endregion
 
 

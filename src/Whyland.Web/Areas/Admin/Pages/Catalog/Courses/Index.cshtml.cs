@@ -7,6 +7,7 @@ using Whyland.Application.Features.Admin.Courses.Queries.GetFilterFields;
 using Whyland.Application.Features.Admin.Courses.Queries.GetForDataTable;
 using Whyland.Application.Features.Admin.Courses.Queries.GetFormOptions;
 using Whyland.Application.Features.Admin.EditorImages;
+using Whyland.Application.Features.Admin.Users.Queries.GetOptions;
 using Whyland.Domain.Model.Catalog.Category.Identifiers;
 using Whyland.Domain.Model.Catalog.Course.Enums;
 using Whyland.Domain.Model.Catalog.Course.Identifiers;
@@ -59,6 +60,21 @@ public class CoursesModel(
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetCourseFilterFieldsQuery(), ct);
+
+        return result.IsSuccess
+            ? new JsonResult(new { isSuccess = true, data = result.Data })
+            : StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { isSuccess = false, message = MainMessage(result.Error) });
+    }
+
+    /// <summary>Returns the accounts the «ایجاد شده توسط» / «ویرایش شده توسط» filter fields offer, so the picker is filled from the server instead of failing on a missing handler.</summary>
+    /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The JSON payload, or a failure status.</returns>
+    public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
+    {
+        var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);
 
         return result.IsSuccess
             ? new JsonResult(new { isSuccess = true, data = result.Data })

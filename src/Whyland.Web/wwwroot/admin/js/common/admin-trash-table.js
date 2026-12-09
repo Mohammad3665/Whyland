@@ -68,7 +68,7 @@
       var details = $(
         '<button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-info" title="جزئیات">',
       ).append(
-        '<i class="ki-duotone ki-eye fs-2"><span class="path1"></span><span class="path2"></span></i>',
+        '<i class="ki-duotone ki-eye fs-2"><span class="path1"></span><span class="path2"></span><span class="path3"></span></i>',
       );
       details.on("click", function () {
         openDetails(row);
@@ -96,10 +96,11 @@
     }
 
     function rowDisplayName(row) {
-    return (row && (row.title || row.name || row.code)) || "";
-  }
+      if (cfg.displayName) return cfg.displayName(row);
+      return (row && (row.title || row.name || row.subject || row.code)) || "";
+    }
 
-  function buildRow(row) {
+    function buildRow(row) {
       var tr = $("<tr>");
       tr.append('<td class="dtr-control-col"></td>');
 
@@ -107,7 +108,7 @@
         tr.append(buildCell(cfg.columns[i], row));
 
       tr.append(actionsCell(row));
-      tr.attr("data-id", row.id).data("entity", row);
+      tr.attr("data-id", row.id).data("entity", cfg.mapEntity ? cfg.mapEntity(row) : row);
       return tr[0];
     }
 

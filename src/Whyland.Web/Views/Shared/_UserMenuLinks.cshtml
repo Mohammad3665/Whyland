@@ -41,6 +41,14 @@
     class="flex w-full items-center rounded-lg px-3 py-2 text-sm font-medium text-dark transition-colors hover:bg-gray-50 hover:text-primary">
     پروفایل من
   </a>
+  <a asp-controller="Profile" asp-action="Tickets"
+    class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-dark transition-colors hover:bg-gray-50 hover:text-primary">
+    <span>تیکت‌های پشتیبانی</span>
+    <span data-customer-ticket-badge
+      class="@(Model.AnsweredTicketCount > 0 ? "" : "hidden") inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[11px] font-bold text-white">
+      @Whyland.Web.Common.Formatting.DisplayFormat.Count(Model.AnsweredTicketCount)
+    </span>
+  </a>
   <form method="post" asp-controller="Account" asp-action="Logout">
     @Html.AntiForgeryToken()
     <button type="submit"

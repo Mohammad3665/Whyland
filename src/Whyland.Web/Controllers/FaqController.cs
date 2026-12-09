@@ -19,6 +19,6 @@ public sealed class FaqController(IDispatcher dispatcher) : Controller
         if (result.IsFailure)
             return StatusCode(StatusCodes.Status500InternalServerError);
 
-        return View(new FaqPageViewModel { Faqs = result.Data });
+        return View(new FaqPageViewModel { Faqs = result.Data! });
     }
 }

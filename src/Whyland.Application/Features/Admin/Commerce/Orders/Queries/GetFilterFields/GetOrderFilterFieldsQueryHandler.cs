@@ -29,7 +29,11 @@ public sealed class GetOrderFilterFieldsQueryHandler :
     /// <summary>Computed and bookkeeping properties that must never be offered: they are not columns of the list, and a deleted order never appears in it.</summary>
     private static readonly string[] Hidden =
     [
+        "UserId",
+        "CouponId",
         "IsPending",
+        "CreatedBy",
+        "UpdatedBy",
         "IsDeleted",
         "DeletedAt",
         "DeletedBy",
@@ -47,11 +51,17 @@ public sealed class GetOrderFilterFieldsQueryHandler :
             .Describe(typeof(Order), Labels, Hidden)
             .ToList();
 
+        var insertIndex = Math.Min(1, fields.Count);
+        fields.InsertRange(
+            insertIndex,
+            [
+                new FilterFieldDto("CustomerName", Labels["CustomerName"], "string", FilterFieldCatalog.Text),
+                new FilterFieldDto("CouponCode", Labels["CouponCode"], "string", FilterFieldCatalog.Text),
+                new FilterFieldDto("TrackingNumber", Labels["TrackingNumber"], "string", FilterFieldCatalog.Text),
+            ]);
+
         fields.AddRange(
         [
-            new FilterFieldDto("CustomerName", Labels["CustomerName"], "string", FilterFieldCatalog.Text),
-            new FilterFieldDto("CouponCode", Labels["CouponCode"], "string", FilterFieldCatalog.Text),
-            new FilterFieldDto("TrackingNumber", Labels["TrackingNumber"], "string", FilterFieldCatalog.Text),
             new FilterFieldDto(
                 "PaymentMethod", Labels["PaymentMethod"], "enum", FilterFieldCatalog.List,
                 [.. Enum.GetNames<PaymentMethod>()]),

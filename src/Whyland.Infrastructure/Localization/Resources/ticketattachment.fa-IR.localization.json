@@ -1,0 +1,7 @@
+{
+  "TicketAttachment.FieldRequired": "مشخصات فایل پیوست ناقص است.",
+  "TicketAttachment.FieldTooLong": "نام فایل پیوست بیش از حد طولانی است (حداکثر {Max} کاراکتر).",
+  "TicketAttachment.InvalidSize": "حجم فایل پیوست نامعتبر است.",
+  "TicketAttachment.NotFound": "فایل پیوست مورد نظر یافت نشد.",
+  "TicketAttachment.AccessDenied": "شما اجازه دانلود این فایل پیوست را ندارید."
+}

@@ -37,7 +37,7 @@ public sealed class GetCategoryFilterFieldsQueryHandler :
         ["ParentId"] = "شناسه والد",
         ["ParentName"] = "نام والد",
         ["Depth"] = "سطح درخت",
-        ["IsActive"] = "وضعیت فعال",
+        ["IsActive"] = "وضعیت",
         ["CreatedAt"] = "تاریخ ایجاد",
         ["CreatedBy"] = "ایجاد شده توسط",
         ["UpdatedAt"] = "تاریخ آخرین ویرایش",
@@ -50,7 +50,7 @@ public sealed class GetCategoryFilterFieldsQueryHandler :
     /// <summary>The columns the listing computes from the joined parent rows instead of reading them from the category itself, so reflection over the entity cannot see them.</summary>
     /// <summary>The soft-delete columns are never offered by the live listing: a deleted row does not reach it, and a live one has all three empty, so a filter on them could only ever return everything or nothing.</summary>
     private static readonly HashSet<string> SoftDeleteFields =
-        new(StringComparer.OrdinalIgnoreCase) { "IsDeleted", "DeletedAt", "DeletedBy" };
+        new(StringComparer.OrdinalIgnoreCase) { "Id", "ParentId", "IsDeleted", "DeletedAt", "DeletedBy" };
 
     private static readonly FilterFieldDto[] Computed =
     [

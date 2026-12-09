@@ -39,7 +39,7 @@ public sealed class GetBlogCategoryFilterFieldsQueryHandler :
         ["ParentName"] = "نام والد",
         ["Depth"] = "سطح درخت",
         ["PostCount"] = "تعداد مقاله‌ها",
-        ["IsActive"] = "وضعیت فعال",
+        ["IsActive"] = "وضعیت",
         ["CreatedAt"] = "تاریخ ایجاد",
         ["CreatedBy"] = "ایجاد شده توسط",
         ["UpdatedAt"] = "تاریخ آخرین ویرایش",
@@ -52,7 +52,7 @@ public sealed class GetBlogCategoryFilterFieldsQueryHandler :
     /// <summary>The columns the listing computes from the tree walk and the post table instead of reading them from the category itself, so reflection over the entity cannot see them.</summary>
     /// <summary>The soft-delete columns are never offered by the live listing: a deleted row does not reach it, and a live one has all three empty.</summary>
     private static readonly HashSet<string> SoftDeleteFields =
-        new(StringComparer.OrdinalIgnoreCase) { "IsDeleted", "DeletedAt", "DeletedBy" };
+        new(StringComparer.OrdinalIgnoreCase) { "Id", "ParentId", "IsDeleted", "DeletedAt", "DeletedBy" };
 
     private static readonly FilterFieldDto[] Computed =
     [

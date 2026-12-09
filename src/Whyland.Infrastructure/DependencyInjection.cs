@@ -83,12 +83,15 @@ public static class DependencyInjection
             configuration.GetSection(EpisodeVideoOptions.SectionName));
         services.Configure<EpisodeAttachmentOptions>(
             configuration.GetSection(EpisodeAttachmentOptions.SectionName));
+        services.Configure<SupportOptions>(
+            configuration.GetSection(SupportOptions.SectionName));
 
         // The share of a video that counts as a finished episode is configuration driven.
         services.Configure<LearningOptions>(
             configuration.GetSection(LearningOptions.SectionName));
         services.AddSingleton<IVideoStorageService, LocalVideoStorageService>();
         services.AddSingleton<IAttachmentStorageService, LocalAttachmentStorageService>();
+        services.AddSingleton<ITicketAttachmentStorageService, LocalTicketAttachmentStorageService>();
 
         // Slow-call tracking wraps every IHttpClientFactory client (SMS, ZarinPal, external video
         // metadata and provider avatar downloads) so threshold warnings and metrics cover all outbound calls.

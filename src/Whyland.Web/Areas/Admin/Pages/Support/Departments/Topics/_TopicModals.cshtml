@@ -1,0 +1,90 @@
+<!--begin::Create / Edit Topic Modal-->
+<div class="modal fade" id="kt_modal_topic" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-550px">
+        <div class="modal-content rounded">
+            <div class="modal-header pb-0 border-0 justify-content-end">
+                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                    <i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i>
+                </div>
+            </div>
+            <div class="modal-body scroll-y px-10 px-lg-15 pt-0 pb-12">
+                <div class="mb-8 text-center">
+                    <h2 class="fw-bold mb-2" id="topicModalTitle">افزودن موضوع</h2>
+                    <div class="text-muted fw-semibold fs-6">عنوان و اولویت پیش‌فرض موضوع را مشخص کنید</div>
+                </div>
+
+                <div class="fv-row mb-6">
+                    <label class="required fs-6 fw-semibold mb-2" for="topicTitle">عنوان موضوع</label>
+                    <input type="text" id="topicTitle" maxlength="150" class="form-control form-control-solid" placeholder="مثلاً پرداخت موفق اما دوره فعال نشده" />
+                </div>
+                <div class="fv-row mb-6">
+                    <label class="required fs-6 fw-semibold mb-2" for="topicPriority">اولویت پیش‌فرض تیکت</label>
+                    <select id="topicPriority" class="form-select form-select-solid">
+                        <option value="1">کم</option>
+                        <option value="2" selected>عادی</option>
+                        <option value="3">فوری</option>
+                    </select>
+                    <div class="form-text text-muted">کاربر این مقدار را انتخاب نمی‌کند؛ تیکت ثبت‌شده با این موضوع، این اولویت را می‌گیرد.</div>
+                </div>
+                <div class="row g-5 mb-6">
+                    <div class="col-sm-6">
+                        <label class="required fs-6 fw-semibold mb-2" for="topicDisplayOrder">ترتیب نمایش</label>
+                        <input type="number" id="topicDisplayOrder" min="0" value="1" class="form-control form-control-solid" />
+                    </div>
+                    <div class="col-sm-6 d-flex align-items-end pb-2">
+                        <label class="form-check form-switch form-check-custom form-check-solid">
+                            <input class="form-check-input" type="checkbox" id="topicIsActive" checked />
+                            <span class="form-check-label fw-semibold text-gray-700 ms-3">فعال</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end pt-4">
+                    <button type="button" class="btn btn-light me-3" data-bs-dismiss="modal">انصراف</button>
+                    <button type="button" id="topicSubmitBtn" class="btn btn-primary" onclick="topicPage.submit()">
+                        <span class="indicator-label">ذخیره</span>
+                        <span class="indicator-progress">در حال ذخیره... <span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Create / Edit Topic Modal-->
+
+<!--begin::Delete Topic Confirmation Modal-->
+<div class="modal fade" id="kt_modal_topic_delete" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-450px">
+        <div class="modal-content rounded">
+
+            <div class="modal-header pb-0 border-0 justify-content-end">
+                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                    <i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i>
+                </div>
+            </div>
+
+            <div class="modal-body px-10 pt-4 pb-12 text-center">
+                <i class="ki-duotone ki-trash fs-5x text-danger mb-5">
+                    <span class="path1"></span><span class="path2"></span>
+                    <span class="path3"></span><span class="path4"></span>
+                    <span class="path5"></span>
+                </i>
+                <h2 class="fw-bold mb-3">حذف موضوع</h2>
+                <div class="text-muted fw-semibold fs-6 mb-8">
+                    آیا از حذف موضوع «<span id="deleteTopicTitle" class="fw-bold text-gray-800"></span>» اطمینان دارید؟
+                </div>
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">انصراف</button>
+                    <button type="button" id="topicDeleteConfirmBtn" class="btn btn-danger" onclick="topicPage.confirmDelete()">
+                        <span class="indicator-label">بله، حذف شود</span>
+                        <span class="indicator-progress">
+                            در حال حذف...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Delete Topic Confirmation Modal-->

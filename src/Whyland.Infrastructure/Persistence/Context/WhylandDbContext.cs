@@ -76,12 +76,26 @@ public class WhylandDbContext(DbContextOptions<WhylandDbContext> options)
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     /// <summary>Standalone FAQ items shown in the general-purpose FAQ section.</summary>
     public DbSet<Faq> Faqs => Set<Faq>();
+    /// <summary>Support units organizing topics and tickets.</summary>
+    public DbSet<TicketDepartment> TicketDepartments => Set<TicketDepartment>();
+    /// <summary>Dynamic issue topics belonging to support departments, carrying default priorities.</summary>
+    public DbSet<TicketTopic> TicketTopics => Set<TicketTopic>();
+    /// <summary>Support ticket aggregate roots.</summary>
+    public DbSet<Ticket> Tickets => Set<Ticket>();
+    /// <summary>Conversation replies and system timeline notices inside support tickets.</summary>
+    public DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();
+    /// <summary>Protected file attachments uploaded on support ticket messages.</summary>
+    public DbSet<TicketAttachment> TicketAttachments => Set<TicketAttachment>();
 
     /// <summary>Composes entity mappings from the configuration classes in this assembly and applies the global soft-delete query filter to every ISoftDeletable entity type.</summary>
     /// <param name="modelBuilder">The model builder used to shape the persistence model.</param>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.HasSequence<long>("TicketNumbers", SchemaConstants.Support)
+            .StartsAt(1000)
+            .IncrementsBy(1);
 
         // All table, property, key, index and relation mapping comes from the
         // configuration classes in this assembly.

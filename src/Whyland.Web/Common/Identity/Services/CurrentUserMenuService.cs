@@ -23,6 +23,8 @@ public sealed class CurrentUserMenuService(IUnitOfWork unitOfWork)
         if (account is null)
             return null;
 
+        var answeredTickets = await unitOfWork.TicketQueryRepository.CountAwaitingCustomerAsync(userId, ct);
+
         // The same key the area policy is pinned to: showing the entry when the gate would refuse it
         // is worse than hiding it, so the rule lives here once rather than in each markup.
         return new CurrentUserMenu(
@@ -30,7 +32,8 @@ public sealed class CurrentUserMenuService(IUnitOfWork unitOfWork)
             PhoneNumber: account.PhoneNumber,
             // The column stores a path inside the storage root; the menu needs the URL it is served at.
             AvatarUrl: ProfileImageStore.ToPublicUrl(account.Avatar),
-            CanOpenAdminPanel: user.HasClaim(CustomClaimTypes.Permissions, Permissions.Dashboard.View));
+            CanOpenAdminPanel: user.HasClaim(CustomClaimTypes.Permissions, Permissions.Dashboard.View),
+            AnsweredTicketCount: answeredTickets);
     }
 }
 
@@ -39,8 +42,10 @@ public sealed class CurrentUserMenuService(IUnitOfWork unitOfWork)
 /// <param name="PhoneNumber">The number the account signs in with; null when it has none.</param>
 /// <param name="AvatarUrl">Avatar path/URL; null means the menu shows the fallback icon.</param>
 /// <param name="CanOpenAdminPanel">True when the cookie carries the key the admin area requires.</param>
+/// <param name="AnsweredTicketCount">Count of support tickets currently answered by staff and awaiting customer review.</param>
 public sealed record CurrentUserMenu(
     string FullName,
     string? PhoneNumber,
     string? AvatarUrl,
-    bool CanOpenAdminPanel);
+    bool CanOpenAdminPanel,
+    int AnsweredTicketCount = 0);

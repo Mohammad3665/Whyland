@@ -26,6 +26,9 @@ using Whyland.Domain.Model.Content.Faq.Repositories;
 using Whyland.Domain.Model.Content.Search.Repositories;
 using Whyland.Domain.Model.Dashboard.Repositories;
 using Whyland.Domain.Model.Settings.SiteSetting.Repositories;
+using Whyland.Domain.Model.Support.Ticket.Repositories;
+using Whyland.Domain.Model.Support.TicketDepartment.Repositories;
+using Whyland.Domain.Model.Support.TicketTopic.Repositories;
 
 namespace Whyland.Application.Common.Abstractions.UnitOfWork;
 
@@ -183,6 +186,24 @@ public interface IUnitOfWork : IAsyncDisposable
 
     /// <summary>Read-side repository supplying date-filtered financial, course, coupon, and payment analytics for the admin sales report.</summary>
     ISalesReportQueryRepository SalesReportQueryRepository { get; }
+
+    /// <summary>Write-side EF Core repository for support departments.</summary>
+    ITicketDepartmentCommandRepository TicketDepartmentCommandRepository { get; }
+
+    /// <summary>Read-side Dapper repository for support departments and active department/topic trees.</summary>
+    ITicketDepartmentQueryRepository TicketDepartmentQueryRepository { get; }
+
+    /// <summary>Write-side EF Core repository for support topics.</summary>
+    ITicketTopicCommandRepository TicketTopicCommandRepository { get; }
+
+    /// <summary>Read-side Dapper repository for support topics.</summary>
+    ITicketTopicQueryRepository TicketTopicQueryRepository { get; }
+
+    /// <summary>Write-side EF Core repository for support ticket aggregates and appended messages.</summary>
+    ITicketCommandRepository TicketCommandRepository { get; }
+
+    /// <summary>Read-side Dapper repository for customer and admin support ticket views and unread counters.</summary>
+    ITicketQueryRepository TicketQueryRepository { get; }
 
     #endregion
 

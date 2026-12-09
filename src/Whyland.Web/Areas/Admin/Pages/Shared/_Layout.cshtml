@@ -158,6 +158,9 @@
 	<script src="~/admin/js/common/persian-digits.js" asp-append-version="true"></script>
 	<script src="~/admin/js/common/jalali-datepicker.js" asp-append-version="true"></script>
 	<script src="~/admin/js/common/admin-search.js" asp-append-version="true"></script>
+	<span hidden data-support-authenticated="1" data-support-hub-url="@Url.Content("~/hubs/support?role=staff")"></span>
+	<script src="~/js/lib/signalr.min.js" asp-append-version="true"></script>
+	<script src="~/js/support-realtime.js" asp-append-version="true"></script>
 	<!--end::Global Javascript Bundle-->
 	<!--end::Javascript-->
 	@await RenderSectionAsync("Scripts", required: false)

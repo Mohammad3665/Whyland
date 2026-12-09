@@ -4910,5 +4910,192 @@
       "ParentKey": "cmt-21",
       "Body": "دقیقاً همین‌طور است سپهر جان؛ تفاوت رفتار پایگاه‌داده واقعی با محیط شبیه‌سازی در تست‌ها غیرقابل چشم‌پوشی است."
     }
+  ],
+  "Tickets": [
+    {
+      "Key": "tk-01",
+      "UserKey": "user-02",
+      "DepartmentTitle": "پشتیبانی فنی",
+      "TopicTitle": "مشکل در پخش ویدیو یا دانلود پیوست",
+      "Subject": "ویدیوی جلسه سوم دوره معماری نرم‌افزار پخش نمی‌شود",
+      "Priority": "High",
+      "Status": "Answered",
+      "CreatedDaysAgo": 12,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ در جلسه سوم بخش Clean Architecture ویدیو تا ثانیه ۱۲ پخش می‌شود و بعد متوقف می‌شود. مرورگر کروم است."
+        },
+        {
+          "IsStaff": true,
+          "AuthorKey": "user-18",
+          "Body": "سلام و وقت بخیر. لینک ویدیو بازتولید شد و مشکل از نسخه کش‌شده مرورگر بود. لطفاً کش مرورگر را پاک کنید و یک‌بار دیگر امتحان کنید.",
+          "HoursAfterPrevious": 5
+        }
+      ]
+    },
+    {
+      "Key": "tk-02",
+      "UserKey": "user-04",
+      "DepartmentTitle": "امور مالی و پرداخت",
+      "TopicTitle": "پرداخت موفق اما دوره فعال نشده",
+      "Subject": "پرداخت انجام شد ولی دوره پایتون فعال نشد",
+      "Priority": "High",
+      "Status": "CustomerReplied",
+      "CreatedDaysAgo": 9,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ مبلغ دوره پایتون را از درگاه پرداخت کردم و پیام موفقیت گرفتم، اما دوره در پنل من فعال نشده است."
+        },
+        {
+          "IsStaff": true,
+          "AuthorKey": "user-19",
+          "Body": "سلام. تراکنش شما تأیید شد و دسترسی دوره فعال شد. لطفاً صفحه دوره‌های من را یک‌بار تازه‌سازی کنید.",
+          "HoursAfterPrevious": 3
+        },
+        {
+          "IsStaff": false,
+          "Body": "ممنون، دسترسی فعال شد. فقط فاکتور خرید هم برایم صادر می‌شود؟",
+          "HoursAfterPrevious": 26
+        }
+      ]
+    },
+    {
+      "Key": "tk-03",
+      "UserKey": "user-06",
+      "DepartmentTitle": "حساب کاربری",
+      "TopicTitle": "مشکل در ورود یا دریافت کد تأیید",
+      "Subject": "کد تأیید پیامکی به شماره من ارسال نمی‌شود",
+      "Priority": "High",
+      "Status": "Open",
+      "CreatedDaysAgo": 2,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ هنگام ورود هیچ پیامکی دریافت نمی‌کنم. شماره من 09121104506 است و پیام‌های تبلیغاتی را هم مسدود نکرده‌ام."
+        }
+      ]
+    },
+    {
+      "Key": "tk-04",
+      "UserKey": "user-08",
+      "DepartmentTitle": "پشتیبانی فنی",
+      "TopicTitle": "خطا در عملکرد صفحات سایت",
+      "Subject": "خطای ۵۰۰ در صفحه سبد خرید",
+      "Status": "Closed",
+      "CreatedDaysAgo": 20,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ وقتی روی سبد خرید کلیک می‌کنم صفحه خطای ۵۰۰ می‌دهد. این مشکل از دیروز شروع شده است."
+        },
+        {
+          "IsStaff": true,
+          "AuthorKey": "user-18",
+          "Body": "سلام. خطا را بررسی کردیم؛ مشکل از یک کوکی قدیمی بود. لطفاً کوکی‌های سایت را پاک کنید.",
+          "HoursAfterPrevious": 4
+        },
+        {
+          "IsStaff": false,
+          "Body": "کوکی‌ها را پاک کردم؛ الان صفحه درست باز می‌شود. ممنون.",
+          "HoursAfterPrevious": 20
+        },
+        {
+          "IsStaff": true,
+          "AuthorKey": "user-18",
+          "Body": "خوشحالیم که مشکل حل شد. این تیکت را می‌بندیم؛ در صورت نیاز دوباره پیام بدهید.",
+          "HoursAfterPrevious": 2
+        }
+      ]
+    },
+    {
+      "Key": "tk-05",
+      "UserKey": "user-10",
+      "DepartmentTitle": "امور مالی و پرداخت",
+      "TopicTitle": "درخواست یا سؤال درباره فاکتور",
+      "Subject": "درخواست فاکتور رسمی برای خرید دوره SQL",
+      "Status": "Answered",
+      "CreatedDaysAgo": 6,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ برای خرید دوره PostgreSQL فاکتور رسمی با مهر و امضا لازم دارم. امکان صدور وجود دارد؟"
+        },
+        {
+          "IsStaff": true,
+          "AuthorKey": "user-21",
+          "Body": "سلام. بله، فاکتور رسمی صادر می‌شود. لطفاً نام شرکت و کد اقتصادی را همین‌جا ارسال کنید.",
+          "HoursAfterPrevious": 7
+        }
+      ]
+    },
+    {
+      "Key": "tk-06",
+      "UserKey": "user-12",
+      "DepartmentTitle": "پشتیبانی فنی",
+      "TopicTitle": "سؤال فنی عمومی",
+      "Subject": "پیش‌نیاز دوره Docker چیست؟",
+      "Status": "Closed",
+      "CreatedDaysAgo": 30,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ برای شرکت در دوره Docker باید با لینوکس آشنا باشم؟"
+        },
+        {
+          "IsStaff": true,
+          "AuthorKey": "user-18",
+          "Body": "سلام. آشنایی مقدماتی با خط فرمان کافی است؛ مفاهیم پایه لینوکس در جلسه اول مرور می‌شود.",
+          "HoursAfterPrevious": 9
+        },
+        {
+          "IsStaff": false,
+          "Body": "ممنون از پاسخ؛ ثبت‌نام کردم.",
+          "HoursAfterPrevious": 30
+        }
+      ]
+    },
+    {
+      "Key": "tk-07",
+      "UserKey": "user-14",
+      "DepartmentTitle": "حساب کاربری",
+      "TopicTitle": "ویرایش اطلاعات حساب کاربری",
+      "Subject": "تغییر شماره موبایل حساب کاربری",
+      "Status": "CustomerReplied",
+      "CreatedDaysAgo": 4,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ شماره موبایلم عوض شده و می‌خواهم شماره حساب را به 09131104514 تغییر دهم."
+        },
+        {
+          "IsStaff": true,
+          "AuthorKey": "user-19",
+          "Body": "سلام. برای امنیت حساب، شماره جدید را از مسیر پروفایل ثبت کنید تا کد تأیید به همان شماره ارسال شود.",
+          "HoursAfterPrevious": 6
+        },
+        {
+          "IsStaff": false,
+          "Body": "از مسیر پروفایل امتحان کردم ولی پیام «شماره تکراری است» می‌گیرم.",
+          "HoursAfterPrevious": 18
+        }
+      ]
+    },
+    {
+      "Key": "tk-08",
+      "UserKey": "user-16",
+      "DepartmentTitle": "امور مالی و پرداخت",
+      "TopicTitle": "مشکل در درگاه پرداخت یا کد تخفیف",
+      "Subject": "کد تخفیف YALDA30 اعمال نمی‌شود",
+      "Status": "Open",
+      "CreatedDaysAgo": 1,
+      "Messages": [
+        {
+          "IsStaff": false,
+          "Body": "سلام؛ کد تخفیف YALDA30 را وارد می‌کنم ولی پیام «کد نامعتبر است» نمایش داده می‌شود. کد هنوز معتبر است؟"
+        }
+      ]
+    }
   ]
 }

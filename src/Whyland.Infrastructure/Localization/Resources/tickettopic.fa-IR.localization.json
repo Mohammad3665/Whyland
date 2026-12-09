@@ -1,0 +1,18 @@
+{
+  "TicketTopic.FieldRequired": "فیلد {Field} الزامی است.",
+  "TicketTopic.FieldTooLong": "فیلد {Field} نمی‌تواند بیشتر از {Max} کاراکتر باشد.",
+  "TicketTopic.GreaterThanOrEqualToZero": "مقدار {Field} نمی‌تواند منفی باشد.",
+  "TicketTopic.InvalidPriority": "اولویت انتخاب‌شده برای تاپیک معتبر نیست.",
+  "TicketTopic.DuplicateTitle": "تاپیکی با عنوان «{Title}» در این دپارتمان از قبل وجود دارد.",
+  "TicketTopic.NotFound": "موضوع مورد نظر یافت نشد.",
+  "TicketTopic.InvalidForDepartment": "موضوع انتخاب‌شده غیرفعال است یا به دپارتمان انتخابی تعلق ندارد.",
+  "TicketTopic.HasOpenTickets": "این موضوع دارای تیکت باز است و تا بسته‌شدن آن‌ها قابل حذف نیست.",
+  "TicketTopic.InUse": "این موضوع در سابقه تیکت‌ها استفاده شده و قابل حذف دائمی نیست.",
+  "TicketTopic.CreateFailed": "خطا در ایجاد موضوع، لطفاً مجدداً تلاش کنید.",
+  "TicketTopic.UpdateFailed": "خطا در ویرایش موضوع، لطفاً مجدداً تلاش کنید.",
+  "TicketTopic.ReorderFailed": "خطا در ذخیره ترتیب موضوعات، لطفاً مجدداً تلاش کنید.",
+  "TicketTopic.SoftDeleteFailed": "خطا در حذف موضوع، لطفاً مجدداً تلاش کنید.",
+  "TicketTopic.RestoreFailed": "خطا در بازیابی موضوع، لطفاً مجدداً تلاش کنید.",
+  "TicketTopic.PurgeFailed": "خطا در حذف دائمی موضوع، لطفاً مجدداً تلاش کنید.",
+  "TicketTopic.ListFailed": "خطا در دریافت لیست موضوعات، لطفاً مجدداً تلاش کنید."
+}

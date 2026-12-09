@@ -37,6 +37,7 @@ public static class InfrastructureSeeder
             Permissions.Faqs.View, Permissions.Faqs.Create, Permissions.Faqs.Edit, Permissions.Faqs.Delete,
             Permissions.Comments.View, Permissions.Comments.Delete,
             Permissions.Settings.View, Permissions.Settings.Edit,
+            Permissions.Tickets.View, Permissions.Tickets.Reply, Permissions.Tickets.Delete, Permissions.Tickets.DepartmentManage,
         ],
 
         // Teaches: writes courses and reads the catalogue a course hangs on. Deleting a published
@@ -65,6 +66,7 @@ public static class InfrastructureSeeder
         await SeedRolePermissionsAsync(context);
         await BackfillDefaultRoleAsync(context);
         await SeedSiteSettingsAsync(context);
+        await SeedSupportCatalogAsync(context);
     }
 
     /// <summary>Gives the ordinary-user role to every live account that does not hold it.</summary>
@@ -368,6 +370,11 @@ public static class InfrastructureSeeder
             // Setting
             Created(Permission.Create("مشاهده تنظیمات", Permissions.Settings.View)),
             Created(Permission.Create("ویرایش تنظیمات", Permissions.Settings.Edit)),
+            // Support Ticketing
+            Created(Permission.Create("مشاهده تیکت‌های پشتیبانی", Permissions.Tickets.View)),
+            Created(Permission.Create("پاسخ‌گویی و مدیریت وضعیت تیکت‌ها", Permissions.Tickets.Reply)),
+            Created(Permission.Create("حذف و بازیابی تیکت‌ها", Permissions.Tickets.Delete)),
+            Created(Permission.Create("مدیریت دپارتمان‌ها و موضوعات پشتیبانی", Permissions.Tickets.DepartmentManage)),
             // Dashboard: the AdminPanelAccess policy of the whole admin area is pinned to this key,
             // so without it no account — not even the super admin — can open a single admin page.
             Created(Permission.Create("مشاهده داشبورد", Permissions.Dashboard.View)),
@@ -456,5 +463,51 @@ public static class InfrastructureSeeder
         Created(SiteSetting.Create(SiteSettingKeys.BlogTitle, SiteSettingsSnapshotDto.DefaultBlogTitle, SettingGroup.Home, SettingDataType.String, true, "عنوان بخش آخرین مقالات")),
         Created(SiteSetting.Create(SiteSettingKeys.BlogSubtitle, SiteSettingsSnapshotDto.DefaultBlogSubtitle, SettingGroup.Home, SettingDataType.String, true, "زیرعنوان بخش آخرین مقالات")),
     ];
+
+    /// <summary>Seeds the default support departments and their initial prioritized topics when no departments exist yet.</summary>
+    /// <param name="context">The database context.</param>
+    private static async Task SeedSupportCatalogAsync(WhylandDbContext context)
+    {
+        if (await context.TicketDepartments.IgnoreQueryFilters().AnyAsync())
+            return;
+
+        var technical = Created(TicketDepartment.Create(
+            "پشتیبانی فنی",
+            "مشکلات پخش ویدیو، دانلود فایل‌های پیوست و خطاهای فنی سایت",
+            isActive: true,
+            displayOrder: 1));
+
+        var financial = Created(TicketDepartment.Create(
+            "امور مالی و پرداخت",
+            "پیگیری تراکنش‌های بانکی، فعال‌سازی دوره پس از خرید، کد تخفیف و فاکتور",
+            isActive: true,
+            displayOrder: 2));
+
+        var account = Created(TicketDepartment.Create(
+            "حساب کاربری",
+            "مشکلات ورود، دریافت کد تأیید پیامکی و ویرایش اطلاعات پروفایل",
+            isActive: true,
+            displayOrder: 3));
+
+        await context.TicketDepartments.AddRangeAsync([technical, financial, account]);
+        await context.SaveChangesAsync();
+
+        var topics = new List<TicketTopic>
+        {
+            Created(TicketTopic.Create(technical.Id, "مشکل در پخش ویدیو یا دانلود پیوست", TicketPriority.High, isActive: true, displayOrder: 1)),
+            Created(TicketTopic.Create(technical.Id, "خطا در عملکرد صفحات سایت", TicketPriority.Normal, isActive: true, displayOrder: 2)),
+            Created(TicketTopic.Create(technical.Id, "سؤال فنی عمومی", TicketPriority.Low, isActive: true, displayOrder: 3)),
+
+            Created(TicketTopic.Create(financial.Id, "پرداخت موفق اما دوره فعال نشده", TicketPriority.High, isActive: true, displayOrder: 1)),
+            Created(TicketTopic.Create(financial.Id, "مشکل در درگاه پرداخت یا کد تخفیف", TicketPriority.Normal, isActive: true, displayOrder: 2)),
+            Created(TicketTopic.Create(financial.Id, "درخواست یا سؤال درباره فاکتور", TicketPriority.Low, isActive: true, displayOrder: 3)),
+
+            Created(TicketTopic.Create(account.Id, "مشکل در ورود یا دریافت کد تأیید", TicketPriority.High, isActive: true, displayOrder: 1)),
+            Created(TicketTopic.Create(account.Id, "ویرایش اطلاعات حساب کاربری", TicketPriority.Low, isActive: true, displayOrder: 2)),
+        };
+
+        await context.TicketTopics.AddRangeAsync(topics);
+        await context.SaveChangesAsync();
+    }
     #endregion
 }

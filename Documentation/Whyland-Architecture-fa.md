@@ -19,6 +19,7 @@
   - [۴.۴ کش و سبد خرید](#sec-12)
   - [۴.۵ امنیت](#sec-13)
   - [۴.۶ مشاهده‌پذیری](#sec-14)
+  - [۴.۷ پشتیبانی و SignalR](#sec-45)
 - [۵. کارهای پس‌زمینه](#sec-15)
 - [۶. محدودیت‌های آگاهانه](#sec-16)
 
@@ -92,12 +93,13 @@ Whyland.Sms (مستقل)        Whyland.Sms.Provider (کتابخانه کلای�
 - صفحات مدیریت دو لایه محافظت دارند: سیاست `AdminPanelAccess` (Convention پوشه ناحیه، نیازمند `dashboard.view`) و attribute `[HasPermission]` روی هر صفحه؛ هندلرهای نوشتن نیز `DenyUnlessAsync(<کلید مشخص>)` را صدا می‌زنند.
 - ورودی عمومی در زمان model binding پاک‌سازی می‌شود: متن ساده همه تگ‌ها را از دست می‌دهد و `[RichText]` فقط allowlist ادیتور را نگه می‌دارد. فیلدهای هم‌شکل اعتبارنامه (`password`، `code`، `token` و …) عمداً بازنویسی نمی‌شوند.
 - Claimهای مجوز حداکثر هر یک دقیقه از پایگاه‌داده تازه می‌شوند؛ مجوزی که بعداً داده شود بدون ورود مجدد به نشست فعال می‌رسد.
+- یک SignalR hub احراز هویت‌شده با کوکی روی `/hubs/support` رویدادهای تیکت را به گروه مشتری (`user:{id}`، `ticket:{id}:customer`) و گروه کارشناسان (`support-staff`، `ticket:{id}:staff`) می‌فرستد؛ عضویت در گروه تیکت فقط با مالکیت یا `ticket.view` ممکن است.
 
 <a id="sec-7"></a>
 
 ## ۳. نمای کلی مدل داده
 
-هشت schema پایگاه‌داده، حوزه‌های مرزبندی‌شده را گروه می‌کنند:
+نه schema پایگاه‌داده، حوزه‌های مرزبندی‌شده را گروه می‌کنند:
 
 | Schema | جدول‌ها |
 |---|---|
@@ -109,6 +111,7 @@ Whyland.Sms (مستقل)        Whyland.Sms.Provider (کتابخانه کلای�
 | `interactions` | `Comments`، `FavoriteCourses` |
 | `settings` | `SiteSettings` |
 | `content` | `Faqs` |
+| `support` | `TicketDepartments`، `TicketTopics`، `Tickets`، `TicketMessages`، `TicketAttachments` |
 
 فهرست کامل ستون‌ها و قواعد در [Whyland-Entities-fa.md](Whyland-Entities-fa.md) آمده است.
 
@@ -164,6 +167,17 @@ Redis با یک multiplexer و `abortConnect=false` ثبت می‌شود: کش �
 - OpenTelemetry trace و metric را به collector می‌فرستد؛ instrumentation شامل ASP.NET Core، HttpClient، Npgsql، runtime و مترهای اختصاصی auth/payment است.
 - `/health` (همه بررسی‌ها)، `/health/live` (فقط پروسه)، `/health/ready` (PostgreSQL + پوشه آپلود) و `/metrics` در صورت فعال بودن.
 - آستانه کندی: درخواست ۱۰۰۰ms، هندلر ۵۰۰ms، SQL ۲۵۰ms، HTTP خروجی ۱۰۰۰ms.
+
+<a id="sec-45"></a>
+
+### ۴.۷ پشتیبانی و SignalR
+
+سیستم تیکتینگ یک زیرسیستم کامل است: دپارتمان و موضوع به‌عنوان پیکربندی پویا (موضوع اولویت پیش‌فرض را نگه می‌دارد)، Aggregate `Ticket` با وضعیت‌های `Open`/`Answered`/`CustomerReplied`/`Closed`، پیام‌های تغییرناپذیر و پیوست محافظت‌شده. شماره تیکت از Sequence پایگاه‌داده می‌آید و کلید مسیر `Guid` است.
+
+- سمت مشتری: کنترلر `ProfileController` مسیرهای `profile/tickets`، `profile/tickets/new`، `profile/tickets/{id:guid}`، `/reply`، `/close` را دارد؛ مالکیت تیکت در هندلر خواندن و در متد دامنه چک می‌شود.
+- سمت کارشناس: Razor Pages در `Areas/Admin/Pages/Support` (تیکت‌ها، جزئیات، دپارتمان‌ها و موضوعات و سطل زباله) با مجوزهای `ticket.view`، `ticket.reply`، `ticket.delete` و `ticket.department.manage`.
+- اعلان زنده: پس از commit و از طریق `ITicketNotifier` → `SignalRTicketNotifier`؛ خطای transport لاگ می‌شود و نتیجه تجاری را خراب نمی‌کند.
+- فایل پیوست از `IAttachmentStorageService` و فقط از `/media/support/{attachmentId}` پس از مجوز سرو می‌شود؛ سقف حجم و تعداد از `SupportOptions` می‌آید.
 
 <a id="sec-15"></a>
 

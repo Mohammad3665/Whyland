@@ -12,8 +12,14 @@ public sealed class RateLimitingOptions
     /// <summary>Ceiling for playback and download requests, which are per-object but easy to loop.</summary>
     public RateLimitPolicyOptions Media { get; set; } = new() { PermitLimit = 120, WindowSeconds = 60 };
 
- /// <summary>Ceiling for coupon attempts at checkout, so a code cannot be discovered by guessing.</summary>
+    /// <summary>Ceiling for coupon attempts at checkout, so a code cannot be discovered by guessing.</summary>
     public RateLimitPolicyOptions Coupon { get; set; } = new() { PermitLimit = 20, WindowSeconds = 60 };
+
+    /// <summary>Ceiling for opening new support tickets (default: 5 tickets per hour per user).</summary>
+    public RateLimitPolicyOptions TicketCreate { get; set; } = new() { PermitLimit = 5, WindowSeconds = 3600 };
+
+    /// <summary>Ceiling for sending replies on support tickets (default: 20 replies per minute per user).</summary>
+    public RateLimitPolicyOptions TicketReply { get; set; } = new() { PermitLimit = 20, WindowSeconds = 60 };
 }
 
 /// <summary>One fixed-window limit: how many requests, over how many seconds.</summary>

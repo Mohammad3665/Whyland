@@ -1,0 +1,119 @@
+@page
+@using Whyland.Web.Areas.Admin.Models
+@model Whyland.Web.Areas.Admin.Pages.Support.Tickets.SupportTicketsModel
+@{
+    ViewData["Title"] = "صندوق تیکت‌های پشتیبانی";
+    ViewData["Breadcrumbs"] = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem { Title = "پنل مدیریت", Url = Url.Page("/Home/Index"), IsActive = false },
+        new BreadcrumbItem { Title = "پشتیبانی", Url = null, IsActive = false },
+        new BreadcrumbItem { Title = "صندوق تیکت‌ها", Url = null, IsActive = true }
+    };
+}
+
+@Html.AntiForgeryToken()
+<input type="hidden" id="canDeleteTickets" value="@(Model.CanDelete ? "1" : "0")" />
+@* The table script builds the details link of each row, so the route it prefixes comes from routing here. *@
+<span id="supportTicketRoutes" hidden
+      data-details-url-prefix="@Url.Page("/Support/Tickets/Details", new { area = "Admin", id = Guid.Empty })!.Replace(Guid.Empty.ToString(), string.Empty, StringComparison.Ordinal)"></span>
+
+@section Styles {
+    <link rel="stylesheet" href="~/admin/assets/plugins/custom/datatables/datatables.bundle.css" type="text/css" />
+}
+
+@section ToolbarActions {
+    @if (Model.CanDelete)
+    {
+        <a asp-page="/Support/Tickets/Trash" class="btn btn-sm fw-bold btn-light-danger">
+            <i class="ki-duotone ki-trash fs-4 me-1"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></i>
+            سطل آشغال
+        </a>
+    }
+}
+
+<div class="card card-flush">
+    <div class="card-header align-items-center py-5 flex-wrap gap-3">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <label class="fs-7 fw-semibold text-muted" for="filterField">فیلتر روی:</label>
+            <select id="filterField" class="form-select form-select-solid w-175px"></select>
+            <select id="filterOperator" class="form-select form-select-solid w-150px" dir="ltr"></select>
+            <div id="filterValueWrap" class="d-flex align-items-center"></div>
+            <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary" title="افزودن فیلتر" onclick="addFilterCondition()">
+                <i class="ki-duotone ki-plus fs-2"><span class="path1"></span><span class="path2"></span></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-light" onclick="clearFilterConditions()">پاک کردن فیلترها</button>
+        </div>
+
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-primary active js-quick-status" data-status="" data-active-class="btn-primary" data-inactive-class="btn-light-primary">همه</button>
+            <button type="button" class="btn btn-sm btn-light-warning js-quick-status" data-status="Open" data-active-class="btn-warning" data-inactive-class="btn-light-warning">جدید</button>
+            <button type="button" class="btn btn-sm btn-light-danger js-quick-status" data-status="CustomerReplied" data-active-class="btn-danger" data-inactive-class="btn-light-danger">پاسخ کاربر</button>
+            <button type="button" class="btn btn-sm btn-light-success js-quick-status" data-status="Answered" data-active-class="btn-success" data-inactive-class="btn-light-success">پاسخ داده‌شده</button>
+            <button type="button" class="btn btn-sm btn-light-dark js-quick-status" data-status="Closed" data-active-class="btn-dark" data-inactive-class="btn-light-dark">بسته شده</button>
+        </div>
+    </div>
+
+    <div id="filterChips" class="d-flex flex-wrap gap-2 px-5 pb-3"></div>
+
+    <div class="card-body pt-0">
+        <table id="kt_support_tickets_table" class="table table-striped table-row-bordered gy-5 gs-7 align-middle">
+            <thead>
+                <tr class="fw-semibold fs-6 text-gray-800 text-start">
+                    <th class="text-start">شماره</th>
+                    <th class="text-start">عنوان تیکت</th>
+                    <th class="text-start" style="width:22%;">کاربر</th>
+                    <th class="text-start">واحد / موضوع</th>
+                    <th class="text-center">اولویت</th>
+                    <th class="text-center">وضعیت</th>
+                    <th class="text-start text-nowrap" style="width:1%;">آخرین فعالیت</th>
+                    <th class="text-end">عملیات</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!--begin::Delete Confirmation Modal-->
+<div class="modal fade" id="kt_modal_ticket_delete" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-450px">
+        <div class="modal-content rounded">
+
+            <div class="modal-header pb-0 border-0 justify-content-end">
+                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
+                    <i class="ki-duotone ki-cross fs-1"><span class="path1"></span><span class="path2"></span></i>
+                </div>
+            </div>
+
+            <div class="modal-body px-10 pt-4 pb-12 text-center">
+                <i class="ki-duotone ki-trash fs-5x text-danger mb-5">
+                    <span class="path1"></span><span class="path2"></span>
+                    <span class="path3"></span><span class="path4"></span>
+                    <span class="path5"></span>
+                </i>
+                <h2 class="fw-bold mb-3">حذف تیکت</h2>
+                <div class="text-muted fw-semibold fs-6 mb-8">
+                    آیا از حذف تیکت «<span id="deleteTicketLabel" class="fw-bold text-gray-800"></span>» اطمینان دارید؟
+                </div>
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">انصراف</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteTicketBtn">
+                        <span class="indicator-label">بله، حذف شود</span>
+                        <span class="indicator-progress">
+                            در حال حذف...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!--end::Delete Confirmation Modal-->
+
+@section Scripts {
+    <script src="~/admin/assets/plugins/custom/datatables/datatables.bundle.js"></script>
+    <script src="~/admin/js/common/admin-crud.js"></script>
+    <script src="~/admin/js/common/admin-table.js"></script>
+    <script src="~/admin/js/support-tickets.js" asp-append-version="true"></script>
+}

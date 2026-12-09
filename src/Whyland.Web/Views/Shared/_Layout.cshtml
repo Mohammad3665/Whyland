@@ -387,6 +387,12 @@
   <!-- #region Entry JavaScript Module -->
   <script type="module" src="~/public/src/js/main.js" asp-append-version="true"></script>
   <script src="~/public/src/js/public-search.js" asp-append-version="true"></script>
+  @if (userMenu is not null)
+  {
+    <span hidden data-support-authenticated="1" data-support-hub-url="/hubs/support"></span>
+    <script src="~/js/lib/signalr.min.js" asp-append-version="true"></script>
+    <script src="~/js/support-realtime.js" asp-append-version="true"></script>
+  }
   <!-- endregion -->
 
   @await RenderSectionAsync("Scripts", required: false)

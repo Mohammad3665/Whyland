@@ -281,6 +281,10 @@ dotnet ef <command> --project src/Whyland.Infrastructure --startup-project src/W
 |---|---|
 | ![Course Details](screenshots/public/course.png) | ![Profile](screenshots/public/profile.png) |
 
+### Support Tickets | تیکت‌های پشتیبانی
+
+![Support Ticket](screenshots/public/profile-tickets.png)
+
 ---
 
 ### Admin Panel | پنل مدیریت
@@ -296,6 +300,10 @@ dotnet ef <command> --project src/Whyland.Infrastructure --startup-project src/W
 | Payments Management | Sales Report |
 |---|---|
 | ![Admin Payments](screenshots/admin/admin-payments.png) | ![Sales Report](screenshots/admin/admin-sales-report.png) |
+
+| Support Tickets | Ticket Details |
+|---|---|
+| ![Admin Tickets](screenshots/admin/admin-profile-tickets.png) | ![Ticket Details](screenshots/admin/admin-profile-ticket-details.png) |
 
 ---
 

@@ -26,8 +26,11 @@ public sealed class GetPaymentFilterFieldsQueryHandler :
     /// <summary>Properties that must never be offered: the gateway handle resolves a callback, so it is not a column an operator browses rows by.</summary>
     private static readonly string[] Hidden =
     [
+        "Id",
         "Authority",
         "IsPending",
+        "CreatedBy",
+        "UpdatedBy",
         "UpdatedAt",
     ];
 
@@ -43,9 +46,9 @@ public sealed class GetPaymentFilterFieldsQueryHandler :
             .Describe(typeof(Payment), Labels, Hidden)
             .ToList();
 
+        fields.Insert(0, new FilterFieldDto("CustomerName", Labels["CustomerName"], "string", FilterFieldCatalog.Text));
         fields.AddRange(
         [
-            new FilterFieldDto("CustomerName", Labels["CustomerName"], "string", FilterFieldCatalog.Text),
             new FilterFieldDto("OrderTotalAmount", Labels["OrderTotalAmount"], "number", FilterFieldCatalog.Range),
             new FilterFieldDto("OrderCreatedAt", Labels["OrderCreatedAt"], "date", FilterFieldCatalog.Range),
             new FilterFieldDto(

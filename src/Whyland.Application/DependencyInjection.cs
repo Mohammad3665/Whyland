@@ -44,6 +44,9 @@ public static class DependencyInjection
         // Sweeps unpaid orders past their expiration deadline and frees their coupon reservations.
         services.AddScoped<PendingOrderExpirationProcessor>();
 
+        // Coordinates multi-file protected uploads and rollback cleanup for support ticket messages.
+        services.AddScoped<Features.Support.TicketAttachmentBatchStore>();
+
         return services;
     }
 }

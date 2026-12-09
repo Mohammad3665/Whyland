@@ -6,6 +6,8 @@ using Whyland.Domain.Model.Commerce.Invoice.ValueObjects;
 using Whyland.Domain.Model.Commerce.Order.ValueObjects;
 using Whyland.Domain.Model.Interactions.Comment.Entities;
 using Whyland.Domain.Model.Interactions.Comment.Identifiers;
+using Whyland.Domain.Model.Support.Ticket.Entities;
+using Whyland.Domain.Model.Support.Ticket.Enums;
 using Whyland.Infrastructure.Persistence.Seeders.Models;
 using Whyland.Shared.Constants;
 
@@ -100,6 +102,7 @@ public static class SampleDataSeeder
         await SeedUserEpisodeProgressesAsync(context, seedData.UserEpisodeProgresses, usersByKey, episodesByKey, utcNow, ct);
         await SeedFavoriteCoursesAsync(context, seedData.FavoriteCourses, usersByKey, coursesByKey, ct);
         await SeedCommentsAsync(context, seedData.Comments, usersByKey, coursesByKey, blogPostsByKey, ct);
+        await SeedTicketsAsync(context, seedData.Tickets, usersByKey, utcNow, ct);
 
         logger.LogInformation("Completed JSON sample data seeding successfully.");
     }
@@ -1177,6 +1180,102 @@ public static class SampleDataSeeder
             },
             nameof(Comment),
             ct);
+    }
+
+    /// <summary>Seeds support tickets with their conversation threads. Departments and topics are owned by the infrastructure seeder, so each ticket names the ones it belongs to and is placed by that name.</summary>
+    /// <param name="context">The database context.</param>
+    /// <param name="items">Ticket seed definitions.</param>
+    /// <param name="usersByKey">Previously resolved users keyed by symbolic key; they author the customer and staff replies.</param>
+    /// <param name="utcNow">Current UTC baseline for ticket timestamps.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    private static async Task SeedTicketsAsync(
+        WhylandDbContext context,
+        IReadOnlyList<SeedTicketModel> items,
+        IReadOnlyDictionary<string, User> usersByKey,
+        DateTime utcNow,
+        CancellationToken ct)
+    {
+        if (items.Count == 0)
+            return;
+
+        var departments = await context.TicketDepartments
+            .ToDictionaryAsync(d => d.Name, StringComparer.Ordinal, ct);
+        var topics = await context.TicketTopics.ToListAsync(ct);
+
+        var subjects = items.Select(t => t.Subject.Trim()).ToHashSet(StringComparer.Ordinal);
+        var existing = await context.Tickets
+            .Where(t => subjects.Contains(t.Subject))
+            .Select(t => new { t.UserId, t.Subject })
+            .ToListAsync(ct);
+        var existingPairs = existing
+            .Select(x => (x.UserId, x.Subject))
+            .ToHashSet();
+
+        var changed = false;
+
+        foreach (var item in items)
+        {
+            var subject = item.Subject.Trim();
+            var userId = usersByKey[item.UserKey].Id;
+
+            if (!existingPairs.Add((userId, subject)))
+                continue;
+
+            if (!departments.TryGetValue(item.DepartmentTitle.Trim(), out var department))
+                throw new InvalidOperationException(
+                    $"Seeded Ticket '{item.Key}' names the unknown support department '{item.DepartmentTitle}'.");
+
+            var topic = topics.FirstOrDefault(t =>
+                t.DepartmentId == department.Id
+                && string.Equals(t.Title, item.TopicTitle.Trim(), StringComparison.Ordinal));
+
+            if (topic is null)
+                throw new InvalidOperationException(
+                    $"Seeded Ticket '{item.Key}' names the unknown topic '{item.TopicTitle}'.");
+
+            var createdAt = utcNow.AddDays(-Math.Max(1, item.CreatedDaysAgo));
+            var openingBody = item.Messages.Count > 0 ? item.Messages[0].Body : subject;
+
+            var ticket = EnsureCreated(
+                Ticket.Create(
+                    userId,
+                    department.Id,
+                    topic.Id,
+                    item.Priority ?? topic.Priority,
+                    subject,
+                    openingBody,
+                    null,
+                    createdAt),
+                nameof(Ticket),
+                item.Key);
+
+            var at = createdAt;
+
+            foreach (var message in item.Messages.Skip(1))
+            {
+                at = at.AddHours(Math.Max(1, message.HoursAfterPrevious));
+
+                var authorKey = string.IsNullOrWhiteSpace(message.AuthorKey) ? item.UserKey : message.AuthorKey;
+                var authorId = usersByKey[authorKey].Id;
+
+                if (message.IsStaff)
+                    EnsureCreated(ticket.AddStaffReply(authorId, message.Body, null, at), nameof(Ticket), item.Key);
+                else
+                    EnsureCreated(
+                        ticket.AddCustomerReply(userId, message.Body, null, at, TimeSpan.FromDays(7)),
+                        nameof(Ticket),
+                        item.Key);
+            }
+
+            if (item.Status == TicketStatus.Closed)
+                EnsureApplied(ticket.Close(userId, at), nameof(Ticket), item.Key);
+
+            context.Tickets.Add(ticket);
+            changed = true;
+        }
+
+        if (changed)
+            await context.SaveChangesAsync(ct);
     }
 
     #endregion

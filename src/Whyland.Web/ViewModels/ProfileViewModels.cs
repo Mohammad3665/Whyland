@@ -1,6 +1,8 @@
 using Whyland.Application.Features.Profile;
 using Whyland.Domain.Model.Identity.UserProfile.Enums;
+using Whyland.Domain.Model.Support.Ticket.Enums;
 using Whyland.Shared.Dtos.Identity.Profile;
+using Whyland.Shared.Dtos.Support;
 using Whyland.Shared.Filters;
 using Whyland.Web.Common.Formatting;
 
@@ -150,4 +152,53 @@ public sealed class ProfileInvoiceViewModel : ProfilePageViewModel
 {
     /// <summary>The invoice and the lines it was issued for.</summary>
     public ProfileInvoiceDetailsDto Invoice { get; init; } = default!;
+}
+
+/// <summary>Customer «تیکت‌های پشتیبانی» list view model.</summary>
+public sealed class ProfileTicketsViewModel : ProfilePageViewModel
+{
+    /// <summary>Current page of the customer's support tickets.</summary>
+    public PagedResult<ProfileTicketListItemDto> Tickets { get; init; } = new([], 1, 10, 0);
+
+    /// <summary>Optional active status filter.</summary>
+    public TicketStatus? SelectedStatus { get; init; }
+
+    /// <summary>Count of answered tickets awaiting customer review.</summary>
+    public int AnsweredCount { get; init; }
+}
+
+/// <summary>Customer «ثبت تیکت جدید» page view model.</summary>
+public sealed class ProfileNewTicketViewModel : ProfilePageViewModel
+{
+    /// <summary>Active departments and their active dynamic topics.</summary>
+    public IReadOnlyList<TicketDepartmentWithTopicsOptionDto> Departments { get; init; } = [];
+
+    /// <summary>Submitted form values preserved on validation error.</summary>
+    public CreateTicketFormModel Form { get; init; } = new();
+}
+
+/// <summary>Form payload posted when a customer opens a new ticket.</summary>
+public sealed class CreateTicketFormModel
+{
+    /// <summary>Selected department identifier.</summary>
+    public long DepartmentId { get; set; }
+
+    /// <summary>Selected dynamic topic identifier under <see cref="DepartmentId"/>.</summary>
+    public long TopicId { get; set; }
+
+    /// <summary>Ticket subject.</summary>
+    public string Subject { get; set; } = string.Empty;
+
+    /// <summary>Required initial message body.</summary>
+    public string Body { get; set; } = string.Empty;
+
+    /// <summary>Optional file attachments (at most 3 images or PDFs).</summary>
+    public List<IFormFile>? Attachments { get; set; }
+}
+
+/// <summary>Customer conversation thread view model for a single support ticket.</summary>
+public sealed class ProfileTicketDetailsViewModel : ProfilePageViewModel
+{
+    /// <summary>Full ticket details and thread messages.</summary>
+    public ProfileTicketDetailsDto Ticket { get; init; } = default!;
 }

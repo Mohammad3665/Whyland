@@ -33,6 +33,11 @@ public sealed class GetInvoiceFilterFieldsQueryHandler :
     /// <summary>Properties that must never be offered: soft-delete bookkeeping is not a column an operator browses invoices by.</summary>
     private static readonly string[] Hidden =
     [
+        "Id",
+        "PaymentId",
+        "UserId",
+        "CreatedBy",
+        "UpdatedBy",
         "IsDeleted",
         "DeletedAt",
         "DeletedBy",

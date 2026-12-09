@@ -1,0 +1,75 @@
+@page
+@using Whyland.Web.Areas.Admin.Models
+@model Whyland.Web.Areas.Admin.Pages.Support.Departments.Topics.DepartmentTopicsTrashModel
+@{
+    ViewData["Title"] = $"سطل آشغال موضوعات «{Model.Department.Name}»";
+    ViewData["Breadcrumbs"] = new List<BreadcrumbItem>
+    {
+        new BreadcrumbItem { Title = "پنل مدیریت", Url = Url.Page("/Home/Index"), IsActive = false },
+        new BreadcrumbItem { Title = "دپارتمان‌های پشتیبانی", Url = Url.Page("/Support/Departments/Index"), IsActive = false },
+        new BreadcrumbItem { Title = Model.Department.Name, Url = null, IsActive = false },
+        new BreadcrumbItem { Title = "سطل آشغال موضوعات", Url = null, IsActive = true }
+    };
+}
+
+@Html.AntiForgeryToken()
+<input type="hidden" id="currentDepartmentId" value="@Model.Department.Id" />
+
+@section Styles {
+    <link rel="stylesheet" href="~/admin/assets/plugins/custom/datatables/datatables.bundle.css" type="text/css" />
+}
+
+@section ToolbarActions {
+    <a asp-page="/Support/Departments/Topics/Index" asp-route-departmentId="@Model.Department.Id" class="btn btn-sm fw-bold btn-light">
+        <i class="ki-duotone ki-arrow-right fs-4 me-1"><span class="path1"></span><span class="path2"></span></i>
+        بازگشت به موضوعات
+    </a>
+}
+
+<div class="card card-flush">
+    <div class="card-header align-items-center py-5 flex-wrap gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <label class="fs-7 fw-semibold text-muted" for="filterField">فیلتر روی:</label>
+            <select id="filterField" class="form-select form-select-solid w-175px"></select>
+            <select id="filterOperator" class="form-select form-select-solid w-150px" dir="ltr"></select>
+            <div id="filterValueWrap" class="d-flex align-items-center"></div>
+            <button type="button" class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary"
+                    title="افزودن فیلتر" onclick="addFilterCondition()">
+                <i class="ki-duotone ki-plus fs-2"><span class="path1"></span><span class="path2"></span></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-light" onclick="clearFilterConditions()">
+                پاک کردن فیلترها
+            </button>
+        </div>
+    </div>
+
+    <div id="filterChips" class="d-flex flex-wrap gap-2 px-5 pb-3"></div>
+
+    <div class="card-body pt-0">
+        <table id="kt_support_topic_trash_table" class="table table-striped table-row-bordered gy-5 gs-7 align-middle">
+            <thead>
+                <tr class="fw-semibold fs-6 text-gray-800 text-start">
+                    <th class="dtr-control-col w-25px"></th>
+                    <th class="text-center w-80px">ترتیب</th>
+                    <th class="text-start">عنوان موضوع</th>
+                    <th class="text-center">اولویت پیش‌فرض</th>
+                    <th class="text-start nowrap-cell">تاریخ حذف</th>
+                    <th class="text-start nowrap-cell">عملیات</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_TrashDetailsModal" />
+<partial name="_TrashModals" />
+
+@section Scripts {
+    <script src="~/admin/assets/plugins/custom/datatables/datatables.bundle.js"></script>
+    <script src="~/admin/js/common/admin-crud.js"></script>
+    <script src="~/admin/js/common/admin-table.js"></script>
+    <script src="~/admin/js/common/admin-trash.js"></script>
+    <script src="~/admin/js/common/admin-trash-table.js" asp-append-version="true"></script>
+    <script src="~/admin/js/support-topic-trash.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,462 @@
+@model Whyland.Web.ViewModels.ProfileTicketDetailsViewModel
+@using Whyland.Application.Features.Support
+@using Whyland.Domain.Model.Support.Ticket.Enums
+@using Whyland.Domain.Model.Support.TicketMessage.Enums
+@using Whyland.Shared.Text
+@using Whyland.Web.Common.Formatting
+@{
+  var t = Model.Ticket;
+  ViewData["Title"] = $"تیکت #{Digits.ToPersian(t.Number.ToString())}";
+  string? message = TempData["ProfileMessage"] as string;
+  string? error = TempData["ProfileError"] as string ?? ViewData["Error"] as string;
+
+  (string Label, string Style) StatusPresentation(int s) => s switch
+  {
+    1 => ("در انتظار پاسخ", "background:#fef9c3;color:#854d0e;"),
+    2 => ("پاسخ داده شده", "background:#dcfce7;color:#166534;"),
+    3 => ("در انتظار بررسی پاسخ شما", "background:#fff4ef;color:#ea580c;"),
+    4 => ("بسته شده", "background:#f3f4f6;color:#4b5563;"),
+    _ => ("نامشخص", "background:#f3f4f6;color:#4b5563;")
+  };
+
+  string FormatBytes(long bytes) => bytes >= 1024 * 1024
+    ? $"{bytes / (1024.0 * 1024.0):0.#} MB"
+    : $"{Math.Max(1, bytes / 1024)} KB";
+
+  var st = StatusPresentation(t.Status);
+  var isClosed = t.Status == (int)TicketStatus.Closed;
+}
+
+@if (message is not null)
+{
+  <div hidden data-toast="success">@message</div>
+}
+@if (error is not null)
+{
+  <div hidden data-toast="error">@error</div>
+}
+
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li><a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-primary">صفحه اصلی</a></li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li><a asp-controller="Profile" asp-action="Index" class="transition-colors hover:text-primary">حساب کاربری</a></li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li><a asp-controller="Profile" asp-action="Tickets" class="transition-colors hover:text-primary">تیکت‌های پشتیبانی</a></li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark" aria-current="page" dir="ltr">#@Digits.ToPersian(t.Number.ToString())</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<section class="py-10 sm:py-14">
+  <div class="container-whyland px-4">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[290px_1fr] lg:gap-10">
+      <partial name="_ProfileSidebar" model="Model" />
+
+      <div data-ticket-id="@t.Id"
+           data-attachment-url-prefix="@(Url.Action("SupportAttachment", "Media", new { id = 0 })!.TrimEnd('0'))">
+        <!-- Ticket Header Card -->
+        <div class="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-bold text-dark" dir="ltr">#@Digits.ToPersian(t.Number.ToString())</span>
+                <h1 class="text-base font-bold text-dark sm:text-xl">@t.Subject</h1>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-body">
+                <span>واحد: <strong id="customerTicketDept" class="text-dark">@t.DepartmentName</strong></span>
+                <span class="text-gray-300">•</span>
+                <span>موضوع: <strong id="customerTicketTopic" class="text-dark">@t.TopicTitle</strong></span>
+                <span class="text-gray-300">•</span>
+                <span>ثبت: @SupportDateText.JalaliDateTime(t.CreatedAt)</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="customerTicketStatusBadge" class="whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold" style="@st.Style">@st.Label</span>
+
+              <form id="customerCloseTicketForm" method="post" asp-controller="Profile" asp-action="CloseTicket" asp-route-id="@t.Id" class="@(isClosed ? "hidden" : "")">
+                @Html.AntiForgeryToken()
+                <button type="button" id="openCloseTicketModalBtn" class="whitespace-nowrap cursor-pointer rounded-full border border-border px-3.5 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50">
+                  بستن تیکت
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conversation Thread -->
+        <div class="mt-6 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
+          <div id="customerThreadMessages" class="flex flex-col gap-4" style="max-height: 580px; overflow-y: auto; padding-left: 4px;">
+            @foreach (var msg in t.Messages)
+            {
+              if (msg.Type == (int)TicketMessageType.System)
+              {
+                <div class="my-1 flex justify-center" data-message-id="@msg.Id">
+                  <div class="rounded-xl border border-dashed border-border bg-[#f8f9fa] px-4 py-2 text-center text-xs text-body">
+                    <span class="font-semibold text-dark">@msg.Body</span>
+                    <span class="mr-2 text-[11px] text-gray-400">(@SupportDateText.JalaliDateTime(msg.CreatedAt))</span>
+                  </div>
+                </div>
+              }
+              else
+              {
+                var bubbleStyle = msg.IsStaff
+                  ? "rounded-2xl border border-primary/20 bg-[#fff4ef] p-4 sm:p-5 mr-auto"
+                  : "rounded-2xl border border-border bg-[#f8f9fa] p-4 sm:p-5 ml-auto";
+                <div class="@bubbleStyle" style="max-width: 88%; min-width: 240px;" data-message-id="@msg.Id">
+                  <div class="mb-2 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-dark sm:text-sm">@msg.AuthorDisplayName</span>
+                      @if (msg.IsStaff)
+                      {
+                        <span class="rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold text-white">پشتیبانی</span>
+                      }
+                    </div>
+                    <span class="text-[11px] text-body">@SupportDateText.JalaliDateTime(msg.CreatedAt)</span>
+                  </div>
+
+                  <div class="text-xs leading-relaxed text-dark sm:text-sm" style="white-space: pre-wrap;">@msg.Body</div>
+
+                  @if (msg.Attachments.Count > 0)
+                  {
+                    <div class="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
+                      @foreach (var att in msg.Attachments)
+                      {
+                        <a asp-controller="Media" asp-action="SupportAttachment" asp-route-id="@att.Id" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-dark transition-colors hover:border-primary hover:text-primary">
+                          <span>📎</span>
+                          <span class="truncate" style="max-width: 170px;">@att.FileName</span>
+                          <span class="text-[11px] text-body" dir="ltr">(@FormatBytes(att.Size))</span>
+                        </a>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            }
+          </div>
+
+          <!-- Reply Box -->
+          <div id="customerReplySection" class="mt-6 border-t border-border pt-6 @(t.CanReply ? "" : "hidden")">
+            @if (isClosed && t.CanReply)
+            {
+              <div id="customerReopenHint" class="mb-4 rounded-xl bg-[#f8f9fa] px-4 py-3 text-xs text-body">
+                این تیکت بسته شده است، اما تا <strong>@DisplayFormat.Count(t.ReopenWindowDays) روز</strong> پس از بسته‌شدن با ارسال پیام جدید به‌صورت خودکار بازگشایی می‌شود.
+              </div>
+            }
+
+            <div id="customerReplyError" class="mb-4 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-600"></div>
+
+            <form id="customerReplyForm" method="post" asp-controller="Profile" asp-action="ReplyTicket" asp-route-id="@t.Id" enctype="multipart/form-data">
+              @Html.AntiForgeryToken()
+              <label for="customerReplyBody" class="mb-2 block text-xs font-bold text-dark sm:text-sm">ارسال پاسخ</label>
+              <textarea id="customerReplyBody" name="body" rows="4" required maxlength="4000"
+                placeholder="پیام خود را بنویسید..."
+                class="w-full rounded-xl border border-border bg-[#f8f9fa] px-4 py-3 text-xs leading-relaxed text-dark focus:border-primary focus:bg-white focus:outline-none sm:text-sm"></textarea>
+
+              <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <input type="file" id="customerReplyAttachments" name="attachments" multiple accept=".jpg,.jpeg,.png,.webp,.pdf"
+                    class="text-xs text-body file:ml-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-primary/10 file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-primary" />
+                  <p class="mt-1 text-[11px] text-body">حداکثر ۳ فایل (تصویر یا PDF، هر کدام تا ۵ مگابایت)</p>
+                </div>
+
+                <button type="submit" id="customerReplySubmitBtn" class="cursor-pointer rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+                  ارسال پاسخ
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Expired Closed State -->
+          <div id="customerClosedExpiredSection" class="mt-6 border-t border-border pt-6 text-center @(t.CanReply ? "hidden" : "")">
+            <p class="text-xs text-body sm:text-sm">
+              مهلت بازگشایی این تیکت به پایان رسیده است و گفتگو فقط‌خواندنی است.
+            </p>
+            <a asp-controller="Profile" asp-action="NewTicket" class="mt-4 inline-block rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+              ثبت تیکت جدید
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Close Ticket Confirmation Modal -->
+<div id="close-ticket-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="close-ticket-modal-title">
+  <div id="close-ticket-modal-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm animate-backdrop-fade motion-reduce:animate-none"></div>
+  <div class="relative w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-xl animate-rise-up motion-reduce:animate-none sm:p-8">
+    <button type="button" id="close-ticket-modal-x" class="absolute left-4 top-4 cursor-pointer rounded-lg p-1 text-gray-500 hover:bg-gray-100" aria-label="بستن">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-red-50 text-red-600">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="size-7">
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+    </div>
+    <h2 id="close-ticket-modal-title" class="mb-2 text-base font-bold text-dark sm:text-lg">بستن تیکت</h2>
+    <p class="mb-6 text-xs leading-relaxed text-body sm:text-sm">
+      آیا از بستن تیکت <strong class="text-dark" dir="ltr">#@Digits.ToPersian(t.Number.ToString())</strong> اطمینان دارید؟
+    </p>
+    <div class="flex items-center justify-center gap-3">
+      <button type="button" id="close-ticket-modal-cancel" class="cursor-pointer rounded-full border border-border px-5 py-2 text-xs font-semibold text-dark transition-colors hover:border-dark sm:text-sm">
+        انصراف
+      </button>
+      <button type="button" id="close-ticket-modal-confirm" class="cursor-pointer rounded-full bg-red-600 px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 sm:text-sm">
+        بله، بسته شود
+      </button>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    (function () {
+      var ticketId = "@t.Id";
+      var threadBox = document.getElementById("customerThreadMessages");
+      var replyForm = document.getElementById("customerReplyForm");
+      var replyErr = document.getElementById("customerReplyError");
+      var attachmentRoot = document.querySelector("[data-attachment-url-prefix]");
+      var attachmentPrefix = attachmentRoot ? attachmentRoot.getAttribute("data-attachment-url-prefix") : "";
+
+      var STATUS_STYLES = {
+        1: { label: "در انتظار پاسخ", style: "background:#fef9c3;color:#854d0e;" },
+        2: { label: "پاسخ داده شده", style: "background:#dcfce7;color:#166534;" },
+        3: { label: "در انتظار بررسی پاسخ شما", style: "background:#fff4ef;color:#ea580c;" },
+        4: { label: "بسته شده", style: "background:#f3f4f6;color:#4b5563;" }
+      };
+
+      function scrollToEnd() {
+        if (threadBox) threadBox.scrollTop = threadBox.scrollHeight;
+      }
+      scrollToEnd();
+
+      function formatBytes(bytes) {
+        if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        return Math.max(1, Math.round(bytes / 1024)) + " KB";
+      }
+
+      function updateStatusUi(status, canReply) {
+        var st = STATUS_STYLES[status];
+        var badge = document.getElementById("customerTicketStatusBadge");
+        if (st && badge) {
+          badge.textContent = st.label;
+          badge.setAttribute("style", st.style);
+        }
+        var closeForm = document.getElementById("customerCloseTicketForm");
+        if (closeForm) {
+          if (Number(status) === 4) closeForm.classList.add("hidden");
+          else closeForm.classList.remove("hidden");
+        }
+        if (typeof canReply === "boolean") {
+          var replySec = document.getElementById("customerReplySection");
+          var expSec = document.getElementById("customerClosedExpiredSection");
+          if (replySec) replySec.classList.toggle("hidden", !canReply);
+          if (expSec) expSec.classList.toggle("hidden", canReply);
+        }
+      }
+
+      function appendMessage(msg, jalaliTime) {
+        if (!msg || !msg.id || !threadBox) return;
+        if (threadBox.querySelector('[data-message-id="' + msg.id + '"]')) return;
+
+        if (Number(msg.type) === 2) {
+          var wrap = document.createElement("div");
+          wrap.className = "my-1 flex justify-center";
+          wrap.setAttribute("data-message-id", msg.id);
+          var inner = document.createElement("div");
+          inner.className = "rounded-xl border border-dashed border-border bg-[#f8f9fa] px-4 py-2 text-center text-xs text-body";
+          var b = document.createElement("span");
+          b.className = "font-semibold text-dark";
+          b.textContent = msg.body;
+          var tm = document.createElement("span");
+          tm.className = "mr-2 text-[11px] text-gray-400";
+          tm.textContent = "(" + (jalaliTime || "") + ")";
+          inner.appendChild(b);
+          inner.appendChild(tm);
+          wrap.appendChild(inner);
+          threadBox.appendChild(wrap);
+          scrollToEnd();
+          return;
+        }
+
+        var bubble = document.createElement("div");
+        bubble.setAttribute("data-message-id", msg.id);
+        bubble.style.maxWidth = "88%";
+        bubble.style.minWidth = "240px";
+        bubble.className = msg.isStaff
+          ? "rounded-2xl border border-primary/20 bg-[#fff4ef] p-4 sm:p-5 mr-auto"
+          : "rounded-2xl border border-border bg-[#f8f9fa] p-4 sm:p-5 ml-auto";
+
+        var head = document.createElement("div");
+        head.className = "mb-2 flex items-center justify-between gap-4";
+
+        var who = document.createElement("div");
+        who.className = "flex items-center gap-2";
+        var nameSpan = document.createElement("span");
+        nameSpan.className = "text-xs font-bold text-dark sm:text-sm";
+        nameSpan.textContent = msg.authorDisplayName;
+        who.appendChild(nameSpan);
+
+        if (msg.isStaff) {
+          var staffTag = document.createElement("span");
+          staffTag.className = "rounded-md bg-primary px-2 py-0.5 text-[10px] font-bold text-white";
+          staffTag.textContent = "پشتیبانی";
+          who.appendChild(staffTag);
+        }
+
+        var timeSpan = document.createElement("span");
+        timeSpan.className = "text-[11px] text-body";
+        timeSpan.textContent = jalaliTime || "";
+
+        head.appendChild(who);
+        head.appendChild(timeSpan);
+        bubble.appendChild(head);
+
+        var bodyDiv = document.createElement("div");
+        bodyDiv.className = "text-xs leading-relaxed text-dark sm:text-sm";
+        bodyDiv.style.whiteSpace = "pre-wrap";
+        bodyDiv.textContent = msg.body;
+        bubble.appendChild(bodyDiv);
+
+        if (msg.attachments && msg.attachments.length) {
+          var filesWrap = document.createElement("div");
+          filesWrap.className = "mt-3 flex flex-wrap gap-2 border-t border-border pt-3";
+          msg.attachments.forEach(function (att) {
+            var a = document.createElement("a");
+            a.href = attachmentPrefix + encodeURIComponent(att.id);
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.className = "inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-1.5 text-xs font-medium text-dark transition-colors hover:border-primary hover:text-primary";
+            var fn = document.createElement("span");
+            fn.className = "truncate";
+            fn.style.maxWidth = "170px";
+            fn.textContent = "📎 " + att.fileName + " (" + formatBytes(att.size) + ")";
+            a.appendChild(fn);
+            filesWrap.appendChild(a);
+          });
+          bubble.appendChild(filesWrap);
+        }
+
+        threadBox.appendChild(bubble);
+        scrollToEnd();
+      }
+
+      if (replyForm) {
+        replyForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          if (replyErr) replyErr.classList.add("hidden");
+
+          var bodyEl = document.getElementById("customerReplyBody");
+          var filesEl = document.getElementById("customerReplyAttachments");
+          var btn = document.getElementById("customerReplySubmitBtn");
+          var bodyVal = (bodyEl.value || "").trim();
+          if (!bodyVal) {
+            if (replyErr) {
+              replyErr.textContent = "متن پیام الزامی است.";
+              replyErr.classList.remove("hidden");
+            }
+            return;
+          }
+          if (filesEl.files && filesEl.files.length > 3) {
+            if (replyErr) {
+              replyErr.textContent = "در هر پیام حداکثر ۳ فایل پیوست مجاز است.";
+              replyErr.classList.remove("hidden");
+            }
+            return;
+          }
+
+          var fd = new FormData(replyForm);
+          btn.disabled = true;
+
+          fetch(replyForm.action, {
+            method: "POST",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            body: fd
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (res && res.isSuccess) {
+                bodyEl.value = "";
+                filesEl.value = "";
+                appendMessage(res.data, res.createdAtJalali);
+                var hint = document.getElementById("customerReopenHint");
+                if (hint) hint.classList.add("hidden");
+                updateStatusUi(3, true);
+              } else if (replyErr) {
+                replyErr.textContent = (res && res.message) || "خطا در ثبت پاسخ.";
+                replyErr.classList.remove("hidden");
+              }
+            })
+            .catch(function () {
+              if (replyErr) {
+                replyErr.textContent = "خطا در ارتباط با سرور.";
+                replyErr.classList.remove("hidden");
+              }
+            })
+            .finally(function () {
+              btn.disabled = false;
+            });
+        });
+      }
+
+      document.addEventListener("whyland:ticket-message", function (ev) {
+        var payload = ev.detail;
+        if (!payload || String(payload.ticketId).toLowerCase() !== String(ticketId).toLowerCase()) return;
+        appendMessage(payload.message, payload.messageCreatedAtJalali);
+        updateStatusUi(payload.status, true);
+        if (payload.departmentName) {
+          var d = document.getElementById("customerTicketDept");
+          if (d) d.textContent = payload.departmentName;
+        }
+        if (payload.topicTitle) {
+          var tp = document.getElementById("customerTicketTopic");
+          if (tp) tp.textContent = payload.topicTitle;
+        }
+      });
+
+      document.addEventListener("whyland:ticket-state", function (ev) {
+        var payload = ev.detail;
+        if (!payload || String(payload.ticketId).toLowerCase() !== String(ticketId).toLowerCase()) return;
+        updateStatusUi(payload.status, payload.canCustomerReply);
+      });
+
+      var closeModal = document.getElementById("close-ticket-modal");
+      var openCloseBtn = document.getElementById("openCloseTicketModalBtn");
+      var closeFormEl = document.getElementById("customerCloseTicketForm");
+
+      function hideCloseModal() {
+        if (!closeModal) return;
+        closeModal.classList.add("hidden");
+        closeModal.classList.remove("flex");
+      }
+
+      if (openCloseBtn && closeModal) {
+        openCloseBtn.addEventListener("click", function () {
+          closeModal.classList.remove("hidden");
+          closeModal.classList.add("flex");
+        });
+        ["close-ticket-modal-backdrop", "close-ticket-modal-x", "close-ticket-modal-cancel"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener("click", hideCloseModal);
+        });
+        var confirmBtn = document.getElementById("close-ticket-modal-confirm");
+        if (confirmBtn && closeFormEl) {
+          confirmBtn.addEventListener("click", function () {
+            confirmBtn.disabled = true;
+            closeFormEl.submit();
+          });
+        }
+      }
+    })();
+  </script>
+}

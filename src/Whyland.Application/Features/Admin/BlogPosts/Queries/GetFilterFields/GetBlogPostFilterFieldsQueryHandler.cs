@@ -39,7 +39,7 @@ public sealed class GetBlogPostFilterFieldsQueryHandler :
 
     /// <summary>The soft-delete columns are never offered by the live listing: a deleted row does not reach it, and a live one has all of them empty.</summary>
     private static readonly HashSet<string> SoftDeleteFields =
-        new(StringComparer.OrdinalIgnoreCase) { "IsDeleted", "DeletedAt", "DeletedBy", "DeletedByName" };
+        new(StringComparer.OrdinalIgnoreCase) { "Id", "IsDeleted", "DeletedAt", "DeletedBy", "DeletedByName" };
 
     /// <summary>Returns the filterable fields of a blog post: the entity's scalar properties, then the joined/computed columns.</summary>
     /// <param name="query">The query (carries no parameters).</param>

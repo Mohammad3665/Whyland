@@ -1,7 +1,9 @@
 using Whyland.Application.Features.Media.EpisodeAttachments.Queries.GetAttachmentDownload;
 using Whyland.Application.Features.Media.Episodes.Queries.GetEpisodeVideo;
+using Whyland.Application.Features.Media.SupportAttachments.Queries.GetAttachmentDownload;
 using Whyland.Domain.Model.Catalog.Episode.Identifiers;
 using Whyland.Domain.Model.Catalog.EpisodeAttachment.Identifiers;
+using Whyland.Domain.Model.Support.TicketAttachment.Identifiers;
 using Whyland.Shared.Errors;
 
 namespace Whyland.Web.Controllers;
@@ -69,6 +71,34 @@ public sealed class MediaController(
                 EpisodeAttachmentId.From(id),
                 currentUserService.UserId,
                 await IsStaffAsync()),
+            ct);
+
+        if (result.IsFailure)
+            return MediaError(result.Error);
+
+        var file = result.Data!;
+
+        SetProtectedHeaders();
+        return File(
+            file.Content,
+            file.ContentType,
+            file.FileName,
+            enableRangeProcessing: true);
+    }
+
+    /// <summary>Streams one protected support ticket attachment after verifying ticket ownership or <c>ticket.view</c> permission.</summary>
+    /// <param name="id">Support attachment identifier from the route.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The attachment stream, or 403/404/500 on access or lookup failure.</returns>
+    [HttpGet("media/support/{id:long}")]
+    public async Task<IActionResult> SupportAttachment(long id, CancellationToken ct)
+    {
+        var isSupportStaff = (await authorizationService.AuthorizeAsync(User, null, Permissions.Tickets.View)).Succeeded;
+        var result = await dispatcher.Send(
+            new GetSupportAttachmentDownloadQuery(
+                TicketAttachmentId.From(id),
+                currentUserService.UserId,
+                isSupportStaff),
             ct);
 
         if (result.IsFailure)

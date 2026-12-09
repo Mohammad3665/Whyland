@@ -1,7 +1,9 @@
+using Whyland.Application.Common.Abstractions.Support;
 using Whyland.Infrastructure.Identity.Handlers;
 using Whyland.Web.Common.Identity.Providers;
 using Whyland.Web.Common.Identity.Services;
 using Whyland.Web.Common.Settings;
+using Whyland.Web.Common.Support;
 
 namespace Whyland.Web;
 
@@ -19,6 +21,8 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<CurrentUserMenuService>();
         services.AddScoped<SiteContextService>();
+        services.AddSignalR();
+        services.AddScoped<ITicketNotifier, SignalRTicketNotifier>();
 
         return services;
     }

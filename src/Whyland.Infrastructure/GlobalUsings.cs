@@ -107,6 +107,11 @@ global using Whyland.Domain.Model.Identity.User.Identifiers;
 global using Whyland.Domain.Model.Identity.UserProfile.Identifiers;
 
 global using Whyland.Domain.Model.Settings.SiteSetting.Identifiers;
+global using Whyland.Domain.Model.Support.Ticket.Identifiers;
+global using Whyland.Domain.Model.Support.TicketAttachment.Identifiers;
+global using Whyland.Domain.Model.Support.TicketDepartment.Identifiers;
+global using Whyland.Domain.Model.Support.TicketMessage.Identifiers;
+global using Whyland.Domain.Model.Support.TicketTopic.Identifiers;
 
 global using Whyland.Domain.Model.Authorization.Permission.Entities;      
 global using Whyland.Domain.Model.Authorization.Role.Entities;            
@@ -138,6 +143,11 @@ global using Whyland.Domain.Model.Interactions.FavoriteCourse.Entities;
 global using Whyland.Domain.Model.Learning.UserCourse.Entities;           
 global using Whyland.Domain.Model.Learning.UserEpisodeProgress.Entities;  
 global using Whyland.Domain.Model.Settings.SiteSetting.Entities;          
+global using Whyland.Domain.Model.Support.Ticket.Entities;
+global using Whyland.Domain.Model.Support.TicketAttachment.Entities;
+global using Whyland.Domain.Model.Support.TicketDepartment.Entities;
+global using Whyland.Domain.Model.Support.TicketMessage.Entities;
+global using Whyland.Domain.Model.Support.TicketTopic.Entities;          
 global using Whyland.Domain.Model.Catalog.Course.Enums;                   
 global using Whyland.Domain.Model.Commerce.Common.Enums;                  
 global using Whyland.Domain.Model.Commerce.Coupon.Enums;                  
@@ -147,6 +157,9 @@ global using Whyland.Domain.Model.Identity.OtpRequest.Enums;
 global using Whyland.Domain.Model.Identity.UserProfile.Enums;             
 global using Whyland.Domain.Model.Learning.UserEpisodeProgress.Enums;     
 global using Whyland.Domain.Model.Settings.SiteSetting.Enums;             
+global using Whyland.Domain.Model.Support.Common.Enums;
+global using Whyland.Domain.Model.Support.Ticket.Enums;
+global using Whyland.Domain.Model.Support.TicketMessage.Enums;             
 global using Whyland.Domain.Model.Authorization.Role.Repositories;
 global using Whyland.Domain.Model.Blog.BlogCategory.Repositories;
 global using Whyland.Domain.Model.Catalog.Category.Repositories;          
@@ -158,6 +171,9 @@ global using Whyland.Domain.Model.Identity.InstructorProfile.Repositories;
 global using Whyland.Domain.Model.Identity.OtpRequest.Repositories;       
 global using Whyland.Domain.Model.Identity.User.Repositories;
 global using Whyland.Domain.Model.Settings.SiteSetting.Repositories;             
+global using Whyland.Domain.Model.Support.Ticket.Repositories;
+global using Whyland.Domain.Model.Support.TicketDepartment.Repositories;
+global using Whyland.Domain.Model.Support.TicketTopic.Repositories;             
 global using Whyland.Domain.Model.Authorization.Common.Constants;
 
 global using Whyland.Domain.Common.Stores;          // StaticDataStore

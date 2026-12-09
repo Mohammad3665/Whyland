@@ -95,8 +95,8 @@ public sealed class CoursesController(
 
         return View(new CourseCatalogViewModel
         {
-            Catalog = result.Data,
-            Page = result.Data.Courses.Page,
+            Catalog = result.Data!,
+            Page = result.Data!.Courses.Page,
             Search = search,
             Sort = PublicCourseCatalogOptions.NormalizeSort(sort),
             CategoryId = category,
@@ -130,7 +130,7 @@ public sealed class CoursesController(
 
         // The buyer's last opened episode is what the purchased-course list resumes from.
         // Only an owner reaches this branch, and a failure to store it never breaks the page.
-        if (result.Data.Viewer.IsEnrolled
+        if (result.Data!.Viewer.IsEnrolled
             && result.Data.ActiveEpisodeId is { } watchedEpisodeId
             && currentUser.UserId is { } ownerId)
         {

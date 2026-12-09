@@ -1,0 +1,191 @@
+@model Whyland.Web.ViewModels.ProfileTicketsViewModel
+@using Whyland.Application.Features.Support
+@using Whyland.Domain.Model.Support.Ticket.Enums
+@using Whyland.Shared.Text
+@using Whyland.Web.Common.Formatting
+@{
+  ViewData["Title"] = "تیکت‌های پشتیبانی";
+  string? message = TempData["ProfileMessage"] as string;
+  string? error = TempData["ProfileError"] as string ?? ViewData["Error"] as string;
+
+  (string Label, string Style) StatusPresentation(int s) => s switch
+  {
+    1 => ("در انتظار پاسخ", "background:#fef9c3;color:#854d0e;"),
+    2 => ("پاسخ داده شده", "background:#dcfce7;color:#166534;"),
+    3 => ("در انتظار بررسی پاسخ شما", "background:#fff4ef;color:#ea580c;"),
+    4 => ("بسته شده", "background:#f3f4f6;color:#4b5563;"),
+    _ => ("نامشخص", "background:#f3f4f6;color:#4b5563;")
+  };
+
+  string FilterTabClass(TicketStatus? tab) => Model.SelectedStatus == tab
+    ? "rounded-full bg-dark px-4 py-2 text-xs font-semibold text-white transition-colors"
+    : "rounded-full border border-border bg-white px-4 py-2 text-xs font-medium text-dark transition-colors hover:border-primary hover:text-primary";
+}
+
+@if (message is not null)
+{
+  <div hidden data-toast="success">@message</div>
+}
+@if (error is not null)
+{
+  <div hidden data-toast="error">@error</div>
+}
+
+<div class="border-b border-border bg-[#f8f9fa]">
+  <div class="container-whyland px-4 py-4">
+    <nav aria-label="مسیر صفحه">
+      <ol class="flex flex-wrap items-center gap-2 text-xs text-body sm:text-sm">
+        <li><a asp-controller="Home" asp-action="Index" class="transition-colors hover:text-primary">صفحه اصلی</a></li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li><a asp-controller="Profile" asp-action="Index" class="transition-colors hover:text-primary">حساب کاربری</a></li>
+        <li aria-hidden="true" class="text-gray-300">/</li>
+        <li class="font-medium text-dark" aria-current="page">تیکت‌های پشتیبانی</li>
+      </ol>
+    </nav>
+  </div>
+</div>
+
+<section class="py-10 sm:py-14">
+  <div class="container-whyland px-4">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[290px_1fr] lg:gap-10">
+      <partial name="_ProfileSidebar" model="Model" />
+
+      <div>
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 class="text-xl font-bold text-dark sm:text-2xl">تیکت‌های پشتیبانی</h1>
+            <p class="mt-2 text-xs leading-relaxed text-body sm:text-sm">
+              سؤالات و درخواست‌های پشتیبانی خود را ثبت و پاسخ کارشناسان را به صورت لحظه‌ای دنبال کنید.
+            </p>
+          </div>
+          <a asp-controller="Profile" asp-action="NewTicket" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+            <span>+ ثبت تیکت جدید</span>
+          </a>
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div class="mb-6 flex flex-wrap items-center gap-2">
+          <a asp-controller="Profile" asp-action="Tickets" class="@FilterTabClass(null)">همه</a>
+          <a asp-controller="Profile" asp-action="Tickets" asp-route-status="@TicketStatus.Answered" class="@FilterTabClass(TicketStatus.Answered)">
+            پاسخ داده شده
+            @if (Model.AnsweredCount > 0)
+            {
+              <span class="mr-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-white">@DisplayFormat.Count(Model.AnsweredCount)</span>
+            }
+          </a>
+          <a asp-controller="Profile" asp-action="Tickets" asp-route-status="@TicketStatus.Open" class="@FilterTabClass(TicketStatus.Open)">در انتظار پاسخ</a>
+          <a asp-controller="Profile" asp-action="Tickets" asp-route-status="@TicketStatus.Closed" class="@FilterTabClass(TicketStatus.Closed)">بسته شده</a>
+        </div>
+
+        @if (Model.Tickets.Items.Count == 0)
+        {
+          <div class="rounded-2xl border border-dashed border-border bg-white px-6 py-12 text-center sm:py-16">
+            <div class="mx-auto flex size-20 items-center justify-center rounded-full bg-[#fff4ef] text-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-9">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <h2 class="mt-5 text-base font-bold text-dark sm:text-lg">تیکتی برای نمایش وجود ندارد</h2>
+            <p class="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-body sm:text-sm">
+              در صورت داشتن هرگونه سؤال فنی، مالی یا حساب کاربری می‌توانید تیکت جدیدی ثبت کنید.
+            </p>
+            <a asp-controller="Profile" asp-action="NewTicket" class="mt-6 inline-block rounded-full bg-primary px-6 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-primary/90 sm:text-sm">
+              ثبت اولین تیکت
+            </a>
+          </div>
+        }
+        else
+        {
+          <div class="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+            @foreach (var item in Model.Tickets.Items)
+            {
+              var st = StatusPresentation(item.Status);
+              <a asp-controller="Profile" asp-action="TicketDetails" asp-route-id="@item.Id" data-list-ticket-id="@item.Id" class="block p-5 transition-colors hover:bg-[#f8f9fa] sm:p-6">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <span class="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-bold text-dark" dir="ltr">#@Digits.ToPersian(item.Number.ToString())</span>
+                      <h3 class="truncate text-sm font-bold text-dark sm:text-base">@item.Subject</h3>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-body">
+                      <span class="js-ticket-row-dept font-medium text-dark">@item.DepartmentName</span>
+                      <span class="text-gray-300">•</span>
+                      <span class="js-ticket-row-topic">@item.TopicTitle</span>
+                      <span class="text-gray-300">•</span>
+                      <span class="js-ticket-row-time">آخرین فعالیت: @SupportDateText.JalaliDateTime(item.LastMessageAt)</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-3 sm:justify-end">
+                    <span class="js-ticket-row-status rounded-full px-3 py-1 text-xs font-semibold" style="@st.Style">@st.Label</span>
+                    <span class="text-xs font-semibold text-primary">مشاهده ←</span>
+                  </div>
+                </div>
+              </a>
+            }
+          </div>
+
+          @if (Model.Tickets.TotalPages > 1)
+          {
+            <nav class="mt-8 flex items-center justify-center gap-2" aria-label="صفحه‌بندی تیکت‌ها">
+              @for (var p = 1; p <= Model.Tickets.TotalPages; p++)
+              {
+                if (p == Model.Tickets.Page)
+                {
+                  <span class="flex size-9 items-center justify-center rounded-full bg-dark text-sm font-semibold text-white">@DisplayFormat.Count(p)</span>
+                }
+                else
+                {
+                  <a asp-controller="Profile" asp-action="Tickets" asp-route-status="@Model.SelectedStatus" asp-route-page="@p"
+                     class="flex size-9 items-center justify-center rounded-full border border-border text-sm font-semibold text-dark transition-colors hover:border-primary hover:text-primary">@DisplayFormat.Count(p)</a>
+                }
+              }
+            </nav>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+@section Scripts {
+  <script>
+    (function () {
+      var STATUS_STYLES = {
+        1: { label: "در انتظار پاسخ", style: "background:#fef9c3;color:#854d0e;" },
+        2: { label: "پاسخ داده شده", style: "background:#dcfce7;color:#166534;" },
+        3: { label: "در انتظار بررسی پاسخ شما", style: "background:#fff4ef;color:#ea580c;" },
+        4: { label: "بسته شده", style: "background:#f3f4f6;color:#4b5563;" }
+      };
+      function applyRowUpdate(ticketId, status, dept, topic, timeText) {
+        var row = document.querySelector('[data-list-ticket-id="' + ticketId + '"]');
+        if (!row) return;
+        var st = STATUS_STYLES[status];
+        var badge = row.querySelector(".js-ticket-row-status");
+        if (st && badge) {
+          badge.textContent = st.label;
+          badge.setAttribute("style", st.style);
+        }
+        if (dept) {
+          var d = row.querySelector(".js-ticket-row-dept");
+          if (d) d.textContent = dept;
+        }
+        if (topic) {
+          var t = row.querySelector(".js-ticket-row-topic");
+          if (t) t.textContent = topic;
+        }
+        if (timeText) {
+          var tm = row.querySelector(".js-ticket-row-time");
+          if (tm) tm.textContent = "آخرین فعالیت: " + timeText;
+        }
+      }
+      document.addEventListener("whyland:ticket-message", function (e) {
+        var d = e.detail;
+        if (d) applyRowUpdate(d.ticketId, d.status, d.departmentName, d.topicTitle, d.lastMessageAtJalali);
+      });
+      document.addEventListener("whyland:ticket-state", function (e) {
+        var d = e.detail;
+        if (d) applyRowUpdate(d.ticketId, d.status);
+      });
+    })();
+  </script>
+}

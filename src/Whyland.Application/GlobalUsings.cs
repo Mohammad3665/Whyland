@@ -65,6 +65,7 @@ global using Whyland.Shared.Dtos.Identity;          // identity DTOs
 global using Whyland.Shared.Dtos.Identity.User;     // user administration DTOs
 global using Whyland.Shared.Dtos.Identity.InstructorProfile; // instructor administration DTOs
 global using Whyland.Shared.Dtos.Identity.Profile; // the signed-in account's own pages
+global using Whyland.Shared.Dtos.Support; // support ticketing DTOs
 
 #endregion
 
@@ -117,6 +118,11 @@ global using Whyland.Domain.Model.Identity.User.Identifiers;
 global using Whyland.Domain.Model.Identity.UserProfile.Identifiers;
 
 global using Whyland.Domain.Model.Settings.SiteSetting.Identifiers;
+global using Whyland.Domain.Model.Support.Ticket.Identifiers;
+global using Whyland.Domain.Model.Support.TicketAttachment.Identifiers;
+global using Whyland.Domain.Model.Support.TicketDepartment.Identifiers;
+global using Whyland.Domain.Model.Support.TicketMessage.Identifiers;
+global using Whyland.Domain.Model.Support.TicketTopic.Identifiers;
 
 global using Whyland.Domain.Model.Authorization.Permission.Entities;      
 global using Whyland.Domain.Model.Authorization.Role.Entities;            
@@ -148,6 +154,11 @@ global using Whyland.Domain.Model.Interactions.FavoriteCourse.Entities;
 global using Whyland.Domain.Model.Learning.UserCourse.Entities;           
 global using Whyland.Domain.Model.Learning.UserEpisodeProgress.Entities;  
 global using Whyland.Domain.Model.Settings.SiteSetting.Entities;          
+global using Whyland.Domain.Model.Support.Ticket.Entities;
+global using Whyland.Domain.Model.Support.TicketAttachment.Entities;
+global using Whyland.Domain.Model.Support.TicketDepartment.Entities;
+global using Whyland.Domain.Model.Support.TicketMessage.Entities;
+global using Whyland.Domain.Model.Support.TicketTopic.Entities;          
 global using Whyland.Domain.Model.Authorization.Permission.Errors;        
 global using Whyland.Domain.Model.Authorization.Role.Errors;              
 global using Whyland.Domain.Model.Blog.BlogCategory.Errors;
@@ -168,6 +179,11 @@ global using Whyland.Domain.Model.Identity.ExternalLogin.Errors;
 global using Whyland.Domain.Model.Identity.InstructorProfile.Errors;
 global using Whyland.Domain.Model.Identity.User.Errors;
 global using Whyland.Domain.Model.Settings.SiteSetting.Errors;
+global using Whyland.Domain.Model.Support.Ticket.Errors;
+global using Whyland.Domain.Model.Support.TicketAttachment.Errors;
+global using Whyland.Domain.Model.Support.TicketDepartment.Errors;
+global using Whyland.Domain.Model.Support.TicketMessage.Errors;
+global using Whyland.Domain.Model.Support.TicketTopic.Errors;
 global using Whyland.Domain.Model.Settings.SiteSetting.Repositories;                   
 global using Whyland.Domain.Model.Catalog.Course.Enums;                   
 global using Whyland.Domain.Model.Commerce.Common.Enums;                  
@@ -178,6 +194,9 @@ global using Whyland.Domain.Model.Identity.OtpRequest.Enums;
 global using Whyland.Domain.Model.Identity.UserProfile.Enums;             
 global using Whyland.Domain.Model.Learning.UserEpisodeProgress.Enums;     
 global using Whyland.Domain.Model.Settings.SiteSetting.Enums;             
+global using Whyland.Domain.Model.Support.Common.Enums;
+global using Whyland.Domain.Model.Support.Ticket.Enums;
+global using Whyland.Domain.Model.Support.TicketMessage.Enums;             
 global using Whyland.Domain.Model.Authorization.Common.Constants;
 
 global using Whyland.Domain.Common.Errors;          // DomainError base contract

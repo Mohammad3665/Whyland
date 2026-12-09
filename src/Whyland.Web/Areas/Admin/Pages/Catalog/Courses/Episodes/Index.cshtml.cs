@@ -100,7 +100,6 @@ public class IndexModel(
             isSuccess = true,
             data = new[]
             {
-                new FilterFieldDto("id", "شناسه", "number", FilterFieldCatalog.Range),
                 new FilterFieldDto("title", "عنوان", "string", FilterFieldCatalog.Text),
                 new FilterFieldDto("displayOrder", "ترتیب نمایش", "number", FilterFieldCatalog.Range),
                 new FilterFieldDto("durationSeconds", "مدت زمان (ثانیه)", "number", FilterFieldCatalog.Range),

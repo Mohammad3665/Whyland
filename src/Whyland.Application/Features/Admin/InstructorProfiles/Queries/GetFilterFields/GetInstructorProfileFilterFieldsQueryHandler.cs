@@ -24,6 +24,8 @@ public sealed class GetInstructorProfileFilterFieldsQueryHandler
 
     private static readonly string[] Hidden =
     [
+        "Id",
+        "UserId",
         "ProfileImage",
         "CourseInstructors",
         "CreatedBy",

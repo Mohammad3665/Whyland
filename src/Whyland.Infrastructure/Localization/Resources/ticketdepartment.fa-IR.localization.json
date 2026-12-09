@@ -1,0 +1,17 @@
+{
+  "TicketDepartment.FieldRequired": "فیلد {Field} الزامی است.",
+  "TicketDepartment.FieldTooLong": "فیلد {Field} نمی‌تواند بیشتر از {Max} کاراکتر باشد.",
+  "TicketDepartment.GreaterThanOrEqualToZero": "مقدار {Field} نمی‌تواند منفی باشد.",
+  "TicketDepartment.DuplicateName": "دپارتمانی با نام «{Name}» از قبل وجود دارد.",
+  "TicketDepartment.NotFound": "دپارتمان مورد نظر یافت نشد.",
+  "TicketDepartment.Inactive": "دپارتمان انتخاب‌شده غیرفعال است.",
+  "TicketDepartment.HasOpenTickets": "این دپارتمان دارای تیکت باز است و تا بسته‌شدن آن‌ها قابل حذف نیست.",
+  "TicketDepartment.InUse": "این دپارتمان دارای تاپیک یا سابقه تیکت است و قابل حذف دائمی نیست.",
+  "TicketDepartment.CreateFailed": "خطا در ایجاد دپارتمان، لطفاً مجدداً تلاش کنید.",
+  "TicketDepartment.UpdateFailed": "خطا در ویرایش دپارتمان، لطفاً مجدداً تلاش کنید.",
+  "TicketDepartment.ReorderFailed": "خطا در ذخیره ترتیب دپارتمان‌ها، لطفاً مجدداً تلاش کنید.",
+  "TicketDepartment.SoftDeleteFailed": "خطا در حذف دپارتمان، لطفاً مجدداً تلاش کنید.",
+  "TicketDepartment.RestoreFailed": "خطا در بازیابی دپارتمان، لطفاً مجدداً تلاش کنید.",
+  "TicketDepartment.PurgeFailed": "خطا در حذف دائمی دپارتمان، لطفاً مجدداً تلاش کنید.",
+  "TicketDepartment.ListFailed": "خطا در دریافت لیست دپارتمان‌ها، لطفاً مجدداً تلاش کنید."
+}

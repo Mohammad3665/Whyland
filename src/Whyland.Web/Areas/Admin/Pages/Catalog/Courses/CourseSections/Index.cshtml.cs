@@ -52,7 +52,6 @@ public class IndexModel(
             isSuccess = true,
             data = new[]
             {
-                new FilterFieldDto("id", "شناسه", "number", FilterFieldCatalog.Range),
                 new FilterFieldDto("title", "عنوان سرفصل", "string", FilterFieldCatalog.Text),
                 new FilterFieldDto("displayOrder", "ترتیب نمایش", "number", FilterFieldCatalog.Range),
                 new FilterFieldDto("episodeCount", "تعداد اپیزودها", "number", FilterFieldCatalog.Range),

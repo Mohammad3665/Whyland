@@ -1,4 +1,6 @@
 using Whyland.Domain.Model.Interactions.Comment.Entities;
+using Whyland.Domain.Model.Support.Common.Enums;
+using Whyland.Domain.Model.Support.Ticket.Enums;
 
 namespace Whyland.Infrastructure.Persistence.Seeders.Models;
 
@@ -65,6 +67,9 @@ public sealed class SampleSeedDataModel
 
     /// <summary>User questions, reviews, and instructor replies posted on courses and blog articles.</summary>
     public List<SeedCommentModel> Comments { get; set; } = [];
+
+    /// <summary>Support tickets with their conversation threads, classified under the seeded departments and topics.</summary>
+    public List<SeedTicketModel> Tickets { get; set; } = [];
     #endregion
 }
 
@@ -566,6 +571,53 @@ public sealed class SeedFavoriteCourseModel
 
     /// <summary>Symbolic key of the favorited course.</summary>
     public string CourseKey { get; set; } = string.Empty;
+}
+
+/// <summary>Seed schema representing a support <see cref="Ticket"/> and its conversation thread.</summary>
+public sealed class SeedTicketModel
+{
+    /// <summary>Symbolic key used in diagnostics.</summary>
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>Symbolic key of the customer who opened the ticket.</summary>
+    public string UserKey { get; set; } = string.Empty;
+
+    /// <summary>Title of the seeded support department, as created by the infrastructure seeder.</summary>
+    public string DepartmentTitle { get; set; } = string.Empty;
+
+    /// <summary>Title of the topic inside that department.</summary>
+    public string TopicTitle { get; set; } = string.Empty;
+
+    /// <summary>Plain-text ticket subject.</summary>
+    public string Subject { get; set; } = string.Empty;
+
+    /// <summary>Ticket priority; when null the topic's default priority is used.</summary>
+    public TicketPriority? Priority { get; set; }
+
+    /// <summary>Lifecycle state the thread should end in.</summary>
+    public TicketStatus Status { get; set; } = TicketStatus.Open;
+
+    /// <summary>Days in the past relative to UTC now when the ticket was opened.</summary>
+    public int CreatedDaysAgo { get; set; }
+
+    /// <summary>Conversation entries in chronological order; the first one is the customer's opening message.</summary>
+    public List<SeedTicketMessageModel> Messages { get; set; } = [];
+}
+
+/// <summary>Seed schema representing one entry of a seeded ticket thread.</summary>
+public sealed class SeedTicketMessageModel
+{
+    /// <summary>Whether the entry is a support reply instead of a customer reply.</summary>
+    public bool IsStaff { get; set; }
+
+    /// <summary>Plain-text message body.</summary>
+    public string Body { get; set; } = string.Empty;
+
+    /// <summary>Symbolic key of the authoring user; the ticket owner is used when empty.</summary>
+    public string? AuthorKey { get; set; }
+
+    /// <summary>Whole hours between this entry and the previous one, so the thread keeps a realistic pace.</summary>
+    public int HoursAfterPrevious { get; set; }
 }
 
 /// <summary>Seed schema representing a <see cref="Comment"/> on either a course or a blog post.</summary>

@@ -6,6 +6,7 @@ using Whyland.Application.Features.Admin.Authorization.Roles.Queries.GetFilterFi
 using Whyland.Application.Features.Admin.Authorization.Roles.Queries.GetForDataTable;
 using Whyland.Application.Features.Admin.Authorization.Roles.Queries.GetGrantedPermissions;
 using Whyland.Application.Features.Admin.Authorization.Roles.Queries.GetPermissionCatalog;
+using Whyland.Application.Features.Admin.Users.Queries.GetOptions;
 using Whyland.Domain.Model.Authorization.Role.Identifiers;
 using Whyland.Shared.Dtos.Authorization.Permission;
 using Whyland.Shared.Filters;
@@ -104,6 +105,21 @@ public class IndexModel(
     public async Task<IActionResult> OnGetFieldsAsync(CancellationToken ct)
     {
         var result = await dispatcher.Send(new GetRoleFilterFieldsQuery(), ct);
+
+        return result.IsSuccess
+            ? new JsonResult(new { isSuccess = true, data = result.Data })
+            : StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { isSuccess = false, message = MainMessage(result.Error) });
+    }
+
+    /// <summary>Returns the accounts the «ایجاد شده توسط» / «ویرایش شده توسط» filter fields offer, so the picker is filled from the server instead of failing on a missing handler.</summary>
+    /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The JSON payload, or a failure status.</returns>
+    public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
+    {
+        var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);
 
         return result.IsSuccess
             ? new JsonResult(new { isSuccess = true, data = result.Data })

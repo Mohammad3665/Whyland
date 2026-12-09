@@ -159,6 +159,19 @@ public static class Permissions
         public const string Edit = "setting.edit";
     }
 
+    /// <summary>Support ticketing and department/topic management permissions.</summary>
+    public static class Tickets
+    {
+        /// <summary>Permission to view the support ticket inbox, thread details, and protected support attachments.</summary>
+        public const string View = "ticket.view";
+        /// <summary>Permission to reply to tickets, close tickets, override priority, and transfer tickets across departments/topics.</summary>
+        public const string Reply = "ticket.reply";
+        /// <summary>Permission to soft-delete, restore, and permanently purge tickets.</summary>
+        public const string Delete = "ticket.delete";
+        /// <summary>Permission to create, edit, delete, restore, and purge support departments and their topics.</summary>
+        public const string DepartmentManage = "ticket.department.manage";
+    }
+
     /// <summary>Dashboard access permissions.</summary>
     public static class Dashboard
     {

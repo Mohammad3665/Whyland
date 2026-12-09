@@ -19,6 +19,7 @@
   - [4.4 Caching and cart](#sec-12)
   - [4.5 Security](#sec-13)
   - [4.6 Observability](#sec-14)
+  - [4.7 Support and SignalR](#sec-45)
 - [5. Background work](#sec-15)
 - [6. Deliberate limitations](#sec-16)
 
@@ -92,12 +93,13 @@ Whyland.Sms (standalone)     Whyland.Sms.Provider (HTTP client library)
 - Admin pages are gated twice: the `AdminPanelAccess` policy (area folder convention, requires `dashboard.view`) and a per-page `[HasPermission]` attribute; write handlers additionally call `DenyUnlessAsync(<specific key>)`.
 - Public input is sanitized at model-binding time: plain text strips all markup, `[RichText]` keeps an editor allowlist. Credential-shaped fields (`password`, `code`, `token`, …) are deliberately not rewritten.
 - Permission claims are refreshed from the database at most once per minute, so a newly granted key reaches a live session without a new sign-in.
+- A cookie-authenticated SignalR hub at `/hubs/support` pushes ticket events to the customer groups (`user:{id}`, `ticket:{id}:customer`) and the staff groups (`support-staff`, `ticket:{id}:staff`); joining a ticket group requires ownership or `ticket.view`.
 
 <a id="sec-7"></a>
 
 ## 3. Data model at a glance
 
-Eight PostgreSQL schemas group bounded areas:
+Nine PostgreSQL schemas group bounded areas:
 
 | Schema | Tables |
 |---|---|
@@ -109,6 +111,7 @@ Eight PostgreSQL schemas group bounded areas:
 | `interactions` | `Comments`, `FavoriteCourses` |
 | `settings` | `SiteSettings` |
 | `content` | `Faqs` |
+| `support` | `TicketDepartments`, `TicketTopics`, `Tickets`, `TicketMessages`, `TicketAttachments` |
 
 Full column lists and invariants are in [Whyland-Entities.md](Whyland-Entities.md).
 
@@ -164,6 +167,17 @@ Redis is a single multiplexer registered with `abortConnect=false`: an unreachab
 - OpenTelemetry exports traces and metrics to the collector endpoint; instrumentation covers ASP.NET Core, HttpClient, Npgsql, runtime and the application's own auth/payment meters.
 - `/health` (all checks), `/health/live` (process only), `/health/ready` (PostgreSQL + upload storage), `/metrics` when enabled.
 - Slow thresholds: request 1000 ms, handler 500 ms, SQL 250 ms, outbound HTTP 1000 ms.
+
+<a id="sec-45"></a>
+
+### 4.7 Support and SignalR
+
+Ticketing is a complete subsystem: departments and topics are dynamic configuration (a topic carries its default priority), the `Ticket` aggregate owns the `Open`/`Answered`/`CustomerReplied`/`Closed` lifecycle, and its messages are immutable with protected attachments. The ticket number comes from a database sequence; the route key is a `Guid`.
+
+- Customer side: `ProfileController` serves `profile/tickets`, `profile/tickets/new`, `profile/tickets/{id:guid}`, `/reply` and `/close`; ownership is checked in the read handlers and in the domain method.
+- Staff side: Razor Pages under `Areas/Admin/Pages/Support` (tickets, details, departments, topics, trash) guarded by `ticket.view`, `ticket.reply`, `ticket.delete` and `ticket.department.manage`.
+- Live updates: after commit through `ITicketNotifier` → `SignalRTicketNotifier`; a transport failure is logged and never breaks the business outcome.
+- Attachments are stored through `IAttachmentStorageService` and served only from `/media/support/{attachmentId}` after authorization; size and count ceilings come from `SupportOptions`.
 
 <a id="sec-15"></a>
 

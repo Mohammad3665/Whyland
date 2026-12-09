@@ -29,6 +29,7 @@
 - [۹. تنظیمات و رندر عمومی](#sec-22)
 - [۱۰. جستجو](#sec-23)
 - [۱۱. مدیریت خطا](#sec-24)
+- [۱۲. تیکت‌های پشتیبانی](#sec-45)
 
 ---
 
@@ -271,6 +272,8 @@ OTP:        /Account/SendCode → /Account/VerifyCode → [/Account/CompleteRegi
 | مقاله/دسته مقاله | `/Admin/Blog/BlogPosts` (+ Trash)، `/Admin/Blog/BlogPosts/Comments` (+ Trash)، `/Admin/Blog/BlogCategories` (+ Trash) | blog.* / blogcategory.* |
 | سوالات سایت | `/Admin/Content/Faqs` (+ Trash) | faq.* |
 | تنظیمات سایت | `/Admin/SiteSettings/General`، `/Home`، `/Seo`، `/Contact` | setting.view/edit |
+| تیکت‌های پشتیبانی | `/Admin/Support/Tickets` (+ Trash)، `/Admin/Support/Tickets/Details?id=` | ticket.view؛ پاسخ/اولویت/ارجاع/بستن با ticket.reply؛ حذف با ticket.delete |
+| دپارتمان‌ها و موضوعات | `/Admin/Support/Departments` (+ Trash)، `/Admin/Support/Departments/Topics?departmentId=` (+ Trash) | ticket.department.manage |
 | خطاها | `/Admin/Error`، `/Admin/StatusCode` | dashboard.view |
 
 <a id="sec-18"></a>
@@ -288,7 +291,7 @@ OTP:        /Account/SendCode → /Account/VerifyCode → [/Account/CompleteRegi
 
 ### ۸.۲ ترتیب نمایش
 
-سرفصل‌ها، اپیزودها، سوالات، دسته‌ها، دسته/مقاله‌ها و پیوست‌ها `DisplayOrder` صریح دارند. هندلر reorder لیست ردیف‌ها را می‌گیرد و وزن‌ها را بازنویسی می‌کند؛ interceptor عمداً برای تغییر فقط-DisplayOrder مقدار `UpdatedAt/By` را نمی‌زند.
+سرفصل‌ها، اپیزودها، سوالات، دسته‌ها، دسته/مقاله‌ها، پیوست‌ها و دپارتمان/موضوع‌های پشتیبانی `DisplayOrder` صریح دارند. هندلر reorder لیست ردیف‌ها را می‌گیرد و وزن‌ها را بازنویسی می‌کند؛ interceptor عمداً برای تغییر فقط-DisplayOrder مقدار `UpdatedAt/By` را نمی‌زند.
 
 <a id="sec-20"></a>
 
@@ -323,3 +326,32 @@ OTP:        /Account/SendCode → /Account/VerifyCode → [/Account/CompleteRegi
 - خطاهای پنل به `/Admin/Error` یا `/Admin/StatusCode` re-execute می‌شوند و status اصلی حفظ می‌شود.
 - خطای اعتبارسنجی به‌صورت پیام خوانا از `Error` تجمیعی برمی‌گردد؛ جزئیات در لاگ می‌ماند.
 - خطای مدیا به 401/403/404/500 map می‌شود بدون افشای مسیر ذخیره‌سازی.
+
+<a id="sec-45"></a>
+
+## ۱۲. تیکت‌های پشتیبانی
+
+### ۱۲.۱ مسیر مشتری
+
+| مرحله | درخواست | رفتار |
+|---|---|---|
+| ۱ | `GET /profile/tickets?status=&page=` | فقط تیکت‌های کاربر جاری، ۱۰ ردیف در صفحه، فیلتر وضعیت و شمارش تیکت‌های `Answered` برای نشان |
+| ۲ | `GET /profile/tickets/new` | دپارتمان‌های فعالی که حداقل یک موضوع فعال دارند، همراه موضوع‌هایشان |
+| ۳ | `POST /profile/tickets/new` | دپارتمان/موضوع فعال و تعلق موضوع به دپارتمان چک می‌شود؛ `Ticket.Create` تیکت را با پیام اول و وضعیت `Open` می‌سازد؛ سپس اعلان SignalR و هدایت به صفحه گفتگو |
+| ۴ | `GET /profile/tickets/{id:guid}` | مالکیت تیکت بررسی می‌شود؛ تیکت کاربر دیگر ۴۰۴ می‌دهد. گفتگو، پیوست‌ها و راهنمای مهلت بازگشایی رندر می‌شود |
+| ۵ | `POST /profile/tickets/{id:guid}/reply` | متن الزامی است؛ تیکت `Answered` به `CustomerReplied` می‌رود؛ تیکت بسته تا ۷ روز خودکار باز می‌شود و بعد از آن خطای «انقضای مهلت بازگشایی» برمی‌گردد |
+| ۶ | `POST /profile/tickets/{id:guid}/close` | تیکت با `ClosedAt`/`ClosedBy` بسته می‌شود |
+
+هر پیام حداکثر ۳ پیوست تا ۵ مگابایت می‌پذیرد (jpeg/png/webp/pdf). فایل با `IAttachmentStorageService` ذخیره و فقط از `/media/support/{attachmentId}` پس از تأیید مالکیت یا `ticket.view` سرو می‌شود.
+
+### ۱۲.۲ مسیر کارشناس
+
+1. `/Admin/Support/Tickets` صف را با جدول سمت سرور، انتخابگر فیلتر جنریک، میان‌برهای وضعیت و نشان «تیکت‌های منتظر پاسخ» نشان می‌دهد (`ticket.view`).
+2. صفحه جزئیات پاسخ کارشناس (`ticket.reply`) را می‌فرستد و تیکت `Answered` می‌شود؛ اولویت را می‌توان دستی عوض کرد.
+3. ارجاع دپارتمان/موضوع فقط به دپارتمان و موضوع فعال و هم‌خانواده مجاز است؛ یک پیام سیستمی در خط زمانی ثبت می‌شود و وضعیت تغییر نمی‌کند.
+4. بستن تیکت `ClosedAt`/`ClosedBy` را ست می‌کند؛ حذف نرم (`ticket.delete`) تیکت را به سطل زباله با restore و purge می‌برد و purge فایل‌های پیوست را هم پاک می‌کند.
+5. دپارتمان/موضوع با تیکت باز حذف نمی‌شود؛ پیکربندی آن‌ها فقط با `ticket.department.manage` است.
+
+### ۱۲.۳ به‌روزرسانی زنده
+
+کلاینت‌ها به hub احراز هویت‌شده `/hubs/support` وصل می‌شوند. مشتری با `JoinTicketThread` (پس از تأیید مالکیت) و کارشناس با `?role=staff` و مجوز `ticket.view` به گروه تیکت می‌پیوندد. رویدادها: `TicketMessageReceived`، `TicketStateChanged`، `SupportInboxUpdated`، `CustomerTicketBadgeUpdated` و `SupportStaffBadgeUpdated`. اعلان فقط بعد از commit ارسال می‌شود؛ خطای ارسال فقط لاگ می‌شود.

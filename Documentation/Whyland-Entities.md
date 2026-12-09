@@ -46,9 +46,15 @@
   - [9.1 SiteSetting — `settings.SiteSettings`](#sec-39)
 - [10. Content](#sec-40)
   - [10.1 Faq — `content.Faqs`](#sec-41)
-- [11. Enumerations](#sec-42)
-- [12. Relationship summary](#sec-43)
-- [13. Mapping and query notes](#sec-44)
+- [11. Support](#sec-45)
+  - [11.1 TicketDepartment — `support.TicketDepartments`](#sec-46)
+  - [11.2 TicketTopic — `support.TicketTopics`](#sec-47)
+  - [11.3 Ticket — `support.Tickets`](#sec-48)
+  - [11.4 TicketMessage — `support.TicketMessages`](#sec-49)
+  - [11.5 TicketAttachment — `support.TicketAttachments`](#sec-50)
+- [12. Enumerations](#sec-42)
+- [13. Relationship summary](#sec-43)
+- [14. Mapping and query notes](#sec-44)
 
 ---
 
@@ -67,8 +73,8 @@
 
 Additional rules that apply to every table:
 
-1. **Audit fields** — every entity deriving from `BaseEntity<TId>` (23 of the 31 entities) carries `CreatedAt DateTime`, `CreatedBy UserId?`, `UpdatedAt DateTime?` and `UpdatedBy UserId?`. `AuditableEntityInterceptor` writes them just before save, and each table lists all four as separate rows. Database types: `timestamp with time zone` (required for `CreatedAt`, nullable for `UpdatedAt`) and nullable `uuid` for the two user references.
-2. **Soft-delete fields** — `IsDeleted bool`, `DeletedAt DateTime?` and `DeletedBy UserId?` exist only on `ISoftDeletable` types (16 entities: Role, Permission, Category, Course, CourseSection, Episode, EpisodeAttachment, CourseFaq, Coupon, Order, Invoice, BlogCategory, BlogPost, Comment, SiteSetting, Faq). `OnModelCreating` attaches the global `IsDeleted = false` filter, and each of those tables lists the three rows.
+1. **Audit fields** — every entity deriving from `BaseEntity<TId>` (28 of the 36 entities) carries `CreatedAt DateTime`, `CreatedBy UserId?`, `UpdatedAt DateTime?` and `UpdatedBy UserId?`. `AuditableEntityInterceptor` writes them just before save, and each table lists all four as separate rows. Database types: `timestamp with time zone` (required for `CreatedAt`, nullable for `UpdatedAt`) and nullable `uuid` for the two user references.
+2. **Soft-delete fields** — `IsDeleted bool`, `DeletedAt DateTime?` and `DeletedBy UserId?` exist only on `ISoftDeletable` types (19 entities: Role, Permission, Category, Course, CourseSection, Episode, EpisodeAttachment, CourseFaq, Coupon, Order, Invoice, BlogCategory, BlogPost, Comment, SiteSetting, Faq, TicketDepartment, TicketTopic, Ticket). `OnModelCreating` attaches the global `IsDeleted = false` filter, and each of those tables lists the three rows.
 3. **Rows without the full audit set** — `ExternalLogin`, `UserRole`, `RolePermission`, `UserCourse` and `FavoriteCourse` own only `CreatedAt`; `UserEpisodeProgress` keeps its own `CreatedAt`/`UpdatedAt`; `CourseCategory` and `CourseInstructor` carry only the two key columns. None of these is auditable or soft-deletable.
 4. Timestamps are UTC. Money is `decimal` in Toman. Nullable foreign keys mean "optional relation".
 
@@ -86,6 +92,7 @@ Additional rules that apply to every table:
 | `interactions` | Comments, FavoriteCourses |
 | `settings` | SiteSettings |
 | `content` | Faqs |
+| `support` | TicketDepartments, TicketTopics, Tickets, TicketMessages, TicketAttachments |
 
 <a id="sec-3"></a>
 
@@ -718,9 +725,94 @@ Additional rules that apply to every table:
 | `UpdatedAt` | `DateTime?` (`timestamp with time zone`) | nullable, UTC | Left empty on insert; stamped on the first real update |
 | `UpdatedBy` | `UserId?` (`uuid`) | nullable | Account behind the latest update |
 
+<a id="sec-45"></a>
+
+## 11. Support
+
+<a id="sec-46"></a>
+
+### 11.1 TicketDepartment — `support.TicketDepartments`
+
+| Field | Type | Constraints | Notes |
+|---|---|---|---|
+| `Id` | `TicketDepartmentId` (long) | PK, identity | — |
+| `Name` | `string` | required, ≤100, unique among live rows | Support unit title ("Technical support") |
+| `Description` | `string?` | optional, ≤300 | Hint under the department picker |
+| `IsActive` | `bool` | default true | An inactive department is hidden from the new-ticket form; its tickets stay valid |
+| `DisplayOrder` | `int` | ≥0 | Order in the customer form and the panel |
+| `Topics` / `Tickets` | 1:n navigation | — | Topics and tickets of this department |
+| `IsDeleted` / `DeletedAt` / `DeletedBy` | — | soft delete | A department with an open ticket cannot be deleted |
+| `CreatedAt` / `CreatedBy` / `UpdatedAt` / `UpdatedBy` | audit | — | Filled by `AuditableEntityInterceptor` |
+
+<a id="sec-47"></a>
+
+### 11.2 TicketTopic — `support.TicketTopics`
+
+| Field | Type | Constraints | Notes |
+|---|---|---|---|
+| `Id` | `TicketTopicId` (long) | PK, identity | — |
+| `DepartmentId` | `TicketDepartmentId` (long) | required FK → `support.TicketDepartments` | Owning department |
+| `Title` | `string` | required, ≤150, unique per department | Issue title |
+| `Priority` | `TicketPriority` | `Low=1`, `Normal=2`, `High=3` | Copied onto a ticket at creation |
+| `IsActive` | `bool` | default true | An inactive topic is hidden from creation and transfer |
+| `DisplayOrder` | `int` | ≥0 | Order inside the department |
+| `IsDeleted` / `DeletedAt` / `DeletedBy` | — | soft delete | A topic with an open ticket cannot be deleted |
+
+<a id="sec-48"></a>
+
+### 11.3 Ticket — `support.Tickets` (aggregate root)
+
+| Field | Type | Constraints | Notes |
+|---|---|---|---|
+| `Id` | `TicketId` (Guid) | PK, generated in `Ticket.Create` | Route key: `/profile/tickets/{id:guid}` |
+| `Number` | `long` | unique; sequence `support.TicketNumbers` from 1000 | Display and search only (`#1042`) |
+| `UserId` | `UserId` (Guid) | required FK → `identity.Users` | Ticket owner |
+| `DepartmentId` / `TopicId` | `TicketDepartmentId` / `TicketTopicId` | required FK | The topic always belongs to the current department |
+| `Subject` | `string` | required, ≤200 | Sanitized plain text |
+| `Priority` | `TicketPriority` | required | Snapshot of the topic priority; staff may override |
+| `Status` | `TicketStatus` | `Open`, `Answered`, `CustomerReplied`, `Closed` | Changes only through domain methods |
+| `LastMessageAt` | `DateTime` | required, UTC | Queue ordering key |
+| `LastStaffReplyAt` | `DateTime?` | nullable | Time of the latest staff reply |
+| `ClosedAt` / `ClosedBy` | `DateTime?` / `UserId?` | nullable | Check constraint: `(Status = 4) = (ClosedAt IS NOT NULL)` |
+| `Messages` | `IReadOnlyCollection<TicketMessage>` | 1:n | Backed by the private `_messages` field |
+| `IsDeleted` / `DeletedAt` / `DeletedBy` | — | soft delete | Panel only |
+
+Domain methods: `Create`, `AddCustomerReply` (a customer reply reopens a closed ticket inside 7 days), `AddStaffReply`, `ChangeDepartment` (writes a system timeline message), `ChangePriority`, `Close`, `MarkDeleted` / `Restore`. `IsClosed`, `IsAwaitingStaff`, `IsAwaitingCustomer` and `CanBeReopenedAt` are computed and not stored.
+
+<a id="sec-49"></a>
+
+### 11.4 TicketMessage — `support.TicketMessages`
+
+| Field | Type | Constraints | Notes |
+|---|---|---|---|
+| `Id` | `TicketMessageId` (long) | PK, identity | — |
+| `TicketId` | `TicketId` (Guid) | required FK, cascade | Owning ticket |
+| `AuthorId` | `UserId` (Guid) | required FK → `identity.Users`, restrict | Author, or the staff member behind a system notice |
+| `Type` | `TicketMessageType` | `Reply=1`, `System=2`, default `Reply` | `System` renders as a centered notice |
+| `IsStaff` | `bool` | required | The customer view masks the staff name as "Whyland support" |
+| `Body` | `string` | required, ≤4000 | Plain text; an empty body is refused |
+| `Attachments` | `IReadOnlyCollection<TicketAttachment>` | 0 to 3 | Always empty on `System` |
+
+Only the `Ticket` aggregate can create a message (`internal`). Messages are never edited or soft-deleted.
+
+<a id="sec-50"></a>
+
+### 11.5 TicketAttachment — `support.TicketAttachments`
+
+| Field | Type | Constraints | Notes |
+|---|---|---|---|
+| `Id` | `TicketAttachmentId` (long) | PK, identity | Protected download key |
+| `MessageId` | `TicketMessageId` (long) | required FK, cascade | Owning message |
+| `FileName` | `string` | required, ≤256 | Display name after sanitizing |
+| `StoragePath` | `string` | required, ≤512 | Server-generated storage key, never a physical path |
+| `ContentType` | `string` | required, ≤128 | MIME verified from the file signature |
+| `Size` | `long` | >0 | Default ceiling 5 MB (`Support:MaxAttachmentSizeBytes`) |
+
+Attachments are served only from `/media/support/{attachmentId}` after the caller proves ticket ownership or holds `ticket.view`. A physical purge of the ticket also removes the files from disk.
+
 <a id="sec-42"></a>
 
-## 11. Enumerations
+## 12. Enumerations
 
 | Enum | Values |
 |---|---|
@@ -735,10 +827,13 @@ Additional rules that apply to every table:
 | `OtpPurpose` | `Login`, `PasswordReset`, `PhoneBinding` |
 | `SettingGroup` | `General`, `SEO`, `Contact`, `Home` |
 | `SettingDataType` | `String`, … |
+| `TicketPriority` | `Low=1`, `Normal=2`, `High=3` |
+| `TicketStatus` | `Open=1`, `Answered=2`, `CustomerReplied=3`, `Closed=4` |
+| `TicketMessageType` | `Reply=1`, `System=2` |
 
 <a id="sec-43"></a>
 
-## 12. Relationship summary
+## 13. Relationship summary
 
 ```
 User 1─1 UserProfile
@@ -760,14 +855,21 @@ Coupon 1─n Order
 
 BlogCategory 1─n BlogCategory (self) ; BlogCategory 1─n BlogPost
 BlogPost 1─n Comment ; Course 1─n Comment
+
+TicketDepartment 1─n TicketTopic ; TicketDepartment 1─n Ticket
+TicketTopic 1─n Ticket
+User 1─n Ticket, TicketMessage
+Ticket 1─n TicketMessage 1─n TicketAttachment
 ```
 
 <a id="sec-44"></a>
 
-## 13. Mapping and query notes
+## 14. Mapping and query notes
 
 - All mappings live in `Persistence/Configurations`; entities carry no data annotations.
 - The soft-delete filter is applied automatically to every `ISoftDeletable` type in `OnModelCreating`.
 - Wrapped keys restore provider value generation (`OnAdd`, identity for numeric keys).
 - Dapper reads use the same identifier handlers registered at startup, so raw queries return the same domain types as EF Core.
 - Uniqueness that is not a domain rule lives in the mapping: user phone/e-mail, provider pair, coupon code, course/post/category slug, invoice number, invoice-per-order and every join pair.
+- The ticket number comes from the `support.TicketNumbers` sequence (starts at 1000); the route key stays the `TicketId`.
+- Ticket indexes: `Number` (unique), `(UserId, LastMessageAt DESC)`, `(Status, Priority, LastMessageAt DESC)`, `DepartmentId`, `TopicId`, and `(TicketId, CreatedAt)` on messages.

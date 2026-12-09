@@ -1,0 +1,6 @@
+{
+  "TicketMessage.FieldRequired": "متن پیام نمی‌تواند خالی باشد.",
+  "TicketMessage.FieldTooLong": "متن پیام نمی‌تواند بیشتر از {Max} کاراکتر باشد.",
+  "TicketMessage.TooManyAttachments": "در هر پیام حداکثر {Max} فایل پیوست مجاز است.",
+  "TicketMessage.SystemMessageCannotHaveAttachments": "پیام سیستمی نمی‌تواند فایل پیوست داشته باشد."
+}

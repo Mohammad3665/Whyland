@@ -1,0 +1,17 @@
+{
+  "Ticket.FieldRequired": "فیلد {Field} الزامی است.",
+  "Ticket.FieldTooLong": "فیلد {Field} نمی‌تواند بیشتر از {Max} کاراکتر باشد.",
+  "Ticket.InvalidPriority": "اولویت انتخاب‌شده معتبر نیست.",
+  "Ticket.NotFound": "تیکت مورد نظر یافت نشد.",
+  "Ticket.NotOwner": "شما مجاز به دسترسی یا پاسخ به این تیکت نیستید.",
+  "Ticket.Closed": "این تیکت بسته شده است و امکان انجام این عملیات روی آن وجود ندارد.",
+  "Ticket.AlreadyClosed": "این تیکت از قبل بسته شده است.",
+  "Ticket.ReopenWindowExpired": "مهلت {Days} روزه بازگشایی این تیکت به پایان رسیده است؛ لطفاً تیکت جدیدی ثبت کنید.",
+  "Ticket.SameDepartmentAndTopic": "دپارتمان و موضوع انتخابی با وضعیت فعلی تیکت یکسان است.",
+  "Ticket.CreateFailed": "خطا در ثبت تیکت، لطفاً مجدداً تلاش کنید.",
+  "Ticket.UpdateFailed": "خطا در ثبت تغییرات تیکت، لطفاً مجدداً تلاش کنید.",
+  "Ticket.SoftDeleteFailed": "خطا در حذف تیکت، لطفاً مجدداً تلاش کنید.",
+  "Ticket.RestoreFailed": "خطا در بازیابی تیکت، لطفاً مجدداً تلاش کنید.",
+  "Ticket.PurgeFailed": "خطا در حذف دائمی تیکت، لطفاً مجدداً تلاش کنید.",
+  "Ticket.ListFailed": "خطا در دریافت اطلاعات تیکت‌ها، لطفاً مجدداً تلاش کنید."
+}

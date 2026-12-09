@@ -367,11 +367,19 @@ table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control {
   max-width: 400px;
 }
 
-.faq-title-clamp {
+#kt_support_departments_table td:nth-child(3),
+#kt_support_department_trash_table td:nth-child(4) {
+  max-width: 280px;
+  width: 280px;
+}
+
+.faq-title-clamp,
+.dept-desc-clamp {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
   max-width: 100%;

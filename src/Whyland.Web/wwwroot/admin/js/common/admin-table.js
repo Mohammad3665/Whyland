@@ -34,6 +34,26 @@
     false: "غیرفعال",
     Male: "مرد",
     Female: "زن",
+    // Course discount kind (DiscountType).
+    None: "بدون تخفیف",
+    Percentage: "درصدی",
+    FixedAmount: "مبلغ ثابت",
+    // Order, payment and invoice enums.
+    Pending: "در انتظار پرداخت",
+    Paid: "پرداخت‌شده",
+    Successful: "موفق",
+    Failed: "ناموفق",
+    Cancelled: "لغو‌شده",
+    BankGateway: "درگاه بانکی",
+    ZarinPal: "زرین‌پال",
+    SnappPay: "اسنپ‌پی",
+    Open: "جدید (منتظر پاسخ)",
+    Answered: "پاسخ داده‌شده",
+    CustomerReplied: "پاسخ کاربر",
+    Closed: "بسته شده",
+    Low: "کم",
+    Normal: "عادی",
+    High: "فوری",
   };
 
   /** Reads a value label, falling back to the raw option so nothing renders empty. */

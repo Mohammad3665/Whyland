@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using Serilog.Events;
 using Whyland.Web.Common.Middleware;
 using Whyland.Web.Common.Options;
+using Whyland.Web.Common.Support;
 
 namespace Whyland.Web.Common.Extensions;
 
@@ -90,6 +91,7 @@ public static class ApplicationBuilderExtensions
 
         // Probes and metrics are anonymous endpoints of their own, not pages.
         app.MapWhylandOperationalEndpoints();
+        app.MapHub<SupportHub>("/hubs/support");
         app.MapRazorPages().WithStaticAssets();
 
         app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");

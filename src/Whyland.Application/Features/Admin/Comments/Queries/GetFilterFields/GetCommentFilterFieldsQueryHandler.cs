@@ -41,7 +41,7 @@ public sealed class GetCommentFilterFieldsQueryHandler :
     private static readonly HashSet<string> ExcludedFields =
         new(StringComparer.OrdinalIgnoreCase)
         {
-            "IsDeleted", "DeletedBy", "CreatedBy", "UpdatedBy",
+            "Id", "ParentId", "IsDeleted", "DeletedBy", "CreatedBy", "UpdatedBy",
             "CourseId", "BlogPostId", "AuthorId"
         };
 
@@ -56,7 +56,8 @@ public sealed class GetCommentFilterFieldsQueryHandler :
             .Describe(typeof(Comment), Labels, ExcludedFields)
             .ToList();
 
-        fields.AddRange(Computed);
+        var insertIndex = Math.Min(1, fields.Count);
+        fields.InsertRange(insertIndex, Computed);
 
         return Task.FromResult(Result<IReadOnlyList<FilterFieldDto>>.Success(fields));
     }

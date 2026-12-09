@@ -17,6 +17,12 @@ public static class RateLimitingExtensions
     /// <summary>Policy name for the coupon attempts at checkout.</summary>
     public const string CouponPolicy = "coupon";
 
+    /// <summary>Policy name for opening new support tickets.</summary>
+    public const string TicketCreatePolicy = "ticket-create";
+
+    /// <summary>Policy name for posting support ticket replies.</summary>
+    public const string TicketReplyPolicy = "ticket-reply";
+
     /// <summary>Registers the limiter and its two named policies, reading the ceilings from configuration.</summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configuration">Source of the <c>RateLimiting</c> section.</param>
@@ -45,6 +51,14 @@ public static class RateLimitingExtensions
             limiter.AddPolicy(
                 CouponPolicy,
                 context => Partition(context, options.Coupon));
+
+            limiter.AddPolicy(
+                TicketCreatePolicy,
+                context => Partition(context, options.TicketCreate));
+
+            limiter.AddPolicy(
+                TicketReplyPolicy,
+                context => Partition(context, options.TicketReply));
 
             // The default rejection body is empty; the sign-in page's JavaScript reads a
             // {isSuccess, message} envelope, so an empty 429 would show the generic network error

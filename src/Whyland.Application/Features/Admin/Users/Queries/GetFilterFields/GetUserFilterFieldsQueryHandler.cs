@@ -27,6 +27,7 @@ public sealed class GetUserFilterFieldsQueryHandler :
     /// <summary>Secret material is never offered as a filter field.</summary>
     private static readonly string[] Hidden =
     [
+        nameof(Domain.Model.Identity.User.Entities.User.Id),
         nameof(Domain.Model.Identity.User.Entities.User.PasswordHash),
     ];
 

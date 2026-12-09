@@ -1,0 +1,151 @@
+@model Whyland.Web.ViewModels.ProfilePageViewModel
+@using Whyland.Application.Common.Abstractions.UnitOfWork
+@using Whyland.Domain.Model.Identity.User.Identifiers
+@using Whyland.Web.Common.Formatting
+@using Whyland.Web.Common.Settings
+@inject SiteContextService SiteContext
+@inject IUnitOfWork ProfileUnitOfWork
+@{
+  var site = await SiteContext.GetSettingsAsync();
+  var answeredCount = await ProfileUnitOfWork.TicketQueryRepository.CountAwaitingCustomerAsync(UserId.From(Model.Account.Id));
+}
+<aside class="lg:sticky lg:top-24 self-start">
+  <div class="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+    <div class="border-b border-border px-5 pb-5 pt-8 text-center">
+      <div class="mx-auto flex size-20 items-center justify-center overflow-hidden rounded-full border-2 border-primary/20 bg-[#f8f9fa]">
+        @if (Model.AvatarUrl is not null)
+        {
+          <img src="@Model.AvatarUrl" alt="تصویر پروفایل کاربر" class="h-full w-full object-cover" />
+        }
+        else
+        {
+          <img src="@Url.Content("~/public/assets/icons/user.svg")" alt="حساب کاربری بدون تصویر پروفایل" class="size-12" />
+        }
+      </div>
+
+      <h2 class="mt-3 text-sm font-bold text-dark sm:text-base">@Model.FullName</h2>
+      <p class="mt-1 text-xs text-body" dir="ltr">@Model.PhoneNumber</p>
+
+      <div class="mt-3 flex items-center justify-center gap-1.5 text-xs text-body">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4 text-gray-400">
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M16 3v4" />
+          <path d="M8 3v4" />
+          <path d="M3 11h18" />
+        </svg>
+        <span>عضو @site.SiteTitle از <span>@Model.JoinedAt</span></span>
+      </div>
+    </div>
+
+    <nav class="p-3" aria-label="منوی پروفایل">
+      <ul class="flex flex-col gap-1">
+        <li>
+          <a asp-controller="Profile" asp-action="Index" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M4.5 20c1.6-3.7 4.3-5.3 7.5-5.3s5.9 1.6 7.5 5.3" />
+            </svg>
+            <span class="flex-1">اطلاعات کاربری</span>
+          </a>
+        </li>
+        <li>
+          <a asp-controller="Profile" asp-action="Edit" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z" />
+              <path d="M13.5 6.5l3 3" />
+            </svg>
+            <span class="flex-1">ویرایش اطلاعات</span>
+          </a>
+        </li>
+        <li>
+          <a asp-controller="Password" asp-action="Change" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+            </svg>
+            <span class="flex-1">تغییر رمز عبور</span>
+          </a>
+        </li>
+        <li>
+          <a asp-controller="Profile" asp-action="Courses" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z" />
+              <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20" />
+            </svg>
+            <span class="flex-1">دوره‌های خریداری شده</span>
+          </a>
+        </li>
+        <li>
+          <a asp-controller="Profile" asp-action="Favorites" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z" />
+            </svg>
+            <span class="flex-1">دوره‌های مورد علاقه</span>
+          </a>
+        </li>
+        <li>
+          <a asp-controller="Profile" asp-action="Payments" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <path d="M2 10h20" />
+            </svg>
+            <span class="flex-1">تاریخچه پرداخت‌ها</span>
+          </a>
+        </li>
+        <li>
+          <a asp-controller="Profile" asp-action="Invoices" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <path d="M15 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z" />
+              <path d="M15 3v4h4" />
+              <path d="M9 13h6" />
+              <path d="M9 17h6" />
+            </svg>
+            <span class="flex-1">فاکتورها</span>
+          </a>
+        </li>
+        <li>
+          <a asp-controller="Profile" asp-action="Tickets" aria-current="page" class="flex items-center gap-3 rounded-xl bg-[#fff4ef] px-3.5 py-3 text-xs font-bold text-primary transition-colors sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            <span class="flex-1">تیکت‌های پشتیبانی</span>
+            <span data-customer-ticket-badge class="@(answeredCount > 0 ? "" : "hidden") rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">
+              @DisplayFormat.Count(answeredCount)
+            </span>
+          </a>
+        </li>
+        <li class="my-2 border-t border-border"></li>
+        <li>
+          <a asp-controller="Cart" asp-action="Index" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-dark transition-colors hover:bg-[#f8f9fa] hover:text-primary sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 text-gray-500">
+              <circle cx="8" cy="21" r="1" />
+              <circle cx="19" cy="21" r="1" />
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+            </svg>
+            <span class="flex-1">سبد خرید</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" onclick="document.getElementById('profile-logout').submit(); return false;" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 sm:text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <path d="m16 17 5-5-5-5" />
+              <path d="M21 12H9" />
+            </svg>
+            <span class="flex-1">خروج</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="border-t border-border p-3">
+      <a asp-controller="Home" asp-action="Index" class="flex w-full items-center justify-center gap-2 rounded-full border border-primary py-2.5 text-center text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white">
+        ورود به فروشگاه
+      </a>
+    </div>
+  </div>
+</aside>
+
+<form id="profile-logout" method="post" asp-controller="Account" asp-action="Logout" hidden>
+  @Html.AntiForgeryToken()
+</form>

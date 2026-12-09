@@ -1,9 +1,17 @@
 ﻿@using Microsoft.Extensions.Options
+@using Whyland.Application.Common.Abstractions.UnitOfWork
+@using Whyland.Web.Common.Identity.Constants
 @using Whyland.Web.Common.Options
 @inject Whyland.Web.Common.Settings.SiteContextService SiteContext
 @inject IOptions<ObservabilityOptions> ObservabilityOptions
+@inject IUnitOfWork SidebarUnitOfWork
 @{
     var site = await SiteContext.GetSettingsAsync();
+    var canViewTickets = User.HasClaim(CustomClaimTypes.Permissions, Permissions.Tickets.View);
+    var canManageTicketDepartments = User.HasClaim(CustomClaimTypes.Permissions, Permissions.Tickets.DepartmentManage);
+    var awaitingStaffTickets = canViewTickets
+        ? await SidebarUnitOfWork.TicketQueryRepository.CountAwaitingStaffAsync()
+        : 0;
     var configuredGrafanaUrl = ObservabilityOptions.Value.GrafanaUrl?.Trim();
     var grafanaUrl = !string.IsNullOrWhiteSpace(configuredGrafanaUrl)
         && Uri.TryCreate(configuredGrafanaUrl, UriKind.Absolute, out var parsedGrafanaUri)
@@ -386,6 +394,54 @@
               <!--end:Menu item-->
             </div>
             <!--end:Menu sub-->
+          </div>
+          <!--end:Menu item-->
+          <!--begin:Menu item-->
+          @* The support group is always in the menu: an account without a ticket permission still sees
+             where ticketing lives, and the entry answers with the access-denied page instead of leaving
+             a hole in the sidebar that looks like a bug. *@
+          <div data-kt-menu-trigger="click" class="menu-item menu-accordion @Open("/Support/Tickets/Index", "/Support/Departments/Index")">
+            <span class="menu-link">
+              <span class="menu-icon">
+                <i class="ki-duotone ki-messages fs-2">
+                  <span class="path1"></span>
+                  <span class="path2"></span>
+                  <span class="path3"></span>
+                  <span class="path4"></span>
+                  <span class="path5"></span>
+                </i>
+              </span>
+              <span class="menu-title d-flex align-items-center justify-content-between">
+                <span>پشتیبانی</span>
+                <span data-staff-ticket-badge class="badge badge-sm badge-circle badge-danger ms-2 @(awaitingStaffTickets > 0 ? "" : "d-none")">@awaitingStaffTickets</span>
+              </span>
+              <span class="menu-arrow"></span>
+            </span>
+            <div class="menu-sub menu-sub-accordion">
+              <div class="menu-item">
+                <a class="menu-link @Active("/Support/Tickets/Index")"
+                   asp-page="@(canViewTickets ? "/Support/Tickets/Index" : "/StatusCode")"
+                   asp-route-code="@(canViewTickets ? null : StatusCodes.Status403Forbidden)">
+                  <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                  </span>
+                  <span class="menu-title d-flex align-items-center justify-content-between">
+                    <span>صندوق تیکت‌ها</span>
+                    <span data-staff-ticket-badge class="badge badge-sm badge-light-danger ms-2 @(awaitingStaffTickets > 0 ? "" : "d-none")">@awaitingStaffTickets</span>
+                  </span>
+                </a>
+              </div>
+              <div class="menu-item">
+                <a class="menu-link @Active("/Support/Departments/Index")"
+                   asp-page="@(canManageTicketDepartments ? "/Support/Departments/Index" : "/StatusCode")"
+                   asp-route-code="@(canManageTicketDepartments ? null : StatusCodes.Status403Forbidden)">
+                  <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                  </span>
+                  <span class="menu-title">دپارتمان‌ها و موضوعات</span>
+                </a>
+              </div>
+            </div>
           </div>
           <!--end:Menu item-->
           <!--begin:Menu item-->

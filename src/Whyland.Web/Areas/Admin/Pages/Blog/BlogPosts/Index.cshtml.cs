@@ -66,6 +66,21 @@ public class BlogPostsModel(
                 new { isSuccess = false, message = MainMessage(result.Error) });
     }
 
+    /// <summary>Returns the accounts the «ایجاد شده توسط» / «ویرایش شده توسط» filter fields offer, so the picker is filled from the server instead of failing on a missing handler.</summary>
+    /// <param name="field">The filter field being filled, e.g. <c>CreatedBy</c>.</param>
+    /// <param name="ct">A token to cancel the operation.</param>
+    /// <returns>The JSON payload, or a failure status.</returns>
+    public async Task<IActionResult> OnGetUserOptionsAsync([FromQuery] string field, CancellationToken ct)
+    {
+        var result = await dispatcher.Send(new GetUserOptionsQuery(field), ct);
+
+        return result.IsSuccess
+            ? new JsonResult(new { isSuccess = true, data = result.Data })
+            : StatusCode(
+                StatusCodes.Status500InternalServerError,
+                new { isSuccess = false, message = MainMessage(result.Error) });
+    }
+
     /// <summary>Returns the two option lists the category form field and the category/author filter kinds need: the blog taxonomy in display order (with its level) and the accounts that may author a post.</summary>
     /// <param name="ct">A token to cancel the operation.</param>
     /// <returns>The JSON payload, or a failure status.</returns>

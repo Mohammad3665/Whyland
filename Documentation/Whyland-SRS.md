@@ -19,7 +19,7 @@
   - [3.2 Accounts and authentication](#sec-12)
   - [3.3 Profile and learning](#sec-13)
   - [3.4 Cart, coupons and checkout](#sec-14)
-  - [3.5 Engagement](#sec-15)
+  - [3.5 Engagement and support](#sec-15)
   - [3.6 Admin panel](#sec-16)
   - [3.7 SMS service](#sec-17)
 - [4. Business rules](#sec-18)
@@ -60,9 +60,10 @@ Whyland is a Persian-language online academy. It sells and delivers video course
 | Commerce | Redis cart, coupons, order + payment + invoice, ZarinPal (sandbox-capable) and a local simulator |
 | Learning | Enrollment after payment, protected video streaming, attachments, resume position, completion threshold |
 | Engagement | Course/blog comments and replies, wishlist |
-| Admin | Dashboard, sales report, catalogue, sections/episodes/media, users/instructors/roles, orders/payments/invoices/coupons, blog, FAQs, settings, health, global search, trash/restore |
+| Admin | Dashboard, sales report, catalogue, sections/episodes/media, users/instructors/roles, orders/payments/invoices/coupons, blog, FAQs, settings, health, global search, trash/restore, support tickets, departments/topics |
 | Operations | Docker stack, migrations + seeding on startup, health probes, Prometheus metrics, OTLP traces/logs, Grafana dashboards |
 | SMS | Standalone simulator service with API, panel and live feed |
+| Support | Customer tickets with dynamic departments and topics, messages and attachments, staff reply/transfer, status and priority, a 7-day reopen window, the panel ticket queue and live SignalR updates |
 
 <a id="sec-4"></a>
 
@@ -77,6 +78,9 @@ Whyland is a Persian-language online academy. It sells and delivers video course
 | Pending order | Created order waiting for the gateway; expires after the configured window |
 | Permission key | Stable string such as `course.edit` used by every authorization check |
 | Trash | Soft-deleted rows (`IsDeleted`) hidden from normal queries |
+| Ticket | One customer's support conversation, with a sequential number and a lifecycle status |
+| Department / topic | The answering unit and the issue topic; the topic decides the default priority |
+| Reopen window | 7 days after closing during which a customer reply reopens the ticket |
 
 <a id="sec-5"></a>
 
@@ -92,6 +96,7 @@ Whyland is a Persian-language online academy. It sells and delivers video course
 | Payment provider | ZarinPal API (sandbox by default) |
 | SMS provider | The standalone simulator over its v1 API |
 | Operator | Runs the containers; reads health, logs, metrics |
+| Support agent | Account holding `ticket.reply` that answers, transfers or closes tickets |
 
 <a id="sec-6"></a>
 
@@ -204,13 +209,21 @@ Priorities: **M** mandatory, **S** should, **C** could.
 
 <a id="sec-15"></a>
 
-### 3.5 Engagement
+### 3.5 Engagement and support
 
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-ENG-01 | A signed-in user can comment on a published course or post, and reply to a comment on the same target. | M |
 | FR-ENG-02 | A user can delete only their own comment. | M |
 | FR-ENG-03 | Favorites are unique per user and course; duplicate intent is not an error shown to the user. | S |
+| FR-TKT-01 | A customer lists their tickets at `/profile/tickets` with a status filter and paging, and opens a new ticket at `/profile/tickets/new` by picking an active department and topic. | M |
+| FR-TKT-02 | A new ticket gets a sequential number from the database sequence, copies the priority from its topic, and starts as `Open` with the customer's first message. | M |
+| FR-TKT-03 | The conversation renders at `/profile/tickets/{id:guid}`; each message holds up to 4000 characters and up to 3 attachments (default 5 MB, jpeg/png/webp/pdf). | M |
+| FR-TKT-04 | A customer sees only their own tickets; another customer's ticket returns 404, and an attachment is served only with ticket ownership or `ticket.view`. | M |
+| FR-TKT-05 | A customer reply moves an `Answered` ticket to `CustomerReplied`; a closed ticket reopens automatically with a new reply inside 7 days and refuses the reply after that window. | M |
+| FR-TKT-06 | The panel queue at `/Admin/Support/Tickets` supports search, the generic filter and status shortcuts; the details page answers as staff, changes priority, transfers department/topic and closes. | M |
+| FR-TKT-07 | Departments and topics are managed at `/Admin/Support/Departments` with ordering, activation and trash; a department or topic that still holds an open ticket cannot be deleted. | M |
+| FR-TKT-08 | Ticket creation, new messages and state changes are pushed live over SignalR at `/hubs/support` to the customer and the staff, and refresh the badge counters. | S |
 
 <a id="sec-16"></a>
 
@@ -268,6 +281,10 @@ Priorities: **M** mandatory, **S** should, **C** could.
 | BR-10 | Soft-deleted rows are invisible to ordinary queries; only trash pages see them. |
 | BR-11 | Every account receives the `User` role on creation. |
 | BR-12 | Personal data collected is limited to name, e-mail, phone, birth date, gender and avatar. |
+| BR-13 | A topic must belong to the department a ticket is transferred to; an inactive department or topic is refused for new transfers. |
+| BR-14 | A staff reply is refused on a closed ticket; a department transfer keeps the status unchanged so the ticket keeps its queue position. |
+| BR-15 | Messages and attachments are immutable and have no soft delete; soft delete applies only to tickets, departments and topics. |
+| BR-16 | A message body is required; a message without text is refused even when a file is attached. |
 
 <a id="sec-19"></a>
 
@@ -352,7 +369,7 @@ Priorities: **M** mandatory, **S** should, **C** could.
 
 ## 6. Data requirements
 
-- Eight schemas: `identity`, `catalog`, `commerce`, `learning`, `blog`, `interactions`, `settings`, `content`.
+- Nine schemas: `identity`, `catalog`, `commerce`, `learning`, `blog`, `interactions`, `settings`, `support`, `content`.
 - All business tables carry audit columns (`CreatedAt`, `CreatedBy`, `UpdatedAt`, `UpdatedBy`).
 - Identifiers are `long` sequences for catalogue entities and `Guid` for users and a few aggregates; the wire format is a single scalar.
 - Soft delete is available on catalogue, content, commerce read entities, roles and permissions; enrollment/progress/favorites use natural uniqueness instead.
@@ -369,6 +386,7 @@ Priorities: **M** mandatory, **S** should, **C** could.
 | Web ↔ ZarinPal | v4 `payment/request.json` and `payment/verify.json`; amount in Toman (`IRT`); codes 100/101 treated as paid |
 | Web ↔ PostgreSQL | Npgsql / EF Core + Dapper |
 | Web ↔ Redis | StackExchange.Redis |
+| Browser ↔ web (SignalR) | Cookie-authenticated hub at `/hubs/support`: `TicketMessageReceived`, `TicketStateChanged`, `SupportInboxUpdated` and badge counters |
 | Web ↔ collector | OTLP gRPC for logs/traces/metrics |
 | Operations ↔ web | `/health*`, `/metrics` |
 
@@ -404,3 +422,4 @@ The system is accepted when, on a clean database:
 7. Staff permissions gate every admin page and write action; a denied action is reported without breaking the page.
 8. Content published in the panel appears on the public site; hidden content returns 404.
 9. Logs, traces and metrics reach the configured collector, and the health page reflects dependency state.
+10. A customer opens a ticket and staff answers it; the message arrives without a page refresh, and a closed ticket reopens automatically on a customer reply inside 7 days.

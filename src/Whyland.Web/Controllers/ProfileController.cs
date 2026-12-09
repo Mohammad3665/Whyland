@@ -8,11 +8,24 @@ using Whyland.Application.Features.Profile.Queries.GetInvoice;
 using Whyland.Application.Features.Profile.Queries.GetInvoicePdf;
 using Whyland.Application.Features.Profile.Queries.GetInvoices;
 using Whyland.Application.Features.Profile.Queries.GetPayments;
+using Whyland.Application.Features.Support;
+using Whyland.Application.Features.Support.Tickets.Commands.AddCustomerReply;
+using Whyland.Application.Features.Support.Tickets.Commands.CloseMyTicket;
+using Whyland.Application.Features.Support.Tickets.Commands.CreateTicket;
+using Whyland.Application.Features.Support.Tickets.Queries.GetDepartmentOptions;
+using Whyland.Application.Features.Support.Tickets.Queries.GetMyTicketDetails;
+using Whyland.Application.Features.Support.Tickets.Queries.GetMyTickets;
 using Whyland.Domain.Model.Catalog.Course.Identifiers;
 using Whyland.Domain.Model.Commerce.Invoice.Identifiers;
 using Whyland.Domain.Model.Identity.User.Identifiers;
 using Whyland.Domain.Model.Identity.UserProfile.Enums;
+using Whyland.Domain.Model.Support.Ticket.Enums;
+using Whyland.Domain.Model.Support.Ticket.Identifiers;
+using Whyland.Domain.Model.Support.TicketDepartment.Identifiers;
+using Whyland.Domain.Model.Support.TicketTopic.Identifiers;
 using Whyland.Shared.Dtos.Identity.Profile;
+using Whyland.Shared.Dtos.Support;
+using Whyland.Shared.Errors;
 using Whyland.Shared.Filters;
 using Whyland.Web.Common.Formatting;
 using Whyland.Web.ViewModels;
@@ -155,7 +168,7 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
         return View(new ProfileInvoiceViewModel
         {
             Account = account,
-            Invoice = result.Data,
+            Invoice = result.Data!,
         });
     }
 
@@ -177,6 +190,77 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
             return NotFound();
 
         return File(result.Data.Content, "application/pdf", result.Data.FileName);
+    }
+
+    /// <summary>Renders the customer's support tickets list with optional status filtering.</summary>
+    /// <param name="status">Optional lifecycle status filter.</param>
+    /// <param name="page">1-based page number.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The rendered view.</returns>
+    [HttpGet("profile/tickets")]
+    public async Task<IActionResult> Tickets(TicketStatus? status = null, int page = 1, CancellationToken ct = default)
+    {
+        var account = await ReadAccountAsync(ct);
+        if (account is null)
+            return SignInAgain();
+
+        var uid = UserIdOf(account);
+        var listResult = await dispatcher.Send(new GetProfileTicketsQuery(uid, status, page, 10), ct);
+        var answeredResult = await dispatcher.Send(new GetProfileTicketsQuery(uid, TicketStatus.Answered, 1, 1), ct);
+
+        return View(new ProfileTicketsViewModel
+        {
+            Account = account,
+            SelectedStatus = status,
+            Tickets = listResult.IsSuccess
+                ? listResult.Data!
+                : new PagedResult<ProfileTicketListItemDto>([], 1, 10, 0),
+            AnsweredCount = answeredResult.IsSuccess ? (int)answeredResult.Data!.TotalCount : 0,
+        });
+    }
+
+    /// <summary>Renders the «ثبت تیکت جدید» form with dynamic departments and topics.</summary>
+    /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The rendered view.</returns>
+    [HttpGet("profile/tickets/new")]
+    public async Task<IActionResult> NewTicket(CancellationToken ct)
+    {
+        var account = await ReadAccountAsync(ct);
+        if (account is null)
+            return SignInAgain();
+
+        var optionsResult = await dispatcher.Send(new GetSupportDepartmentOptionsQuery(), ct);
+
+        return View(new ProfileNewTicketViewModel
+        {
+            Account = account,
+            Departments = optionsResult.IsSuccess ? optionsResult.Data! : [],
+        });
+    }
+
+    /// <summary>Renders one support ticket conversation thread owned by the signed-in customer.</summary>
+    /// <param name="id">Ticket GUID from the route.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>The rendered view, or 404 when not found or owned by another user.</returns>
+    [HttpGet("profile/tickets/{id:guid}")]
+    public async Task<IActionResult> TicketDetails(Guid id, CancellationToken ct)
+    {
+        var account = await ReadAccountAsync(ct);
+        if (account is null)
+            return SignInAgain();
+
+        var result = await dispatcher.Send(
+            new GetProfileTicketDetailsQuery(UserIdOf(account), TicketId.From(id)),
+            ct);
+
+        if (result.IsFailure || result.Data is null)
+            return NotFound();
+
+        return View(new ProfileTicketDetailsViewModel
+        {
+            Account = account,
+            Ticket = result.Data,
+        });
     }
 
     #endregion
@@ -269,6 +353,161 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
         return RedirectToAction(nameof(Favorites));
     }
 
+    /// <summary>Submits a new customer support ticket with optional file attachments.</summary>
+    /// <param name="model">Submitted ticket form.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>Redirect to the newly created ticket thread, or redisplay with validation errors.</returns>
+    [HttpPost("profile/tickets/new")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimitingExtensions.TicketCreatePolicy)]
+    public async Task<IActionResult> NewTicket(CreateTicketFormModel model, CancellationToken ct)
+    {
+        var account = await ReadAccountAsync(ct);
+        if (account is null)
+            return SignInAgain();
+
+        var streams = new List<Stream>();
+        try
+        {
+            var uploads = new List<TicketAttachmentUpload>();
+            if (model.Attachments is { Count: > 0 })
+            {
+                foreach (var file in model.Attachments.Where(f => f.Length > 0))
+                {
+                    var stream = file.OpenReadStream();
+                    streams.Add(stream);
+                    uploads.Add(new TicketAttachmentUpload(stream, file.FileName, file.ContentType, file.Length));
+                }
+            }
+
+            var result = await dispatcher.Send(
+                new CreateTicketCommand(
+                    UserIdOf(account),
+                    TicketDepartmentId.From(model.DepartmentId),
+                    TicketTopicId.From(model.TopicId),
+                    model.Subject,
+                    model.Body,
+                    uploads),
+                ct);
+
+            if (result.IsFailure)
+            {
+                var optionsResult = await dispatcher.Send(new GetSupportDepartmentOptionsQuery(), ct);
+                ViewData["Error"] = ExtractErrorMessage(result.Error);
+                return View(new ProfileNewTicketViewModel
+                {
+                    Account = account,
+                    Departments = optionsResult.IsSuccess ? optionsResult.Data! : [],
+                    Form = model,
+                });
+            }
+
+            TempData["ProfileMessage"] = "تیکت شما با موفقیت ثبت شد.";
+            return RedirectToAction(nameof(TicketDetails), new { id = result.Data.Value });
+        }
+        finally
+        {
+            foreach (var s in streams)
+                await s.DisposeAsync();
+        }
+    }
+
+    /// <summary>Appends a customer reply (and reopens within the 7-day window) on an existing ticket.</summary>
+    /// <param name="id">Ticket GUID from the route.</param>
+    /// <param name="body">Required reply plain text.</param>
+    /// <param name="attachments">Optional file attachments.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>JSON payload for AJAX thread updates, or redirect fallback.</returns>
+    [HttpPost("profile/tickets/{id:guid}/reply")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(RateLimitingExtensions.TicketReplyPolicy)]
+    public async Task<IActionResult> ReplyTicket(
+        Guid id,
+        [FromForm] string body,
+        [FromForm] List<IFormFile>? attachments,
+        CancellationToken ct)
+    {
+        var isAjax = string.Equals(Request.Headers.XRequestedWith, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);
+        var account = await ReadAccountAsync(ct);
+        if (account is null)
+            return isAjax ? Unauthorized(new { isSuccess = false, message = "لطفاً مجدداً وارد حساب کاربری شوید." }) : SignInAgain();
+
+        var fullName = $"{account.FirstName} {account.LastName}".Trim();
+        var streams = new List<Stream>();
+
+        try
+        {
+            var uploads = new List<TicketAttachmentUpload>();
+            if (attachments is { Count: > 0 })
+            {
+                foreach (var file in attachments.Where(f => f.Length > 0))
+                {
+                    var stream = file.OpenReadStream();
+                    streams.Add(stream);
+                    uploads.Add(new TicketAttachmentUpload(stream, file.FileName, file.ContentType, file.Length));
+                }
+            }
+
+            var result = await dispatcher.Send(
+                new AddCustomerTicketReplyCommand(
+                    UserIdOf(account),
+                    fullName,
+                    TicketId.From(id),
+                    body,
+                    uploads),
+                ct);
+
+            if (result.IsFailure)
+            {
+                var errMsg = ExtractErrorMessage(result.Error);
+                if (isAjax)
+                    return BadRequest(new { isSuccess = false, message = errMsg });
+
+                TempData["ProfileError"] = errMsg;
+                return RedirectToAction(nameof(TicketDetails), new { id });
+            }
+
+            if (isAjax)
+            {
+                return Json(new
+                {
+                    isSuccess = true,
+                    data = result.Data,
+                    createdAtJalali = SupportDateText.JalaliDateTime(result.Data!.CreatedAt),
+                });
+            }
+
+            TempData["ProfileMessage"] = "پاسخ شما ثبت شد.";
+            return RedirectToAction(nameof(TicketDetails), new { id });
+        }
+        finally
+        {
+            foreach (var s in streams)
+                await s.DisposeAsync();
+        }
+    }
+
+    /// <summary>Closes a ticket owned by the signed-in customer.</summary>
+    /// <param name="id">Ticket GUID from the route.</param>
+    /// <param name="ct">A token to cancel the request.</param>
+    /// <returns>Redirect back to the ticket thread.</returns>
+    [HttpPost("profile/tickets/{id:guid}/close")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CloseTicket(Guid id, CancellationToken ct)
+    {
+        var userId = currentUser.UserId;
+        if (userId is null)
+            return SignInAgain();
+
+        var result = await dispatcher.Send(new CloseCustomerTicketCommand(userId.Value, TicketId.From(id)), ct);
+        if (result.IsFailure)
+            TempData["ProfileError"] = ExtractErrorMessage(result.Error);
+        else
+            TempData["ProfileMessage"] = "تیکت شما بسته شد.";
+
+        return RedirectToAction(nameof(TicketDetails), new { id });
+    }
+
     #endregion
 
     /// <summary>Reads the account behind the cookie. A null answer means the session is no longer usable — missing id or an account that is gone — and every action sends the visitor to the sign-in page.</summary>
@@ -327,4 +566,15 @@ public sealed class ProfileController(IDispatcher dispatcher, ICurrentUserServic
     /// <returns>A redirect to the sign-in page.</returns>
     private IActionResult SignInAgain() =>
         RedirectToAction(nameof(AccountController.Login), "Account");
+
+    private static string ExtractErrorMessage(Error error)
+    {
+        if (error.Arguments?.TryGetValue("Errors", out var nested) == true
+            && nested is IEnumerable<Error> errors)
+        {
+            return string.Join(' ', errors.Select(x => x.Description));
+        }
+
+        return error.Description ?? "خطایی در انجام عملیات رخ داد.";
+    }
 }

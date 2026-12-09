@@ -891,8 +891,13 @@ public sealed class DapperFluentQueryBuilder<TEntity> : IDapperFluentQueryBuilde
     /// <summary>Hands the builder to the data-table engine: the FROM clause, the fixed conditions, the whitelist the registrations built and the fallback order all come from here.</summary>
     /// <returns>The source the data-table engine pages, searches and sorts.</returns>
     public SqlDataTableSource ToDataTableSource()
-        => new(_fromSql, Compose(), _columns,
+    {
+        var joins = BuildJoins();
+        var from = joins.Length == 0 ? _fromSql : $"{_fromSql}{Environment.NewLine}{joins}";
+
+        return new(from, Compose(), _columns,
             _defaultOrder ?? BuildOrderByBody(_sortKey, _sortDescending), _distinct, _searchColumns);
+    }
 
     /// <summary>The base predicate plus every condition the code fixed, as one writer.</summary>
     /// <returns>The base predicate combined with every fixed condition.</returns>

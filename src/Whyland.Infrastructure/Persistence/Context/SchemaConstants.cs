@@ -26,4 +26,7 @@ public static class SchemaConstants
 
     /// <summary>General purpose content such as FAQs.</summary>
     public const string Content = "content";
+
+    /// <summary>Support ticketing: departments, dynamic topics, tickets, messages and attachments.</summary>
+    public const string Support = "support";
 }

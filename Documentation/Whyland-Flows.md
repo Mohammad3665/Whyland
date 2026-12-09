@@ -29,6 +29,7 @@
 - [9. Settings and public rendering](#sec-22)
 - [10. Search](#sec-23)
 - [11. Error handling](#sec-24)
+- [12. Support tickets](#sec-45)
 
 ---
 
@@ -271,6 +272,8 @@ Base URL: `/Admin`. Every page requires `dashboard.view` through the area conven
 | Blog posts / categories | `/Admin/Blog/BlogPosts` (+ Trash), `/Admin/Blog/BlogPosts/Comments` (+ Trash), `/Admin/Blog/BlogCategories` (+ Trash) | blog.* / blogcategory.* |
 | Site FAQs | `/Admin/Content/Faqs` (+ Trash) | faq.* |
 | Site settings | `/Admin/SiteSettings/General`, `/Home`, `/Seo`, `/Contact` | setting.view/edit |
+| Support tickets | `/Admin/Support/Tickets` (+ Trash), `/Admin/Support/Tickets/Details?id=` | ticket.view; reply/priority/transfer/close with ticket.reply; delete with ticket.delete |
+| Departments and topics | `/Admin/Support/Departments` (+ Trash), `/Admin/Support/Departments/Topics?departmentId=` (+ Trash) | ticket.department.manage |
 | Errors | `/Admin/Error`, `/Admin/StatusCode` | dashboard.view |
 
 <a id="sec-18"></a>
@@ -288,7 +291,7 @@ Base URL: `/Admin`. Every page requires `dashboard.view` through the area conven
 
 ### 8.2 Ordering
 
-Sections, episodes, FAQs, categories, blog categories/posts and attachments have explicit `DisplayOrder`. Reorder handlers receive the row list, rewrite weights, and the audit interceptor deliberately does **not** stamp `UpdatedAt/By` for a DisplayOrder-only change.
+Sections, episodes, FAQs, categories, blog categories/posts, attachments and support departments/topics have explicit `DisplayOrder`. Reorder handlers receive the row list, rewrite weights, and the audit interceptor deliberately does **not** stamp `UpdatedAt/By` for a DisplayOrder-only change.
 
 <a id="sec-20"></a>
 
@@ -323,3 +326,32 @@ Invoices are read-only in the panel by design: no create/update/delete handler e
 - Admin errors re-execute into `/Admin/Error` or `/Admin/StatusCode`, keeping the original status.
 - Validation failures come back as a readable message built from the aggregated `Error`; details stay in logs.
 - Media failures map to 401/403/404/500 without leaking storage paths.
+
+<a id="sec-45"></a>
+
+## 12. Support tickets
+
+### 12.1 Customer flow
+
+| Step | Request | Behaviour |
+|---|---|---|
+| 1 | `GET /profile/tickets?status=&page=` | Only the signed-in customer's tickets, 10 per page, a status filter and the `Answered` count for the badge |
+| 2 | `GET /profile/tickets/new` | Active departments that hold at least one active topic, with their topics |
+| 3 | `POST /profile/tickets/new` | Department/topic must be active and the topic must belong to the department; `Ticket.Create` opens the ticket with the first message and status `Open`; then a SignalR notification and a redirect to the thread |
+| 4 | `GET /profile/tickets/{id:guid}` | Ownership is checked; another customer's ticket returns 404. The thread, its attachments and the reopen-window hint render |
+| 5 | `POST /profile/tickets/{id:guid}/reply` | Body is required; an `Answered` ticket moves to `CustomerReplied`; a closed ticket reopens automatically inside 7 days, after that the reopen-window error returns |
+| 6 | `POST /profile/tickets/{id:guid}/close` | The ticket closes with `ClosedAt`/`ClosedBy` |
+
+Each message accepts up to 3 attachments of up to 5 MB (jpeg/png/webp/pdf). The file goes through `IAttachmentStorageService` and is served only from `/media/support/{attachmentId}` after ownership or `ticket.view` is proven.
+
+### 12.2 Staff flow
+
+1. `/Admin/Support/Tickets` shows the queue with a server-side table, the generic filter picker, status shortcuts and the awaiting-staff badge (`ticket.view`).
+2. The details page sends a staff reply (`ticket.reply`) and the ticket becomes `Answered`; priority can be overridden by hand.
+3. A transfer is allowed only to an active department and an active topic of that department; it writes a system timeline message and keeps the status unchanged.
+4. Closing sets `ClosedAt`/`ClosedBy`; a soft delete (`ticket.delete`) moves it to the trash with restore and purge, and a purge also removes the attachment files.
+5. A department or topic that still holds an open ticket is not deleted; its configuration needs `ticket.department.manage`.
+
+### 12.3 Live updates
+
+Clients connect to the cookie-authenticated hub at `/hubs/support`. A customer joins with `JoinTicketThread` after ownership is verified; a staff client connects with `?role=staff` and `ticket.view`. Events: `TicketMessageReceived`, `TicketStateChanged`, `SupportInboxUpdated`, `CustomerTicketBadgeUpdated` and `SupportStaffBadgeUpdated`. Notifications are sent only after commit; a transport failure is logged only.

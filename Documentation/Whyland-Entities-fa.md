@@ -46,9 +46,15 @@
   - [۹.۱ SiteSetting — `settings.SiteSettings`](#sec-39)
 - [۱۰. محتوا](#sec-40)
   - [۱۰.۱ Faq — `content.Faqs`](#sec-41)
-- [۱۱. Enumها](#sec-42)
-- [۱۲. خلاصه روابط](#sec-43)
-- [۱۳. نکات mapping و کوئری](#sec-44)
+- [۱۱. پشتیبانی](#sec-45)
+  - [۱۱.۱ TicketDepartment — `support.TicketDepartments`](#sec-46)
+  - [۱۱.۲ TicketTopic — `support.TicketTopics`](#sec-47)
+  - [۱۱.۳ Ticket — `support.Tickets`](#sec-48)
+  - [۱۱.۴ TicketMessage — `support.TicketMessages`](#sec-49)
+  - [۱۱.۵ TicketAttachment — `support.TicketAttachments`](#sec-50)
+- [۱۲. Enumها](#sec-42)
+- [۱۳. خلاصه روابط](#sec-43)
+- [۱۴. نکات mapping و کوئری](#sec-44)
 
 ---
 
@@ -67,8 +73,8 @@
 
 قواعدی که به همه جدول‌ها اعمال می‌شود:
 
-1. **فیلدهای audit** — هر موجودیت مشتق از `BaseEntity<TId>` (۲۳ موجودیت از ۳۱) چهار فیلد `CreatedAt DateTime`، `CreatedBy UserId?`، `UpdatedAt DateTime?` و `UpdatedBy UserId?` دارد. `AuditableEntityInterceptor` آن‌ها را درست قبل از ذخیره می‌نویسد و هر جدول هر چهار فیلد را در ردیف جداگانه آورده است. نوع ستون‌ها: `timestamp with time zone` (الزامی برای `CreatedAt`، nullable برای `UpdatedAt`) و `uuid` nullable برای دو ارجاع کاربر.
-2. **فیلدهای حذف نرم** — `IsDeleted bool`، `DeletedAt DateTime?` و `DeletedBy UserId?` فقط روی نوع‌های `ISoftDeletable` (۱۶ موجودیت: Role، Permission، Category، Course، CourseSection، Episode، EpisodeAttachment، CourseFaq، Coupon، Order، Invoice، BlogCategory، BlogPost، Comment، SiteSetting، Faq). `OnModelCreating` فیلتر global `IsDeleted = false` را اعمال می‌کند و هر یک از این جدول‌ها هر سه ردیف را دارد.
+1. **فیلدهای audit** — هر موجودیت مشتق از `BaseEntity<TId>` (۲۸ موجودیت از ۳۶) چهار فیلد `CreatedAt DateTime`، `CreatedBy UserId?`، `UpdatedAt DateTime?` و `UpdatedBy UserId?` دارد. `AuditableEntityInterceptor` آن‌ها را درست قبل از ذخیره می‌نویسد و هر جدول هر چهار فیلد را در ردیف جداگانه آورده است. نوع ستون‌ها: `timestamp with time zone` (الزامی برای `CreatedAt`، nullable برای `UpdatedAt`) و `uuid` nullable برای دو ارجاع کاربر.
+2. **فیلدهای حذف نرم** — `IsDeleted bool`، `DeletedAt DateTime?` و `DeletedBy UserId?` فقط روی نوع‌های `ISoftDeletable` (۱۹ موجودیت: Role، Permission، Category، Course، CourseSection، Episode، EpisodeAttachment، CourseFaq، Coupon، Order، Invoice، BlogCategory، BlogPost، Comment، SiteSetting، Faq، TicketDepartment، TicketTopic، Ticket). `OnModelCreating` فیلتر global `IsDeleted = false` را اعمال می‌کند و هر یک از این جدول‌ها هر سه ردیف را دارد.
 3. **ردیف‌های بدون مجموعه کامل audit** — `ExternalLogin`، `UserRole`، `RolePermission`، `UserCourse` و `FavoriteCourse` فقط `CreatedAt` اختصاصی دارند؛ `UserEpisodeProgress` همان `CreatedAt`/`UpdatedAt` خودش را نگه می‌دارد؛ `CourseCategory` و `CourseInstructor` فقط دو ستون کلید را دارند. هیچ‌کدام نه auditable هستند نه soft-deletable.
 4. زمان‌ها UTC، پول `decimal` به تومان و کلید خارجی nullable یعنی «رابطه اختیاری».
 
@@ -86,6 +92,7 @@
 | `interactions` | Comments، FavoriteCourses |
 | `settings` | SiteSettings |
 | `content` | Faqs |
+| `support` | TicketDepartments، TicketTopics، Tickets، TicketMessages، TicketAttachments |
 
 <a id="sec-3"></a>
 
@@ -718,9 +725,94 @@
 | `UpdatedAt` | `DateTime?` (`timestamp with time zone`) | nullable، UTC | هنگام درج تهی می‌ماند؛ با اولین به‌روزرسانی واقعی پر می‌شود |
 | `UpdatedBy` | `UserId?` (`uuid`) | nullable | حسابی که آخرین به‌روزرسانی را انجام داده |
 
+<a id="sec-45"></a>
+
+## ۱۱. پشتیبانی
+
+<a id="sec-46"></a>
+
+### ۱۱.۱ TicketDepartment — `support.TicketDepartments`
+
+| فیلد | نوع | محدودیت | نکته |
+|---|---|---|---|
+| `Id` | `TicketDepartmentId` (long) | PK، identity | — |
+| `Name` | `string` | الزامی، ≤۱۰۰، یکتا بین ردیف‌های حذف‌نشده | عنوان واحد پشتیبانی («پشتیبانی فنی») |
+| `Description` | `string?` | اختیاری، ≤۳۰۰ | راهنمای زیر لیست انتخاب دپارتمان |
+| `IsActive` | `bool` | پیش‌فرض true | دپارتمان غیرفعال در فرم تیکت جدید دیده نمی‌شود؛ تیکت‌های قبلی معتبر می‌مانند |
+| `DisplayOrder` | `int` | ≥۰ | ترتیب نمایش در فرم کاربر و پنل |
+| `Topics` / `Tickets` | Navigation ۱:n | — | موضوع‌ها و تیکت‌های این دپارتمان |
+| `IsDeleted` / `DeletedAt` / `DeletedBy` | — | حذف نرم | دپارتمانی که تیکت باز دارد قابل حذف نیست |
+| `CreatedAt` / `CreatedBy` / `UpdatedAt` / `UpdatedBy` | audit | — | توسط `AuditableEntityInterceptor` پر می‌شوند |
+
+<a id="sec-47"></a>
+
+### ۱۱.۲ TicketTopic — `support.TicketTopics`
+
+| فیلد | نوع | محدودیت | نکته |
+|---|---|---|---|
+| `Id` | `TicketTopicId` (long) | PK، identity | — |
+| `DepartmentId` | `TicketDepartmentId` (long) | FK الزامی → `support.TicketDepartments` | دپارتمان مالک |
+| `Title` | `string` | الزامی، ≤۱۵۰، یکتا در هر دپارتمان | عنوان موضوع |
+| `Priority` | `TicketPriority` | `Low=1`، `Normal=2`، `High=3` | در لحظه ثبت روی تیکت کپی می‌شود |
+| `IsActive` | `bool` | پیش‌فرض true | تاپیک غیرفعال برای ثبت/ارجاع جدید دیده نمی‌شود |
+| `DisplayOrder` | `int` | ≥۰ | ترتیب داخل دپارتمان |
+| `IsDeleted` / `DeletedAt` / `DeletedBy` | — | حذف نرم | تاپیک دارای تیکت باز حذف نمی‌شود |
+
+<a id="sec-48"></a>
+
+### ۱۱.۳ Ticket — `support.Tickets` (ریشه Aggregate)
+
+| فیلد | نوع | محدودیت | نکته |
+|---|---|---|---|
+| `Id` | `TicketId` (Guid) | PK، تولید در `Ticket.Create` | کلید مسیر: `/profile/tickets/{id:guid}` |
+| `Number` | `long` | یکتا؛ Sequence `support.TicketNumbers` از ۱۰۰۰ | فقط نمایش و جستجو (`#1042`) |
+| `UserId` | `UserId` (Guid) | FK الزامی → `identity.Users` | مالک تیکت |
+| `DepartmentId` / `TopicId` | `TicketDepartmentId` / `TicketTopicId` | FK الزامی | تاپیک همیشه متعلق به دپارتمان فعلی است |
+| `Subject` | `string` | الزامی، ≤۲۰۰ | متن ساده پاک‌سازی‌شده |
+| `Priority` | `TicketPriority` | الزامی | Snapshot از تاپیک؛ کارشناس می‌تواند عوض کند |
+| `Status` | `TicketStatus` | `Open`، `Answered`، `CustomerReplied`، `Closed` | فقط با متدهای دامنه تغییر می‌کند |
+| `LastMessageAt` | `DateTime` | الزامی، UTC | مبنای مرتب‌سازی صف انتظار |
+| `LastStaffReplyAt` | `DateTime?` | nullable | زمان آخرین پاسخ کارشناس |
+| `ClosedAt` / `ClosedBy` | `DateTime?` / `UserId?` | nullable | Check constraint: `(Status = 4) = (ClosedAt IS NOT NULL)` |
+| `Messages` | `IReadOnlyCollection<TicketMessage>` | ۱:n | روی فیلد خصوصی `_messages` |
+| `IsDeleted` / `DeletedAt` / `DeletedBy` | — | حذف نرم | فقط از پنل مدیریت |
+
+رفتارهای دامنه: `Create`، `AddCustomerReply` (بازگشایی تیکت بسته تا ۷ روز)، `AddStaffReply`، `ChangeDepartment` (پیام سیستمی خط زمانی)، `ChangePriority`، `Close`، `MarkDeleted` / `Restore`. خصوصیت‌های محاسباتی `IsClosed`، `IsAwaitingStaff`، `IsAwaitingCustomer` و `CanBeReopenedAt` ذخیره نمی‌شوند.
+
+<a id="sec-49"></a>
+
+### ۱۱.۴ TicketMessage — `support.TicketMessages`
+
+| فیلد | نوع | محدودیت | نکته |
+|---|---|---|---|
+| `Id` | `TicketMessageId` (long) | PK، identity | — |
+| `TicketId` | `TicketId` (Guid) | FK الزامی، Cascade | تیکت والد |
+| `AuthorId` | `UserId` (Guid) | FK الزامی → `identity.Users`، Restrict | نویسنده یا کارشناس رویداد سیستمی |
+| `Type` | `TicketMessageType` | `Reply=1`، `System=2`، پیش‌فرض `Reply` | `System` نوار اطلاع‌رسانی وسط‌چین است |
+| `IsStaff` | `bool` | الزامی | در نمای کاربر نام کارشناس با «پشتیبانی وایلند» جایگزین می‌شود |
+| `Body` | `string` | الزامی، ≤۴۰۰۰ | متن ساده؛ پیام بدون متن مجاز نیست |
+| `Attachments` | `IReadOnlyCollection<TicketAttachment>` | ۰ تا ۳ | برای `System` همیشه خالی |
+
+ساخت پیام فقط از داخل `Ticket` ممکن است (`internal`). پیام‌ها ویرایش یا حذف نرم ندارند.
+
+<a id="sec-50"></a>
+
+### ۱۱.۵ TicketAttachment — `support.TicketAttachments`
+
+| فیلد | نوع | محدودیت | نکته |
+|---|---|---|---|
+| `Id` | `TicketAttachmentId` (long) | PK، identity | کلید مسیر محافظت‌شده |
+| `MessageId` | `TicketMessageId` (long) | FK الزامی، Cascade | پیام مالک |
+| `FileName` | `string` | الزامی، ≤۲۵۶ | نام نمایشی پس از پاک‌سازی |
+| `StoragePath` | `string` | الزامی، ≤۵۱۲ | کلید ذخیره‌سازی سمت سرور؛ نه مسیر فیزیکی |
+| `ContentType` | `string` | الزامی، ≤۱۲۸ | MIME تأییدشده از امضای فایل |
+| `Size` | `long` | >۰ | سقف پیش‌فرض ۵ مگابایت (`Support:MaxAttachmentSizeBytes`) |
+
+پیوست فقط از `/media/support/{attachmentId}` و پس از تأیید مالکیت تیکت یا مجوز `ticket.view` سرو می‌شود. Purge فیزیکی تیکت فایل‌های دیسک را هم پاک می‌کند.
+
 <a id="sec-42"></a>
 
-## ۱۱. Enumها
+## ۱۲. Enumها
 
 | Enum | مقادیر |
 |---|---|
@@ -735,10 +827,13 @@
 | `OtpPurpose` | `Login`، `PasswordReset`، `PhoneBinding` |
 | `SettingGroup` | `General`، `SEO`، `Contact`، `Home` |
 | `SettingDataType` | `String`، … |
+| `TicketPriority` | `Low=1`، `Normal=2`، `High=3` |
+| `TicketStatus` | `Open=1`، `Answered=2`، `CustomerReplied=3`، `Closed=4` |
+| `TicketMessageType` | `Reply=1`، `System=2` |
 
 <a id="sec-43"></a>
 
-## ۱۲. خلاصه روابط
+## ۱۳. خلاصه روابط
 
 ```
 User 1─1 UserProfile
@@ -760,14 +855,21 @@ Coupon 1─n Order
 
 BlogCategory 1─n BlogCategory (self) ; BlogCategory 1─n BlogPost
 BlogPost 1─n Comment ; Course 1─n Comment
+
+TicketDepartment 1─n TicketTopic ; TicketDepartment 1─n Ticket
+TicketTopic 1─n Ticket
+User 1─n Ticket, TicketMessage
+Ticket 1─n TicketMessage 1─n TicketAttachment
 ```
 
 <a id="sec-44"></a>
 
-## ۱۳. نکات mapping و کوئری
+## ۱۴. نکات mapping و کوئری
 
 - همه mappingها در `Persistence/Configurations` هستند؛ روی موجودیت‌ها data annotation نیست.
 - فیلتر حذف نرم در `OnModelCreating` روی هر نوع `ISoftDeletable` خودکار اعمال می‌شود.
 - کلیدهای wrapped تولید مقدار provider را برمی‌گردانند (`OnAdd`، identity برای کلید عددی).
 - خواندن Dapper از همان identifier handlerهای ثبت‌شده در استارت استفاده می‌کند، پس کوئری خام همان نوع دامنه EF Core را می‌دهد.
-- یکتایی‌هایی که قاعده دامنه نیستند در mapping هستند: تلفن/ایمیل کاربر، جفت ارائه‌دهنده، کد کوپن، authority/tracking پرداخت، slug دوره/مقاله/دسته، شماره فاکتور و همه جفت‌های join..
+- یکتایی‌هایی که قاعده دامنه نیستند در mapping هستند: تلفن/ایمیل کاربر، جفت ارائه‌دهنده، کد کوپن، authority/tracking پرداخت، slug دوره/مقاله/دسته، شماره فاکتور و همه جفت‌های join.
+- شماره تیکت را Sequence `support.TicketNumbers` (شروع ۱۰۰۰) تولید می‌کند؛ کلید مسیر همان `TicketId` است.
+- ایندکس‌های تیکت: `Number` (یکتا)، `(UserId, LastMessageAt DESC)`، `(Status, Priority, LastMessageAt DESC)`، `DepartmentId`، `TopicId` و `(TicketId, CreatedAt)` روی پیام‌ها.

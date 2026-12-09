@@ -34,7 +34,15 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 name: "settings");
 
             migrationBuilder.EnsureSchema(
+                name: "support");
+
+            migrationBuilder.EnsureSchema(
                 name: "learning");
+
+            migrationBuilder.CreateSequence(
+                name: "TicketNumbers",
+                schema: "support",
+                startValue: 1000L);
 
             migrationBuilder.CreateTable(
                 name: "BlogCategories",
@@ -282,6 +290,30 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TicketDepartments",
+                schema: "support",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Description = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
+                    DisplayOrder = table.Column<int>(type: "integer", nullable: false),
+                    DeletedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TicketDepartments", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Users",
                 schema: "identity",
                 columns: table => new
@@ -421,6 +453,38 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                         principalTable: "Roles",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TicketTopics",
+                schema: "support",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    DepartmentId = table.Column<long>(type: "bigint", nullable: false),
+                    Title = table.Column<string>(type: "character varying(150)", maxLength: 150, nullable: false),
+                    Priority = table.Column<int>(type: "integer", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
+                    DisplayOrder = table.Column<int>(type: "integer", nullable: false),
+                    DeletedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TicketTopics", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_TicketTopics_TicketDepartments_DepartmentId",
+                        column: x => x.DepartmentId,
+                        principalSchema: "support",
+                        principalTable: "TicketDepartments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -681,6 +745,58 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Tickets",
+                schema: "support",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Number = table.Column<long>(type: "bigint", nullable: false, defaultValueSql: "nextval('support.\"TicketNumbers\"')"),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    DepartmentId = table.Column<long>(type: "bigint", nullable: false),
+                    TopicId = table.Column<long>(type: "bigint", nullable: false),
+                    Subject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    Priority = table.Column<int>(type: "integer", nullable: false, defaultValue: 2),
+                    Status = table.Column<int>(type: "integer", nullable: false, defaultValue: 1),
+                    LastMessageAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    LastStaffReplyAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ClosedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    ClosedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    DeletedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Tickets", x => x.Id);
+                    table.CheckConstraint("CK_Tickets_ClosedStatusMatchesClosedAt", "(\"Status\" = 4) = (\"ClosedAt\" IS NOT NULL)");
+                    table.ForeignKey(
+                        name: "FK_Tickets_TicketDepartments_DepartmentId",
+                        column: x => x.DepartmentId,
+                        principalSchema: "support",
+                        principalTable: "TicketDepartments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Tickets_TicketTopics_TopicId",
+                        column: x => x.TopicId,
+                        principalSchema: "support",
+                        principalTable: "TicketTopics",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Tickets_Users_UserId",
+                        column: x => x.UserId,
+                        principalSchema: "identity",
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Comments",
                 schema: "interactions",
                 columns: table => new
@@ -930,6 +1046,42 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "TicketMessages",
+                schema: "support",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    TicketId = table.Column<Guid>(type: "uuid", nullable: false),
+                    AuthorId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false, defaultValue: 1),
+                    IsStaff = table.Column<bool>(type: "boolean", nullable: false),
+                    Body = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TicketMessages", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_TicketMessages_Tickets_TicketId",
+                        column: x => x.TicketId,
+                        principalSchema: "support",
+                        principalTable: "Tickets",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_TicketMessages_Users_AuthorId",
+                        column: x => x.AuthorId,
+                        principalSchema: "identity",
+                        principalTable: "Users",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Invoices",
                 schema: "commerce",
                 columns: table => new
@@ -982,6 +1134,35 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                         principalTable: "Users",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TicketAttachments",
+                schema: "support",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    MessageId = table.Column<long>(type: "bigint", nullable: false),
+                    FileName = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    StoragePath = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: false),
+                    ContentType = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
+                    Size = table.Column<long>(type: "bigint", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    UpdatedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TicketAttachments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_TicketAttachments_TicketMessages_MessageId",
+                        column: x => x.MessageId,
+                        principalSchema: "support",
+                        principalTable: "TicketMessages",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -1362,6 +1543,85 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 filter: "\"IsDeleted\" = FALSE");
 
             migrationBuilder.CreateIndex(
+                name: "IX_TicketAttachments_MessageId",
+                schema: "support",
+                table: "TicketAttachments",
+                column: "MessageId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketDepartments_IsActive_DisplayOrder",
+                schema: "support",
+                table: "TicketDepartments",
+                columns: new[] { "IsActive", "DisplayOrder" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketDepartments_Name",
+                schema: "support",
+                table: "TicketDepartments",
+                column: "Name",
+                unique: true,
+                filter: "\"IsDeleted\" = FALSE");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketMessages_AuthorId",
+                schema: "support",
+                table: "TicketMessages",
+                column: "AuthorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketMessages_TicketId_CreatedAt",
+                schema: "support",
+                table: "TicketMessages",
+                columns: new[] { "TicketId", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_DepartmentId",
+                schema: "support",
+                table: "Tickets",
+                column: "DepartmentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_Number",
+                schema: "support",
+                table: "Tickets",
+                column: "Number",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_Status_Priority_LastMessageAt",
+                schema: "support",
+                table: "Tickets",
+                columns: new[] { "Status", "Priority", "LastMessageAt" },
+                descending: new[] { false, true, false });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_TopicId",
+                schema: "support",
+                table: "Tickets",
+                column: "TopicId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tickets_UserId_LastMessageAt",
+                schema: "support",
+                table: "Tickets",
+                columns: new[] { "UserId", "LastMessageAt" },
+                descending: new[] { false, true });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketTopics_DepartmentId_IsActive_DisplayOrder",
+                schema: "support",
+                table: "TicketTopics",
+                columns: new[] { "DepartmentId", "IsActive", "DisplayOrder" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TicketTopics_DepartmentId_Title",
+                schema: "support",
+                table: "TicketTopics",
+                columns: new[] { "DepartmentId", "Title" },
+                unique: true,
+                filter: "\"IsDeleted\" = FALSE");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_UserCourses_CourseId",
                 schema: "learning",
                 table: "UserCourses",
@@ -1483,6 +1743,10 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 schema: "settings");
 
             migrationBuilder.DropTable(
+                name: "TicketAttachments",
+                schema: "support");
+
+            migrationBuilder.DropTable(
                 name: "UserCourses",
                 schema: "learning");
 
@@ -1519,6 +1783,10 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 schema: "identity");
 
             migrationBuilder.DropTable(
+                name: "TicketMessages",
+                schema: "support");
+
+            migrationBuilder.DropTable(
                 name: "Episodes",
                 schema: "catalog");
 
@@ -1535,12 +1803,20 @@ namespace Whyland.Infrastructure.Persistence.Migrations
                 schema: "commerce");
 
             migrationBuilder.DropTable(
+                name: "Tickets",
+                schema: "support");
+
+            migrationBuilder.DropTable(
                 name: "CourseSections",
                 schema: "catalog");
 
             migrationBuilder.DropTable(
                 name: "Orders",
                 schema: "commerce");
+
+            migrationBuilder.DropTable(
+                name: "TicketTopics",
+                schema: "support");
 
             migrationBuilder.DropTable(
                 name: "Courses",
@@ -1553,6 +1829,14 @@ namespace Whyland.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "Users",
                 schema: "identity");
+
+            migrationBuilder.DropTable(
+                name: "TicketDepartments",
+                schema: "support");
+
+            migrationBuilder.DropSequence(
+                name: "TicketNumbers",
+                schema: "support");
         }
     }
 }
