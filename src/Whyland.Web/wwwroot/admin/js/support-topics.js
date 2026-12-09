@@ -88,7 +88,10 @@
 
     var $cells = $("td", row);
 
-    $cells.eq(0)
+    // Column 0 is the empty cell that holds the Responsive expand button.
+    $cells.eq(0).addClass("dtr-control-col");
+
+    $cells.eq(1)
       .addClass("reorder text-center")
       .append(
         '<div class="d-flex align-items-center justify-content-center">' +
@@ -100,15 +103,15 @@
           '<span class="topic-order badge badge-light fw-bold"></span>' +
           "</div>"
       );
-    $cells.eq(0).find(".topic-order").attr("data-value", item.displayOrder).text(item.displayOrder);
-    $cells.eq(1).append($('<span class="text-gray-900 fw-bold">').text(item.title));
-    $cells.eq(2).addClass("text-center").append($('<span class="badge">').addClass(p.cls).text(p.label));
-    $cells.eq(3).addClass("text-center").append(
+    $cells.eq(1).find(".topic-order").attr("data-value", item.displayOrder).text(item.displayOrder);
+    $cells.eq(2).append($('<span class="text-gray-900 fw-bold">').text(item.title));
+    $cells.eq(3).addClass("text-center").append($('<span class="badge">').addClass(p.cls).text(p.label));
+    $cells.eq(4).addClass("text-center").append(
       $('<span class="badge">')
         .addClass(item.openTicketCount > 0 ? "badge-light-warning" : "badge-light")
         .text(item.openTicketCount)
     );
-    $cells.eq(4).addClass("text-center").append(
+    $cells.eq(5).addClass("text-center").append(
       item.isActive
         ? '<span class="badge badge-light-success">فعال</span>'
         : '<span class="badge badge-light-secondary">غیرفعال</span>'
@@ -128,7 +131,7 @@
       window.topicPage.openDelete(item.id, item.title);
     });
 
-    $cells.eq(5).addClass("text-end nowrap-cell").append($editBtn, $delBtn);
+    $cells.eq(6).addClass("text-end nowrap-cell").append($editBtn, $delBtn);
   }
 
   function initTopicPage() {
@@ -160,6 +163,7 @@
             dataSrc: "data",
           },
           columns: [
+            { data: null, defaultContent: "", orderable: false },
             { data: "displayOrder", defaultContent: "" },
             { data: "title", defaultContent: "" },
             { data: "priority", defaultContent: "" },
@@ -168,8 +172,9 @@
             { data: null, defaultContent: "", orderable: false },
           ],
           columnDefs: [
-            { orderable: false, targets: [0, 5] },
-            { className: "all", targets: 0 },
+            { orderable: false, targets: [0, 1, 6] },
+            { className: "all", targets: 1 },
+            { className: "dtr-control", targets: 0 },
           ],
           createdRow: function (row, data) {
             $("td", row).empty();
@@ -258,7 +263,7 @@
     // Renumbers the «ترتیب» badges and persists the new order after a drop.
     window.topicReorder = AdminCrud.bindRowReorder(window.topicPage.table, {
       badge: ".topic-order",
-      orderCol: 0,
+      orderCol: 1,
       logLabel: "Reorder support topics",
       successMsg: "ترتیب موضوعات با موفقیت ذخیره شد.",
       onSave: saveOrder,
